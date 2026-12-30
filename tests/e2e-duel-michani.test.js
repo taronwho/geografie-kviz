@@ -62,7 +62,7 @@ test('Míchání před Odvetou: kdo ji zmáčkne, vidí minulý balíček, oba m
     await b.waitForSelector(MIX);
     assert.deepEqual(await deckOf(b), setup(hra, W.B));
     await a.waitForFunction(() => /do.hry/.test(document.querySelector('[data-dx-popis]').textContent), null, { timeout: 6000 });
-    await a.waitForFunction(() => /Soupeř přijal Odvetu\. Hra začne, až dáte Hrát oba\./.test(document.body.textContent.replace(/\u00a0/g, ' ')));
+    await a.waitForFunction(() => /Soupeř přijal odvetu\. Hra začne, až dáte Hrát oba\./.test(document.body.textContent.replace(/\u00a0/g, ' ')));
     const [ta, tb] = await Promise.all([time(a), time(b)]);
     assert.ok(Math.abs(ta - tb) <= 1 && ta > 50, `${ta} a ${tb}`);
     hra.mix += 60000; // na snímky je potřeba víc času

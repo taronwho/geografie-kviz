@@ -136,11 +136,11 @@ test('komu duel není, tomu Hnízdo z duelu neukáže nic', () => {
     }
 });
 
-test('kdo duel má: záložka, tlačítko Do duelu, řádky a Víc', () => {
+test('kdo duel má: záložka, tlačítko Karta v duelu, řádky a Víc', () => {
     const d = ui({ start() {}, lib: () => Profil, play() {} });
     assert.match(d.tab(S, 'sova', DAY), /data-profile-panel="d"/);
     assert.equal(d.tab(S, 'vejce', DAY), null, 'vejce záložku nemá');
-    assert.match(d.zoomHtml({ id: 'sova' }, S, DAY), /data-zoom-act="duel"[^>]*>.*Do duelu/);
+    assert.match(d.zoomHtml({ id: 'sova' }, S, DAY), /data-zoom-act="duel"[^>]*>.*Karta v duelu/);
     assert.equal(d.zoomHtml({ id: 'vejce' }, S, DAY), '', 'karta vejce');
     assert.deepEqual(d.skillRows(S, 'sova', DAY, 'talent'), [], 'hvězdičky talentu v duelu od oddílu 135 nic nedělají');
     assert.deepEqual(d.skillRows(S, 'sova', DAY, 'm').map(r => r.label), ['V duelu']);

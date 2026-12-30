@@ -20,10 +20,11 @@ test('sovy titulů: jedenáct stupňů začíná vždy titulem a odpovídá zad�
     for (const from of Core.TITLE_OWL_FROM) assert.ok(starts.includes(from), `stupeň od ${from} začíná titulem`);
     const tiers = Object.fromEntries(Core.LEVEL_TITLES.map(entry => [entry.title, Core.titleOwlTier(entry.from)]));
     assert.deepEqual(tiers, {
-        Zvědavec: 1, Čtenář: 1, Posluchač: 1, Učeň: 2, Žák: 2, Student: 3, Zasvěcenec: 3, Znalec: 4, Badatel: 4, Zkoumatel: 4,
-        Učenec: 5, Vzdělanec: 5, Erudit: 5, Odborník: 6, Specialista: 6, Expert: 6, Mistr: 7, Magistr: 7, Doktor: 7,
-        Docent: 8, Profesor: 8, Akademik: 8, Mudrc: 9, Vševěd: 9, Velemistr: 9, Polyhistor: 9,
-        Legenda: 10, 'Strážce vědění': 10, Orákulum: 10, Archimudrc: 10, Mudrlant: 11
+        'Zvědavý nos': 1, 'Čtenářská duše': 1, 'Pozorné ucho': 1, 'Učenlivá hlava': 2, 'Školní naděje': 2, 'Studijní typ': 3, 'Zasvěcená mysl': 3,
+        'Sečtělá hlava': 4, 'Badatelská duše': 4, 'Zkoumavé oko': 4, 'Učená hlava': 5, 'Pokladnice znalostí': 5, 'Erudovaná mysl': 5, 'Odborná autorita': 6,
+        'Uznávaná kapacita': 6, 'Expertní mozek': 6, 'Mistrovská ruka': 7, 'Akademická hvězda': 7, 'Vědecká osobnost': 7, 'Opora katedry': 8, 'Pýcha univerzity': 8,
+        'Chlouba akademie': 8, 'Studnice moudrosti': 9, 'Vševědoucí oko': 9, 'Velemistrovský um': 9, 'Chodící encyklopedie': 9, Legenda: 10, 'Stráž vědění': 10,
+        Orákulum: 10, 'Arcimoudrá hlava': 10, Mudrlant: 11
     });
     assert.deepEqual([0, 1, 6, 7, 11, 12, 17, 18, 26, 27, 35, 36, 44, 45, 55, 56, 67, 68, 83, 84, 99, 100].map(Core.titleOwlTier),
         [1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11]);

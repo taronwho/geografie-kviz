@@ -705,7 +705,7 @@ test('okna se vejdou bez posouvání', { skip: !chromium && 'Playwright není na
                 await bossEmblems({ kapitan: MON, rytir: '2026-10-19', druid: '2026-10-26', herold: '2026-11-02' });
                 await action(tab, 'boss-hall');
                 await tab.waitForSelector('#dialog-overlay [data-boss-hall="kapitan"][data-have="true"]');
-                assert.match(await tab.textContent('#dialog-overlay [data-boss-hall-week="kapitan"]'), /Poražen 9\. 11\. · titul „Přemožitel Kapitána“/);
+                assert.match(await tab.textContent('#dialog-overlay [data-boss-hall-week="kapitan"]'), /Poražen 9\. 11\. · titul „Postrach Kapitána“/);
                 await tab.waitForFunction(() => [...document.querySelectorAll('#dialog-overlay img')].every(img => img.complete));
             });
             await bossEmblems(null);
@@ -862,7 +862,7 @@ test('okna se vejdou bez posouvání', { skip: !chromium && 'Playwright není na
                 await tab.waitForSelector('#season-overlay [data-season-go]');
                 await tab.click('#season-overlay [data-season-go]');
                 await tab.waitForSelector('[data-season-reveal]');
-                assert.match(await tab.textContent('[data-season-item]'), /Lampion · Listopadový rámeček · postavička Hrnek čaje · titul Šampion sezóny/);
+                assert.match(await tab.textContent('[data-season-item]'), /Lampion · Listopadový rámeček · postavička Hrnek čaje · titul Hvězda sezóny/);
                 await tab.waitForFunction(() => [...document.querySelectorAll('#season-overlay img')].every(img => img.complete));
             });
             assert.deepEqual(log.csp, []);

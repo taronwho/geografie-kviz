@@ -732,7 +732,7 @@ nenabídne (funkce vrátí 404, sloupec 400), prestiž platí jen v zařízení 
   u nich stačí dar. Zamčenou volbu server tiše nepřijme (zůstane předchozí, ze sovy vypadne zamčený doplněk, talár se změní na vínový, sova titulu
   na nejvyšší dosaženou); co profil už má, se nemění. Hodnotu ve špatném tvaru dál odmítne kontrola sloupce.
 - **Vlastní barva obleku** (od úrovně 20) je talár `vlastni` v katalogu (úroveň 20) a v textu sovy část `robec=odstín.světlost`, kterou server nechá být.
-- **Vitrína**: i `t:<titul>` (titul ze Sezóny, Šampion sezóny) a `s:<druh>:<id>` (rámeček, postavička nebo doplněk ze Sezóny); server je přijme,
+- **Vitrína**: i `t:<titul>` (titul ze Sezóny, Hvězda sezóny) a `s:<druh>:<id>` (rámeček, postavička nebo doplněk ze Sezóny); server je přijme,
   jen když jsou mezi dary v účtu (aplikace před uložením nahraje odměny).
 - Export dat má `pozvanky` (kód, kdo mě pozval, koho jsem pozval, vyzvednuté odměny). Smazání účtu je smaže (cizí klíče s kaskádou).
 - Testy: `tests/sql-motivace.test.js`, `tests/motivace.test.js` a `tests/e2e-motivace.test.js`.

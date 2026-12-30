@@ -123,7 +123,7 @@ test('SQL: týdenní turnaje', { skip: !available && 'PostgreSQL není dostupný
         tick(TUE);
         assert.equal(q(`select (winner = '${m3[1]}')::text || ' ' || decided_by from tournament_matches where id = '${m3[0]}'`), 'true walkover');
         const earlier = q(`select decided_by || ' ' || (winner = (select user_id from tournament_entries e where e.tournament_id = '${tid}' and e.user_id in ('${m4[1]}', '${m4[2]}') order by joined_at limit 1))::text from tournament_matches where id = '${m4[0]}'`);
-        assert.equal(earlier, 'earlier true', 'bez hry postupuje, kdo se přihlásil dřív');
+        assert.equal(earlier, 'earlier true', 'bez hry postupuje dřívější přihlášený');
         // poražení z kontumace dostali zprávu o vyřazení
         assert.equal(q(`select count(*) from tournament_notices where kind = 'eliminated_noplay'`), '2');
         // vzniklo semifinále se dvěma zápasy a poražení z 1. kola mají místo 5

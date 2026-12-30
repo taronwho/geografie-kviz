@@ -207,7 +207,7 @@ test('Truhla v půli sezóny: druhý rámeček měsíce, dokud ho hráč nemá, 
     // Text na cestě: co na 10. stupni čeká (a když rámeček hráč má, dvě věci)
     assert.equal(Season.tierText(10, NOV), 'Truhla v půli sezóny: rámeček Listopadové lampiony a k tomu další věc');
     assert.equal(Season.tierText(10, NOV, null), 'Truhla v půli sezóny: dvě věci naráz');
-    assert.equal(Season.tierText(20, NOV), 'Sezónní truhla: Lampion, Listopadový rámeček, postavička Hrnek čaje, titul Šampion sezóny');
+    assert.equal(Season.tierText(20, NOV), 'Sezónní truhla: Lampion, Listopadový rámeček, postavička Hrnek čaje, titul Hvězda sezóny');
     assert.equal(Season.info(started(0), { today: '2026-11-20', xp }).midFrame.id, 'sezona-11-b');
     assert.equal(Season.info(first.state, { today: '2026-11-20', xp }).midFrame, null, 'už ho má');
     // Odhalení: obě věci vějířem, rámeček jako obrázkový prsten, věta bez rodu
@@ -365,7 +365,7 @@ test('exkluzivní věci: rámečky sezóny a titul jen jako dárek, Sezónní tr
     }
     // Titul: uloží se jen vlastněný (jako odznak), v nabídce je mezi tituly
     const title = Look.titleItem('sampion-sezony');
-    assert.equal(title.title, 'Šampion sezóny');
+    assert.equal(title.title, 'Hvězda sezóny');
     assert.equal(Look.normalize({ title: 'sampion-sezony' }, { level: 50, badges: {}, gifts: null }).title, 'level');
     assert.equal(Look.normalize({ title: 'sampion-sezony' }, { level: 1, badges: {}, gifts: { titles: ['sampion-sezony'] } }).title, 'sampion-sezony');
     const options = Frames.titleOptions({ level: 3, levelTitle: 'Čtenář', earnedIds: ['vitez'], current: 'sampion-sezony', badgeTitle: (id) => id, ownTitles: [title] });
@@ -437,7 +437,7 @@ test('napojení a HTML: season.js v index.html, service workeru, nasazení a Tai
     assert.deepEqual(Season.stripText({ id: NOV, count: 3 }), { title: 'Sezóna Listopad', text: 'čekají 3 odměny' });
     assert.match(Season.cardHtml(view), /data-season-claim[\s\S]*data-season-count>\d+</);
     assert.equal((Season.pathHtml(view, { h }).match(/data-season-tier="/g) || []).length, 20);
-    assert.match(Season.revealHtml({ id: NOV, tier: 20, opened, h }), /Sezóna Listopad 2026[\s\S]*Sezónní truhla[\s\S]*Listopadový rámeček · postavička Hrnek čaje · titul Šampion sezóny/);
+    assert.match(Season.revealHtml({ id: NOV, tier: 20, opened, h }), /Sezóna Listopad 2026[\s\S]*Sezónní truhla[\s\S]*Listopadový rámeček · postavička Hrnek čaje · titul Hvězda sezóny/);
     assert.match(Season.revealHtml({ id: NOV, tier: 20, opened, h }), /<img src="icons\/avatars\/caj\.webp"[\s\S]*postavičku najdeš v Nastavení → Profil\./);
     // Jen obrázky, které existují (doplňky a postavičky sezóny se objeví, až budou v katalogu a na disku)
     for (const src of new Set([...html.matchAll(/src="([^"]+)"/g)].map(match => match[1]))) assert.ok(fs.existsSync(path.join(ROOT, src)), `obrázek ${src}`);

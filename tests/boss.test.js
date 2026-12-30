@@ -101,7 +101,7 @@ test('bossové: témata, povahy, obrázky stupňů a emblémy v quiz-core', () =
     assert.deepEqual([...Boss.BOSSES, ...Boss.PENDING].map(boss => boss.id).sort(), Boss.ROSTER.map(boss => boss.id).sort());
     assert.deepEqual(Boss.BOSSES.slice(0, 8).map(boss => boss.id), Boss.ROTATION[0].ids, 'původní bossové napřed');
     for (const boss of Boss.ROSTER) {
-        assert.ok(boss.name && boss.whom && boss.epithet && /^Přemožitel /.test(boss.title), boss.id);
+        assert.ok(boss.name && boss.whom && boss.epithet && /^Postrach /.test(boss.title), boss.id);
         // Krátké jméno do mřížky Síně bossů (čtyři v řadě i na 360×640): jedno slovo z celého jména, nejvýš 10 znaků
         assert.match(boss.short, /^\p{Lu}\p{Ll}{1,9}$/u, `${boss.id}: krátké jméno`);
         assert.ok(boss.name.toLocaleLowerCase('cs').includes(boss.short.toLocaleLowerCase('cs')), `${boss.id}: krátké jméno z celého`);
@@ -377,11 +377,11 @@ test('HTML: úvod, souboj, výsledek a síň bez inline stylů, texty escapovan�
     assert.equal((Boss.hallHtml({ week: '2026-11-09' }, {}).match(/data-boss-hall=/g) || []).length, Boss.BOSSES.length, 'v Síni jen bossové ve hře');
     // Síň bossů: nahoře karta bosse tohoto týdne, pod ní mřížka po čtyřech s krátkými jmény (celé jméno a stav v title a pro čtečku)
     const hall = Boss.hallHtml({ week: '2026-11-09', emblems: { kapitan: '2026-11-09', rytir: true } }, { medal: () => '', topicTitle: () => 'Téma' });
-    assert.match(hall, /data-boss-hall-week="kapitan"[\s\S]*Boss tohoto týdne[\s\S]*Kapitán Mudrlant[\s\S]*Téma · Mořský vlk[\s\S]*Poražen 9\. 11\. · titul „Přemožitel Kapitána“/);
+    assert.match(hall, /data-boss-hall-week="kapitan"[\s\S]*Boss tohoto týdne[\s\S]*Kapitán Mudrlant[\s\S]*Téma · Mořský vlk[\s\S]*Poražen 9\. 11\. · titul „Postrach Kapitána“/);
     assert.match(hall, /class="grid grid-cols-4[^"]*">\s*<li data-boss-hall="kapitan"/);
-    assert.match(hall, /data-boss-hall="rytir" data-have="true" title="Rytíř Mudrlant · Téma\. Poražen · titul „Přemožitel Rytíře“"[\s\S]*?>Rytíř<\/span>/);
+    assert.match(hall, /data-boss-hall="rytir" data-have="true" title="Rytíř Mudrlant · Téma\. Poražen · titul „Postrach Rytíře“"[\s\S]*?>Rytíř<\/span>/);
     assert.match(hall, /data-boss-hall="alchymista" data-have="false" title="Alchymista · Téma\. Zatím neporažen"/);
-    assert.match(Boss.hallHtml({ week: '2026-11-09' }, {}), /Za výhru titul „Přemožitel Kapitána“/);
+    assert.match(Boss.hallHtml({ week: '2026-11-09' }, {}), /Za výhru titul „Postrach Kapitána“/);
     assert.doesNotMatch(hall, /truncate|…/, 'krátká jména se nezkracují třemi tečkami');
     // Všechny obrázky bosse se nepřebarví podle obleku Mudrlanta (data-keep)
     assert.ok([...html.matchAll(/<img [^>]*>/g)].every(match => match[0].includes('data-keep')));
@@ -399,7 +399,7 @@ test('sdílení výsledku: tlačítko na výhře i prohře (jen když sdílení 
     }
     // Vstup obrázku: výhra s poraženým bossem, emblémem a titulem, prohra podle stupně
     const card = Boss.shareCard({ boss, status: won, week: '2026-12-14', n: 1, line: 'Vybitý!', name: '  Jana ', robe: 'modra', url: 'https://x.test/app/', appName: 'Mudrlant' });
-    assert.deepEqual([card.kind, card.boss, card.won, card.kicker, card.headline, card.detail, card.title], ['boss', 'amper', true, 'Boss poražen', 'Vítězství!', 'Profesor Ampér padl!', 'Přemožitel Profesora Ampéra']);
+    assert.deepEqual([card.kind, card.boss, card.won, card.kicker, card.headline, card.detail, card.title], ['boss', 'amper', true, 'Boss poražen', 'Vítězství!', 'Profesor Ampér padl!', 'Postrach Profesora Ampéra']);
     assert.deepEqual([card.art, card.emblem, card.arena, card.name, card.week, card.weekText], ['boss-amper-porazeny', 'boss-amper', 'arena-amper', 'Jana', '2026-12-14', '14.–20. 12. 2026']);
     assert.deepEqual([card.hp, card.damage, card.correct, card.answered, card.hearts, card.heartsMax], [0, won.damage, 9, 9, 3, 3]);
     const loss = Boss.shareCard({ boss, status: lost, week: '2026-12-14', n: 3, line: 'Ha!' });

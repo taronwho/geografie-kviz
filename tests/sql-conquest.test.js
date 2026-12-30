@@ -415,7 +415,7 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         assert.equal(q(`select count(*) from auth.users where email like 'bot-%'`), '0');
     });
 
-    await t.test('ztracený hrad (blok 23): komu soupeř dobude domovské území, má v dalším kole o 1 tah méně; pobourání ani odražený útok nevadí; nikdy méně než 0', () => {
+    await t.test('ztracený hrad (blok 23): komu soupeř dobude domovské území, má v dalším období o 1 tah méně; pobourání ani odražený útok nevadí; nikdy méně než 0', () => {
         clock = '2026-12-05T08:00:00Z';
         const [X, Y] = [id(30), id(31)];
         q(`insert into auth.users (id, email, raw_user_meta_data) values ('${X}', 'x@example.com', '{"full_name": "Hráč X"}'), ('${Y}', 'y@example.com', '{"full_name": "Hráč Y"}')`);
