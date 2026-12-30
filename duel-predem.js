@@ -26,7 +26,7 @@
         ...list('stav', 'jed lest skryty spanek stit straz unava'), ...one(...Object.values(Symboly.FILES)),
         ...list('souper', 'zajic veverka jezevec liska rys krkavec'), ...list('mudrlant', 'rozhodci otazka fandi')];
     // Zbytek jen na Wi-Fi: ilustrace karet a vajec, pozadí skupin, efekty, výrazy hrdinů a okno výsledku (asi 2 MB)
-    const rest = [...[...K.OTHER_IDS, ...K.EGG_IDS, ...Object.keys(K.TOKENS)].map(Karta.illustrationOf), ...K.EGG_IDS.map(Karta.crackedOf),
+    const rest = [...[...K.OTHER_IDS, ...K.DIVINE_IDS, ...K.EGG_IDS, ...Object.keys(K.TOKENS)].map(Karta.illustrationOf), ...K.EGG_IDS.map(Karta.crackedOf),
         ...list('pozadi', GROUPS), ...list('efekt', 'drap dym jiskry leceni stit vlna zablesk zasah'), ...list('list', 'briza buk dub javor'),
         ...list('pirko', 'bile rezave sede zlate'), ...[...Object.keys(K.BOTS), 'rozhodci'].flatMap(id => list(`vyraz-${id}`, 'zavrene smutne')),
         ...list('vysledek', 'vyhra remiza prohra')];

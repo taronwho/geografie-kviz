@@ -12,7 +12,7 @@ const Album = require('../nest-album.js');
 
 const ROOT = path.join(__dirname, '..');
 const DAY = '2026-11-30';
-const SUPER = Nest.SPECIES_IDS.filter(sp => Nest.isSuperSp(sp));
+const SUPER = Nest.SPECIES_IDS.filter(sp => Nest.isSuperSp(sp) && !Nest.isDivineSp(sp)); // božští mají jediný vzhled (180)
 const OWLS = Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp));
 const creature = (over = {}) => ({ eg: { s: 'supinate', c: 'kremova' }, sp: 'dracek', got: '2026-09-01', hatched: '2026-09-08', st: '', grown: [], gn: 0, boost: [], done: { hlad: '2026-11-29', cistota: '2026-11-29', nalada: '2026-11-29', odpocinek: '2026-11-29' }, sick: {}, cured: {}, name: 'Ohníček', nameAt: 0, pet: '', w: 'nest', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ...over });
 const days = (n, from = '2026-10-01') => Array.from({ length: n }, (_, i) => Nest.addDays(from, i));
@@ -278,7 +278,7 @@ test('album: druhy × barvy, i vypuštění a vzpomínky (objevy, karty ne); zů
     assert.equal(a.have, 0);
     assert.equal(a.total, total);
     // Pohádkové barvy: 14 a Měsíční, beruška má navíc své dva vzory (Zlatotečka, Vitrážová)
-    assert.equal(a.total, OWLS.reduce((sum, sp) => sum + (Nest.isPaintSp(sp) ? 15 + (sp === 'beruska' ? 2 : 0) : 2 + Nest.formsOf(sp).length), 0) + SUPER.reduce((sum, sp) => sum + Nest.colorsFor(sp).length, 0));
+    assert.equal(a.total, OWLS.reduce((sum, sp) => sum + (Nest.isPaintSp(sp) ? 15 + (sp === 'beruska' ? 2 : 0) : 2 + Nest.formsOf(sp).length), 0) + SUPER.reduce((sum, sp) => sum + Nest.colorsFor(sp).length, 0) + Nest.SPECIES_IDS.filter(Nest.isDivineSp).length);
     state = Nest.parse({ seed: 's1', c: {
         o: creature({ sp: 'pustik', eg: { s: 'ovalne-hladke', c: 'modra' }, gn: 20, w: 'memory', end: 'flown' }),
         d: creature({ gn: 70, adult: '2026-10-10', col: 'zlata', w: 'memory', end: 'wild' }),

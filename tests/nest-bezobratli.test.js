@@ -53,7 +53,7 @@ test('barvy: pohádkové i Měsíční jako ostatní vzácní, beruška má dál
 test('starší vejce už nikde nepadá, vzácné losy bezobratlé berou a šance skupin jsou stejné', () => {
     const old = Object.values(OLD_EGG);
     assert.deepEqual(Object.keys(Nest.EGG_SHAPES).filter(id => Nest.EGG_SHAPES[id].old).sort(), [...old].sort());
-    assert.equal(Nest.LIVE_SUPER.length, Nest.SUPER_SHAPES.length - 9);
+    assert.equal(Nest.LIVE_SUPER.length, Nest.SUPER_SHAPES.length - 9 - Nest.DIVINE_IDS.length);
     const picks = new Set();
     for (let i = 0; i < 4000; i++) picks.add(Nest.superPick(make(), 'hrac', `k${i}`));
     for (const id of old) assert.ok(!picks.has(id), id);

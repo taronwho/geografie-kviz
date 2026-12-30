@@ -8,7 +8,7 @@
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
     const {
-        bump, addCreature, addDays, balance, clone, COMMON_CAP, commonCount, dayNum, EGG_CARD_TIERS, EGG_PRICE, eggSpec, eggTier, ensureDevice, fail, grant, has, hash,
+        isDivine, bump, addCreature, addDays, balance, clone, COMMON_CAP, commonCount, dayNum, EGG_CARD_TIERS, EGG_PRICE, eggSpec, eggTier, ensureDevice, fail, grant, has, hash,
         homeId, HOMES, inHome, isAdult, isCreatureSp, isDay, ITEM_IDS, ITEMS, kindOf, lastCare, maxDay, needsOf, NESTS, newCreature, phaseOf,
         placeOf, rollExtraCard, SPECIES, spend, STORE_MAX, stored, freeHome, siteBuilt, placeFor, canPlace, isDomov, isTajne, kindFor, secretEgg, eggPlace, CROWN, freeTajne, DOMOVY
     } = ctx;
@@ -170,7 +170,7 @@
         if (!c.hatched) return tier === 'super' ? 150 : tier === 'vzacne' ? 60 : 20;
         return 20 + 10 * phaseOf(c) + (tier === 'super' ? 100 : tier === 'vzacne' ? 40 : 0);
     };
-    const canSell = (c) => Boolean(c) && (c.w === 'sklad' || c.w === 'wait' || (inHome(c) && phaseOf(c) < 5));
+    const canSell = (c) => Boolean(c) && !isDivine(c) && (c.w === 'sklad' || c.w === 'wait' || (inHome(c) && phaseOf(c) < 5));
     const sell = (input, id, today, now = Date.now()) => {
         const state = clone(input);
         const c = state.c[id];

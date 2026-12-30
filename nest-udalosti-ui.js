@@ -40,6 +40,7 @@
             case 'adult': return Boolean(c) && c.w !== 'memory' && Nest.isAdult(c);
             case 'sick': return Boolean(c) && c.w !== 'memory' && Nest.sickList(c).some(ill => ill.id === e.ill);
             case 'new-egg': return Boolean(c) && c.w === 'sklad';
+            case 'divine': return Boolean(c) && c.w !== 'memory' && !Nest.hintSeen(state, e.id);
             default: return true;
         }
     };
@@ -48,19 +49,21 @@
         const seen = new Set();
         const list = events.filter(e => {
             const key = `${e.kind}|${e.id || ''}|${e.ill || ''}`;
-            const main = e.kind === 'adult' || e.kind === 'new-egg' || KINDS.includes(e.kind);
+            const main = e.kind === 'adult' || e.kind === 'new-egg' || e.kind === 'divine' || KINDS.includes(e.kind);
             if (!live(Nest, state, e) || (main && seen.has(key))) return false;
             seen.add(key);
             return true;
         });
         const adults = list.filter(e => e.kind === 'adult');
         const rest = list.filter(e => KINDS.includes(e.kind));
-        const small = list.filter(e => e.kind !== 'adult' && !KINDS.includes(e.kind));
+        const small = list.filter(e => e.kind !== 'adult' && e.kind !== 'divine' && !KINDS.includes(e.kind));
         const windows = [];
         if (rest.length) windows.push({ kind: rest.length === 1 || rest.every(e => e.kind === 'egg-back') ? 'one' : 'list', events: rest });
         if (adults.length > ADULT_OWN) windows.push({ kind: 'adults', events: adults });
         else adults.forEach(e => windows.push({ kind: 'one', events: [e] }));
         if (windows.length) windows[0].events = [...windows[0].events, ...small];
+        // Božské vejce za splněný cíl (oddíl 180): vlastní okno až po ostatních, ať je poslední a největší
+        list.filter(e => e.kind === 'divine').forEach(e => windows.push({ kind: 'one', events: [e] }));
         return { windows, small };
     };
     // Řádky přehledu: { kind, ids, title, text }; fem = shoda podle rodu tvora (nest-ui.js)
@@ -164,7 +167,7 @@
                 const item = queue.shift();
                 const state = load();
                 const events = item.events.filter(e => live(Nest, state, e));
-                if (!events.some(e => e.kind === 'adult' || KINDS.includes(e.kind))) { later.push(...newsOf(state, events)); continue; }
+                if (!events.some(e => e.kind === 'adult' || e.kind === 'divine' || KINDS.includes(e.kind))) { later.push(...newsOf(state, events)); continue; }
                 const more = queue.length > 0;
                 if (item.kind === 'one') one(events, more);
                 else if (item.kind === 'adults') openAdults(state, events, more);
@@ -192,9 +195,12 @@
         };
         // Po vykreslení Hnízda, po proměně tvora a po péči: co se stalo (ctx.pendingEvents) a co ještě nebylo ukázané
         const show = () => {
-            if (ctx.busy || !(queue.length || ctx.pendingEvents.length)) return;
+            if (ctx.busy) return;
             const state = load();
-            const todo = plan(Nest, state, [...queue.flatMap(item => item.events), ...ctx.pendingEvents]);
+            // Božská vejce, o kterých hráč ještě neví, drží stav (Nest.divineNews), ne jen tahle relace
+            const divine = Nest.divineNews(state).map(id => ({ kind: 'divine', id }));
+            if (!(queue.length || ctx.pendingEvents.length || divine.length)) return;
+            const todo = plan(Nest, state, [...queue.flatMap(item => item.events), ...ctx.pendingEvents, ...divine]);
             ctx.pendingEvents = [];
             queue = todo.windows;
             if (!queue.length) { const text = newsOf(state, todo.small).join(' '); if (text) toast(text); return; }

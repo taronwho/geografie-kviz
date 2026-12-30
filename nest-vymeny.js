@@ -8,7 +8,7 @@
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
     const {
-        bump, addDays, balance, Cards, cleanCollection, cleanCounts, cleanCreature, cleanGiftName, clone, collectionList, colorsFor, dayNum, EGG_SHAPES,
+        isDivine, DIVINE_TEXTS, bump, addDays, balance, Cards, cleanCollection, cleanCounts, cleanCreature, cleanGiftName, clone, collectionList, colorsFor, dayNum, EGG_SHAPES,
         eggName, eggTier, fail, formsOf, GIFT_KEY, realIn, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
         isLegendSp, isPaintSp, isReadySp, isSuperEgg, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, rankOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
         tradeColorOk, waiting, forest, freeHome, placeFor, isDomov, isTajne, DOMOVY, isLegendEgg, mergeCreature, giftRowIn, packMarketIn, packOfferView, boxMarketIn, boxOfferView,
@@ -48,6 +48,7 @@
         const verb = mode === 'gift' ? 'Darovat' : mode === 'market' ? 'Prodat' : 'Vyměnit';
         const low = verb.toLowerCase();
         if (!c || c.w === 'memory') return 'Tenhle tvor tu už není.';
+        if (isDivine(c)) return DIVINE_TEXTS.keep;
         if (!isReadySp(c.sp || 'sycek')) return `Tenhle tvor se zatím ${low} nedá.`;
         // Oddíl 34 (verze 2): na burzu jde každý tvor (vejce, mladý tvor z hnízda či krmítka, dospělý); dar a výměna dál jen vejce
         // ze skladu a dospělý z lesa

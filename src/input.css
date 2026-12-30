@@ -9730,3 +9730,22 @@ body:has(#conquest-hub) #app-header { display: none; }
 .prenos-velka-tlacitko { display: flex; min-height: 2.75rem; width: 100%; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 0.875rem; color: #fff; font-size: 17px; font-weight: 900; background: linear-gradient(#a3244a, #861b3b); box-shadow: 0 4px 0 #5a0f26; }
 @media (prefers-reduced-motion: no-preference) { .prenos-velka-tlacitko { animation: prenosPulz 1.8s ease-in-out infinite; } }
 @keyframes prenosPulz { 50% { transform: scale(1.025); box-shadow: 0 4px 0 #5a0f26, 0 0 0 5px rgb(163 36 74 / 0.28); } }
+
+/* Božská vejce (nest-bozske-ui.js, docs/sovicka/180-bozska-vejce.md): hvězdy na noční obloze, okno za splněný cíl a kroky cíle v atlasu */
+.hn-bz-sky { gap: 2px 4px; padding: 0.35rem 0.75rem; border-radius: 0.9rem; background: linear-gradient(180deg, #1d2450, #3a2f6b); box-shadow: inset 0 0 0 1px rgb(255 226 150 / 0.35), inset 0 6px 14px rgb(0 0 0 / 0.35); }
+.hn-bz-star { height: 1.35rem; width: 1.35rem; fill: rgb(255 255 255 / 0.13); stroke: rgb(214 220 255 / 0.45); stroke-width: 1.2; stroke-linejoin: round; }
+.hn-bz-on { fill: #ffd45e; stroke: #fff2bf; filter: drop-shadow(0 0 4px rgb(255 205 80 / 0.85)); }
+.hn-bz-now { stroke: #ffd45e; stroke-width: 1.6; }
+.hn-bz-rays { border-radius: 9999px; background: radial-gradient(circle, rgb(255 226 140 / 0.9), rgb(255 206 90 / 0.35) 45%, transparent 70%); }
+.hn-bz-show img { filter: drop-shadow(0 6px 10px rgb(60 30 0 / 0.35)); }
+.hn-bz-steps { display: flex; gap: 4px; }
+.hn-bz-steps i { height: 0.55rem; flex: 1; border-radius: 9999px; background: rgb(120 80 40 / 0.2); box-shadow: inset 0 0 0 1px rgb(120 80 40 / 0.35); }
+.hn-bz-steps .hn-bz-step-on { background: linear-gradient(180deg, #ffdf7e, #e0a02c); }
+@media (max-height: 770px) { .hn-bz-star { height: 1.15rem; width: 1.15rem; } }
+@media (prefers-color-scheme: dark) { .hn-bz-steps i { background: rgb(255 230 180 / 0.12); box-shadow: inset 0 0 0 1px rgb(255 230 180 / 0.28); } }
+@media (prefers-reduced-motion: no-preference) {
+    .hn-bz-now { animation: hnBzNow 1.6s ease-in-out infinite alternate; }
+    .hn-bz-rays { animation: hnBzRays 2.4s ease-in-out infinite alternate; }
+}
+@keyframes hnBzNow { to { fill: rgb(255 212 94 / 0.4); } }
+@keyframes hnBzRays { to { transform: scale(1.12); opacity: 0.8; } }
