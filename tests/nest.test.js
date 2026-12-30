@@ -1669,8 +1669,8 @@ test('usazení: tvorové mimo střed obrázku se posunou do strany, s posunem do
     for (const [sp, list] of Object.entries(DX)) assert.deepEqual([1, 2, 3, 4, 5].map(p => Nest.dxOf(sp, p)), list, sp);
     for (const sp of Nest.SPECIES_IDS.filter(sp => !DX[sp])) for (const p of [0, 1, 2, 3, 4, 5]) assert.equal(Nest.dxOf(sp, p), 0, `${sp} ${p}`);
     for (const sp of Object.keys(DX)) assert.equal(Nest.dxOf(sp, 0), 0, `${sp}: vejce bez posunu`);
-    // Posun je malý (do 8 % boxu), barvy mají stejný rámec jako původní obrázek
-    for (const list of Object.values(DX)) for (const n of list) assert.ok(Math.abs(n) <= 8);
+    // Posun je malý (do 8 % boxu, Ohnivák s dlouhým ocasem 14 %), barvy mají stejný rámec jako původní obrázek
+    for (const [sp, list] of Object.entries(DX)) for (const n of list) assert.ok(Math.abs(n) <= (sp === 'ohnivak' ? 14 : 8), sp);
     assert.equal(Nest.dxOf('raptor~zlata', 4), Nest.dxOf('raptor', 4));
     // Třídy: posun dolů a do strany zároveň (kos dospělý), jen do strany doleva (vlaštovka), bez posunu nic (robot)
     assert.equal(Nest.placeCls('kos', 5), ' hn-sink-3 hn-dx-5');
