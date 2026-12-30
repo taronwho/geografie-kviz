@@ -26,6 +26,34 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 - [x] **Labuť** — krásná proměna z „ošklivého káčátka“ *(přidáno 20. 12. 2026)*
 - [x] **Pelikán** — výrazný vak pod zobákem *(přidáno 20. 12. 2026)*
 
+### 1b. Pestří ptáci do vzácných (21, přání uživatele 30. 12. 2026, zatím jen v plánu)
+
+České názvy jsou podle české Wikipedie. U kotingy český název druhu nenalezen, před stavbou ho ověřit. ♂♀ = samec a samice se v přírodě výrazně liší.
+
+- [ ] **Tukan krátkozobý** (*Ramphastos sulfuratus*) — Keel-billed toucan
+- [ ] **Amada Gouldové** (*Chloebia gouldiae*) — Gouldian finch
+- [ ] **Mandelík fialovoprsý** (*Coracias caudatus*) — Lilac-breasted roller
+- [ ] **Mandelík indický** (*Coracias benghalensis*) — Indian roller
+- [ ] **Rajka holohlavá** (*Cicinnurus respublica*) — Wilson's bird of paradise ♂♀
+- [ ] **Kvesal chocholatý** (*Pharomachrus mocinno*) — Resplendent quetzal, nahrazuje Kvesala z oddílu 1 ♂♀
+- [ ] **Kotinga (český název druhu ověřit)** (*Cotinga cayana*) — Spangled cotinga
+- [ ] **Kachnička mandarinská** (*Aix galericulata*) — Mandarin duck ♂♀
+- [ ] **Kachnička karolínská** (*Aix sponsa*) — Wood duck ♂♀
+- [ ] **Rosela Pennantova** (*Platycercus elegans*) — Crimson rosella
+- [ ] **Vlha červenobradá** (*Nyctyornis amictus*) — Red-bearded bee-eater
+- [ ] **Ara arakanga** (*Ara macao*) — Scarlet macaw
+- [ ] **Kolibřík fialkový** (*Campylopterus hemileucurus*) — Violet sabrewing ♂♀
+- [ ] **Lori horský** (*Trichoglossus moluccanus*) — Rainbow lorikeet
+- [ ] **Ledňáček džunglový** (*Ceyx erithaca*) — Black-backed dwarf kingfisher
+- [ ] **Perlička supí** (*Acryllium vulturinum*) — Vulturine guineafowl
+- [ ] **Arassari řasnatý** (*Pteroglossus beauharnaisii*) — Curl-crested aracari
+- [ ] **Bažant zlatý** (*Chrysolophus pictus*) — Golden pheasant ♂♀
+- [ ] **Holub nikobarský** (*Caloenas nicobarica*) — Nicobar pigeon
+- [ ] **Leskoptev bělobřichá** (*Cinnyricinclus leucogaster*) — Violet-backed starling ♂♀
+- [ ] **Tangara masková** (*Tangara larvata*) — Golden-hooded tanager
+
+**Rozdílný vzhled samce a samice** (nápad uživatele 30. 12. 2026, nerozhodnuto): pohlaví tvora hra zná (`creatureSex`), obrázek je ale pro obě stejný. Stačilo by malovat druhou podobu od odrostlého mláděte (fáze 4 a 5 s křídly), mladší fáze bývají stejné i ve skutečnosti.
+
 ### 2. Reální plazi, obojživelníci a vzácní vejcorodí savci (9)
 
 - [x] **Ježura krátkozobá** (ve hře Ježura australská) — kromě ptakopyska jediný další vejcorodý savec *(přidáno 22. 12. 2026, oddíl 89)*

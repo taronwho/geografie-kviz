@@ -46,6 +46,11 @@ SOFT = 1.1            # vyhlazení kraje jako v hnizdo-art.py
 
 # --- data ---
 MEZERY = {
+    # Alkoun tlustozobý (30. 12. 2026): mezi nohama, i se šmouhou uprostřed
+    'tlustozoby-2': [(234, 410), (228, 400)],
+    'tlustozoby-2-kridla': [(234, 410), (228, 400)],
+    'tlustozoby-3': [(206, 419)],
+    'tlustozoby-3-kridla': [(206, 419)],
     # Dudek (29. 12. 2026): mezi nohama, u drápů a mezi špičkami chocholky mláděte
     'dudek-2': [(272, 192), (298, 192), (272, 407), (235, 414), (267, 420), (230, 432), (268, 434), (260, 448)],
     'dudek-2-kridla': [(119, 189), (95, 199), (83, 219), (84, 244), (223, 262), (420, 264), (90, 266), (330, 284), (417, 282), (169, 358), (272, 192), (298, 192), (272, 407), (235, 414), (267, 420), (230, 432), (268, 434), (260, 448)],

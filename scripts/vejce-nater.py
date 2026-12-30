@@ -16,7 +16,7 @@
 # kresba (128 = přesně barva vzoru, tmavší obrys perel a květů, světlejší odlesk). Hra ho posadí na obdélník vejce druhu, vystínuje
 # maskou skořápky a ořízne jí, aby nic nepřesáhlo obrys (nest-nater.js, src/input.css .hn-vzor).
 # Do nest-nater.js mezi značky NATER skript zapíše obdélníky [x0, y0, x1, y1] (x1, y1 za posledním pixelem): skořápky druhu a celé
-# samolepky druhu (kvůli lomu skořápky při líhnutí), 1 = vejce má vlastní podklad pod vzor. K tomu OVAL = obdélník skořápky obecného
+# samolepky druhu (kvůli lomu skořápky při líhnutí), 1 = vejce má vlastní podklad pod vzor, poloviční šířka otvoru skořápky v tisícinách šířky samolepky. K tomu OVAL = obdélník skořápky obecného
 # oválného vejce (nabídka v Tržnici) a KREM = druhy, na kterých krémový hladký nátěr není poznat (CREAM_DE, CREAM_TOO).
 # Spuštění: python3 scripts/vejce-nater.py [druh | vzor …]   masky, vzory a tabulka (bez názvů všechno)
 #           python3 scripts/vejce-nater.py tabulka    jen přepočítá tabulku v nest-nater.js
@@ -44,7 +44,7 @@ MODEL = ('sycek', 'kakadu', 'cap', 'blakiston', 'tukan', 'trpaslici')
 _model = None
 # Vejce s velkými tmavými skvrnami u obrysu (osm běžných ptáků, docs/obrazky/99-novi-bezni-ptaci.md): skvrna, která se obrysu dotýká, by
 # kraj masky vtáhla dovnitř. Obrys je po celém obvodu skoro stejně silný, kraj se proto drží jeho obvyklé tloušťky v okolí (±1 px)
-EVEN_RIM = ('brhlik', 'postolka', 'straka', 'sojka', 'cervenka', 'stehlik')
+EVEN_RIM = ('brhlik', 'postolka', 'straka', 'sojka', 'cervenka', 'stehlik', 'alkoun')
 STD = (72, 14, 440, 498)   # obdélník vejce ve vrstvě vzoru (px rámu 512, poměr stran běžného vejce)
 STRETCH = 1.04    # o kolik smí být vzor v jednom směru natažený víc než v druhém, zbytek se ořízne (kroužky zůstanou kroužky)
 # Vzory, které mají uvnitř vlastní kresbu (obrysy květů, odlesky perel, hrany krystalů): do vrstvy jde i jejich stínování a tenké čáry
@@ -52,6 +52,7 @@ DRAWN = {'girlandove', 'perlove', 'krystalove', 'vitrazove', 'pavi'}
 LUM = np.array([0.2126, 0.7152, 0.0722], np.float32)
 # Krémový nátěr (nest.js EGG_TINTS.kremova) na vejci, které je krémové samo: průměrný rozdíl barvy ΔE (CIE76) přes skořápku pod
 # CREAM_DE není na pohled poznat. CREAM_TOO: světlé krémové vejce nad mezí, u kterého nátěr na mobilu také splývá.
+LOM_CUT = 0.27   # stejné jako LOM_CUT v hnizdo-art.py a LOM.cut v nest-nater.js
 CREAM = (0xf3, 0xe3, 0xc2)
 CREAM_DE = 11.0
 CREAM_TOO = ('pav',)
@@ -291,12 +292,20 @@ def alpha_box(path, level=127):
     return box(np.asarray(Image.open(path).convert('RGBA'))[..., 3] > level)
 
 
+def half(sp):
+    """Poloviční šířka otvoru skořápky po vylíhnutí v tisícinách šířky samolepky (hnizdo-art.py themed_shells, LOM_CUT)."""
+    m = np.asarray(Image.open(art(f'vejce-prirodni-{sp}')).convert('RGBA'))[..., 3] > 127
+    x0, y0, x1, y1 = box(m)
+    row = np.nonzero(m[int(y0 + LOM_CUT * (y1 - y0))])[0]
+    return round((row.max() - row.min()) / 2 / (x1 - x0) * 1000)
+
+
 def table():
     eggs = {}
     for sp in species():
         shell = art(f'vejce-prirodni-{sp}-skorapka')
         if not os.path.exists(shell): sys.exit(f'{sp}: chybí maska nátěru, spusť python3 scripts/vejce-nater.py {sp}')
-        eggs[sp] = [*alpha_box(shell), *alpha_box(art(f'vejce-prirodni-{sp}')), int(os.path.exists(art(f'vejce-prirodni-{sp}-podklad')))]
+        eggs[sp] = [*alpha_box(shell), *alpha_box(art(f'vejce-prirodni-{sp}')), int(os.path.exists(art(f'vejce-prirodni-{sp}-podklad'))), half(sp)]
     return eggs
 
 
