@@ -40,14 +40,16 @@ test('isMasc a sexOf: jeden zdroj pravdy, pro tentýž tvor nikdy různý výsle
     for (const state of [raw, done]) {
         for (const id of Object.keys(state.c)) {
             const x = state.c[id];
+            if (!x.hatched) continue; // vejce (i božské za splněný cíl) pohlaví nemá
             assert.equal(Nest.isMasc(x, state, id), Nest.sexOf(state, id) === 'm', `${id} se stavem`);
             if (x.no) assert.equal(Nest.isMasc(x), Nest.sexOf(state, id) === 'm', `${id} bez stavu`);
         }
     }
     // Po settle má každý vylíhnutý tvor sériové číslo, takže stačí samotný tvor
-    for (const id of Object.keys(done.c)) assert.ok(done.c[id].no, id);
+    const born = Object.keys(done.c).filter(id => done.c[id].hatched);
+    for (const id of born) assert.ok(done.c[id].no, id);
     const counts = { m: 0, f: 0 };
-    for (const id of Object.keys(done.c)) counts[Nest.sexOf(done, id)]++;
+    for (const id of born) counts[Nest.sexOf(done, id)]++;
     assert.ok(counts.m > 10 && counts.f > 10, JSON.stringify(counts));
     // Hýl vždy sameček, slepice vždy samička
     for (let k = 0; k < 20; k++) {

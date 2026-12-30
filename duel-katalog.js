@@ -322,10 +322,10 @@
         skala: { k: 'prostredi', name: 'Pískovcová skála', c: 2, env: { guardShield: 1 } },
         kra: { k: 'prostredi', name: 'Ledová kra', c: 2, env: { atkAll: -1, except: ['tucnak', 'snezna'] } },
         sopka: { k: 'prostredi', name: 'Sopečná jeskyně', c: 2, env: { endDmgAll: 1 } },
-        // Prostředí za vychovaného božského tvora (oddíl 180): divine = druh, kterého musí mít hráč doma v dospělosti. Nelosují se
-        zrod: { k: 'prostredi', name: 'Zrod světa', c: 2, divine: 'pchanku', env: { hpAll: 1 } },
-        svitani: { k: 'prostredi', name: 'První svítání', c: 2, divine: 'kejhal', env: { drawCorrect: 1 } },
-        cesta: { k: 'prostredi', name: 'Cesta slunce', c: 2, divine: 'cheprer', env: { endHeal: 1 } },
+        // Prostředí za vychovaného božského tvora (oddíl 180): divine = druh, kterého musí mít hráč doma v dospělosti. zvuk = čí zvuk Prostředí hraje. Nelosují se
+        zrod: { k: 'prostredi', name: 'Zrod světa', c: 2, divine: 'pchanku', zvuk: 'skala', env: { hpAll: 1 } },
+        svitani: { k: 'prostredi', name: 'První svítání', c: 2, divine: 'kejhal', zvuk: 'louka', env: { drawCorrect: 1 } },
+        cesta: { k: 'prostredi', name: 'Cesta slunce', c: 2, divine: 'cheprer', zvuk: 'sopka', env: { endHeal: 1 } },
         ostruzini: { k: 'lest', name: 'Ostružiní', c: 2, trig: 'attack' },
         'mrtvy-brouk': { k: 'lest', name: 'Dělá mrtvého', c: 1, trig: 'death' },
         ukryt: { k: 'lest', name: 'Úkryt v listí', c: 1, trig: 'attackCreature' },

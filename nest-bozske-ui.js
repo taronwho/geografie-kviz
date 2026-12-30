@@ -45,7 +45,7 @@
             if (seen.ok) save(seen.state);
             dialog('Máš božské vejce!', `
                 <div data-divine-got="${esc(id)}" class="flex flex-col items-center gap-2 text-center">
-                    <span class="hn-bz-show relative flex h-40 w-40 items-center justify-center short:h-32 short:w-32"><span class="hn-bz-rays absolute inset-0" aria-hidden="true"></span>${img(Nest.eggArt(c.eg.s), 'relative h-full w-full object-contain')}</span>
+                    <span class="hn-bz-show relative flex h-40 w-40 items-center justify-center short:h-32 short:w-32"><span class="hn-bz-rays absolute inset-0" aria-hidden="true"></span>${img(Nest.lookArt(Nest.eggLook(c)), 'relative h-full w-full object-contain')}</span>
                     <p class="font-display text-xl font-bold text-slate-900 dark:text-white">${esc(Nest.EGG_SHAPES[c.eg.s].name)}</p>
                     <p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Splněný cíl: ${esc(goal.done)}</p>
                     <p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Tohle vejce se nezahřívá. ${esc(Nest.DIVINE_TEXTS.care)}</p>

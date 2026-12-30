@@ -44,7 +44,7 @@
         const goalHave = (list, goal) => Object.entries(list).filter(([sp, day]) => !isDivineSp(sp) && KINDS[goal.kind](sp, day)).length;
         // Cíle pro atlas: got = vejce už hráč dostal (den), have = kolik má splněno (nejvýš need)
         const divineGoals = (state) => {
-            const list = raised(state);
+            const list = (state && state.c ? raised(state) : {});
             return CILE.map(goal => {
                 const g = (state.g || {})[key(goal.id)];
                 return { id: goal.id, need: goal.need, goal: goal.goal, done: goal.done, got: g ? g.d : '', have: g ? goal.need : Math.min(goal.need, goalHave(list, goal)) };
