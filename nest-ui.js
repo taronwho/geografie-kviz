@@ -521,15 +521,15 @@
     const neporadek = NeporadekUi.create({ Nest, ART, at });
     // Kategorie Tržnice (karta Zboží): ať se seznam vejde bez posouvání, je zboží rozdělené jako inventář
     const MARKET_CATS = [
-        { id: 'jidlo', label: 'Jídlo', has: (item) => item.need === 'hlad' && !item.tone },
+        { id: 'jidlo', label: 'Jídlo', art: 'zalozka-hlad', has: (item) => item.need === 'hlad' && !item.tone },
         // Barevné pamlsky mají vlastní dlaždice se vzorkem barvy (Album.treatsTab), do 30. 12. 2026 to byla samostatná záložka
-        { id: 'pamlsky', label: 'Pamlsky', has: (item) => Boolean(item.tone) },
-        { id: 'pece', label: 'Péče', has: (item) => item.need === 'cistota' },
-        { id: 'hracky', label: 'Hračky', has: (item) => item.need === 'nalada' },
-        { id: 'spanek', label: 'Spánek', has: (item) => item.need === 'odpocinek' || item.need === 'zima' },
+        { id: 'pamlsky', label: 'Pamlsky', art: 'predmet-boruvky', has: (item) => Boolean(item.tone) },
+        { id: 'pece', label: 'Péče', art: 'zalozka-cistota', has: (item) => item.need === 'cistota' },
+        { id: 'hracky', label: 'Hračky', art: 'zalozka-nalada', has: (item) => item.need === 'nalada' },
+        { id: 'spanek', label: 'Spánek', art: 'zalozka-odpocinek', has: (item) => item.need === 'odpocinek' || item.need === 'zima' },
         // Léky s lékárničkou a od 11. 12. 2026 i posilovače (za 80 peříček, přání hráče): jedna karta, ať se kategorie vejdou do řádku
-        { id: 'leky', label: 'Lékárna', has: (item) => Boolean(item.cure || item.boost || item.forget) },
-        { id: 'vyzdoba', label: 'Výzdoba', has: (item) => Boolean(item.deco) }
+        { id: 'leky', label: 'Lékárna', art: 'zalozka-leky', has: (item) => Boolean(item.cure || item.boost || item.forget) },
+        { id: 'vyzdoba', label: 'Výzdoba', art: 'ikona-vyzdoba', has: (item) => Boolean(item.deco) }
     ];
 
     // deps: appContent, setScreen, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey, showDialog, closeDialog,

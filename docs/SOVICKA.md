@@ -212,3 +212,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [202. Samci a samičky vypadají jinak (plán, 30. 12. 2026)](sovicka/202-samci-a-samicky.md)
 - [203. Revize Sovího lesa (plán, 30. 12. 2026)](sovicka/203-revize-lesa.md)
 - [205. Profil hráče: jméno obrázku, vlastní výsledky a vzájemné výhry (30. 12. 2026)](sovicka/205-profil-hrace.md)
+- [207. Přehlednější Tržnice (30. 12. 2026)](sovicka/207-prehledna-trznice.md)
