@@ -93,7 +93,7 @@ const creature = (over) => ({ eg: { s: 'supinate', c: 'kremova' }, sp: 'dracek',
 const seeded = (nest, extra = {}) => ({
     v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' },
     c: { t1: nest, les: creature({ sp: 'tucnak', eg: { s: 'ledove', c: 'kremova' }, name: 'Ledňák', w: 'forest', adult: ago(10), col: 'pulnocni', at: 2, pe: 1 }), pryc: creature({ sp: 'fenix', eg: { s: 'ohnive', c: 'kremova' }, name: 'Jiskra', w: 'memory', end: 'wild', endDay: ago(3), adult: ago(20), col: 'rubinova', at: 3 }), ...extra },
-    x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { krevetky: 2, boruvky: 1, brouci: 2 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }
+    x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { krevetky: 2, boruvky: 1, brouci: 2 } }, 'bozske|bozske1': { d: ago(2), f: 0, i: {} } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }
 });
 // Karta za dospělost, kterou hráč už viděl odhalit (album ukazuje jen odhalené karty, docs/sovicka/45-prani-13-12.md)
 const seenCard = (style, tier) => ({ r: [{ k: 'g', d: ago(2), s: style, t: tier }], s: { [style]: ago(2) }, v: 1 });
