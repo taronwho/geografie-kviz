@@ -72,3 +72,7 @@ Druhá dávka má čtyři nové zvuky prostředí z ElevenLabs (29. 12. 2026, mo
 - Pohyb se řídí polohou tvora na obrázku: kdo stojí, skáče nebo letí, kdo leží, je stočený, sedí nebo plave, dostane pohyb vhodný pro svou polohu (klouzání, převalení, protažení, kývání). Poloha se určí pro každý druh a fázi podle obrázku a hotový zážitek se zkontroluje na pásu snímků u každého druhu ve všech fázích.
 - Pořadí: hýl, pták Noh, wyverna a dráček, potom po skupinách ostatní.
 - Po zážitcích (přání uživatele 29. 12. 2026): nové reakce na klepnutí na tvora, originálnější a podle druhu, polohy, fáze a povahy.
+
+**Přibylo 30. 12. 2026:** zážitek má zatím jen obrázek a text, animaci je potřeba dodělat i pro nové domovy Bažina (Hydra), Sad se zlatými
+jablky (Ohnivák), Vodopád v soutěsce (čínský drak) a Ostrovní les (dodo) a pro baziliška v Hradní zřícenině, Bennu v Pouštní oáze
+a origami ptáčka ve Vynálezcově dílně.

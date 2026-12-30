@@ -42,7 +42,7 @@ const round = (st, correct) => next(next(st, true)[0], correct);
 
 test('katalog: čtyři vejce podle vzácnosti, líhnou se ze všech druhů své vzácnosti, mezi Pomůckami, Prostředími a Lstmi nejsou', () => {
     assert.deepEqual(K.EGG_IDS.map(id => K.EGGS[id].t), ['B', 'V', 'S', 'L']);
-    assert.deepEqual(K.EGG_IDS.map(id => K.eggPool(id).length), [26, 54, 19, 21]);
+    assert.deepEqual(K.EGG_IDS.map(id => K.eggPool(id).length), [27, 54, 19, 21]);
     for (const id of K.EGG_IDS) {
         assert.deepEqual([...K.eggPool(id)].sort(), K.SPECIES_IDS.filter(sp => K.SPECIES[sp].t === K.EGGS[id].t).sort());
         assert.equal(K.EGGS[id].k, 'vejce');
@@ -98,7 +98,7 @@ test('líhnutí: po správné odpovědi v příštím tahu, po špatné až o ta
 
 test('vylíhlý tvor smí hned útočit, účinky při zahrání ani bonus za správnou odpověď nenastanou, schopnosti na poli ano', () => {
     const seen = {};
-    for (let i = 0; i < 260 && Object.keys(seen).length < 25; i++) {
+    for (let i = 0; i < 320 && Object.keys(seen).length < 26; i++) {
         let st = start(`druhy${i}`);
         let foe; let egg; let events;
         [st, egg] = play(st, 'vejce-bezne');
@@ -117,7 +117,7 @@ test('vylíhlý tvor smí hned útočit, účinky při zahrání ani bonus za sp
         assert.ok(!events.some(e => ['knowledge', 'freeze', 'return', 'secret-open'].includes(e.type)));
         assert.ok(D.rules.attackTargets(st, 0, c).includes(foe), `${c.id} smí hned útočit`);
     }
-    assert.equal(Object.keys(seen).length, 25, 'vylíhnout se může každý běžný druh');
+    assert.equal(Object.keys(seen).length, 26, 'vylíhnout se může každý běžný druh');
 });
 
 test('druh se losuje až při líhnutí: ve stavu, v kartě ani ve view předem není a záleží na hře', () => {

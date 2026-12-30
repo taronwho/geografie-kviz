@@ -152,7 +152,8 @@ test('lehký soupeř hraje rozumně: první kartu zahraje vždy, když může, a
             // Ostny připraví ještěrku o ocásek ještě před zásahem, s tím lehký soupeř nepočítá
             if ((K.SPECIES[target.id] || { ab: {} }).ab.thorns) return;
             const mine = me.board.find(c => c.u === action.u);
-            if (target.id === 'fenix' && (mine.a >= target.h || mine.kw.includes('jed'))) return;
+            // (pozná se podle spotřebovaného návratu rb, útok mohl posílit i dočasný bonus)
+            if (target.rb && !alive(state.p[1], action.u) && (state.p[0].board.find(c => c.u === target.u) || {}).rb === false) return;
             if (!alive(state.p[1], action.u) && alive(state.p[0], action.target)) sacrificed += 1;
         } });
     }
