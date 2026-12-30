@@ -34,3 +34,9 @@ test('každá ozdoba na klepnutí nějak odpoví, při omezeném pohybu zůstane
     const css = fs.readFileSync(path.join(ROOT, 'src/input.css'), 'utf8');
     for (const kind of ['houpe', 'vlni', 'toci', 'klati-kvet']) assert.match(css, new RegExp(`no-preference\\) \\{[^@]*\\.hn-deco-${kind} \\{ animation`));
 });
+
+test('každý tvor, který není sova, má v nápovědě „Táhni na“ svoje jméno', () => {
+    const ui = fs.readFileSync(path.join(ROOT, 'nest-ui.js'), 'utf8');
+    const names = ui.match(/const ACC = \{([\s\S]*?)\};/)[1];
+    for (const [id, sp] of Object.entries(Nest.SPECIES)) if (sp.paint) assert.match(names, new RegExp(`\\b${id}: '`), id);
+});
