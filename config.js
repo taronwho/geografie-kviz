@@ -9,7 +9,7 @@ window.MUDRLANT_CONFIG = {
     // Přihlášení přes Google rovnou na adresu hry (docs/sovicka/185-prihlaseni-google.md). Google pak hráči ukáže mudrlant.eu místo adresy databáze.
     // klient = veřejné ID klienta z Google Cloud (stejné jako v Supabase). adresy = adresy hry, které jsou v Google Cloud mezi Authorized redirect URIs.
     // Adresa, která tu chybí, se přihlašuje postaru přes Supabase.
-    google: { klient: '15036628511-lrn3ck0pdenlvrdsk1s4hunpp08f5bb9.apps.googleusercontent.com', adresy: [] },
+    google: { klient: '15036628511-lrn3ck0pdenlvrdsk1s4hunpp08f5bb9.apps.googleusercontent.com', adresy: ['https://mudrlant.eu/app/'] },
     // Stěhování hry na novou adresu (docs/sovicka/158-prevod-na-novou-adresu.md). Stejný kód běží na obou adresách a podle nich pozná, co má dělat.
     // stupen: 'vypnuto' = hráč nevidí nic, 'zkouska' = jen vývojářský režim nebo adresa s ?prevod=zkouska, 'vsem' = nabídka každému.
     // Zapíná se až s databází od schématu 125 a s novou adresou povolenou v Supabase (Authentication, URL Configuration).
