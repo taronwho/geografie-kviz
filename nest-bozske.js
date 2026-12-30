@@ -12,11 +12,12 @@
 })(typeof self !== 'undefined' ? self : this, () => {
     'use strict';
     const STARS = 21;
-    // need = práh, kind = koho počítat (KINDS níž), goal = co má hráč udělat, done = za co vejce dostal
+    // need = práh, kind = koho počítat (KINDS níž), goal = co má hráč udělat, done = za co vejce dostal,
+    // card = karta prostředí do Karetního duelu za dospělého tvora (duel-katalog.js)
     const CILE = [
-        { id: 'bozske1', kind: 'vzacni', need: 2, goal: 'Vychovej do dospělosti 2 různé super vzácné nebo legendární tvory.', done: '2 různí super vzácní nebo legendární tvorové dospěli u tebe.' },
-        { id: 'bozske2', kind: 'ptaci', need: 10, goal: 'Vychovej do dospělosti 10 různých ptáků. Počítají se i sovy.', done: '10 různých ptáků dospělo u tebe.' },
-        { id: 'bozske3', kind: 'bezobratli', need: 3, goal: 'Vychovej do dospělosti 3 různé bezobratlé, třeba brouka, vážku nebo šneka.', done: '3 různí bezobratlí dospěli u tebe.' }
+        { id: 'bozske1', kind: 'vzacni', card: 'Zrod světa', need: 2, goal: 'Vychovej do dospělosti 2 různé super vzácné nebo legendární tvory.', done: '2 různí super vzácní nebo legendární tvorové dospěli u tebe.' },
+        { id: 'bozske2', kind: 'ptaci', card: 'První svítání', need: 10, goal: 'Vychovej do dospělosti 10 různých ptáků. Počítají se i sovy.', done: '10 různých ptáků dospělo u tebe.' },
+        { id: 'bozske3', kind: 'bezobratli', card: 'Cesta slunce', need: 3, goal: 'Vychovej do dospělosti 3 různé bezobratlé, třeba brouka, vážku nebo šneka.', done: '3 různí bezobratlí dospěli u tebe.' }
     ];
     const IDS = CILE.map(x => x.id);
     // Tvorové s peřím, kteří nejsou ptáci
@@ -72,8 +73,10 @@
             for (const id of ids) state.c[id].grown.push(today);
             return ids;
         };
+        // Karta do duelu za dospělého božského tvora ('' = jiný tvor)
+        const divineCard = (c) => { const goal = c && isDivineSp(c.sp) ? CILE.find(x => EGG_SHAPES[x.id].sp === c.sp) : null; return goal ? goal.card : ''; };
         const divineWaits = (state, today) => Object.values(state.c).some(c => starDue(c, today));
-        return { DIVINE_STARS: STARS, DIVINE_IDS: IDS, DIVINE_TEXTS: TEXTS, isDivine, isDivineEgg, isDivineSp, divineGoals, divineNews, divineWaits, lightStars, settleDivine, starsOf };
+        return { DIVINE_STARS: STARS, DIVINE_IDS: IDS, DIVINE_TEXTS: TEXTS, divineCard, isDivine, isDivineEgg, isDivineSp, divineGoals, divineNews, divineWaits, lightStars, settleDivine, starsOf };
     };
     return { create, STARS, CILE, IDS, TEXTS };
 });
