@@ -561,13 +561,17 @@ for _n, _base, _eyes in (
     ('vlha-3', {**_CERNY_S, 'w': 6, 'vicko': ((105, 105, 118), 0.18)}, [{'ell': (615.0, 303.0, 30.5, 28.5)}]),
     ('vlha-4', {**_CERNY_S, 'w': 6, 'vicko': ((85, 82, 88), 0.08)}, [{'ell': (629.0, 249.5, 33.0, 31.5)}]),
     ('vlha-5', {**_CERNY_S, 'w': 6, 'vicko': ((140, 140, 155), 0.32)}, [{'ell': (616.5, 207.0, 31.5, 29.5)}]),
-    ('modrinka-1', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (579.0, 504.0, 29.0, 27.5)}]),
-    ('modrinka-2', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (628.0, 432.0, 29.5, 27.5)}]),
-    ('modrinka-3', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (653.5, 318.5, 25.0, 23.0)}]),
-    ('modrinka-4', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (640.0, 269.0, 28.0, 26.5)}]),
-    ('modrinka-5', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (619.0, 242.5, 28.5, 26.0)}]),
+    ('modrinka-1', {**_CERNY_S, 'w': 5.5, 'vicko': ((140, 140, 155), 0.24)}, [{'ell': (579.0, 504.0, 29.0, 27.5), 'kuze': (532, 495)}]),
+    ('modrinka-2', {**_CERNY_S, 'w': 5.5, 'vicko': ((140, 140, 155), 0.24)}, [{'ell': (628.0, 432.0, 29.5, 27.5), 'kuze': (580, 425)}]),
+    ('modrinka-3', {**_CERNY_S, 'w': 5.5, 'vicko': ((140, 140, 155), 0.24)}, [{'ell': (653.5, 318.5, 25.0, 23.0), 'kuze': (609, 309)}]),
+    ('modrinka-4', {**_CERNY_S, 'w': 5.5, 'vicko': ((130, 130, 145), 0.16)}, [{'ell': (640.0, 269.0, 28.0, 26.5), 'kuze': (596, 260)}]),
+    ('modrinka-5', {**_CERNY_S, 'w': 5.5, 'vicko': ((130, 130, 145), 0.16)}, [{'ell': (619.0, 242.5, 28.5, 26.0), 'kuze': (575, 235)}]),
 ):
     EYES[f'hnizdo-{_n}'] = {'make': VSE, 'base': _base, 'eyes': _eyes}
+# Modřinka: víčko pokračuje v tmavém pruhu přes oko, prstenec kolem oka je ale hlavně obrys oka a světlé tváře. Místo je kousek pruhu
+# mezi okem a týlem
+for _n, _p in (('1', (532, 495)), ('2', (580, 425)), ('3', (605, 309)), ('4', (590, 260)), ('5', (572, 236))):
+    EYES[f'hnizdo-modrinka-{_n}']['kuze_z'] = [(_p, 'tmavý pruh přes oko, víčko je jeho pokračování')]
 # Hydra a bazilišek (29. 12. 2026, docs/obrazky/136-hydra-bazilisek.md): všechny výrazy z vlastního těla. Mnohoúhelník je změřený obrys
 # oka proti kůži kolem. Hydra má výraz ve všech hlavách naráz (1, 2, 3, 5 a 7 očí), slzičku jen nejvyšší hlava. Hvězda ve velkém oku
 # stojí mimo vlastní odlesk

@@ -21,3 +21,9 @@
   - `python3 scripts/hnizdo-vyrazy.py modrinka --barvy`: 110 výrazů, 30 obrázků, 5 masek scény — **0 nálezů**.
   - `python3 scripts/hnizdo-ochrana.py modrinka --vypis`: 16 míst — **0 chyb, 0 výjimek** (oči ≤ 0,3 %, zobák ≤ 0,2 %, nohy ≤ 1,2 %, obrys ≤ 4,9 %).
   - Vizuální kontrola 2× kontaktních archů (oči, křídla, všechny barvy) bez vad.
+- **Oprava očí a barev (30. 12. 2026, po kontrole ve zvětšení 2×):** zavřené a šťastné oči měly v tmavém pruhu krémové kolečko, protože
+  víčko bralo barvu z tváře. Teď ji bere z pruhu (`kuze`, pro kontrolu `kuze_z` v `scripts/hnizdo-vyrazy.py`) a je o chlup světlejší
+  (`vicko`), aby byla čára oka vidět. V barvách zůstával kousek pruhu mezi okem a zobákem tmavě modrý, protože zobák držel obdélník.
+  `cut` i vzor v `scripts/hnizdo-ochrana.json` jsou teď přesný obrys zobáku a ochrana oka (`eyes`) je užší. Přegenerované jsou všechny
+  výrazy a barvy.
+- Křídla: špička složeného křídla u ocasu při zvednutí zmizí (maska `-kridla-scena`), test `hnizdo-art` má proto pro modřinku vyšší mez.
