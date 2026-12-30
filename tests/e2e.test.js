@@ -2039,8 +2039,8 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await two.tab.waitForSelector('#dialog-overlay [data-rematch]');
         const profileText = await two.tab.textContent('#dialog-overlay');
         assert.match(profileText, /Janička/);
-        assert.match(profileText, /Vaše bilance/);
-        assert.match(profileText, /1\s*výhra/);
+        assert.match(profileText, /Vzájemné výhry/);
+        assert.match(await two.tab.getAttribute('[data-versus-row="vyzvy"]', 'aria-label'), /1 výhra/);
         assert.match(profileText, /Vyzvat k odvetě/);
         assert.match(profileText, /Zeměpis · 5 otázek/);
         // Pod odvetou je „Upravit nastavení výzvy“: otevře se formulář nové výzvy předvyplněný soupeřem a nastavením z poslední hry

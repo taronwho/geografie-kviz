@@ -246,9 +246,9 @@ test('hra více hráčů: výzvy, obnova, okna a profil', { skip: !chromium && '
             await tab.click('[data-action="challenge-open"][data-code="WWWWWW"] [data-player-id="u-2"]');
             await tab.waitForSelector('[data-rematch]');
             const profileText = await compact(tab, '#dialog-overlay');
-            assert.match(profileText, /1 výhra/);
-            assert.match(profileText, /1 prohra/);
-            assert.match(profileText, /0 remíz/);
+            assert.match(profileText, /Vzájemné výhry/);
+            assert.match(await tab.getAttribute('[data-versus-row="vyzvy"]', 'aria-label'), /^Výzvy: ty 1 výhra, .+ 1 výhra, 0 remíz$/);
+            assert.ok((await tab.textContent('#dialog-overlay [data-picture-name]')).trim(), 'pod obrázkem je jméno postavičky');
             assert.equal(await tab.locator('#dialog-overlay [data-more] svg').count(), 1, 'menu ⋯ má ikonu');
             assert.deepEqual(log.errors, []);
             assert.deepEqual(log.csp, []);
