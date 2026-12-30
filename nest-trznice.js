@@ -134,7 +134,7 @@
         const place = HOMES.includes(target) ? target : placeFor(state, c) || kind;
         if (place === 'tajne') return fail(input, 'Všechna místa pro tohle vejce jsou obsazená. Počkej, až se některé vejce vylíhne.');
         if (!canPlace(state, c, place)) {
-            if (!c.hatched && kind !== 'krmitko') return fail(input, eggPlace(state, c) === CROWN ? `Tohle vejce patří ${DOMOVY[CROWN].to}.` : isDomov(kind) ? `Tohle vejce patří ${DOMOVY[kind].to}.` : kind === 'tajne' ? 'Tohle vejce na strom nepatří.' : place === 'krmitko' ? 'V krmítku bydlí jen Vánoční tvor.' : 'Tohle vejce patří do hnízda na stromě.');
+            if (!c.hatched && kind !== 'krmitko') return fail(input, eggPlace(state, c) === CROWN ? `Tohle vejce patří ${DOMOVY[CROWN].to}.` : isDomov(kind) ? `Tohle vejce patří ${DOMOVY[kind].to}.` : kind === 'tajne' ? 'Tohle vejce na strom nepatří.' : place === 'krmitko' ? 'V krmítku bydlí jen vánoční tvor.' : 'Tohle vejce patří do hnízda na stromě.');
             return fail(input, kind === 'krmitko' ? 'Tenhle tvor bydlí ve Vánočním krmítku.' : isDomov(kind) ? `Tenhle tvor bydlí ${DOMOVY[kind].where}.`
                 : place === 'krmitko' ? 'V krmítku bydlí jen Vánoční tvor.' : isDomov(place) ? `${DOMOVY[place].name} je pro jiné tvory.` : 'Sem se nehodí.');
         }

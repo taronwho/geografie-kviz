@@ -21,7 +21,7 @@
             if (!guest(clean)) { showToast('Teď to nejde, zkus to za chvíli.'); return; }
             ready();
             closeDialog();
-            if (later) showToast('Hráč se vystřídá, až se telefon připojí k internetu.');
+            if (later) showToast('Hráči se vystřídají, až se telefon připojí k internetu.');
         };
         // Dřívější hra bez účtu se smaže až po druhém potvrzení
         const openClean = () => {

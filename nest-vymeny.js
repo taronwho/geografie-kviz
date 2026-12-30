@@ -56,7 +56,7 @@
             if (!c.hatched) return `${verb} jde vejce ze skladu.`;
             return isAdult(c) ? `${verb} jde tvor ze Sovího lesa. Nejdřív ho pošli do lesa.` : `Mladý tvor potřebuje tvou péči. ${verb} jde až dospělý tvor ze Sovího lesa.`;
         }
-        if (cardEscrow(c).length) return 'Karta tohoto tvora je na burze. Nejdřív ji stáhni z burzy.';
+        if (cardEscrow(c).length) return 'Karta tohoto tvora je na Burze. Nejdřív ji stáhni z Burzy.';
         if (c.dr && dayNum(today) - dayNum(c.dr) < GIFT_REGIFT_DAYS) return `${mode === 'gift' ? 'Dárek od kamaráda jde darovat dál' : mode === 'market' ? 'Tvora od jiného hráče jde prodat' : 'Tvora od kamaráda jde vyměnit'} až od ${shortDay(addDays(c.dr, GIFT_REGIFT_DAYS))}`;
         if (mode === 'accept') return '';
         if (mode === 'market') return marketLimits(state, today);
@@ -435,7 +435,7 @@
     // mode 'trade' = nabídka (s denním limitem), 'accept' = karta, kterou hráč dává při přijetí
     const tradeCardCheck = (state, ref, today, mode = 'trade') => {
         const p = parseRef(ref);
-        if (p && (p.kind === 'sb' ? sbOnMarket(state, p.key) : styleOnMarket(state.c[p.id], p.s))) return 'Tahle karta je na burze. Vyměnit ji jde až po stažení z burzy.';
+        if (p && (p.kind === 'sb' ? sbOnMarket(state, p.key) : styleOnMarket(state.c[p.id], p.s))) return 'Tahle karta je na Burze. Vyměnit ji jde až po stažení z Burzy.';
         const v = cardRefView(state, ref);
         if (!v) return 'Tuhle kartu už nemáš.';
         if (v.kind === 'kr' && Cards.ownedStyles(state.c[v.id].kr).length < 2) return 'Poslední kartu tvora vyměnit nejde. Tvor si musí nechat aspoň jednu.';
@@ -666,7 +666,7 @@
     const marketBuysToday = (state, today) => Object.values(state.bz || {}).filter(p => p.d === today).length;
     const marketLimits = (state, today) => {
         if (marketOpen(state) >= MARKET_OPEN_MAX) return `Na burze už je ${MARKET_OPEN_MAX} tvých nabídek. Počkej na prodej, nebo některou stáhni.`;
-        if (marketsToday(state, today) >= MARKET_DAY_MAX) return `Dnes už jsou na burze všechny ${MARKET_DAY_MAX} nové nabídky. Další zítra.`;
+        if (marketsToday(state, today) >= MARKET_DAY_MAX) return `Dnes už jsou na Burze všechny ${MARKET_DAY_MAX} nové nabídky. Další zítra.`;
         return '';
     };
     const canMarket = (state, id, today) => { const why = giftCheck(state, id, today, 'market'); return { ok: !why, reason: why }; };

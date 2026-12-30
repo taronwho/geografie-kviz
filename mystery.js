@@ -1005,8 +1005,8 @@
         }
         if (topicId === 'geologie' && Array.isArray(f.h) && f.h.length === 2 && f.h.every(value => num(value) !== null)) {
             // Mohsova stupnice: nehet má tvrdost asi 2,5, sklo asi 5,5
-            if (f.h[1] <= 2) what.push({ q: 'Poškrábe se nehtem?', a: true });
-            else if (f.h[0] >= 3) what.push({ q: 'Poškrábe se nehtem?', a: false });
+            if (f.h[1] <= 2) what.push({ q: 'Dá se poškrábat nehtem?', a: true });
+            else if (f.h[0] >= 3) what.push({ q: 'Dá se poškrábat nehtem?', a: false });
             if (f.h[0] >= 6) what.push({ q: 'Je tvrdší než sklo?', a: true });
             else if (f.h[1] <= 5) what.push({ q: 'Je tvrdší než sklo?', a: false });
         }
@@ -1448,6 +1448,23 @@
             return !before.includes(',') || (long && CONTEXT_TIME_NOUN.test(noun.toLocaleLowerCase('cs')));
         });
     };
+    // Od HOLLOW_FROM (31. 12. 2026, hlášení hráče k Tajemné otázce 30. 12., 4. nápověda „Nejde o odlišnou odrůdu.“: „je nic neříkající“;
+    // dřívější dny zůstávají, jak byly) se neukáže ani věta, která jen popírá nebo srovnává něco, co zaznělo dřív:
+    // - začíná popřením bez podmětu („Nejde o…“, „Nejedná se o…“, „Není to…“) a neřekne, co tedy platí („…, ale o keř“, „…, nýbrž…“),
+    // - krátká věta (do tří významových slov) se srovnáním bez toho, s čím srovnává („Mají stejný původ.“), bez jména a čísla.
+    const HOLLOW_FROM = '2026-12-31';
+    const HOLLOW_START = /^(?:(?:Nejde|Nejednalo se|Nejedná se|Nešlo)(?:\s+(?:jen|pouze))?\s+o|Není to|Nejsou to|Nebyl[ao]? to|Nebyly to)(?![\p{L}])/u;
+    const HOLLOW_TURN = /,\s*(?:ale|nýbrž|avšak|spíše?|protože|neboť)(?![\p{L}])|(?<![\p{L}])(?:ale|nýbrž)(?![\p{L}])/iu;
+    const HOLLOW_COMPARE = /(?<![\p{L}])(?:(?:odlišn|rozdíln|stejn|totožn|obdobn|podobn|opačn)\p{L}*|jin(?:ý|á|é|í|ého|ém|ou|ých|ými|ým)|obojí|ostatní(?:ch|m|mi)?|naopak|rovněž|také|taktéž)(?![\p{L}])/iu;
+    const SMALL_WORD = /^(?:je|jsou|byl[aioy]?|být|má|mají|měl[aioy]?|se|si|by|i|a|o|v|ve|na|z|ze|s|se|k|ke|do|od|po|pro|při|za|u|to|ten|ta|ty|jde|není|nejsou|také|rovněž|taktéž|však)$/iu;
+    const isHollow = (text) => {
+        const sentence = String(text || '').trim();
+        if (HOLLOW_TURN.test(sentence)) return false;
+        if (HOLLOW_START.test(sentence)) return true;
+        if (!HOLLOW_COMPARE.test(sentence) || /\d|\*{3,4}/.test(sentence)) return false;
+        const words = sentence.split(/[^\p{L}]+/u).filter(Boolean);
+        return !words.slice(1).some(word => /^\p{Lu}/u.test(word)) && words.filter(word => !SMALL_WORD.test(word) && !HOLLOW_COMPARE.test(word)).length <= 2;
+    };
     // Údaj o době: letopočet (ne délka, počet ani výška: 1200 m, 1500 obyvatel), století, tisíciletí nebo rok s „n. l.“
     const TIME_TEXT = /(?<![\d.,])(?:1\d{3}|20\d{2})(?![\d.,]|\s?(?:m|km|cm|mm|m²|km²|kg|g|t|l|%|°C|K|Kč|metr\p{L}*|kilometr\p{L}*|obyv\p{L}*|lidí|osob|stran|kusů|mil\p{L}*|tis\p{L}*)(?![\p{L}\d]))|století|tisíciletí|n\. l\./u;
     const TIME_LABELS = new Set([...ERA_COVERS, 'Století', 'Založení', 'Poprvé', 'Uvedení na trh', 'Výroba od', 'V provozu od', 'První let', 'Na olympiádě od']);
@@ -1829,7 +1846,9 @@
         const informative = (text) => !core || !core.isBareText || !core.isBareText(String(text).replace(/\*{4}/g, MARK), { known: knownWords });
         // Od CONTEXT_FROM ani věta, jejíž smysl stojí na předchozí větě („[***] později označil tento moment za nejhorší…“, needsContext)
         const contextDay = String(day) >= CONTEXT_FROM;
-        const standalone = (text) => informative(text) && !(contextDay && needsContext(text, data && data.typeLabel));
+        // a od HOLLOW_FROM ani věta, která jen popírá nebo srovnává („Nejde o odlišnou odrůdu.“, isHollow)
+        const hollowDay = String(day) >= HOLLOW_FROM;
+        const standalone = (text) => informative(text) && !(contextDay && needsContext(text, data && data.typeLabel)) && !(hollowDay && isHollow(text));
         const reveal = (text) => [...display.keys()].sort((a, b) => b.length - a.length).reduce((result, before) => result.split(before).join(display.get(before)), text);
         // Od STORY_FROM ani věta, která nic nového neřekne: po odečtení slov, která říkají ostatní nápovědy (druh, téma, zadání, indicie,
         // související jméno, doba, fakta), plnicích slov definice a letopočtů pokrytých dobou nezbude žádné obsahové slovo. Posuzuje
@@ -2606,7 +2625,7 @@
         hash32, seededRandom, seedFor, topicForDay, topicDays, hasPhoto, candidatesOf, pickItem, NO_REPEAT_FROM, HISTORY_FROM, PLAN_FROM, ZNAME_FROM, ZNAME_MIN, znameCandidates, TOPIC_PLANS, MAX_GAP, CATEGORY_SHARE, planCandidates, topicCandidates, leftWord,
         sentencesOf, answerPattern, letterCount, strongMask, openMask, openText, answerStemsOf, OPEN_TEXT_FROM, NAMES_FROM, SHOWN_NAMES_FROM, PLACE_ORDER_FROM, LAND_TEXT_FROM, WORDS_FROM, usualWordsOf, landShown, shownNamesOf, relatedNames, roundTexts, cleanRiddle, textScore, revealScore, buildClues, pointsFor, xpFor,
         PRAGUE, haversineKm, bearingDeg, roundKm, compassOf, compassFor, eraOfYear, eraOfSpan, eraOf, yesNoOf, riddleOf, answerGuard,
-        FILL_FROM, FILL_ORDER_FROM, GENERIC_PHOTO_FROM, GENERIC_PHOTO, IMAGE_REVEAL, IMAGE_NOT_COMMERCIAL, FAMOUS_FACE, imageRevealOf, flagOf, fameOf, YESNO_FROM, CONTEXT_FROM, needsContext, extraOf, cleanExtra, STORY_FROM, cleanStory,
+        FILL_FROM, FILL_ORDER_FROM, GENERIC_PHOTO_FROM, GENERIC_PHOTO, IMAGE_REVEAL, IMAGE_NOT_COMMERCIAL, FAMOUS_FACE, imageRevealOf, flagOf, fameOf, YESNO_FROM, CONTEXT_FROM, needsContext, HOLLOW_FROM, isHollow, extraOf, cleanExtra, STORY_FROM, cleanStory,
         KNOWN_LAST_FROM, KNOWN_LAST_LABELS,
         parseState, newEntry, cleanEntry, statusOf, tipsLeft, addTip, wrongTips, shareGrid, shareText, cardInput,
         STATS_DAYS, statsOpen, archiveRound, archiveDone, archiveClue, archiveTip, archiveBase, archiveNote,

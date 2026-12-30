@@ -151,7 +151,7 @@
             care: { label: 'Zabrouzdat si v mělčině', icon: 'shell', text: 'Teplá mělká voda a jemný písek. Mezi mušlemi je vždycky co objevovat.',
                 guest: {
                     pelikan: { label: 'Nabrat ryby do vaku', icon: 'fish', text: 'Pelikán nabere ryby do vaku pod zobákem jako do síťky. Vodu nechá vytéct a rybu spolkne.' },
-                    plamenak: { text: 'Plameňák brodí na dlouhých nohách. Zobákem otočeným vzhůru nohama cedí z vody drobné korýše a řasy.' }
+                    plamenak: { text: 'Plameňák brodí na dlouhých nohách. Zobákem obráceným vzhůru cedí z vody drobné korýše a řasy.' }
                 } }
         },
         kra: {

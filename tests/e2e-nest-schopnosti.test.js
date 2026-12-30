@@ -48,6 +48,8 @@ const seeded = () => ({
         kal: adult('kalous', { name: 'Hůhů', kp: { zemepis: 30 }, ob: ['zemepis'], sb: { m: 20, o: 10 }, at: 5 })
     },
     x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { brouci: 3, koupel: 2, lampicka: 2 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 },
+    // Dospělý dráček a axolotl splní cíl Vejce chaosu (oddíl 180): i jeho okno už hráč viděl
+    nap: { bozske1: DAY },
     act: { [ago(1)]: { m: 8, p: 3 } }
 });
 

@@ -118,7 +118,7 @@
             return `<div data-swap-feathers class="hn-panel flex flex-col items-center gap-2 rounded-2xl p-3">
                 <p class="hn-ink flex items-center gap-1.5 text-[22px] font-black tabular-nums">${feather('h-8 w-8')}<span data-swap-fval>${b.f}</span></p>
                 <div class="grid w-full grid-cols-4 gap-1.5">${btn(-10, '−10')}${btn(-1, '−1')}${btn(1, '+1')}${btn(10, '+10')}</div>
-                <p class="hn-ink-2 text-center text-[12px] font-semibold leading-snug">${side === 'give' ? `Máš ${mine.f} peříček.` : 'Kolik peříček chceš dostat.'}</p>
+                <p class="hn-ink-2 text-center text-[12px] font-semibold leading-snug">${side === 'give' ? `Máš ${mine.f} peříček.` : 'Kolik peříček chceš dostat?'}</p>
             </div>`;
         }
         if (f.tab === 'i') {

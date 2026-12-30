@@ -126,7 +126,7 @@
         ['skryty', 'Keř', 'Je skrytý. Dokud nezaútočí, nikdo na něj zaútočit nesmí.'],
         ['skryty znovu', 'Keř se šipkou', 'Útokem se prozradí. Na začátku tvého příštího tahu se zase skryje, sovice sněžná jen jednou.'],
         ['blesk', 'Blesk', 'Smí zaútočit hned v tahu, kdy ho zahraješ.'],
-        ['blesk !koruna', 'Blesk s přeškrtnutou korunou', 'Hned smí zaútočit na tvora nebo na vejce, na hrdinu až v tvém příštím tahu.'],
+        ['blesk !koruna', 'Blesk s přeškrtnutou korunou', 'Hned smí zaútočit na tvora nebo na vejce, na hrdinu až ve tvém příštím tahu.'],
         ['kridlo', 'Křídlo', 'Smí zaútočit na kohokoli, i když má soupeř Hlídku.'],
         ['terc ptak', 'Terč se znakem skupiny', 'Útočí silněji na skupinu, kterou ukazuje malý znak. Tady na ptáky.'],
         ['terc utok2', 'Terč s drápy', 'Útočí silněji na každého tvora, tady o 2.'],

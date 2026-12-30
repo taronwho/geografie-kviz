@@ -196,3 +196,23 @@ test('rekordy a úřední jazyky: fakta až po odpovědi a v atlasu, ne v nápov
     assert.ok(!factText(czechia, 'name').some(text => text.includes('čeština')), 'jazyk by stát prozradil');
     assert.ok(factText(find('Švýcarsko', 'stat'), 'card').some(text => text.startsWith('Úřední jazyky: ')));
 });
+
+// Hlášení 30. 12. 2026 (Kvíz dne): Vancouver v kanadské provincii mezi San Franciscem, Denverem a Seattlem byl poznat hned
+test('možnosti u míst: od SAME_LAND_FROM napřed místa ze stejného státu, dřívější dny jako předtím', () => {
+    const core = require('../quiz-core.js');
+    const { loadContext } = require('./pipeline.js');
+    const ctx = loadContext('zemepis');
+    const { topic, items } = ctx;
+    assert.equal(topic.SAME_LAND_FROM, '2026-12-31');
+    const vancouver = items.find(item => item.q === 'Q24639');
+    const countOf = (extra) => {
+        let foreign = 0;
+        for (let i = 0; i < 20; i++) {
+            const choices = core.buildItemChoices(vancouver, items, core.createSeededRandom(`v${i}`), other => topic.similarity(vancouver, other, { ...ctx, ...extra }), () => []);
+            foreign += choices.filter(choice => !choice.correct && !(items.find(item => item.q === choice.id).co || []).includes('Q16')).length;
+        }
+        return foreign;
+    };
+    assert.equal(countOf({}), 0, 'všechny možnosti v Kanadě');
+    assert.ok(countOf({ legacyLand: true }) > 30, 'den před změnou beze změny');
+});
