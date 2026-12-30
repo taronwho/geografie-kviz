@@ -190,7 +190,7 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
             const state = seeded({ tvor: baby(), ...many });
             const { context, tab, problems } = await open({ state, ...size });
             // Jedna připomínka v bublině, žádné okno. Na úzkém displeji má bublina víc částí a každá končí celou větou
-            await waitBubble(tab, /30 tvorů vyrostlo před výchovou\./);
+            await waitBubble(tab, /30 tvorů může zesílit do duelu\./);
             const parts = [];
             for (;;) {
                 parts.push(await read(tab, '[data-nest-bublina] [data-bublina-text]'));
@@ -198,13 +198,13 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
                 await tab.click('[data-nest-bublina] .hn-bublina-art');
                 await tab.waitForFunction((n) => document.querySelector('[data-nest-bublina]').dataset.bublinaPage === String(n), parts.length);
             }
-            assert.equal(parts.join(' '), '30 tvorů vyrostlo před výchovou. Vyber jim posílení a schopnost. Najdeš to pod Víc.');
+            assert.equal(parts.join(' '), '30 tvorů může zesílit do duelu. Vyber jim posílení a schopnost. Najdeš to pod Víc.');
             assert.deepEqual(parts.filter(x => !/\.$/.test(x)), [], `${label}: bublina se láme po větách`);
             assert.equal(await tab.$(DLG), null, 'volba se sama neotevře');
             assert.equal((await nestOf(tab)).nap.vychovaVolba, DAY);
             await tab.click('[data-action="nest-menu"]');
             await tab.waitForSelector(`${DLG} [data-menu="vychova"]`);
-            assert.equal(await read(tab, `${DLG} [data-menu="vychova"]`), 'Výchova do duelu 30 tvorů vyrostlo dřív, než výchova začala. Vyber jim posílení a schopnost.');
+            assert.equal(await read(tab, `${DLG} [data-menu="vychova"]`), 'Výchova do duelu 30 tvorů vyrostlo dřív, než byla ve hře výchova. Vyber jim posílení a schopnost.');
             await assertGood(tab, `${label}: Víc`);
             await shot(tab, `vic-${sfx}`);
             await tab.click(`${DLG} [data-menu="vychova"]`);
@@ -212,7 +212,7 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
             const first = await tab.getAttribute(`${DLG} [data-vychova-choice]`, 'data-vychova-choice');
             assert.equal(await read(tab, `${DLG} [data-vychova-count]`), '1 z 30');
             // Proč vybírá hráč, když jinak rozhoduje jídlo a hraní (připomínka uživatele 27. 12. 2026)
-            assert.match(await read(tab, `${DLG} [data-vychova-why]`), /^Vyrostla? dřív, než výchova začala, proto (mu|jí) posílení i schopnost jednou vybereš\. U ostatních rozhoduje jídlo a hraní\.$/);
+            assert.match(await read(tab, `${DLG} [data-vychova-why]`), /^Vyrostla? dřív, než byla ve hře výchova, proto (mu|jí) posílení i schopnost jednou vybereš\. U ostatních rozhoduje jídlo a hraní\.$/);
             assert.deepEqual(await tab.$$eval(`${DLG} [data-vychova-pick^="s:"]`, els => els.map(el => el.dataset.vychovaPick.slice(2))), ['r', 'l', 's', 'p', 'b', 'c']);
             assert.equal(await read(tab, `${DLG} [data-vychova-forever]`), 'Volba je napořád.');
             assert.equal((await pressed(tab, '[data-vychova-pick]')).length, 2);
@@ -232,7 +232,7 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
             await tab.click(`${DLG} [data-vychova-later]`);
             await tab.waitForSelector(DLG, { state: 'detached' });
             await tab.click('[data-action="nest-menu"]');
-            assert.equal(await read(tab, `${DLG} [data-menu="vychova"]`), 'Výchova do duelu 29 tvorů vyrostlo dřív, než výchova začala. Vyber jim posílení a schopnost.');
+            assert.equal(await read(tab, `${DLG} [data-menu="vychova"]`), 'Výchova do duelu 29 tvorů vyrostlo dřív, než byla ve hře výchova. Vyber jim posílení a schopnost.');
             await tab.click(`${DLG} [data-menu="vychova"]`);
             await tab.click(`${DLG} [data-vychova-all]`);
             await tab.waitForSelector(`${DLG} [data-vychova-all-ask]`);
@@ -301,7 +301,7 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
         const { context, tab, problems } = await open({ state });
         await openProfile(tab, 'stary', 'd');
         assert.equal(await tab.getAttribute(`${DLG} [data-duel-dot]`, 'aria-label'), 'Výchova čeká na volbu');
-        assert.match(await read(tab, `${DLG} [data-duel-sources]`), /Druh Ptakopysk: .*Posílená výdrž: .*Schopnost \S+: .*Vyrostla? dřív, než výchova začala, proto (mu|jí) posílení i schopnost jednou vybereš\. U ostatních rozhoduje jídlo a hraní\. ?Vybrat/);
+        assert.match(await read(tab, `${DLG} [data-duel-sources]`), /Druh Ptakopysk: .*Posílená výdrž: .*Schopnost \S+: .*Vyrostla? dřív, než byla ve hře výchova, proto (mu|jí) posílení i schopnost jednou vybereš\. U ostatních rozhoduje jídlo a hraní\. ?Vybrat/);
         await assertGood(tab, 'profil čekajícího');
         await shot(tab, 'profil-ceka-360');
         await tab.click(`${DLG} [data-vychova-choose]`);
@@ -329,7 +329,7 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
         await tab.click(`${DLG} [data-profile-vychova="volba"]`);
         await tab.waitForSelector(`${DLG} [data-vychova-choice="tvor"]`);
         assert.equal(await tab.$(`${DLG} [data-vychova-pick^="s:"]`), null);
-        assert.match(await read(tab, `${DLG} [data-vychova-why]`), /^Dospívala? už před začátkem výchovy, proto (mu|jí) posílení jednou vybereš\. U ostatních rozhoduje jídlo\.$/);
+        assert.match(await read(tab, `${DLG} [data-vychova-why]`), /^Dospívala? dřív, než byla ve hře výchova, proto (mu|jí) posílení jednou vybereš\. U ostatních rozhoduje jídlo\.$/);
         await assertGood(tab, 'volba dospívajícího');
         await tab.click(`${DLG} [data-vychova-yes]`);
         await tab.waitForSelector(`${DLG} [data-nest-profile="tvor"]`);
