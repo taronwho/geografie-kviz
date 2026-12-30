@@ -158,4 +158,5 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [148. Hnízdo – kvesal chocholatý, mandelík fialovoprsý a kachnička mandarinská, 21 obrázků (1 281 kreditů), prompty](obrazky/148-tri-ptaci.md)
 - [150. Hnízdo – zvonek zelený, čížek lesní a dlask tlustozobý (ptáci z ČR): fáze 1–5, roztažená křídla a přírodní vejce (41 obrázků přes Gemini Batch API, ~16 Kč)](obrazky/150-zvonek-cizek-dlask.md)
 - [151. Ozdoby do scény a hůl (30. 12. 2026)](obrazky/151-ozdoby-do-sceny.md)
+- [153. Zasněžený dub, lípa a skála (30. 12. 2026)](obrazky/153-zasnezena-hnizda.md)
 - [154. Hnízdo – obloha a hvězdy u božského vejce, Muse Image 2 (427 kreditů), prompty](obrazky/154-hvezdna-obloha.md)
