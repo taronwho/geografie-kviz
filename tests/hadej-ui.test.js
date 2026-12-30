@@ -494,7 +494,7 @@ test('Napsaný tip mimo data hry: Co jsem jako špatný tip (Ne, to nejsem), Kde
     assert.match(kdeHtml, /data-hadej-km data-km="\d+"/);
     assert.equal((kdeHtml.match(/class="hadej-pill/g) || []).length, 2);
     kde = Kde.giveUp(kde);
-    const kdeDone = KdeUi.doneHtml(kde, Kde.guesses(kde, kdeData), ui({ data: kdeData }));
+    const kdeDone = KdeUi.doneHtml(kde, Kde.guesses(kde, kdeData), ui({ data: kdeData })) + KdeUi.guessesHtml(Kde.guesses(kde, kdeData)); // tipy jsou v okně Mapa tipů
     clean(kdeDone, 'Kde jsem výsledek s napsaným tipem');
     assert.match(kdeDone, /<b>Eduard &lt;Bass&gt;<\/b><\/li>/);
     for (const html of [coHtml, coDone, kdeHtml, kdeDone]) assert.doesNotMatch(html, /neznám/i);

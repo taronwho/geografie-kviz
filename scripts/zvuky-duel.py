@@ -3,6 +3,7 @@
 # Použití:
 #   python3 scripts/zvuky-duel.py                         všechna A do složky zvuky/
 #   python3 scripts/zvuky-duel.py "1 B, 5 A, 9 B"         výběr uživatele do zvuky/ (čísla podle pořadí níž, zbytek se nemění)
+#   python3 scripts/zvuky-duel.py "3 AB"               obě možnosti jako podoby jednoho zvuku, hra je náhodně střídá
 #   python3 scripts/zvuky-duel.py --ven <složka>          obě možnosti pro poslechovou stránku (<jméno>-a-1.mp3, <jméno>-b-1.mp3)
 #   python3 scripts/zvuky-duel.py --seznam                pořadí, jména a počty podob jako JSON
 # Po uložení do zvuky/ zapíše do zvuky/zdroje-duel.json, co je ve hře (vybrano) a z kterých nahrávek se který zvuk skládá (A, B).
@@ -391,11 +392,11 @@ def main():
                 for k, x in enumerate(recept()):
                     uloz(x, os.path.join(args[1], f'{jmeno}-{v}-{k + 1}.mp3'), db, konec)
         return
-    volba = {int(n): v.lower() for n, v in re.findall(r'(\d+)\s*([ABab])\b', ' '.join(args))} if args else {i + 1: 'a' for i in range(len(ZVUKY))}
+    volba = {int(n): v.lower() for n, v in re.findall(r'(\d+)\s*(AB|ab|[ABab])\b', ' '.join(args))} if args else {i + 1: 'a' for i in range(len(ZVUKY))}
     for i, (jmeno, nazev, db, konec, a, b) in enumerate(ZVUKY):
         if i + 1 not in volba:
             continue
-        podoby = (a if volba[i + 1] == 'a' else b)()
+        podoby = a() + b() if volba[i + 1] == 'ab' else (a if volba[i + 1] == 'a' else b)()
         for k, x in enumerate(podoby):
             cil = os.path.join(KOREN, 'zvuky', f'{jmeno}{f"-{k + 1}" if len(podoby) > 1 else ""}.mp3')
             s = uloz(x, cil, db, konec)
