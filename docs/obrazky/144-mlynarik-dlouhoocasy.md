@@ -24,3 +24,8 @@
 - **Přebarvení (`scripts/hnizdo-barvy.py`):** pravidlo `BIRD` bez masky `white`, takže se jemně přebarví celé bílé, růžové i hnědé peří (`mesicni` má `MOON_WHITE`, aby zůstala stříbřitě bílá). Oči chrání `eyes` s `oko_tma: 0,72` + těsné `balls` na přesně změřených tmavých oválech (blízké oko na `''`, `mrk`, `smutne`, `velke`; vzdálené oko F2/F5 na `''`, `smutne`, `velke`; u F4/F5 mírně zvětšeny na `11,5×9,5` a `12,5×10,5` + `5,0×8,0`), zobák a nohy chrání `cut`.
 - **Velikost složek:** `icons/hnizdo/` cca `82,67 MiB` (limit v `tests/hnizdo-art.test.js` zvýšen z 83 na 95 MiB), `icons/hnizdo/barvy/` cca `268,84 MiB` (pod limitem 295 MiB).
 - **Kontroly (po opravách):** `hnizdo-mezery.py --kontrola mlynarik` — `9 masek, 0 nevyříznutých mezer`; `hnizdo-vyrazy.py mlynarik --barvy` — `110 výrazů, lem 30 obrázků a 5 masek scény, nálezů 0`; `hnizdo-ochrana.py mlynarik --vypis` — `15 míst u 1 druhů: 0 chyb, 0 výjimek` (nejvýše `10,2 %` u F3 oči `slunecna`, F5 oči `6,5 %`, F4 oči `4,1 %`); křídla `4/4 ok` (`eyeMax ≤ 3,72`); vizuální kontrola výřezů očí F4/F5 bez bílého lemu.
+
+### Oprava 30. 12. 2026: vínový obrys a víčko smutného oka
+
+Zdroje od Antigravity neměly tmavý vínový obrys hry, bílé peří splývalo s krémovým lemem. Obrys (asi 6 bodů z 1024, barva 66, 16, 28) je dokreslený programově do všech 29 zdrojů podle hranice lemu, bez nového generování a bez kreditů. U křídel fází 2, 4 a 5 je v koutě mezi křídlem a ocasem doplněný lem, aby pod křídlem nevykukoval obrys složeného křídla. V `scripts/hnizdo-barvy.py` má smutné oko vlastní menší ochranu (`balls`), aby se víčko přebarvilo s hlavou a nezůstala nad ním šedá skvrna.
+Vzdálené oko (fáze 1, 2 a 5) má ve `scripts/hnizdo-vyrazy.py` vlastní `skin_tol` 45, aby se do barvy víčka nedostal nový obrys.
