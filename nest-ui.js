@@ -235,9 +235,9 @@
     const dots = (cls, list) => list.map(([x, y], i) => `<span class="${cls} hn-a${i % 6} absolute" ${at(x, y)}></span>`).join('');
     const sceneHtml = (tod) => {
         const bg = Nest.sceneArt('nest', tod);
-        // V zimě nesvítí lampička, nelétají světlušky a měsíc není vidět (nest-zima.js)
+        // V zimě nejsou listy, nesvítí lampička, nelétají světlušky a měsíc není vidět (nest-zima.js)
         const zima = Zima.zasnezeno('nest');
-        const parts = LEAVES.map(([x, y, w, h, o], i) => `<span class="hn-leaf hn-o-${o} hn-a${i} absolute" ${at(x, y, w, h)} data-bg="${bg}"></span>`);
+        const parts = (zima ? [] : LEAVES).map(([x, y, w, h, o], i) => `<span class="hn-leaf hn-o-${o} hn-a${i} absolute" ${at(x, y, w, h)} data-bg="${bg}"></span>`);
         if (tod === 'den') {
             // Sluneční paprsky pulzují, ve světle plují zrnka prachu
             parts.push(`<span class="hn-ray absolute" ${at(0.3, 0.1, 0.5, 0.46)}></span>`);
