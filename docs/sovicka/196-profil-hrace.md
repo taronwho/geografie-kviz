@@ -1,4 +1,4 @@
-## 187. Profil hráče: jméno obrázku, vlastní výsledky a vzájemné výhry (30. 12. 2026)
+## 196. Profil hráče: jméno obrázku, vlastní výsledky a vzájemné výhry (30. 12. 2026)
 
 Přání uživatele: jména profilových obrázků mají být vidět, i v profilu hráče, a profil potřebuje přehlednější uspořádání.
 

@@ -1,4 +1,4 @@
-// Profil hráče: vzhled okna po klepnutí na obrázek cizího hráče (docs/sovicka/187-profil-hrace.md). Jen skládá HTML z hotových dat,
+// Profil hráče: vzhled okna po klepnutí na obrázek cizího hráče (docs/sovicka/196-profil-hrace.md). Jen skládá HTML z hotových dat,
 // načítání a klepnutí řídí app.js (openPlayerProfile).
 // - hlavička: obrázek se jménem postavičky, přezdívka, titul, přátelství a poslední aktivita, vpravo nabídka ⋯
 // - karta hráče: ligy, tři čísla z výzev a sázky (jeho čísla proti všem)
