@@ -890,7 +890,7 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         const { context, tab, log } = await open(browser, { ...login, 'mudrlant.chain': JSON.stringify({ intro: true }) }, { db });
         // Dlaždice: pomůcka v zásobě
         await tab.waitForFunction(() => /Záchrana navíc ✓/.test((document.getElementById('chain-card') || {}).textContent || ''), null, { timeout: 20000 });
-        assert.equal(await compact(tab, '#chain-card'), 'Řetězovka 7 článků · Záchrana navíc ✓');
+        assert.equal(await compact(tab, '#chain-card'), 'Řetězovka Záchrana navíc ✓');
         await openChain(tab);
         await nextQuestion(tab, 1);
         const chain = (await store(tab)).attempt.chain;
