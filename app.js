@@ -19,7 +19,7 @@
         buildHints: CoreBuildHints, planRound
     } = window.MudrlantCore;
     // Sestavení otázky z textu s jednoznačností (quiz-core.js composeRound): rozlišující údaj, výměna nesprávných možností
-    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, STARS_FROM, PLACES_FROM, SHORT_FORM_FROM, PEOPLE_FROM, withLegacyPeople, roundWeakness, DUEL_TEXT_LENGTH } = window.MudrlantCore;
+    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, STARS_FROM, PLACES_FROM, SHORT_FORM_FROM, PEOPLE_FROM, withLegacyPeople, roundWeakness, DUEL_TEXT_LENGTH, SHORT_TEXT_FROM, SCREEN_TEXT_LENGTH } = window.MudrlantCore;
     // Psaná odpověď: položka otázky, položky tématu a jejich další názvy zapnou pojistky kratších tvarů a dalších názvů z textu
     // (quiz-core.js checkAnswer: „guláš“ u Gulášové polévky ne, když je v tématu Guláš)
     const typedScope = (ctx, item) => item && ctx ? { item, items: ctx.items, aliases: ctx.topic && ctx.topic.nameAliases ? (other) => ctx.topic.nameAliases(other, ctx) : null } : null;
@@ -1002,7 +1002,12 @@
     // takže se dnešní sada uprostřed dne nezmění a všichni hráči mají stejné možnosti. options.mode = hra, pro kterou se otázka chystá
     const uniqueSwapsNow = (options, forMode = options.mode || mode) => Boolean(options.wrong) || Boolean(options.stableChoices)
         || (!options.plain && (forMode === 'practice' || forMode === 'challenge' || forMode === 'midnight'));
-    const createRoundData = async (item, ctx, rng, options = {}) => {
+    const createRoundData = async (baseItem, baseCtx, rng, options = {}) => {
+        let item = baseItem;
+        // Otázky dne, výzvy a turnaj před SAME_LAND_FROM (topics/zemepis.js) mají možnosti u míst jako dřív, trénink hned nové
+        const landFrom = baseCtx.topic.SAME_LAND_FROM;
+        const legacyLand = Boolean(landFrom) && String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : landFrom)) < landFrom;
+        const ctx = legacyLand ? { ...baseCtx, legacyLand } : baseCtx;
         const { topic, items } = ctx;
         // Pořadí volání rng je stálé, aby dnešní otázka vyšla všem stejně
         // options.plain = vždy základní otázka „Co je to?“ bez mapy a zvláštních druhů (Tajemná otázka dne, mystery.js)
@@ -1028,6 +1033,11 @@
             placeholder: category.placeholder || topic.words.placeholder,
             answerLabel: item.n
         };
+        // Ukázka slohu se střídá mezi stavbami (topics/architektura.js exampleVariant): otázky dne, výzvy a turnaj od EXAMPLES_FROM, trénink
+        // hned. Která to bude, určí pořadí možností, takže všichni vidí stejnou a los otázky se nemění
+        if (!special && topic.exampleVariant && String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : topic.EXAMPLES_FROM)) >= topic.EXAMPLES_FROM) {
+            item = topic.exampleVariant(item, ctx, question.choices.map(choice => choice.id).join('|'), file => !photoMasks[file] && !(ctx.textPhotos || new Set()).has(file));
+        }
         // Fotka je až nápověda: otázka na ni nečeká déle než PHOTO_WAIT; když se do té doby nenačte, počítá se s ní
         // a načítá se dál (jen fotka, která se prokazatelně nenačetla, z nápověd vypadne)
         const photoProbe = probePhoto(photoOf(item, 960));
@@ -1087,7 +1097,8 @@
             legacyStars: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : STARS_FROM)) < STARS_FROM,
             photoReady: Boolean(settled && settled.result),
             // Karetní duel dává na odpověď 25 sekund: kratší text otázky (quiz-core.js shortenText)
-            textMax: options.textMax || 0,
+            // ostatní otázky tak, aby se text vešel na telefon bez posouvání; Tajemná otázka má vlastní nápovědy a zůstává
+            textMax: options.textMax || ((options.plain && !options.wrong) || String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : SHORT_TEXT_FROM)) < SHORT_TEXT_FROM ? 0 : SCREEN_TEXT_LENGTH),
             // Fotka otázky se nenačetla: kde mezi možnostmi rozhoduje jen ona (topic.photoDecides), ukáže se místo ní údaj z dat
             shownMissing: Boolean(shown && !shownUrl) });
         question = composed.question;
@@ -1095,7 +1106,9 @@
         if (question.type === 'name') { try { prepareAnswerScope(typedScope(ctx, item)); } catch (e) { console.error(e); } }
         const { conflict, ambiguous, typeLabel } = composed;
         const { text, questionText, moreText, origin, extra = [] } = composed.texts;
-        const { hints, leadFacts, thin, visual, clue } = composed.plan;
+        const { hints, leadFacts, thin, visual } = composed.plan;
+        // Rozlišující údaj Slavná stavba u vyměněné ukázky slohu jmenuje tu stavbu, která je na obrázku
+        const clue = item === baseItem ? composed.plan.clue : (composed.plan.clue || []).map(fact => (/^Slavn[áé] stavb[ay]$/.test(fact.label) ? { ...fact, label: 'Slavná stavba', value: item.f.ex } : fact));
         const resultFacts = topic.facts(item, ctx, 'result');
         const funFacts = relevantFacts(text.funFacts, item);
         // Tajemná otázka (options.plain): krátké nápovědy z dat položky – ano/ne, doba, indicie a související jméno (mystery.js riddleOf);
@@ -1130,7 +1143,7 @@
             textOrigin: origin,
             photoUrl,
             // label a icon = záložka obrázku (Obraz, Vlajka…); url null = obrázek se nenačetl
-            questionImage: shown ? { url: shownUrl, label: shown.label || 'Obrázek', icon: shown.icon || 'image', same: shown.file === item.im, masks: photoMasks[shown.file] || null }
+            questionImage: shown ? { url: shownUrl, ...(item !== baseItem ? { file: shown.file, hash: shown.hash } : {}), label: shown.label || 'Obrázek', icon: shown.icon || 'image', same: shown.file === item.im, masks: photoMasks[shown.file] || null }
                 : composed.leadPhoto ? { url: photoUrl, label: composed.leadPhoto.label, icon: composed.leadPhoto.icon, same: true, lead: true, masks: photoMasks[item.im] || null } : null,
             // Rozmazané nápisy s odpovědí na fotce nápovědy (jen před odpovědí)
             photoMasks: photoMasks[item.im] || null,
@@ -2365,7 +2378,7 @@
     // Povolení ze zkušebního okna: zapne upozornění stejně jako přepínač v Nastavení (souhlas, předplatné, uložení) a pak pokračuje zkouškou
     const devPushEnable = async (next) => {
         const work = enablePushNow();
-        showPushTest(`<p class="${TEST_TEXT}" role="status">Zapínám… potvrď dotaz prohlížeče.</p>`);
+        showPushTest(`<p class="${TEST_TEXT}" role="status">Zapínám, potvrď dotaz prohlížeče.</p>`);
         const note = await work;
         if (note.ok || (window.Notification && window.Notification.permission === 'granted' && next === runLocalTest)) { if (!note.ok) showToast(note.short); next(); return; }
         if (note === PUSH_NOTES.denied) { openPushHelp(); return; }
@@ -2545,7 +2558,7 @@
                 ${note ? `<p data-push-offer-note role="alert" class="rounded-xl bg-rose-50 px-3 py-2 text-[13px] font-semibold leading-snug text-rose-800 ring-1 ring-rose-200 dark:bg-rose-950/40 dark:text-rose-200 dark:ring-rose-800/60"><b>${escapeHtml(note.short)}.</b> ${escapeHtml(note === PUSH_NOTES.denied ? 'Povolit je jde v nastavení prohlížeče.' : note.advice)}</p>` : ''}
                 ${note === PUSH_NOTES.denied
                     ? `<button type="button" data-push-offer-help class="${PRIMARY_BUTTON}"><i data-lucide="info" class="h-5 w-5"></i> Jak je povolit</button>`
-                    : `<button type="button" data-push-offer-on class="${PRIMARY_BUTTON}"${pushOffer.busy ? ' disabled aria-busy="true"' : ''}><i data-lucide="${pushOffer.busy ? 'hourglass' : 'bell'}" class="h-5 w-5"></i> ${pushOffer.busy ? 'Zapínám… potvrď dotaz prohlížeče' : note ? 'Zkusit znovu' : 'Zapnout upozornění'}</button>`}
+                    : `<button type="button" data-push-offer-on class="${PRIMARY_BUTTON}"${pushOffer.busy ? ' disabled aria-busy="true"' : ''}><i data-lucide="${pushOffer.busy ? 'hourglass' : 'bell'}" class="h-5 w-5"></i> ${pushOffer.busy ? 'Zapínám, potvrď dotaz prohlížeče' : note ? 'Zkusit znovu' : 'Zapnout upozornění'}</button>`}
                 <button type="button" data-close class="${SECONDARY_BUTTON}">Teď ne</button>
             </div>`, {
             onClick: (event) => {
@@ -4468,7 +4481,7 @@
         if (data.questionImage.url || !topic || !topic.questionImage) return data.questionImage.url;
         const ctx = await loadTopic(data.topic);
         const item = ctx.byId.get(data.id);
-        const shown = item ? topic.questionImage(item, ctx, data.question.type) : null;
+        const shown = data.questionImage.file ? data.questionImage : item ? topic.questionImage(item, ctx, data.question.type) : null;
         if (!shown) return null;
         const url = await probePhoto(commonsPhotoUrl(shown.file, shown.hash, 960)) || await probePhoto(commonsFileUrl(shown.file, shown.hash));
         if (url && current === data) {
@@ -6580,7 +6593,7 @@
             dny: { text: 'Stačí každý den odpovědět aspoň na jednu otázku. Každý den, kdy hraješ, se počítá jednou.', ...mix },
             poznane: { text: 'Nová položka se počítá, když na ni poprvé odpovíš správně (v atlasu dostane hvězdičku).', ...mix },
             opakovani: { text: 'Procvičování chyb vrací špatné odpovědi po 1, 3, 7, 14 a 30 dnech. Počítá se každá zopakovaná otázka.', label: 'Procvičovat chyby', run: () => (Review ? startReview() : startPractice({ kind: 'mistakes' })) },
-            chyby: { text: 'Odpověz správně na otázku, kterou jsi dřív pokazil. Nejrychleji v procvičování svých chyb.', label: 'Procvičovat chyby', run: () => startPractice({ kind: 'mistakes' }) },
+            chyby: { text: 'Odpověz správně na otázku, která ti dřív nevyšla. Nejrychleji v procvičování svých chyb.', label: 'Procvičovat chyby', run: () => startPractice({ kind: 'mistakes' }) },
             vyzvy: { text: 'Dohraj výzvu proti kamarádovi nebo náhodnému soupeři. Počítá se každá dohraná výzva.', label: 'Nová výzva', run: multi(() => { renderHome(); openNewChallenge(); }) },
             vyhry: { text: 'Vyhraj výzvu: rozhodují body, při shodě počet správných odpovědí.', label: 'Nová výzva', run: multi(() => { renderHome(); openNewChallenge(); }) },
             turnaj: { text: 'Odehraj zápas týdenního turnaje. Kolo se hraje jeden den.', label: 'Otevřít turnaj', run: multi(() => { renderHome(); refreshTournaments(); }, 'turnaje') },
@@ -9270,7 +9283,7 @@
         const game = modeGame;
         if (!game || game.phase !== 'result' || !ShareCard) return;
         const def = Modes.MODES[game.kind];
-        shareImageCounted(modeCardInput(game), { name: modeCardName(game), text: `${def.title} v Mudrlantu: ${Modes.scoreLabel(game.kind, game.score)}. Zvládneš víc?\n${appUrl()}`, toast: showToast });
+        shareImageCounted(modeCardInput(game), { name: modeCardName(game), text: `${def.title} v Mudrlantovi: ${Modes.scoreLabel(game.kind, game.score)}. Zvládneš víc?\n${appUrl()}`, toast: showToast });
     };
 
     // --- Obrazovky režimu ---
@@ -9711,7 +9724,7 @@
         const ids = challengeTopicIds(topic);
         if (topic === 'mix' || ids.length === TOPICS.length) return 'Mix všech témat';
         if (ids.length <= 2) return ids.map(id => TOPIC_BY_ID[id].title).join(' + ');
-        return `${ids.length} témat`;
+        return `${ids.length} ${ids.length < 5 ? 'témata' : 'témat'}`;
     };
     const challengeTopicIcon = (topic) => { const ids = challengeTopicIds(topic); return ids.length === 1 ? TOPIC_BY_ID[ids[0]].icon : MIX.icon; };
 
@@ -11181,7 +11194,7 @@
         const chosenTopics = () => draft.topics.length ? draft.topics : ALL;
         // Hodnota tématu pro databázi: mix (všechna), nebo vybraná témata v pořadí aplikace
         const topicValue = () => (draft.topics.length === 0 || draft.topics.length >= ALL.length) ? 'mix' : ALL.filter(id => draft.topics.includes(id)).join(',');
-        const topicSummary = () => draft.topics.length === 0 || draft.topics.length >= ALL.length ? 'Všechna témata' : draft.topics.length <= 2 ? ALL.filter(id => draft.topics.includes(id)).map(id => TOPIC_BY_ID[id].title).join(' + ') : `${draft.topics.length} témat`;
+        const topicSummary = () => draft.topics.length === 0 || draft.topics.length >= ALL.length ? 'Všechna témata' : draft.topics.length <= 2 ? ALL.filter(id => draft.topics.includes(id)).map(id => TOPIC_BY_ID[id].title).join(' + ') : `${draft.topics.length} ${draft.topics.length < 5 ? 'témata' : 'témat'}`;
         // Okruhy jen u jednoho vybraného tématu (třeba jen vlajky států)
         const topicCategories = () => draft.topics.length === 1 ? TOPIC_BY_ID[draft.topics[0]].categories : [];
         const selectedCats = () => draft.cats || topicCategories().map(category => category.key);
@@ -11692,7 +11705,7 @@
                     <span class="flex min-w-0 items-center gap-1.5 text-xl font-black leading-tight short:text-lg"><span data-level-title class="wrap-anywhere">${escapeHtml(titleForLevel(level.realLevel))}</span>${level.prestige && Prestige ? Prestige.medalHtml(level.prestige, '-my-1.5 h-9 w-9 drop-shadow-md short:h-8 short:w-8') : ''}</span>
                     <span class="mt-1 block h-2 overflow-hidden rounded-full bg-white/25" aria-hidden="true"><span class="block h-full w-0 rounded-full bg-gold-400" data-progress="${Math.round(level.ratio * 100)}"></span></span>
                     <span class="mt-0.5 flex items-center justify-between gap-2 text-[11px] font-bold text-white/85"><span>${level.needed ? `${formatXp(level.into)} / ${formatXp(level.needed)} XP` : level.canPrestige ? '<span data-prestige-ready class="text-gold-300">Můžeš do prestiže ★</span>' : 'Nejvyšší úroveň'}</span>${level.needed ? `<span>do úr. ${level.level + 1}</span>` : ''}</span>
-                    <span class="flex items-center justify-between gap-2 text-[11px] font-semibold leading-tight tiny:hidden"><span class="min-w-0 wrap-anywhere text-gold-300">${next ? `Další titul: ${escapeHtml(next.title)} (úr. ${next.from})` : ''}</span><span data-total-xp class="shrink-0 text-white/80" title="Celkem získané XP">celkem ${formatXp(xp)} XP</span></span>
+                    <span class="flex items-center justify-between gap-2 text-[11px] font-semibold leading-tight tiny:hidden"><span class="min-w-0 wrap-anywhere text-gold-300">${next ? `Od úr. ${next.from}: ${escapeHtml(next.title)}` : ''}</span><span data-total-xp class="shrink-0 text-white/80" title="Celkem získané XP">celkem ${formatXp(xp)} XP</span></span>
                 </span>
                 <i data-lucide="chevron-right" class="h-5 w-5 shrink-0 text-white/60"></i>
             </button>
@@ -11971,7 +11984,7 @@
                         <span class="flex min-w-0 items-center gap-1.5 text-lg font-black leading-tight"><span class="wrap-anywhere">${escapeHtml(titleForLevel(level.realLevel))}</span>${level.prestige && Prestige ? Prestige.medalHtml(level.prestige, '-my-1.5 h-8 w-8 drop-shadow-md') : ''}</span>
                         <span class="mt-1 block h-2 overflow-hidden rounded-full bg-white/25" aria-hidden="true"><span class="block h-full w-0 rounded-full bg-gold-400" data-progress="${Math.round(level.ratio * 100)}"></span></span>
                         <span class="mt-0.5 flex items-center justify-between gap-2 text-[11px] font-bold text-white/85"><span>${level.needed ? `${formatXp(level.into)} / ${formatXp(level.needed)} XP` : level.canPrestige ? '<span data-prestige-ready class="text-gold-300">Můžeš do prestiže ★</span>' : 'Nejvyšší úroveň'}</span>${level.needed ? `<span>do úr. ${level.level + 1}</span>` : ''}</span>
-                        ${next ? `<span class="block wrap-anywhere text-[11px] font-semibold leading-tight text-gold-300">Další titul: ${escapeHtml(next.title)} (úr. ${next.from})</span>` : ''}
+                        ${next ? `<span class="block wrap-anywhere text-[11px] font-semibold leading-tight text-gold-300">Od úr. ${next.from}: ${escapeHtml(next.title)}</span>` : ''}
                     </span>
                     <i data-lucide="chevron-right" class="h-5 w-5 shrink-0 text-white/60"></i>
                 </button>
@@ -12574,7 +12587,7 @@
             const pref = titlePref(value);
             if (pref === 'none') return '';
             if (pref !== 'level' && BADGE_BY_ID[pref]) return `<p class="flex min-w-0 items-center gap-1.5 text-sm font-bold text-brand-700 dark:text-cream">${medalHtml(BADGE_BY_ID[pref], true, 'h-6 w-6', 'h-3 w-3')}<span class="wrap-anywhere">${escapeHtml(BADGE_BY_ID[pref].title)}</span></p>`;
-            // Vlastní titul (Šampion sezóny ze Sezóny Mudrlanta): koruna s vavřínem
+            // Vlastní titul (Hvězda sezóny ze Sezóny Mudrlanta): koruna s vavřínem
             const ownTitle = pref !== 'level' && Look && Look.titleItem ? Look.titleItem(pref) : null;
             if (ownTitle) return `<p class="flex min-w-0 items-center gap-1.5 text-sm font-bold text-brand-700 dark:text-cream" data-own-title>${uiArt('sampion-sezony', 'h-6 w-6')}<span class="wrap-anywhere">${escapeHtml(ownTitle.title)}</span></p>`;
             const level = levelProgress(value.xp || 0).level;
@@ -12797,8 +12810,8 @@
 
     const challengeLink = (code) => `${window.location.origin}${window.location.pathname}?vyzva=${code}`;
     const shareChallenge = async (code, text = '') => {
-        const message = `${text || 'Vyzývám tě v Mudrlantu!'}\nKód výzvy: ${code}`;
-        if (window.MudrlantShareCard) await window.MudrlantShareCard.shareText({ title: 'Výzva v Mudrlantu', text: message, url: challengeLink(code) }, { toast: showToast, copied: 'Odkaz na výzvu zkopírován', failed: 'Kopírování se nepodařilo' });
+        const message = `${text || 'Vyzývám tě v Mudrlantovi!'}\nKód výzvy: ${code}`;
+        if (window.MudrlantShareCard) await window.MudrlantShareCard.shareText({ title: 'Výzva v Mudrlantovi', text: message, url: challengeLink(code) }, { toast: showToast, copied: 'Odkaz na výzvu zkopírován', failed: 'Kopírování se nepodařilo' });
     };
 
     // Detail výzvy podle kódu: kdo vyzývá, o co jde, žebříček; hrát jde, dokud hráč nemá výsledek
@@ -12811,7 +12824,7 @@
         if (!user) {
             writeJson(KEYS.pendingChallenge, code);
             showDialog('Výzva', `
-                <p class="mb-4 text-sm text-slate-600 dark:text-slate-300">Někdo tě vyzval. Pro hru výzvy se nejdřív přihlas, hned potom se výzva otevře.</p>
+                <p class="mb-4 text-sm text-slate-600 dark:text-slate-300">Někdo tě vyzval. Nejdřív se přihlas, výzva se pak hned otevře.</p>
                 <button type="button" data-auth-login-dialog class="${PRIMARY_BUTTON}"><i data-lucide="log-in" class="h-5 w-5"></i> Přihlásit se přes Google</button>`,
             { onClick: (event) => { if (event.target.closest('[data-auth-login-dialog]')) startLogin(); } });
             return;
@@ -12846,7 +12859,7 @@
             : savedOpenChallenges().find(saved => !saved.tournament && saved.code === code && (!saved.owner || saved.owner === user.id)) || null;
         // Server zná rozehraný průběh (i po smazání dat nebo z jiného zařízení): pokračuje se podle něj, ne od první otázky
         if (!mine && Array.isArray(progress) && progress.length) resumable = mergeAnswers(resumable || makeChallenge({ ...def, owner: user.id }), progress);
-        const text = `${own ? 'Vyzývám tě' : 'Hraju'} v Mudrlantu: ${challengeTopicTitle(def.topic)}, ${def.count} otázek.`;
+        const text = `${own ? 'Vyzývám tě' : 'Hraju'} v Mudrlantovi: ${challengeTopicTitle(def.topic)}, ${def.count} otázek.`;
         // Kamarádská sázka: nabídka (místo Hrát výzvu tlačítka Přijmout sázku a Hrát bez sázky), stav, nebo výsledek s mincemi
         const bet = Bets ? betDetail({ code, def, user, info: stakeInfo, results, mine }) : { html: '', offer: false };
         let betBusy = false;
@@ -13077,7 +13090,7 @@
                 ${body}
                 ${invitedWaiting ? `<p data-invited-note class="text-center text-sm font-semibold leading-relaxed text-slate-600 dark:text-slate-300"><span class="inline-flex max-w-full items-center gap-1.5 align-middle">${avatarHtml(c.invited, 'h-6 w-6 text-sm')}<b class="wrap-anywhere">${escapeHtml(playerName(c.invited))}</b></span> uvidí výzvu na úvodní stránce.</p>` : ''}
                 ${state === 'ok' && rivals.length ? `<button type="button" data-action="challenge-breakdown" class="${SECONDARY_BUTTON}"><i data-lucide="list-ordered" class="h-5 w-5"></i> Rozpis otázek</button>` : ''}
-                <button type="button" data-action="challenge-share" data-code="${escapeHtml(c.code)}" data-text="Zahrál jsem výzvu v Mudrlantu: ${correct}/${c.count}. Zvládneš to líp?" class="${SECONDARY_BUTTON}"><i data-lucide="share-2" class="h-5 w-5"></i> Sdílet výzvu · ${escapeHtml(c.code)}</button>
+                <button type="button" data-action="challenge-share" data-code="${escapeHtml(c.code)}" data-text="Zahrál jsem výzvu v Mudrlantovi: ${correct}/${c.count}. Zvládneš to líp?" class="${SECONDARY_BUTTON}"><i data-lucide="share-2" class="h-5 w-5"></i> Sdílet výzvu · ${escapeHtml(c.code)}</button>
                 ${outcome === 'vyhra' && ShareCard ? `<button type="button" data-action="challenge-share-image" class="${SECONDARY_BUTTON}"><i data-lucide="image" class="h-5 w-5"></i> Sdílet obrázek</button>` : ''}
                 <button type="button" data-action="challenge-home" class="${PRIMARY_BUTTON}">Zpět domů</button>
             </div>`;
@@ -13186,7 +13199,7 @@
         const tone = row.correct ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-900/30 dark:text-emerald-100' : 'bg-rose-50 text-rose-900 dark:bg-rose-900/30 dark:text-rose-100';
         const text = row.answer || (row.correct ? (question && question.answer) || 'Správně' : 'Špatně');
         const facts = [`<span>${escapeHtml(`${row.points} b`)}</span>`];
-        if (Number.isInteger(row.hints)) facts.push(`<span class="inline-flex items-center gap-0.5" title="Použité nápovědy"><i data-lucide="lightbulb" class="h-3 w-3"></i>${row.hints}<span class="sr-only"> nápověd</span></span>`);
+        if (Number.isInteger(row.hints)) facts.push(`<span class="inline-flex items-center gap-0.5" title="Použité nápovědy"><i data-lucide="lightbulb" class="h-3 w-3"></i>${row.hints}<span class="sr-only"> ${row.hints === 1 ? 'nápověda' : row.hints >= 2 && row.hints <= 4 ? 'nápovědy' : 'nápověd'}</span></span>`);
         if (Number.isInteger(row.ms)) facts.push(`<span class="inline-flex items-center gap-0.5" title="Čas na otázku"><i data-lucide="timer" class="h-3 w-3"></i>${escapeHtml(formatQuestionTime(row.ms))}</span>`);
         return `<div data-bd-cell="${row.correct ? 'ok' : 'bad'}" class="min-w-0 rounded-xl px-2 py-1 ${tone}">
                 <p class="flex items-center gap-1 text-[12.5px] font-bold leading-tight"><span class="sr-only">${escapeHtml(who)}: </span><i data-lucide="${row.correct ? 'check' : 'x'}" class="h-3.5 w-3.5 shrink-0"></i><span class="wrap-anywhere break-words">${escapeHtml(text)}</span><span class="sr-only">${row.correct ? ' (správně)' : ' (špatně)'}</span></p>
@@ -14759,7 +14772,7 @@
     };
     const shareChallengeImage = () => {
         const input = challengeCardInput(challenge);
-        if (input && ShareCard) shareImageCounted(input, { name: ShareCard.fileName('vyzva', input.day), text: `Výzva v Mudrlantu je moje: ${input.headline}. Zvládneš to líp?\n${challengeLink(challenge.code)}`, toast: showToast });
+        if (input && ShareCard) shareImageCounted(input, { name: ShareCard.fileName('vyzva', input.day), text: `Výzva v Mudrlantovi je moje: ${input.headline}. Zvládneš to líp?\n${challengeLink(challenge.code)}`, toast: showToast });
     };
 
     // --- Boss týdne (boss.js): souboj s bossem týdne v aréně (dlaždice v řadě Výzvy na úvodu) ---
@@ -16190,7 +16203,7 @@
         const nestHeld = nestUcty ? nestUcty.held : (run) => run;
         const nestGuard = nestUcty ? nestUcty.guard : (api) => api;
         nestCtl = NestUI.createController({
-            appContent, setScreen: (name) => { screen = name; }, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey: () => nestClock.day(), now: () => nestClock.now(),
+            fitOverlay, appContent, setScreen: (name) => { screen = name; }, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey: () => nestClock.day(), now: () => nestClock.now(),
             undoFuture: nestMend,
             showDialog, closeDialog, showToast, sound: Sound, played: () => { const { answered = 0, days = 0 } = loadProgress().counters; return { answers: answered, days }; }, popupCalm: () => giftPopupCalm(), popupAllowed: () => popupAllowed(),
             learned: (topic, correct) => statsOther(topic, correct), // odpověď v Učit se
@@ -16376,6 +16389,7 @@
     // Pravidla a posun kol dělá databáze (supabase/schema.sql) a čistá logika je v tournament.js; tady se zobrazí karta na záložce Soupeři,
     // okno s koly a zápasy a hra zápasu (otázky z pevného semínka stejně jako ve výzvě, ale bez zápisu do tabulky výzev).
     const Tournament = window.MudrlantTournament;
+    const TourRemind = window.MudrlantTurnajPripominka;
     const TOUR_XP_KEY = 'mudrlant.tourXp';
     const TOUR_DIALOG = 'Týdenní turnaj';
     // Okno speciálního turnaje na téma (schéma 31) má vlastní nadpis; překreslení po načtení hlídá oba
@@ -16502,12 +16516,11 @@
     const showTournamentNotices = async (user, list = []) => {
         const notices = await Social.tournamentNotices(user.id);
         if (!notices || !notices.length || document.getElementById('dialog-overlay') || screen !== 'home') return;
-        const items = notices.map(notice => ({ notice, info: Tournament.noticeText(notice) })).filter(item => item.info);
+        // Večerní „ještě tě čeká zápas“ nahrazuje připomínka se jménem soupeře (turnaj-pripominka.js), tady jen zmizí z nepřečtených
+        const items = notices.map(notice => ({ notice, info: TourRemind && notice.kind === 'unplayed' ? null : Tournament.noticeText(notice) })).filter(item => item.info);
         Social.tournamentNoticesSeen(notices.map(notice => notice.id)).catch(() => {});
         if (!items.length) return;
-        // Večerní připomínka neodehraného zápasu: kdo nemá zapnutá upozornění, dostane po zavření okna nabídku (nejvýš jednou za 7 dní)
         if (items.some(({ notice }) => notice.kind === 'eliminated_noplay') && Sound) Sound.follow('turnaj-vyrazeni');
-        if (items.some(({ notice }) => notice.kind === 'unplayed')) schedulePushOffer('tournament');
         const shareViews = new Map();
         showDialog('Turnaj', `
             <div id="tournament-notices" class="flex flex-col gap-3">
@@ -17066,6 +17079,36 @@
         }
     };
 
+    // Připomínka neodehraného zápasu (turnaj-pripominka.js): okno na úvodu, dokud hráč nehraje. remindDue = má cenu načíst i mimo
+    // záložku Soupeři přihlášky a zápasy (nejvýš jednou za 5 minut, když na hráče žádný zápas nečeká). Automatické testy
+    // (navigator.webdriver) okno vidí jen s window.__mudrlantTurnaj, ať nezakrývá ostatní scénáře.
+    let remindEmptyAt = 0;
+    const remindDue = (mid = null) => Boolean(TourRemind) && (!navigator.webdriver || Boolean(window.__mudrlantTurnaj)) && mainShown()
+        && (mid || Date.now() - remindEmptyAt > 300000) && TourRemind.due(readJson(TourRemind.KEY, null), { mid, day: Tournament.pragueToday(), now: Date.now() });
+    const showTournamentReminder = () => {
+        syncTournamentStates();
+        const view = TourRemind ? TourRemind.waiting(tournamentView) : null;
+        if (!view) { remindEmptyAt = Date.now(); return; }
+        const { tournament, state } = view;
+        const mid = state.matchId;
+        if (!remindDue(mid) || document.getElementById('dialog-overlay') || document.getElementById('celebration')) return;
+        writeJson(TourRemind.KEY, TourRemind.mark(readJson(TourRemind.KEY, null), { mid, day: Tournament.pragueToday(), now: Date.now() }));
+        const foe = state.opponent && view.entries.find(entry => entry.user_id === state.opponent);
+        const resume = state.step === 'resume';
+        showDialog(Tournament.isSpecial(tournament) ? tournament.title : 'Týdenní turnaj', TourRemind.html({
+            round: state.roundName, name: foe ? playerName(foe.player) : '', avatar: foe && foe.player ? avatarHtml(foe.player, 'h-16 w-16 text-3xl') : '',
+            until: Number.isFinite(state.endsAt) ? Tournament.untilText(state.endsAt) : '', resume, primary: PRIMARY_BUTTON, secondary: SECONDARY_BUTTON
+        }, escapeHtml), { onClick: (event) => {
+            if (!event.target.closest('[data-tour-remind-play]')) return;
+            closeDialog();
+            if (resume) resumeTournament(tournament.id); else playTournament(tournament.id);
+        } });
+        // Kdo nemá zapnutá upozornění, dostane po zavření okna nabídku (nejvýš jednou za 7 dní)
+        schedulePushOffer('tournament');
+    };
+    // Návrat do aplikace, která zůstala otevřená na úvodu
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && signedUser() && remindDue()) refreshTournaments(); });
+
     // Načte turnaje: nejdřív je posune (tick), pak seznam, zprávy a (na záložce Soupeři nebo s force) přihlášky a zápasy. Chyba spojení nic nepřepíše.
     const refreshTournaments = async ({ force = false } = {}) => {
         const user = signedUser();
@@ -17084,7 +17127,7 @@
             tournamentsMissing = false;
             await showTournamentNotices(user, list).catch(() => {});
             await updateTournamentOffer(user, list).catch(() => {});
-            if (!force && navTab !== 'souperi') return;
+            if (!force && navTab !== 'souperi' && !remindDue()) return;
             // Hlasování o tématu speciálního turnaje: nejvýš jednou za minutu (a po hlasu hned z odpovědi serveru)
             if (force || Date.now() - tournamentPollAt > 60000) {
                 tournamentPollAt = Date.now();
@@ -17116,6 +17159,7 @@
             afterNotices(() => applyTournamentProgress({ wonIds, wonRounds, stats: force || Date.now() - tournamentStatsAt > 600000 }));
             paintChallenges();
             if (tournamentDialogId && tourDialogOpen()) renderTournamentDialog();
+            showTournamentReminder();
         } catch (error) {
             /* bez spojení zůstane, co už se ukázalo */
         } finally {
@@ -17304,7 +17348,7 @@
     // Jeden zápas: dva hráči pod sebou, výsledek (až když ho server ukáže), vítěz; můj zápas je zvýrazněný
     const tournamentMatchHtml = (match, players, meId, { breakdown = false, tid = '', matches = [] } = {}) => {
         const mine = Tournament.involves(match, meId);
-        const how = match.decided_by === 'walkover' ? 'Kontumačně: soupeř kolo neodehrál.' : match.decided_by === 'earlier' ? 'Nikdo neodehrál, postupuje dřívější přihlášený.' : '';
+        const how = match.decided_by === 'walkover' ? 'Kontumačně: soupeř kolo neodehrál.' : match.decided_by === 'earlier' ? 'Nikdo neodehrál, postupuje, kdo se přihlásil dřív.' : '';
         const row = (id) => {
             const entry = players.get(id);
             const result = match.results.find(item => item.user_id === id);
@@ -17457,7 +17501,7 @@
             <div id="bracket-scroll" tabindex="0" role="region" aria-label="Pavouk turnaje, posouvej do stran" data-from="${from}" data-focus-round="${focusRound}" class="-mx-5 max-h-[60dvh] snap-x snap-mandatory scroll-pl-5 overflow-auto overscroll-x-contain">
                 <div class="flex w-max items-stretch px-5 pb-1">${columns}${cup}</div>
             </div>
-            <p class="text-[11px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Klepni na hráče a ukáže se jeho cesta pavoukem, znovu a zruší se.</p>`;
+            <p class="text-[11px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Klepni na hráče a ukáže se jeho cesta pavoukem. Dalším klepnutím ji zrušíš.</p>`;
     };
     // Posun pavouku: sloupec s kartou doleva, karta svisle doprostřed (jen v kontejneru, ne celá stránka)
     const reducedMotion = () => Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -18059,8 +18103,8 @@
         // Speciální turnaj (schéma 31): kolo končí v daný čas, ne o půlnoci
         const special = Boolean(view && Tournament.isSpecial(view.tournament));
         let text = special && info && Number.isFinite(info.endsAt)
-            ? `Čekáš na soupeře. Výsledek se dozvíš, jakmile soupeř zápas odehraje; kdo kolo neodehraje do jeho konce (${Tournament.untilText(info.endsAt)}), prohrává.`
-            : 'Čekáš na soupeře. Výsledek se dozvíš, jakmile soupeř zápas odehraje; kdo kolo neodehraje do půlnoci, prohrává.';
+            ? `Čekáš na soupeře. Výsledek se dozvíš, jakmile soupeř zápas odehraje. Kdo kolo neodehraje do jeho konce (${Tournament.untilText(info.endsAt)}), prohrává.`
+            : 'Čekáš na soupeře. Výsledek se dozvíš, jakmile soupeř zápas odehraje. Kdo kolo neodehraje do půlnoci, prohrává.';
         if (info && info.matchId === tour.mid && info.step === 'won') {
             owl = 'vitez';
             headline = 'Vyhráváš!';

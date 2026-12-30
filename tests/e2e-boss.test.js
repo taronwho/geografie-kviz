@@ -299,7 +299,7 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         await tab.click('[data-action="boss-hall"]');
         await tab.waitForSelector('[data-boss-hall-list]');
         // Nahoře karta bosse tohoto týdne, pod ní mřížka všech bossů po čtyřech (krátké jméno, celé jméno a stav pro čtečku)
-        assert.match(await compact(tab, '[data-boss-hall-week="kapitan"]'), /Boss tohoto týdne Kapitán Mudrlant Zeměpis · Mořský vlk Za výhru titul „Přemožitel Kapitána“/);
+        assert.match(await compact(tab, '[data-boss-hall-week="kapitan"]'), /Boss tohoto týdne Kapitán Mudrlant Zeměpis · Mořský vlk Za výhru titul „Postrach Kapitána“/);
         assert.equal(await tab.$$eval('[data-boss-hall]', items => items.length), Boss.BOSSES.length);
         assert.match(await compact(tab, '[data-boss-hall="kapitan"]'), /Kapitán Kapitán Mudrlant · Zeměpis\. Boss tohoto týdne/);
         assert.equal(await tab.$$eval('[data-boss-hall-list] ul > li', items => new Set(items.map(item => Math.round(item.getBoundingClientRect().top))).size), Math.ceil(Boss.BOSSES.length / 4), 'po čtyřech v řadě');
@@ -472,7 +472,7 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         const lostCard = await sharedCard(tab, 'prohra');
         assert.deepEqual([lostCard.name, lostCard.type, lostCard.width, lostCard.height], [`mudrlant-boss-kapitan-${WEEK}.png`, 'image/png', 1080, 1350]);
         assert.ok(lostCard.size > 100000, `obrázek není prázdný (${lostCard.size})`);
-        assert.equal(lostCard.text, `Boss týdne v Mudrlantu: Kapitán Mudrlant vydržel s ${status.percent} % životů, ${status.correct} z ${status.answered} správně, ${status.damage} poškození. Zvládneš víc?\n${ORIGIN}/`);
+        assert.equal(lostCard.text, `Boss týdne v Mudrlantovi: Kapitán Mudrlant vydržel s ${status.percent} % životů, ${status.correct} z ${status.answered} správně, ${status.damage} poškození. Zvládneš víc?\n${ORIGIN}/`);
         assert.equal((await progress(tab)).counters.sharedImages, 1, 'sdílení se počítá do sdílených obrázků');
         await tab.evaluate(() => { navigator.canShare = () => false; });
         const [download] = await Promise.all([tab.waitForEvent('download'), tab.click('#boss-result [data-action="boss-share"]')]);
@@ -548,7 +548,7 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         await goNext(tab);
         await tab.waitForSelector('#boss-result[data-boss-outcome="won"]');
         assert.match(await compact(tab, '#boss-result h1'), /Vítězství!/);
-        assert.match(await compact(tab, '[data-boss-reward]'), /Titul „Přemožitel Kapitána“/);
+        assert.match(await compact(tab, '[data-boss-reward]'), /Titul „Postrach Kapitána“/);
         assert.match(await compact(tab, '[data-boss-xp]'), /\+150 XP/);
         assert.ok(await tab.$('[data-boss-reward] [data-badge-art] img'), 'emblém: portrét v kulatém rámu');
         await fitsScreen(tab, 'výhra (360×640)');
@@ -571,7 +571,7 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
         const wonCard = await sharedCard(tab, 'vyhra');
         assert.deepEqual([wonCard.name, wonCard.width, wonCard.height], [`mudrlant-boss-kapitan-${WEEK}.png`, 1080, 1350]);
-        assert.match(wonCard.text, new RegExp(`^Boss týdne v Mudrlantu: Kapitán Mudrlant poražen, \\d+ z \\d+ správně, \\d+ poškození\\. Zvládneš to taky\\?\\n${ORIGIN.replace(/\./g, '\\.')}/$`));
+        assert.match(wonCard.text, new RegExp(`^Boss týdne v Mudrlantovi: Kapitán Mudrlant poražen, \\d+ z \\d+ správně, \\d+ poškození\\. Zvládneš to taky\\?\\n${ORIGIN.replace(/\./g, '\\.')}/$`));
         const won = await progress(tab);
         assert.ok(won.badges['boss-kapitan'], 'emblém boss-kapitan mezi odznaky');
         assert.equal(won.counters.bossWins, 1);

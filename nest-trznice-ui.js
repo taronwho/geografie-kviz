@@ -32,6 +32,7 @@
         const HINTS = {
             leky: 'Léky jsou v červeném rámečku, vzácné věci ve zlatém. Posilovač jde dát jeden za den.',
             jidlo: 'Jídlo posílí útok nebo výdrž tvora v Karetním duelu.',
+            pamlsky: 'Pamlsek nakrmí a zbarví. Od mláděte do dospívání dávej každý den stejný.',
             hracky: 'Hračka učí tvora schopnost do Karetního duelu.',
             vse: 'Peříčka dostáváš za péči a od dospělých sov. Léky jsou v červeném rámečku.'
         };
@@ -39,7 +40,7 @@
             const state = current();
             const t = today();
             const bal = Nest.balance(state);
-            const tabs = [['zbozi', 'Zboží'], ['pamlsky', 'Pamlsky'], ['vejce', 'Vejce'], ['sklad', `Sklad ${Nest.stored(state).length}/${Nest.STORE_MAX}`], ['prodat', 'Prodat']];
+            const tabs = [['zbozi', 'Zboží'], ['vejce', 'Vejce'], ['sklad', `Sklad ${Nest.stored(state).length}/${Nest.STORE_MAX}`], ['prodat', 'Prodat']];
             let body = '';
             if (ctx.marketTab === 'prodat') {
                 // Oddíl 36: prodej věcí ze zásoby za 70 % ceny, seznam se posouvá jako zboží (oddíl 138)
@@ -54,21 +55,19 @@
                 body = list.length ? `<div data-sell-list class="hn-list grid flex-1 grid-cols-3 content-start gap-1.5 short:gap-1">${tiles}</div>
                     <p class="${HINT}">Prodáš za ${Math.round(Nest.SELL_RATE * 100)} % ceny z Tržnice, materiál za ${plural(Nest.MAT_SELL, 'peříčko', 'peříčka', 'peříček')} za kus.</p>`
                     : '<p data-sell-empty class="hn-ink-2 px-1 py-6 text-center text-[13px] font-semibold">Zásoba je prázdná. Věci dávají hry, péče a Kvíz dne.</p>';
-            } else if (ctx.marketTab === 'pamlsky') {
-                body = Album.treatsTab(bal, { hint: HINT, feather: feather('h-4 w-4') });
             } else if (ctx.marketTab === 'zbozi') {
-                // Barevné pamlsky mají vlastní kartu (Pamlsky), ať je hned vidět, co dělají; zboží je rozdělené do kategorií (MARKET_CATS,
+                // Zboží je rozdělené do kategorií (MARKET_CATS, barevné pamlsky mají větší dlaždice se vzorkem barvy,
                 // oddíl 22). Nadpis, záložky, nabídka dne a kategorie stojí, posouvá se jen seznam zboží (.hn-list, watchShop níž; přání
                 // uživatele 27. 12. 2026)
                 const cat = MARKET_CATS.find(item => item.id === ctx.marketCat) || MARKET_CATS[0];
-                const chips = `<div role="tablist" aria-label="Druh zboží" class="flex shrink-0 gap-1">${MARKET_CATS.map(item => `<button type="button" role="tab" data-action="nest-market-cat" data-cat="${item.id}" aria-selected="${item.id === cat.id}" class="${item.id === cat.id ? 'hn-tab-on' : 'hn-tab'} min-h-[2.25rem] min-w-0 flex-1 rounded-xl px-0.5 text-[11px] font-black leading-tight">${esc(item.label)}</button>`).join('')}</div>`;
-                const all = Nest.marketItems(t).filter(id => !Nest.ITEMS[id].tone && cat.has(Nest.ITEMS[id]));
+                const chips = `<div role="tablist" aria-label="Druh zboží" class="flex shrink-0 gap-0.5">${MARKET_CATS.map(item => `<button type="button" role="tab" data-action="nest-market-cat" data-cat="${item.id}" aria-selected="${item.id === cat.id}" class="${item.id === cat.id ? 'hn-tab-on' : 'hn-tab'} min-h-[2.25rem] min-w-0 flex-auto rounded-xl px-0.5 text-[10.5px] font-black leading-tight">${esc(item.label)}</button>`).join('')}</div>`;
+                const all = Nest.marketItems(t).filter(id => cat.has(Nest.ITEMS[id]));
                 // Nabídka dne: tři věci, pro všechny stejné, dnes levnější (Nest.dayOffer, Nest.priceOf)
                 const offer = Nest.dayOffer(t);
                 body = `${offer.length ? `<section data-market-offer aria-label="Nabídka dne" class="hn-offer flex shrink-0 flex-col gap-1 rounded-2xl p-1.5">
                     <p class="flex items-baseline gap-1.5 px-1"><span class="hn-ink text-[12px] font-black leading-tight">Nabídka dne</span><span class="hn-ink-2 min-w-0 flex-1 text-right text-[10.5px] font-semibold leading-tight">Dnes levnější</span></p>
                     <div class="grid grid-cols-3 gap-1.5 short:gap-1">${offer.map(id => itemTile(bal, id)).join('')}</div></section>` : ''}
-                ${chips}<div data-market-cat="${cat.id}" class="hn-list grid flex-1 grid-cols-3 content-start gap-1.5 short:gap-1">${all.map(id => itemTile(bal, id)).join('')}</div>
+                ${chips}<div data-market-cat="${cat.id}" class="hn-list grid flex-1 ${cat.id === 'pamlsky' ? 'grid-cols-2' : 'grid-cols-3'} content-start gap-1.5 short:gap-1">${cat.id === 'pamlsky' ? Album.treatsList(bal, { hint: HINT, feather: feather('h-4 w-4') }) : all.map(id => itemTile(bal, id)).join('')}</div>
                 <p class="${HINT}">${HINTS[cat.id] || HINTS.vse}</p>`;
             } else if (ctx.marketTab === 'vejce') {
                 body = `<div class="flex min-h-0 flex-1 flex-col gap-1.5">${Nest.marketEggs(state, t).map(offer => `
@@ -95,7 +94,7 @@
                     </div>`;
                 }).join('');
                 body = `<div class="flex min-h-0 flex-1 flex-col gap-1.5">${rows || '<p class="hn-ink-2 px-1 py-6 text-center text-[13px] font-semibold">Sklad je prázdný. Vejce koupíš na kartě Vejce.</p>'}</div>
-                <p class="${HINT}">Ve skladu vydrží ${Nest.STORE_MAX} vajec ${Nest.STORE_DAYS} dní, pak vychladnou a promění se v peříčka. Super vzácná vejce nevychladnou.</p>`;
+                <p class="${HINT}">Do skladu se vejde ${Nest.STORE_MAX} vajec. Vydrží v něm ${Nest.STORE_DAYS} dní, pak vychladnou a promění se v peříčka. Super vzácná vejce nevychladnou.</p>`;
             }
             return `
                 <div id="nest-market" data-nest-screen="market" data-market-tab="${ctx.marketTab}" class="fade-in ${ROOT}">
@@ -105,7 +104,7 @@
                         <span data-nest-feathers class="${CHIP}">${feather('h-6 w-6 -my-1')}<span class="tabular-nums">${bal.feathers}</span></span>
                         ${burzaChip()}
                     </div>
-                    <div role="tablist" class="hn-tabs grid shrink-0 grid-cols-5 gap-1 rounded-2xl p-1">${tabs.map(([id, label]) => `<button type="button" role="tab" data-action="nest-market-tab" data-tab="${id}" aria-selected="${ctx.marketTab === id}" class="min-h-[2.5rem] min-w-0 rounded-xl px-0.5 text-[11.5px] font-black leading-tight ${ctx.marketTab === id ? 'hn-tab-on' : 'hn-tab'}">${esc(label)}</button>`).join('')}</div>
+                    <div role="tablist" class="hn-tabs grid shrink-0 grid-cols-4 gap-1 rounded-2xl p-1">${tabs.map(([id, label]) => `<button type="button" role="tab" data-action="nest-market-tab" data-tab="${id}" aria-selected="${ctx.marketTab === id}" class="min-h-[2.5rem] min-w-0 rounded-xl px-0.5 text-[11.5px] font-black leading-tight ${ctx.marketTab === id ? 'hn-tab-on' : 'hn-tab'}">${esc(label)}</button>`).join('')}</div>
                     ${body}
                 </div>`;
         };
@@ -138,7 +137,7 @@
             const t = today();
             const info = Nest.sitInfo(state, t);
             const body = info.active ? `
-                <p class="text-[14px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Babička sova hlídá do ${shortDate(info.active.to)}. Do té doby se nic nezhorší, jen se zastaví růst.${info.active.from === t ? ' Když hlídání ukončíš ještě dnes, nepočítá se a zapnout znovu ho jde zítra.' : ''}</p>
+                <p class="text-[14px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Babička sova hlídá do ${shortDate(info.active.to)}. Do té doby se nic nezhorší, jen se zastaví růst.${info.active.from === t ? ' Když hlídání ukončíš ještě dnes, nezapočítá se. Znovu ho můžeš zapnout zítra.' : ''}</p>
                 <button type="button" data-sit="end" class="${BTN} w-full">Jsem zpět, ukončit hlídání</button>` : `
                 <div class="flex items-center gap-3">${img(`${ART}/pomocnik-babicka-sova.webp`, 'h-16 w-16 shrink-0 object-contain')}<p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Jedeš pryč? Babička sova pohlídá hnízdo až ${Nest.SIT_DAYS} dní. Nic se nezhorší, jen se mezitím zastaví růst. Kdykoli se můžeš vrátit dřív.</p></div>
                 <p class="text-[12px] font-bold text-slate-500 dark:text-slate-400">${info.tomorrow ? 'Dnes už hlídání skončilo, další jde zítra.' : info.freeLeft ? `Letos zdarma ještě ${info.freeLeft}×.` : info.items ? `Hlídání zdarma letos došla, použije se babička ze zásoby (${info.items}×).` : 'Hlídání zdarma letos došla. Babičku sovu můžeš získat jako vzácnou věc za hraní.'}</p>

@@ -715,10 +715,10 @@
 
     // Nápověda: osa s osobností (věcí) a pár známými událostmi, které nic neprozradí (žádná nemá rok blízko roku možnosti ani její jméno)
     const WORLD_EVENTS = [
-        [-776, 'první olympijské hry'], [-753, 'založení Říma'], [-490, 'bitva u Marathónu'], [-447, 'stavba Parthenónu'], [-221, 'sjednocení Číny'],
+        [-776, 'první olympijské hry'], [-753, 'založení Říma'], [-490, 'bitva u Marathonu'], [-447, 'stavba Parthenónu'], [-221, 'sjednocení Číny'],
         [-27, 'vznik římského císařství'], [79, 'výbuch Vesuvu'], [313, 'Milánský edikt'], [476, 'pád Západořímské říše'], [622, 'počátek islámu'],
         [800, 'korunovace Karla Velikého'], [962, 'vznik Svaté říše římské'], [1066, 'bitva u Hastingsu'], [1096, 'první křížová výprava'], [1215, 'Magna charta'],
-        [1348, 'založení Karlovy univerzity'], [1415, 'upálení Jana Husa'], [1453, 'pád Konstantinopole'], [1492, 'objevení Ameriky'], [1517, 'počátek reformace'],
+        [1348, 'založení Univerzity Karlovy'], [1415, 'upálení Jana Husa'], [1453, 'pád Konstantinopole'], [1492, 'objevení Ameriky'], [1517, 'počátek reformace'],
         [1620, 'bitva na Bílé hoře'], [1648, 'konec třicetileté války'], [1776, 'nezávislost USA'], [1789, 'Velká francouzská revoluce'], [1815, 'bitva u Waterloo'],
         [1848, 'revoluce v Evropě'], [1914, 'začátek 1. světové války'], [1918, 'vznik Československa'], [1939, 'začátek 2. světové války'], [1945, 'konec 2. světové války'],
         [1969, 'přistání na Měsíci'], [1989, 'sametová revoluce'], [2001, 'útoky 11. září']

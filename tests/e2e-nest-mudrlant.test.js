@@ -56,7 +56,7 @@ const chick = { ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', 
 const seeded = (full = false) => ({
     v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' }, nap: { novinkaBurza: ago(1) },
     c: { kal: adult(), vejce: egg(), ...(full ? { pip: chick } : {}) },
-    x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { vetvicky: 20 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }
+    x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { vetvicky: 20 } }, 'bozske|bozske1': { d: ago(2), f: 0, i: {} } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }
 });
 const build = (form) => Nest.mudrlantBuild(form, ago(1));
 const G_YOUNG = id(4);
@@ -452,7 +452,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.click('#dialog-overlay [data-mudr-kind="tvor"]');
             assert.equal(await tab.$('#dialog-overlay [data-mudr-group="pozdeji"]'), null, 'dospělý má svou barvu i kartu hned');
             await openSlot(tab, 'sp');
-            assert.deepEqual(byName(await optionsOf(tab)), byName(Nest.READY_IDS));
+            assert.deepEqual(byName(await optionsOf(tab)), byName(Nest.READY_IDS.filter(sp => !Nest.isDivineSp(sp))), 'všichni kromě božských tvorů, ty Mudrlant nedaruje');
             await assertFits(tab, `${label}: výběr druhu`);
             await shot(tab, `vyber-druh-${sfx}`);
             await tab.click('#dialog-overlay [data-mudr-opt="fenix"]');
@@ -504,7 +504,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.selectOption('#mudr-to', 'me');
             const inboxBefore = db.calls.filter(c => c.name === 'nest_gift_inbox').length;
             await tab.click('#dialog-overlay [data-mudr-send]');
-            await tab.waitForFunction(() => /Najdeš to v Burze/.test((document.querySelector('#dialog-overlay [data-mudr-status]') || {}).textContent || ''));
+            await tab.waitForFunction(() => /Najdeš to na Burze/.test((document.querySelector('#dialog-overlay [data-mudr-status]') || {}).textContent || ''));
             // Po odeslání se dárky ověří hned (gift-notice.js check), ať je čip a okno na Dnes bez otevření Burzy
             for (let i = 0; i < 30 && db.calls.filter(c => c.name === 'nest_gift_inbox').length <= inboxBefore; i += 1) await tab.waitForTimeout(100);
             assert.ok(db.calls.filter(c => c.name === 'nest_gift_inbox').length > inboxBefore, 'po odeslání se ověří dárky');
@@ -883,7 +883,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             assert.match(await tab.textContent(`#dialog-overlay [data-market-item="${M_SYS}"]`), /Od Mudrlanta[^]*Prodává: Mudrlant/);
             assert.doesNotMatch(await tab.textContent(`#dialog-overlay [data-market-item="${M_SYS}"]`), /Platí do/);
             assert.ok(await tab.$(`#dialog-overlay [data-market-item="${M_AUC}"] [data-market-system]`), 'i dražba má štítek');
-            // Karta od Mudrlanta na burze: skutečná karta s vodoznakem Na prodej, zvětšení s otáčením
+            // Karta od Mudrlanta na Burze: skutečná karta s vodoznakem Na prodej, zvětšení s otáčením
             const sysZoom = await cardZoom(tab, `#dialog-overlay [data-market-item="${M_SYS}"] [data-kn-open="burza|${M_SYS}"]`, 'prodej', `${label}: karta od Mudrlanta`);
             await assertFits(tab, `${label}: zvětšená karta od Mudrlanta`);
             await shot(tab, `nabidky-karta-zvetseni-${sfx}`);
@@ -975,8 +975,8 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.waitForTimeout(300);
             // Dárek je čip mezi čekajícími odměnami záložky Dnes (dnes-ui.js): na úzkém displeji jen obrázek, celý text má pro čtečku
             assert.equal(await tab.getAttribute('#gift-row', 'data-gift-count'), '3');
-            if (await tab.$('#gift-row[data-gift-chip]')) assert.match(await tab.getAttribute('#gift-row', 'aria-label'), /3 dárky pro tebe: Nejnovější od: Mudrlant · čekají v Burze/);
-            else assert.match(await tab.textContent('#gift-row'), /3 dárky pro tebe[^]*Nejnovější od: Mudrlant · čekají v Burze[^]*Ukázat/);
+            if (await tab.$('#gift-row[data-gift-chip]')) assert.match(await tab.getAttribute('#gift-row', 'aria-label'), /3 dárky pro tebe: Nejnovější od: Mudrlant · čekají na Burze/);
+            else assert.match(await tab.textContent('#gift-row'), /3 dárky pro tebe[^]*Nejnovější od: Mudrlant · čekají na Burze[^]*Ukázat/);
             const fit = await tab.evaluate(() => { const main = document.getElementById('app-content'); return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
             assert.ok(fit.scroll <= 1 && fit.wide <= 0, `${label}: Dnes se vejde (${JSON.stringify(fit)})`);
             await noDots(tab, `${label}: Dnes`);
@@ -1020,7 +1020,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             assert.equal((await tab.textContent('#dialog-overlay #dialog-title')).trim(), 'Mudrlant ti poslal 3 dárky');
             assert.equal(await tab.getAttribute('#gift-popup', 'data-gift-popup'), '3');
             assert.match(await tab.getAttribute('#gift-popup [data-gift-popup-art]', 'src'), /icons\/hnizdo\/darek-vanoce\.webp$/, 'obal nejnovějšího dárku');
-            assert.equal((await tab.textContent('#gift-popup [data-gift-popup-text]')).trim(), 'Čekají v Burze mezi dárky. Co je uvnitř, uvidíš po rozbalení.');
+            assert.equal((await tab.textContent('#gift-popup [data-gift-popup-text]')).trim(), 'Čekají na Burze mezi dárky. Co je uvnitř, uvidíš po rozbalení.');
             assert.equal(await tab.$('#gift-popup [data-gift-popup-note]'), null, 'u víc dárků bez poznámky');
             assert.equal((await tab.textContent('#gift-popup [data-gift-popup-go]')).trim(), 'Ukázat');
             assert.equal((await tab.textContent('#gift-popup [data-gift-popup-later]')).trim(), 'Později');
@@ -1046,7 +1046,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             assert.equal(chips.ids[0], 'gift-row', `${label}: čip dárku první (${chips.ids})`);
             assert.equal(chips.ids.filter(chip => chip === 'gift-row').length, 1);
             assert.ok(chips.inside, `${label}: čip dárku je celý vidět`);
-            assert.match(chips.label, /3 dárky pro tebe: Nejnovější od: Mudrlant · čekají v Burze/);
+            assert.match(chips.label, /3 dárky pro tebe: Nejnovější od: Mudrlant · čekají na Burze/);
             if (chips.mode !== 'slim') assert.equal(chips.text, '3 dárky', `${label}: čip s názvem`);
             const fit = await tab.evaluate(() => { const main = document.getElementById('app-content'); return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
             assert.ok(fit.scroll <= 1 && fit.wide <= 0, `${label}: Dnes se vejde (${JSON.stringify(fit)})`);
@@ -1066,7 +1066,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             assert.equal((await tab.textContent('#dialog-overlay #dialog-title')).trim(), 'Mudrlant ti poslal balíček');
             assert.equal(await tab.getAttribute('#gift-popup', 'data-gift-popup-kind'), 'balicek');
             assert.match(await tab.getAttribute('#gift-popup [data-gift-popup-art]', 'src'), /icons\/hnizdo\/darek-narozeniny\.webp$/);
-            assert.equal((await tab.textContent('#gift-popup [data-gift-popup-text]')).trim(), 'Čeká v Burze mezi dárky. Co je uvnitř, uvidíš po rozbalení.');
+            assert.equal((await tab.textContent('#gift-popup [data-gift-popup-text]')).trim(), 'Čeká na Burze mezi dárky. Co je uvnitř, uvidíš po rozbalení.');
             assert.equal((await tab.textContent('#gift-popup [data-gift-popup-note]')).trim(), '„Na Vánoce“');
             await assertFits(tab, `${label}: okno s balíčkem`);
             // Ukázat: Hnízdo a nad ním Burza › Kamarádi › Dárky s novým balíčkem

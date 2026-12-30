@@ -409,7 +409,7 @@
                 await m.grant({ to, kind: b.kind, payload: b.payload, note: Nest.mudrlantNote(w.note), wrap: Nest.cleanWrap(w.wrap), ...(when ? { when } : {}) });
                 const what = v.pack || v.pomucka ? v.title.toLowerCase() : v.kind === 'balicek' ? `balíček (${v.text})` : v.card ? `karta ${v.title}` : (b.payload.c.name || v.title);
                 const at = when ? Kdy.text(when) : '';
-                w.status = at ? `Naplánováno: ${what}. Pro: ${toName(w)}. Přijde ${at}.` : `Posláno: ${what}. Pro: ${toName(w)}.${w.to === 'me' ? ' Najdeš to v Burze › Kamarádi › Dárky.' : ''}`;
+                w.status = at ? `Naplánováno: ${what}. Pro: ${toName(w)}. Přijde ${at}.` : `Posláno: ${what}. Pro: ${toName(w)}.${w.to === 'me' ? ' Najdeš to na Burze › Kamarádi › Dárky.' : ''}`;
                 w.list.data = null;
                 deps.showToast(at ? `Dárek přijde ${at}` : 'Dárek je na cestě');
             } catch (e) {
@@ -445,7 +445,7 @@
                 const until = row && row.ends_at ? whenText(row.ends_at) : '';
                 w.status = `Na burze: ${v.card ? `karta ${v.title}` : v.title}, ${w.mode === 'auction' ? 'dražba' : 'pevná cena'}${until ? ` do ${until}` : w.mode === 'auction' ? '' : ' bez časového omezení'}.`;
                 w.list.data = null;
-                deps.showToast('Nabídka je na burze');
+                deps.showToast('Nabídka je na Burze');
             } catch (e) {
                 w.error = (e && e.message) || 'Vystavit se nepodařilo. Zkus to znovu.';
             }
@@ -801,7 +801,7 @@
             button.disabled = true;
             try {
                 await m.grant({ to, kind: item.kind, payload: item.payload, note: 'Ze zkoušky' });
-                deps.showToast('Posláno do tvého účtu. Najdeš to v Burze › Kamarádi › Dárky.');
+                deps.showToast('Posláno do tvého účtu. Najdeš to na Burze › Kamarádi › Dárky.');
             } catch (e) {
                 deps.showToast((e && e.message) || 'Dárek se nepodařilo poslat. Zkus to znovu.');
             }

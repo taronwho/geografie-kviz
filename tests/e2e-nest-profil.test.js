@@ -51,7 +51,7 @@ const base = () => ({
         axo: adult('axolotl', { name: 'Zlatoun', col: 'zlata', kp: { chemie: 200 }, ob: ['chemie', 'biologie'], sb: { m: 50, p: 30, h: 15 }, at: 4 }),
         kal: adult('kalous', { name: 'Hůhů', kp: { zemepis: 30 }, ob: ['zemepis'], sb: { m: 20, o: 10 }, at: 5 })
     },
-    x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { brouci: 3, koupel: 2, lampicka: 2 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 },
+    x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { brouci: 3, koupel: 2, lampicka: 2 } }, 'bozske|bozske1': { d: ago(2), f: 0, i: {} } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 },
     act: { [ago(1)]: { m: 8, p: 3 } }
 });
 // Karty vejce a fáze (oddíl 30) losuje nest.js a hned se označí jako viděné (jinak by se při otevření Hnízda odhalovaly)
@@ -143,6 +143,32 @@ test('Hnízdo oddíl 31: profil tvora a okno Víc', { skip: !chromium && 'Playwr
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
     t.after(async () => { await browser.close(); server.close(); });
     const open = opener(browser, origin);
+
+    await t.test('okno je na všech záložkách stejně velké: výška, portrét, záložky i tlačítka stojí na místě', async () => {
+        const young = seeded(s => { Object.assign(s.c.tvor, { sp: 'beruska', hatched: ago(3), got: ago(13), grown: [ago(2), ago(1)], gn: 2 }); });
+        for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'light'], [{ width: 393, height: 873 }, 'dark']]) for (const [name, state] of [['mlade', young], ['dospivajici', seeded()]]) {
+            const { context, tab, problems } = await open({ state, viewport, colorScheme });
+            await openNest(tab);
+            await tab.click('[data-action="nest-profile"]');
+            await tab.waitForSelector(profile('tvor'));
+            await assertTabs(tab, name);
+            const seen = [];
+            for (const key of ['o', 's', 'k', 'd', 'o']) {
+                await tab3(tab, 'tvor', key);
+                await tab.waitForTimeout(250);
+                const fit = await fits(tab);
+                if (fit.dialog > 1) seen.push([key, 'posun', fit.dialog]);
+                await shot(tab, `profil-vyska-${name}-${viewport.width}-${viewport.height}-${key}`);
+                seen.push(await tab.evaluate(() => {
+                    const box = (sel) => { const r = document.querySelector(`#dialog-overlay ${sel}`).getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height)]; };
+                    return [box('[data-nest-profile]'), box('.hn-pf-portrait'), box('[role="tablist"]'), box('[data-profile-actions]')].flat();
+                }));
+            }
+            assert.ok(seen.every(row => JSON.stringify(row) === JSON.stringify(seen[0])), `${name} ${viewport.width}×${viewport.height}: ${JSON.stringify(seen)}`);
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
+    });
 
     await t.test('hnízdo: jméno nad scénou otevře profil, klepnutí na tvora dál hladí; záložky, zapamatování záložky, uložení karty fáze', async () => {
         const { context, tab, problems } = await open({ viewport: { width: 390, height: 780 } });

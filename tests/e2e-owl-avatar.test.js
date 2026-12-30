@@ -224,7 +224,7 @@ test('sova jako obrázek profilu', { skip: !chromium && 'Playwright není nainst
     await t.test('sova titulu jako profilovka: dosažená jde vybrat, vyšší je zamčená; uloží se s pózou, druhý hráč ji vidí', async () => {
         db.profiles['u-1'].owl = null;
         db.profiles['u-1'].avatar = '🦊';
-        // Úroveň 18 (PROGRESS): sovy titulů 1–4 (Zvědavec … Znalec) jsou dosažené, 5–11 zamčené; zelený talár a brýle
+        // Úroveň 18 (PROGRESS): sovy titulů 1–4 (Zvědavý nos … Sečtělá hlava) jsou dosažené, 5–11 zamčené; zelený talár a brýle
         const one = await open('tok-u1', { extra: { 'mudrlant.look': JSON.stringify({ robe: 'zelena', acc: { face: { id: 'bryle', color: 'original' } } }) } });
         await nav.settings(one.tab);
         await one.tab.click('[data-me-tab="profile"]');
@@ -237,11 +237,11 @@ test('sova jako obrázek profilu', { skip: !chromium && 'Playwright není nainst
         assert.equal(await one.tab.getAttribute('[data-pick-owl="titul-4"] img', 'src'), 'icons/topics/sova-titul-4-zelena.webp');
         assert.equal(await one.tab.locator('[data-pick-owl="titul-4"] span.rounded-full.overflow-hidden img[data-keep]').count(), 1);
         assert.equal(await one.tab.locator('[data-pick-owl="titul-4"] img[src*="doplnky"]').count(), 0);
-        assert.equal(await one.tab.getAttribute('[data-pick-owl="titul-2"]', 'aria-label'), 'Sova titulu Učeň (Učeň, Žák)');
+        assert.equal(await one.tab.getAttribute('[data-pick-owl="titul-2"]', 'aria-label'), 'Sova titulu Učenlivá hlava (Učenlivá hlava, Školní naděje)');
         // Zamčená: zašedlá, s úrovní, od které se odemkne, nejde vybrat (klepnutí jen poradí)
         const locked = '[data-locked-owl="titul-5"]';
         assert.equal(await one.tab.getAttribute(locked, 'aria-disabled'), 'true');
-        assert.equal(await one.tab.getAttribute(locked, 'title'), 'Sova titulu Učenec (Učenec, Vzdělanec, Erudit): od úrovně 27');
+        assert.equal(await one.tab.getAttribute(locked, 'title'), 'Sova titulu Učená hlava (Učená hlava, Pokladnice znalostí, Erudovaná mysl): od úrovně 27');
         assert.match(await one.tab.textContent(locked), /úr\.\s27/);
         // Mudrlant (nejvyšší titul, úroveň 100) má vlastní sovu: jediný titul stupně, proto bez výčtu v závorce
         assert.equal(await one.tab.getAttribute('[data-locked-owl="titul-11"]', 'title'), 'Sova titulu Mudrlant: od úrovně 100');
@@ -250,7 +250,7 @@ test('sova jako obrázek profilu', { skip: !chromium && 'Playwright není nainst
         assert.equal(await one.tab.locator(`${locked} .grayscale img`).count(), 1);
         assert.equal(await one.tab.locator(`${locked}[data-pick-owl]`).count(), 0);
         await one.tab.click(locked, { force: true });
-        await one.tab.waitForFunction(() => /Sova titulu Učenec se odemkne od úrovně 27\./.test(document.getElementById('settings-overlay').textContent));
+        await one.tab.waitForFunction(() => /Sova titulu Učená hlava se odemkne od úrovně 27\./.test(document.getElementById('settings-overlay').textContent));
         assert.equal(await one.tab.locator('[data-pick-owl][aria-pressed="true"]').count(), 0, 'zamčená sova se nevybrala');
         await one.tab.click('[data-pic-group="zviratka"]');
         assert.equal(await one.tab.getAttribute('[data-pick-avatar="🦊"]', 'aria-pressed'), 'true', 'vybraná zůstala liška');

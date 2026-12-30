@@ -62,7 +62,7 @@ test('Míchání před Odvetou: kdo ji zmáčkne, vidí minulý balíček, oba m
     await b.waitForSelector(MIX);
     assert.deepEqual(await deckOf(b), setup(hra, W.B));
     await a.waitForFunction(() => /do.hry/.test(document.querySelector('[data-dx-popis]').textContent), null, { timeout: 6000 });
-    await a.waitForFunction(() => /Soupeř přijal Odvetu\. Hra začne, až dáte Hrát oba\./.test(document.body.textContent.replace(/\u00a0/g, ' ')));
+    await a.waitForFunction(() => /Soupeř přijal odvetu\. Hra začne, až dáte Hrát oba\./.test(document.body.textContent.replace(/\u00a0/g, ' ')));
     const [ta, tb] = await Promise.all([time(a), time(b)]);
     assert.ok(Math.abs(ta - tb) <= 1 && ta > 50, `${ta} a ${tb}`);
     hra.mix += 60000; // na snímky je potřeba víc času
@@ -211,7 +211,7 @@ test('Míchání před Odvetou: odchod se nejdřív zeptá, soupeř to uvidí a 
     await a.waitForSelector('.dx-mich-cas[data-low="1"]');
     if (SHOTS) await a.screenshot({ path: path.join(SHOTS, 'michani-poslednich-10-360-light.png') });
     await a.waitForSelector(`${WAIT}[data-stav="neprijal"]`, { timeout: 16000 });
-    assert.match(await text(a, WAIT), /Soupeř Odvetu nepřijal\s*Upravený balíček ti zůstane na příště\./);
+    assert.match(await text(a, WAIT), /Soupeř odvetu nepřijal\s*Upravený balíček ti zůstane na příště\./);
     await looks(a, 'michani-neprijal');
     await b.waitForSelector('[data-dx-odveta="pryc"]', { timeout: 8000 });
     await a.click('[data-duel-act="odveta-zpet"]');

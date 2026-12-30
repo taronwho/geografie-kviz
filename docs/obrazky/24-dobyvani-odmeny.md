@@ -40,7 +40,7 @@ Seamless tileable square texture, 1024 × 1024 px, the edges must tile perfectly
 
 #### 282. `vzor-duha.png` – Výplň území Duha (barevná textura) – ✅ dodáno, zapojeno (icons/vzory, conquest.js PATTERNS)
 
-Kam: výplň území hráče na mapě Dobývání (vzácnost z Truhly Mudrlanta, 3× Šampion sezóny; docs/ODMENY-DOBYVANI.md). Šedá textura se násobí barvou hráče, barevná se použije jak je. Přiložit: nic (textura)
+Kam: výplň území hráče na mapě Dobývání (vzácnost z Truhly Mudrlanta, 3× Hvězda sezóny; docs/ODMENY-DOBYVANI.md). Šedá textura se násobí barvou hráče, barevná se použije jak je. Přiložit: nic (textura)
 
 ```text
 Seamless tileable square texture, 1024 × 1024 px, the edges must tile perfectly in both directions (no visible seams when repeated). Rich but not neon colors, soft hand-painted look that fits an old parchment map, gentle shading, even density over the whole tile (no big empty areas, no focal point). No text, no letters, no numbers, no logo, no watermark, no border, no vignette. Subject: soft rainbow fabric: diagonal bands of red, orange, yellow, green, blue and violet that blend gently into each other, painted with watercolor texture and a subtle silk sheen, pastel-rich (not neon). Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1

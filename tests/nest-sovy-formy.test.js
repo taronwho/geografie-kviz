@@ -99,7 +99,7 @@ test('pamlsky: jeden každý den formu určí asi v 95 % případů, v běžném
     assert.equal(Nest.treatNote(owl('belavy', { gn: 15 }), 'kastany'), 'Barevný pamlsek: sovu táhne k tmavé formě.');
     assert.equal(Nest.treatNote(owl('pustik', { gn: 15 }), 'mak'), 'Barevný pamlsek: sovu táhne k šedé formě.');
     assert.match(Nest.treatNote(owl('sycek', { gn: 15 }), 'kastany'), /formy nemá/);
-    assert.match(Nest.treatNote(owl('pustik', { gn: 15 }), 'krevetky'), /nepostrčí/);
+    assert.match(Nest.treatNote(owl('pustik', { gn: 15 }), 'krevetky'), /neovlivní/);
     assert.match(Nest.treatNote(owl('pustik', { gn: 0 }), 'kastany'), /až mláděti/);
     // Odměny: s rostoucím puštíkem občas pamlsek, jen takový, který jeho formu postrčí
     let n = 0;

@@ -9,7 +9,7 @@
 // - Rámečky ligových sezón (league) jdou získat každý měsíc: jsou to běžné věci (chybí, dokud je hráč nemá). Stejně Pochodeň vítěze (doplněk).
 // - Věci jen z Truhly Mudrlanta (chest v look.js: čepice s vrtulkou, páska, srdíčkové brýle, věnec, hrnek) jsou běžné věci s textem „Z Truhly Mudrlanta“.
 // - Legendární postavičky (diploma v look.js) odemyká diplom tématu (vstup diplomas): běžné věci sekce Postavičky se zlatým lemem.
-// - Tituly u jména (Look.CATALOG.titles, Šampion sezóny) nejsou sekce alba: jsou to vyznamenání za celou sezónu, 100 % by jinak
+// - Tituly u jména (Look.CATALOG.titles, Hvězda sezóny) nejsou sekce alba: jsou to vyznamenání za celou sezónu, 100 % by jinak
 //   vyžadovalo dohrát Sezónu Mudrlanta.
 // - Časově omezené věci (položka s exclusive nebo season, nebo available: false): dokud jdou získat, počítají se (chybí-li, jsou v albu šedé jako ostatní,
 //   ať je hráč stihne). Po skončení se počítají, jen když je hráč má; jinak zůstanou šedé s „Sezónní – už nejde získat“ a procenta nesnižují.

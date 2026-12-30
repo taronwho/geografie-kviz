@@ -197,7 +197,7 @@ test('Ve stejném století: jen roky daleko od přelomu století, nesprávné z 
     // Možnosti z indexu (jiné téma než otázka, jen známé)
     indexWith([], [
         thing('Q400', 'Bitva u Actia', -30, 'udalost', 'umeni'), thing('Q401', 'Bitva u Kann', -215, 'udalost', 'umeni'), thing('Q402', 'Výbuch Vesuvu', 79, 'udalost', 'umeni'),
-        thing('Q403', 'Bitva u Marathónu', -489, 'udalost', 'umeni'), thing('Q404', 'Bitva v Teutoburském lese', 9, 'udalost', 'umeni'), thing('Q405', 'Velký požár Říma', 64, 'udalost', 'umeni'),
+        thing('Q403', 'Bitva u Marathonu', -489, 'udalost', 'umeni'), thing('Q404', 'Bitva v Teutoburském lese', 9, 'udalost', 'umeni'), thing('Q405', 'Velký požár Říma', 64, 'udalost', 'umeni'),
         thing('Q406', 'Bitva u Gaugamél', -330, 'udalost', 'umeni')
     ]);
     const ctx = contextFor([event('Q4', 'Zavraždění Caesara', -43)]);

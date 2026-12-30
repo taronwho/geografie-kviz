@@ -361,7 +361,7 @@
         { id: 'hvezdna-noc', name: 'Hvězdná noc', how: 'Série 30 dní v Kvízu dne', stat: 'daily_streak', need: 30, art: 'vzory/hvezdna-noc', tile: 60, mapTile: 120, pop: 0.9 },
         { id: 'listi', name: 'Listí', how: 'Řetězovka: 15 celých řetězů (7 z 7)', stat: 'chains', need: 15, art: 'vzory/listi', tile: 80, mapTile: 140 },
         { id: 'led', name: 'Ledové krystaly', how: 'Zimní Sezóna Mudrlanta (prosinec–únor): 15. stupeň', stat: 'winter15', need: 1, art: 'vzory/led', tile: 70, mapTile: 130, pop: 0.5 },
-        { id: 'zlato', name: 'Zlatá fólie', how: 'Zlatá otázka: 10 správně zodpovězených (odznak Zlatokop)', stat: 'gold', need: 10, art: 'textury/textura-zlato', tile: 40, mapTile: 110, colored: true },
+        { id: 'zlato', name: 'Zlatá fólie', how: 'Zlatá otázka: 10 správně zodpovězených (odznak Zlatá žíla I)', stat: 'gold', need: 10, art: 'textury/textura-zlato', tile: 40, mapTile: 110, colored: true },
         { id: 'brokat', name: 'Zlatý brokát', how: 'Vyhraj 10 her v Dobývání', stat: 'wins', need: 10, art: 'vzory/brokat', tile: 34, mapTile: 90, colored: true },
         { id: 'duha', name: 'Duha', how: 'Vzácnost z Truhly Mudrlanta', stat: 'chest', need: 1, art: 'vzory/duha', tile: 40, mapTile: 180, colored: true }
     ];
@@ -3739,7 +3739,7 @@
             <div class="cq-podium flex items-end gap-1.5 px-1 pt-1">${podium}</div>
             ${prize}
             <section class="cq-ledger rounded-2xl px-2 pb-1.5 pt-1" aria-label="Konečné pořadí">${deska.playersStripHtml(view)}</section>
-            <p class="cq-stage-note px-1 short:hidden text-[11.5px] font-semibold leading-snug">Body: 1 za každé území (s dolem 2) a ${REGION_POINTS} za celý region. Při shodě vyhrává, kdo svých bodů dosáhl dřív, pak víc vyhraných bitev.</p>
+            <p class="cq-stage-note px-1 short:hidden text-[11.5px] font-semibold leading-snug">Body: 1 za každé území (s dolem 2) a ${REGION_POINTS} za celý region. Při shodě vyhrává ten, kdo bodů dosáhl dřív, a pak kdo má víc vyhraných bitev.</p>
             <button type="button" data-cq="replay" class="${GOLD_BUTTON} w-full py-2.5 text-[15px]"><i data-lucide="repeat" class="h-5 w-5"></i> Přehrát celé tažení</button></div>`;
     };
 
@@ -3759,7 +3759,7 @@
         utok: [
             'Zaútočit můžeš jen na území, které sousedí s některým tvým územím. Sousední jsou i území spojená tečkovanou cestou přes moře.',
             'Klepni na území a pak na „Zaútočit“. Dostaneš otázku, která se většinou týká právě toho území.',
-            'Do bitvy se může přidat každý, kdo s územím také sousedí, ale jen dokud někdo z útočníků neodpověděl. Všichni dostanou stejnou otázku a na odpověď mají 60 sekund.',
+            'Do bitvy se může přidat každý, kdo s územím také sousedí, ale jen dokud některý z útočníků neodpoví. Všichni dostanou stejnou otázku a na odpověď mají 60 sekund.',
             'Území získá ten, kdo odpoví správně a nejrychleji. Kdo odpoví správně, ale pomaleji, nezíská nic a tah ztratí.',
             'Když má území opevnění, vyhraná bitva ho jen o jeden stupeň zbourá. Území dobudeš teprve tehdy, až opevnění zmizí úplně.'
         ],
@@ -3774,7 +3774,7 @@
             'Za každé území, které na konci hry držíš, dostaneš 1 bod. Území s dolem má 2 body.',
             `Území patří do regionů. Když držíš celý region, má zlatý okraj, přidá ti tah v každém kole a na konci hry ${REGION_POINTS} body.`,
             'Tah navíc dostaneš hned za dobytí území s truhlou. Za dobytí domovského hradu soupeře máš o tah víc v příštím kole. Pevnost na tvém domovském hradu ti přidá tah v každém kole.',
-            'Hra končí po nastaveném čase, nebo dřív, když všichni dohrají poslední kolo. Při shodě vyhraje, kdo bodů dosáhl dřív, a pak víc vyhraných bitev.',
+            'Hra končí po nastaveném čase, nebo dřív, když všichni dohrají poslední kolo. Při shodě vyhraje, kdo bodů dosáhl dřív, a pak ten, kdo má víc vyhraných bitev.',
             'Když přijdeš o všechna území, vrátí tě do hry pomůcka Ankh vzkříšení, nebo výhra v bitvě, ve které už jsi. Jinak hru jen sleduješ, nebo ji můžeš opustit.',
             'První tři místa nosí peříčka a věci do Hnízda, nejvýš 3× denně. Poslední místo nic nenosí.'
         ],

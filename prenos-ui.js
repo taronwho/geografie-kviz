@@ -124,19 +124,19 @@
     };
     // Vysvětlení chyb: co se stalo, co se nestalo a co má hráč udělat
     const errorOf = (kind, old) => ({
-        sit: ['Teď to nejde, chybí internet', 'Zkontroluj připojení a zkus to znovu. O nic se nepřišlo.'],
-        chybi: ['Převod ještě není zapnutý', 'Zkus to prosím později. O nic se nepřišlo.'],
+        sit: ['Teď to nejde, chybí internet', 'Zkontroluj připojení a zkus to znovu. Nic se neztratilo.'],
+        chybi: ['Převod ještě není zapnutý', 'Zkus to prosím později. Nic se neztratilo.'],
         plno: ['Zrovna převádí hru moc lidí', 'Zkus to znovu za pár hodin. Tvoje hra zůstává tady.'],
         casto: ['Tenhle kód už nejde použít', 'Klepni na Zkusit znovu, připraví se nový.'],
-        velke: ['Hra je na převod moc velká', 'Zatím hraj dál tady. O nic se nepřišlo.'],
-        sifra: ['Tenhle prohlížeč převod neumí', 'Aktualizuj prohlížeč nebo celý telefon a zkus to znovu. O nic se nepřišlo.'],
-        stary: ['Tenhle prohlížeč převod neumí', 'Aktualizuj prohlížeč nebo celý telefon a zkus to znovu. O nic se nepřišlo.'],
+        velke: ['Hra je na převod moc velká', 'Zatím hraj dál tady. Nic se neztratilo.'],
+        sifra: ['Tenhle prohlížeč převod neumí', 'Aktualizuj prohlížeč nebo celý telefon a zkus to znovu. Nic se neztratilo.'],
+        stary: ['Tenhle prohlížeč převod neumí', 'Aktualizuj prohlížeč nebo celý telefon a zkus to znovu. Nic se neztratilo.'],
         kod: ['Pod tímhle kódem nic není', 'Zkontroluj, jestli je kód opsaný přesně. Platí 48 hodin. Když je starší, vytvoř ve staré hře nový.'],
         poskozeny: ['Hra se nenačetla celá', 'Otevři starou hru, připrav převod znovu a použij nový kód. Tady se nic nezměnilo.'],
-        novejsi: ['Tahle aplikace je starší než ta druhá', 'Zavři ji, otevři znovu a zkus to ještě jednou. O nic se nepřišlo.'],
+        novejsi: ['Tahle aplikace je starší než ta druhá', 'Zavři ji, otevři znovu a zkus to ještě jednou. Nic se neztratilo.'],
         misto: ['V telefonu není dost místa', 'Uvolni místo a zkus to znovu. Hra tady i na staré adrese zůstala, jak byla.'],
         zkouska: ['Běží zkouška vývojáře', 'Nejdřív v Nastavení klepni na Vrátit můj postup. Převádí se jen skutečná hra.']
-    })[kind] || ['Převod se teď nepovedl', `Zkus to znovu za chvíli. ${old ? 'O nic se nepřišlo.' : 'Na staré adrese hra zůstává.'}`];
+    })[kind] || ['Převod se teď nepovedl', `Zkus to znovu za chvíli. ${old ? 'Nic se neztratilo.' : 'Na staré adrese hra zůstává.'}`];
 
     // --- Stránka převodu místo hry ---
     const page = (win, env) => {

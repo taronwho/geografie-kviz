@@ -74,10 +74,11 @@
         const flag = entry.flag ? ` <span class="licence-flag">${escapeHtml(FLAG_LABELS[entry.flag] || entry.flag)}</span>` : '';
         return `<tr><td><a href="${escapeHtml(pageUrl(name, entry))}" target="_blank" rel="noopener noreferrer">${escapeHtml(name)}</a></td><td>${entry.a ? escapeHtml(entry.a) : '<span class="text-slate-400">neuveden</span>'}</td><td>${license}${flag}</td></tr>`;
     };
+    const soubory = (n) => (n === 1 ? 'soubor' : n >= 2 && n <= 4 ? 'soubory' : 'souborů');
     const tableHtml = (rows, needle) => {
         const shown = rows.filter(([name, entry]) => matches(name, entry, needle));
         if (!shown.length) return '<p class="px-3 pb-3 text-sm text-slate-500 dark:text-slate-400">Nic nenalezeno.</p>';
-        const more = shown.length > ROW_LIMIT ? `<p class="px-3 pb-3 text-xs text-slate-500 dark:text-slate-400">A dalších ${shown.length - ROW_LIMIT} souborů. Zužte hledání, nebo otevřete téma na Wikimedia Commons přes odkaz u souboru.</p>` : '';
+        const more = shown.length > ROW_LIMIT ? `<p class="px-3 pb-3 text-xs text-slate-500 dark:text-slate-400">A ještě ${shown.length - ROW_LIMIT} ${soubory(shown.length - ROW_LIMIT)}. Zuž hledání, nebo otevři téma na Wikimedia Commons přes odkaz u souboru.</p>` : '';
         return `<div class="overflow-x-auto"><table class="licence-table"><thead><tr><th>Soubor</th><th>Autor</th><th>Licence</th></tr></thead><tbody>${shown.slice(0, ROW_LIMIT).map(([name, entry]) => rowHtml(name, entry)).join('')}</tbody></table></div>${more}`;
     };
 
@@ -86,13 +87,13 @@
         const total = Object.keys(data.files || {}).length;
         const fetched = Object.values(data.files || {}).filter(entry => entry.l || entry.a || entry.flag).length;
         const hits = needle ? groups.reduce((sum, group) => sum + group.filter(([name, entry]) => matches(name, entry, needle)).length, 0) : total;
-        if (summary) summary.textContent = needle ? `Nalezeno ${hits} souborů pro „${needle}“.` : `Obrázků celkem ${total}${fetched < total ? `, údaje o autorech a licencích zatím u ${fetched}` : ''}. Klepnutím na téma se rozbalí seznam.`;
+        if (summary) summary.textContent = needle ? `Nalezené soubory pro „${needle}“: ${hits}` : `Obrázků celkem ${total}${fetched < total ? `, údaje o autorech a licencích zatím u ${fetched}` : ''}. Klepnutím na téma se rozbalí seznam.`;
         container.innerHTML = (data.topics || []).map((topic, index) => {
             const rows = groups[index];
             const count = needle ? rows.filter(([name, entry]) => matches(name, entry, needle)).length : rows.length;
             if (needle && !count) return '';
             return `<details class="licence-topic" data-topic="${escapeHtml(topic)}" ${needle ? 'open' : ''}>
-                <summary><span>${escapeHtml(topicLabel(topic))}</span><span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${count} souborů</span></summary>
+                <summary><span>${escapeHtml(topicLabel(topic))}</span><span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${count} ${soubory(count)}</span></summary>
                 <div class="licence-rows" data-rows>${needle ? tableHtml(rows, needle) : ''}</div>
             </details>`;
         }).join('') || '<p class="text-sm text-slate-500 dark:text-slate-400">Nic nenalezeno.</p>';
@@ -180,7 +181,7 @@
             data = await response.json();
             if (!data || typeof data !== 'object' || !Array.isArray(data.topics)) throw new Error('špatný tvar');
         } catch (error) {
-            if (summary) summary.textContent = 'Seznam obrázků se nepodařilo načíst. Zkus to prosím později; údaje o každém souboru najdeš i na Wikimedia Commons.';
+            if (summary) summary.textContent = 'Seznam obrázků se nepodařilo načíst. Zkus to prosím později. Údaje o každém souboru najdeš i na Wikimedia Commons.';
             return;
         }
         if (generated && data.generated) generated.textContent = `sestaveno ${data.generated}`;

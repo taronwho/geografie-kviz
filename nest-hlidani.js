@@ -26,7 +26,7 @@
         if (has(state.sits, today)) return fail(input, 'Dnes už hlídání skončilo, další jde zítra.');
         const info = sitInfo(state, today);
         const useBabicka = info.freeLeft <= 0;
-        if (useBabicka && !info.items) return fail(input, 'Hlídání zdarma letos došlo. Další s babičkou sovou.');
+        if (useBabicka && !info.items) return fail(input, 'Hlídání zdarma letos došlo. Na další potřebuješ Hlídací babičku sovu.');
         if (useBabicka) useItem(state, SIT_ITEM);
         const length = Math.max(1, Math.min(SIT_DAYS, Math.floor(days) || SIT_DAYS));
         state.sits[today] = { to: addDays(today, length - 1), i: useBabicka ? 1 : 0 };

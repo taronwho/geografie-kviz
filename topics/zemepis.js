@@ -168,8 +168,11 @@
         views: ['stavba', 'hora']
     });
 
+    const SAME_LAND_FROM = '2026-12-31';
+    const SAME_LAND = 7;
     const topic = {
         id: 'zemepis',
+        SAME_LAND_FROM,
         title: 'Zeměpis',
         icon: 'globe-2',
         emoji: '🌍',
@@ -192,7 +195,7 @@
         culture: () => [],
 
         // Nesprávné možnosti: místa poblíž, ze stejného státu (jinak kontinentu) a podobně velká
-        similarity: (item, other, { countries }) => {
+        similarity: (item, other, { countries, legacyLand }) => {
             // U států rozhodují hlavně sousedé, velikost jen trochu
             const isState = item.c === 'stat';
             let score = item.la !== undefined && other.la !== undefined ? nearness(distanceKm(item, other), isState ? STATE_STEPS : undefined) : 0;
@@ -200,7 +203,10 @@
             const continent = getContinent(item, countries);
             // Jiný kontinent skoro vyřadí (k Novému Zélandu ne Francie, i když je známá)
             const otherContinent = getContinent(other, countries);
-            score += sharesCountry ? 2 : continent && continent === otherContinent ? 1 : continent && otherContinent ? -3 : 0;
+            // Popis stát místa skoro vždy řekne („přístavní město v kanadské provincii“), takže Vancouver mezi San Franciscem, Denverem a Seattlem
+            // byl poznat hned (hlášení hráče k Kvízu dne 30. 12. 2026). Možnosti ze stejného státu proto vyhrají nad bližšími z ciziny.
+            // U hlavního města ne: jediné mezi ostatními městy státu by ho prozradil právě druh. Dny před SAME_LAND_FROM jako dřív
+            score += sharesCountry ? (legacyLand || (item.g || []).includes('hlavni-mesta') ? 2 : item.ty && other.ty !== item.ty ? SAME_LAND - 3 : SAME_LAND) : continent && continent === otherContinent ? 1 : continent && otherContinent ? -3 : 0;
             const key = SIZE_FACT[item.c];
             if (key && isComparable((item.f || {})[key], (other.f || {})[key])) score += isState ? 0.5 : 1;
             return score;

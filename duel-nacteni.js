@@ -1,4 +1,4 @@
-// Karetní duel: dlaždice v záložce Soupeři, okno Novinka a načtení hry až při otevření (docs/sovicka/85-karetni-duel.md, oddíly 85.28 a 85.39).
+// Karetní duel: dlaždice na záložce Soupeři, okno Novinka a načtení hry až při otevření (docs/sovicka/85-karetni-duel.md, oddíly 85.28 a 85.39).
 // Při startu aplikace se načte jen tenhle malý soubor. Ostatní skripty duelu (SCRIPTS) se vloží do stránky na pozadí, jakmile je dlaždice
 // vidět (nejpozději po klepnutí), a obrázky (icons/duel) se stahují, až jsou potřeba. Skripty má service worker v precache (DUEL_OPEN
 // v sw.js se mění spolu s OPEN, hlídá test), obrázky ukládá až po prvním použití.

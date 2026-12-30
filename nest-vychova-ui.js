@@ -36,7 +36,7 @@
     // Do dlaždice volby a do posuvníku jen o kolik, celou větu má řádek pod dlaždicemi
     const BODY_SHORT = { a: 'o 2 vyšší', h: 'o 2 vyšší', V: 'o 1 vyšší' };
     // Slovo „tělo“ hráč nikde neuvidí, píše se rovnou útok a výdrž (přání uživatele 27. 12. 2026, hlídá test)
-    const HINT = 'Jídlo posiluje útok, nebo výdrž do Karetního duelu. Hraní učí schopnost. Jak na tom tvor je, uvidíš v jeho profilu pod Duel.';
+    const HINT = 'Jídlo posiluje útok, nebo výdrž pro Karetní duel. Hraní učí schopnost. Jak na tom tvor je, uvidíš v jeho profilu pod Duel.';
     const TITLE = 'Výchova do duelu';
 
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -95,7 +95,7 @@
         return Math.round(low + ((share - from) / (to - from)) * (high - low));
     };
     // Podle čeho se to rozhodne, kolik co dá a co by tvor získal teď
-    const BODY_RULE = 'Co má aspoň dvě třetiny dnů, bude v duelu o 2 vyšší, jinak obojí o 1.';
+    const BODY_RULE = 'Co posílíš aspoň ve dvou třetinách dnů, bude v duelu o 2 vyšší. Jinak bude obojí vyšší o 1.';
     const bodyLine = (v) => (v.body.h + v.body.a ? `Teď by tvor získal <b>${BODY_INFO[v.t].has}</b>.` : `Bez těchto jídel získá <b>${BODY_INFO.h.has}</b>.`);
     // Jen na vyšším displeji: jak se dny počítají
     const BODY_MORE = 'Počítá se první krmení každý den.';

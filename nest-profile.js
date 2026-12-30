@@ -396,7 +396,7 @@
         // Oddíl 34: burza (prodej ostatním hráčům za pevnou cenu nebo v dražbě) u každého tvora v Hnízdě, i mladého
         if (opts.trade && Nest.canMarket && c.w !== 'memory') {
             const sell = Nest.canMarket(state, id, today);
-            items.push({ id: 'market', icon: disc9('<i data-lucide="tag" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Nabídnout na burze', text: sell.ok ? 'Prodáš ho jinému hráči za pevnou cenu nebo v dražbě.' : sell.reason, off: !sell.ok });
+            items.push({ id: 'market', icon: disc9('<i data-lucide="tag" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Nabídnout na Burze', text: sell.ok ? 'Prodáš ho jinému hráči za pevnou cenu nebo v dražbě.' : sell.reason, off: !sell.ok });
         }
         if (c.w === 'forest') {
             const v = Nest.creatureView(state, id, today);

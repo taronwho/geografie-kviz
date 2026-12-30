@@ -147,7 +147,7 @@
             if (running()) return head;
             if (friends === null) return `${head}${emptyHtml('Načítají se přátelé', '')}`;
             if (friends === false) return `${head}${emptyHtml('Přátelé se nenačetli', 'Zkontroluj připojení k internetu.', button('lide-znovu', 'Zkusit znovu', { cls: ' dv-go-light' }))}`;
-            if (!friends.length) return `${head}${emptyHtml('Zatím nemáš žádné přátele', 'Přidáš je v záložce Soupeři.')}`;
+            if (!friends.length) return `${head}${emptyHtml('Zatím nemáš žádné přátele', 'Přidáš je na záložce Soupeři.')}`;
             // Kdo hráče zrovna zve, má nahoře pozvánku a v seznamu podruhé není. Zvou-li ho dva, druhý je první v seznamu
             const first = invites()[0];
             const calls = (x) => invites().find(y => y !== first && y.od && y.od.id === x.id);

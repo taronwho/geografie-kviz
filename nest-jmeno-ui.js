@@ -45,7 +45,7 @@
                     <button type="button" data-name-cancel class="${BTN_SOFT} w-full"><i data-lucide="undo-2" class="h-4 w-4"></i>Zrušit nové jméno</button>
                     ${dev ? `<button type="button" data-name-dev class="min-h-[2.25rem] rounded-lg border-2 border-dashed border-amber-400/70 px-2 text-[11.5px] font-bold text-amber-800 dark:text-amber-300">Vývojář: zvykání hned hotové</button>` : ''}
                 </div>` : '';
-            const note = !adult ? '' : `<p data-name-note class="hn-ink-2 text-[12px] font-semibold leading-snug">${esc(info.next ? `Jiné jméno začne zvykání znovu, zase na ${daysText(Nest.JMENO_DNY)}.` : `${c.name} si na nové jméno bude ${daysText(Nest.JMENO_DNY)} zvykat a do té doby se bude jmenovat jako teď.`)}</p>`;
+            const note = !adult ? '' : `<p data-name-note class="hn-ink-2 text-[12px] font-semibold leading-snug">${esc(info.next ? `S jiným jménem začne zvykání znovu, zase na ${daysText(Nest.JMENO_DNY)}.` : `${c.name} si na nové jméno bude ${daysText(Nest.JMENO_DNY)} zvykat a do té doby se bude jmenovat jako teď.`)}</p>`;
             deps.showDialog(fresh ? (creature ? 'Z vejce se vyklubalo mládě!' : 'Vylíhla se sovička!') : (creature ? 'Jméno' : 'Jméno sovičky'), `
                 <form data-name-form="${adult ? 'dospely' : 'hned'}" class="flex flex-col gap-3">
                     ${fresh && c ? `<div class="flex items-center gap-3">${owlPic(c.sp, 1, 'stastne', 'h-20 w-20 shrink-0')}<p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">Je to <b>${esc(said)}</b>!${tierHtml(Nest, c)} ${esc(Nest.SPECIES[c.sp].fact)}</p></div>` : ''}

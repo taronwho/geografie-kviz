@@ -368,7 +368,7 @@
             const text = domov
                 ? `${esc(name)} se přestěhuje do Sovího lesa. ${esc(domov.where.charAt(0).toUpperCase() + domov.where.slice(1))} se uvolní místo pro dalšího tvora. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, když tam nebude mládě.`
                 : krm
-                ? `${esc(name)} se přestěhuje do Sovího lesa. Krmítko bude volné pro další Vánoční vejce. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, když v krmítku nebude vejce ani mládě.`
+                ? `${esc(name)} se přestěhuje do Sovího lesa. Krmítko bude volné pro další vánoční vejce. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, když v krmítku nebude vejce ani mládě.`
                 : `${esc(name)} se přestěhuje do Sovího lesa${Nest.isCreatureSp(c.sp) ? '' : ' k ostatním sovám'}. Hnízdo bude volné pro nové vejce. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, když ${Nest.builtNests(state).length > 1 ? 'aspoň v jednom hnízdě' : 'v hnízdě'} nebude vejce ani mládě.`;
             dialog('Poslat do Sovího lesa?', `
                 <div class="flex flex-col gap-3">

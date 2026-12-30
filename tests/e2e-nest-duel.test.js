@@ -1,5 +1,5 @@
 // Hnízdo ukazuje duel v prohlížeči (docs/sovicka/85-karetni-duel.md, oddíl 85.33): vývojářský účet má v profilu tvora záložku Duel,
-// v albu tlačítko Do duelu, na Burze řádek síly, v okně Moudrost řádek V duelu a ve Víc tlačítko Karetní duel, které hru
+// v albu tlačítko Karta v duelu, na Burze řádek síly, v okně Moudrost řádek V duelu a ve Víc tlačítko Karetní duel, které hru
 // otevře v záložce Soupeři. Ostatní hráči nic z toho nevidí a nic z duelu se jim nestáhne. Telefon 360×640 a 390×780, světle i tmavě,
 // všechno se vejde bez posouvání. SHOTS_DIR = kam uložit snímky (hnizdo-duel-*.png).
 const test = require('node:test');
@@ -147,7 +147,7 @@ test('Hnízdo oddíl 85.33: duel v profilu, v albu, na Burze a ve Víc', { skip:
             await shot(tab, `album-${sfx}`);
             await tab.click(`${DLG} [data-zoom-act="duel"]`);
             await spun('front');
-            assert.equal(await read(tab, `${DLG} [data-zoom-act="duel"]`), 'Do duelu');
+            assert.equal(await read(tab, `${DLG} [data-zoom-act="duel"]`), 'Karta v duelu');
             await tab.keyboard.press('Escape');
             await tab.waitForFunction(() => !document.querySelector('[data-zoom-act="duel"]'));
             await tab.keyboard.press('Escape');

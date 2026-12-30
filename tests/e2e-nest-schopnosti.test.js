@@ -194,7 +194,7 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
             for (const p of parts) {
                 assert.ok(p.n >= 1 && p.n <= 5 && p.w >= 13 && p.h >= 13, JSON.stringify(p));
                 assert.match(p.clip, /^inset\(/, JSON.stringify(p));
-                assert.match(p.label, /^(Moudrost|Odvaha|Hravost|Pouto): \d pír(?:ko|ka|ek), další pírko (z šestiny|z třetiny|z poloviny|ze dvou třetin|z pěti šestin)$/);
+                assert.match(p.label, /^(Moudrost|Odvaha|Hravost|Pouto): \d pír(?:ko|ka|ek), další pírko (ze šestiny|ze třetiny|z poloviny|ze dvou třetin|z pěti šestin)$/);
             }
             const text =await tab.textContent('#dialog-overlay [data-nest-skills]');
             for (const t2 of Nest.TRAITS) assert.ok(text.includes(Nest.TRAIT_INFO[t2].grows), Nest.TRAIT_INFO[t2].name);

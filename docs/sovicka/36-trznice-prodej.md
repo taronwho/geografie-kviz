@@ -1,6 +1,6 @@
 ## 36. Prodej v Tržnici (6. 12. 2026, pro všechny, bez serveru)
 
-Věci ze zásoby jde prodat zpátky za peříčka. Tržnice má pátou záložku **Prodat** (Zboží, Pamlsky, Vejce, Sklad, Prodat). Logika
+Věci ze zásoby jde prodat zpátky za peříčka. Tržnice má záložku **Prodat** (Zboží, Vejce, Sklad, Prodat). Barevné pamlsky jsou od 30. 12. 2026 kategorie na kartě Zboží (do té doby vlastní záložka). Logika
 `nest.js` (oddíl „Prodej předmětů v Tržnici“: `itemSellPrice`, `sellList`, `sellItem`), okno `nest-ui.js` (`confirmSellItem`). Testy
 `tests/nest-trznice-prodej.test.js` a `tests/e2e-nest-trznice-prodej.test.js`. Burzy (oddíl 34) se netýká.
 

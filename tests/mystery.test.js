@@ -424,8 +424,8 @@ test('ano/ne: jen jisté výroky z dat (kontinent, polokoule, žije, stáří, v
     assert.deepEqual(q(yes({ c: 'ptaci', f: { mass: 0.016 } }, { topicId: 'biologie' })), ['Může vážit víc než 10 g? Ano']);
     assert.deepEqual(q(yes({ c: 'prvky', f: { fam: 'vzacne-plyny' } }, { topicId: 'chemie' })), ['Je to kov? Ne', 'Je za pokojové teploty plyn? Ano']);
     assert.deepEqual(q(yes({ c: 'prvky', f: { fam: 'prechodne-kovy', melt: 1538 } }, { topicId: 'chemie' })), ['Je to kov? Ano', 'Je za pokojové teploty plyn? Ne']);
-    assert.deepEqual(q(yes({ c: 'kameny', f: { h: [8, 8] } }, { topicId: 'geologie' })), ['Poškrábe se nehtem? Ne', 'Je tvrdší než sklo? Ano']);
-    assert.deepEqual(q(yes({ c: 'nerosty', f: { h: [1, 1] } }, { topicId: 'geologie' })), ['Poškrábe se nehtem? Ano', 'Je tvrdší než sklo? Ne']);
+    assert.deepEqual(q(yes({ c: 'kameny', f: { h: [8, 8] } }, { topicId: 'geologie' })), ['Dá se poškrábat nehtem? Ne', 'Je tvrdší než sklo? Ano']);
+    assert.deepEqual(q(yes({ c: 'nerosty', f: { h: [1, 1] } }, { topicId: 'geologie' })), ['Dá se poškrábat nehtem? Ano', 'Je tvrdší než sklo? Ne']);
     assert.deepEqual(q(yes({ c: 'nerosty', f: { h: [2.5, 3] } }, { topicId: 'geologie' })), ['Je tvrdší než sklo? Ne'], 'nehet 2,5: hraniční tvrdost bez výroku');
     assert.deepEqual(q(yes({ c: 'sportovci', f: { born: 1986, gold: 8 } }, { topicId: 'sport' })), ['Má olympijské zlato? Ano']);
     assert.deepEqual(q(yes({ c: 'spisovatele', f: { born: 1883, died: 1924, nobel: 1 } }, { topicId: 'literatura' })), ['Žije ještě? Ne', 'Má Nobelovu cenu? Ano']);
