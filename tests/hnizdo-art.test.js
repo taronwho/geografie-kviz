@@ -377,7 +377,8 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // 75 MiB: od 28. 12. 2026 čtyři dinosauři, kapr koi, krevetka, šest vajec, Podvodní zahrada a káď (docs/obrazky/126, +3 MiB), celkem asi 70,2 MiB.
     // 78 MiB: od 29. 12. 2026 Hydra a bazilišek, dvě vejce, domov Bažina, její nepořádek a zážitek (docs/obrazky/136), celkem asi 76 MiB.
     // 83 MiB: od 29. 12. 2026 pět legendárních tvorů, pět vajec, domovy Sad, Vodopád a Ostrovní les (docs/obrazky/137), celkem asi 80,4 MiB.
-    assert.ok(total < 83 * 1024 * 1024, `celkem ${total} B`);
+    // 88 MiB: od 30. 12. 2026 tři božští tvorové, tři vejce a domovy Hvězdný kruh, První pahorek a Zlaté duny (docs/obrazky/139), celkem asi 83,7 MiB.
+    assert.ok(total < 88 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
 });
@@ -639,7 +640,9 @@ test('speciální domovy: tři denní doby, pozadí 768 × 1360 v poměru ostatn
         assert.ok(xs[0] < 540 && xs[xs.length - 1] > 540, `${domov}: hrana přes střed`);
         assert.ok(Math.min(...ys) > 1000 && Math.min(...ys) < 1250, `${domov}: vršek hrany ${Math.min(...ys)}`);
         const mid = pts.findIndex(p => p[0] >= 540);
-        assert.ok(pts[mid][1] <= 1247 && pts[mid - 1][1] <= 1247, `${domov}: hrana uprostřed ${pts[mid][1]}`);
+        // Hnízdo na Prvním pahorku má nižší přední okraj, tvor v něm proto sedí o kousek hlouběji
+        const deep = domov === 'pahorek' ? 1265 : 1247;
+        assert.ok(pts[mid][1] <= deep && pts[mid - 1][1] <= deep, `${domov}: hrana uprostřed ${pts[mid][1]}`);
         const box = [Math.trunc(Math.min(...xs)), Math.trunc(Math.min(Math.min(...ys) - feather - (wobble[domov] || 0) - 2, water[domov] || Infinity)), Math.ceil(Math.max(...xs)), bottoms[domov] || Math.max(1260, Math.max(...ys))];
         // Hra klade vrstvu přesně na tenhle výřez (nest-domovy-ui.js FRONT_PX)
         assert.deepEqual(DomovyUi.FRONT_PX[domov], box, `${domov}: výřez přední vrstvy ve hře`);
