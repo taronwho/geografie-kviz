@@ -323,6 +323,16 @@ test('záložka Soupeři a okna Výzvy a Turnaje se vejdou bez posouvání', { s
         await tab.click('[data-action="souperi-back"]');
         await tab.waitForSelector('#waiting-section [data-wait="tournament"][data-action="tournament-play"]');
         assert.equal(await tab.getAttribute('#waiting-section', 'data-waiting'), '3');
+        // Kolo má vlastní řádek a nezalomí se („O 3. / místo“, hráč 30. 12. 2026)
+        const lines = await tab.evaluate(() => {
+            const round = document.querySelector('#waiting-section [data-wait="tournament"] [data-wait-round]');
+            const high = () => Math.round(round.getBoundingClientRect().height / parseFloat(getComputedStyle(round).lineHeight));
+            const now = high(); const text = round.textContent;
+            round.textContent = 'O\u00a03.\u00a0místo';
+            const third = high(); round.textContent = text;
+            return [now, third, Math.round(round.previousElementSibling.getBoundingClientRect().height / parseFloat(getComputedStyle(round.previousElementSibling).lineHeight))];
+        });
+        assert.deepEqual(lines, [1, 1, 1], 'název turnaje i kolo na jednom řádku');
         assert.equal((await tab.textContent('#waiting-section [data-action="waiting-all"]')).replace(/\s+/g, ' ').trim(), '+2 další');
         assert.equal((await tab.textContent('#app-nav [data-nav="souperi"] [data-nav-badge]')).trim(), '3');
         await fitsAll(tab, `Soupeři s hodně obsahem ${width}x${height}`);
