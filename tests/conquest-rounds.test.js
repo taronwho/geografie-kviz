@@ -171,6 +171,14 @@ test('schema.sql: blok 26 před verzí schématu, verze 26 i v app.js; Chci dal�
         assert.doesNotMatch(schema, new RegExp(`grant [^;]*${name}\\(`), `${name} jen interně`);
     }
     assert.match(schema, /\('blesk-20m', 'evropa', 4, null, 20, 'min5', 5\)/, 'předvolba Blesk');
+    // Lobby (oddíl 181): krátké hry napřed, dlouhé na konci, ve stejném tempu dřív ty, kde někdo čeká
+    const g = (id, period, minutes, n = 0) => ({ id, period, minutes, players: Array(n).fill({}) });
+    assert.deepEqual(require('../conquest.js').openOrder([g('den', 'day', 4320, 3), g('hodina', 'hour', 360), g('afrika', 'min10', 60), g('cesko', 'min5', 20), g('ceka', 'min10', 90, 1)]).map(x => x.id), ['ceka', 'den', 'cesko', 'afrika', 'hodina']);
+    assert.deepEqual(require('../conquest.js').openOrder([{ ...g('server', 'min5', 20, 2), preset: 'blesk-20m' }, g('hrac', 'day', 4320, 1)]).map(x => x.id), ['hrac', 'server'], 'hra založená hráčem je výš');
+    const V = require('../conquest-vzhled.js');
+    assert.deepEqual(V.seat(8, 9.7), { k: 1, down: 0 });
+    const far = V.seat(36, 9.7);
+    assert.ok(far.k >= 0.72 && far.k < 1 && Math.abs(far.down - 36 * far.k / 2) < 0.01, 'zdálky střed hradu na středu území');
     // Hlášky v češtině a bez rodu
     const messages = ['Další kolo jde chtít, až všichni dohrají své tahy.', 'Tohle kolo je poslední. Hra skončí, až ho všichni dohrají.', 'Odpočet už běží, další kolo začne za chvíli.',
         'Hra musí mít aspoň 3 kola. Zvol delší hru, nebo kratší kolo.', 'Kolo trvá den, hodinu, 10 minut, nebo 5 minut.'];

@@ -264,7 +264,7 @@
         const ui = { kind: 'hub', tab: 'mine', gameId: null, busy: false, error: '', invites: [] };
         const strany = StranyUI.create({ app, C, rowsFit: Deska.rowsFit });
         const draft = {
-            map: 'evropa', hours: 72, players: 4, actions: 5, period: 'day', visibility: 'public',
+            map: 'evropa', minutes: C.TEMPOS[0].minutes, players: 4, actions: C.TEMPOS[0].actions, period: C.TEMPOS[0].period, visibility: 'public', // kdo si tempo ještě nevybral, začíná krátkou hrou
             ...(prefs.draft || {}),
             color: C.COLOR_BY_ID[prefs.color] ? prefs.color : 'cervena', emblem: C.EMBLEM_BY_ID[prefs.emblem] || C.RARE_EMBLEM_BY_ID[prefs.emblem] ? prefs.emblem : 'lev',
             // Výplň území (vzor, blok 38); vzácný znak i výplň platí, jen když je hráč podle serveru má (fitLooks po načtení lobby)
@@ -276,8 +276,8 @@
         draft.bots = C.botCounts(draft.bots);
         if (!C.MAP_BY_ID[draft.map]) draft.map = 'evropa';
         // Tempo: délka kola a hry v minutách (dřívější volba v hodinách se převede); neplatná kombinace = výchozí délka pro to kolo
-        if (!C.PERIODS.includes(draft.period)) draft.period = 'day';
-        draft.minutes = Number(draft.minutes) || Number(draft.hours) * 60 || 4320;
+        if (!C.PERIODS.includes(draft.period)) draft.period = C.TEMPOS[0].period;
+        draft.minutes = Number(draft.minutes) || Number(draft.hours) * 60 || C.TEMPOS[0].minutes;
         if (!C.LENGTHS[draft.period].includes(draft.minutes)) draft.minutes = C.defaultMinutes(draft.period);
         draft.custom = Boolean(draft.custom);
         const saveDraft = () => writePrefs({ draft: { map: draft.map, minutes: draft.minutes, players: draft.players, actions: draft.actions, period: draft.period, visibility: draft.visibility, custom: draft.custom, bots: draft.bots } });
@@ -1115,11 +1115,18 @@
         // Vlaječky a ikony mají na displeji skoro stálou velikost, popisky se ukážou, až se vejdou
         let markNodes = null;
         let markFit = new Map(); // { území: měřítko značky }, ať se značky nepřekrývají (arrangeMarks)
+        // Hrad a stavba na malém území: menší a o kus níž, ať z dálky neleží v sousedním státě (Vzhled.seat). Vlaječka má výšku stavby 0
+        const seatOf = (id, tall) => { const item = Number(tall) > 0 ? game.view.index.byId.get(id) : null; return Vzhled.seat(tall, item ? item.r : 0); };
         const updateMarks = () => {
             const upp = unitsPerPixel();
             const markScale = (13 * Math.pow(zoomOf(), 0.35) * upp) / 16.5;
             if (!markNodes || !markNodes.length || !markNodes[0].isConnected) markNodes = [...svg.querySelectorAll('.cq-mark-scale')];
-            markNodes.forEach(element => element.setAttribute('transform', `scale(${(markScale * (markFit.get(element.parentNode.dataset.mark) || 1)).toFixed(3)})`));
+            markNodes.forEach(element => {
+                const { mark, tall } = element.parentNode.dataset;
+                const scale = markScale * (markFit.get(mark) || 1);
+                const { k, down } = seatOf(mark, tall * scale);
+                element.setAttribute('transform', `${down ? `translate(0 ${down.toFixed(2)}) ` : ''}scale(${(scale * k).toFixed(3)})`);
+            });
             return upp;
         };
         // Značky se rozmístí bez překrývání (conquest-vzhled.js declutter): přednost mají bitvy, hrady a stavby, vlaječka na malém území se
@@ -1134,7 +1141,8 @@
                 if (!kind) return;
                 const item = game.view.index.byId.get(id);
                 const mine = 'mine' in element.dataset;
-                marks.push({ id, x: item.a[0] / upp, y: item.a[1] / upp, w: element.dataset.w * k, h: element.dataset.h * k, size: item.r || 0, flag: kind === 'flag', rank: id === game.won ? -2 : id === game.selected ? -1 : MARK_RANK[kind] - (mine ? 0.5 : 0) });
+                const seat = seatOf(id, element.dataset.tall * k * upp);
+                marks.push({ id, x: item.a[0] / upp, y: (item.a[1] + seat.down) / upp, w: element.dataset.w * k * seat.k, h: element.dataset.h * k * seat.k, size: item.r || 0, flag: kind === 'flag', rank: id === game.won ? -2 : id === game.selected ? -1 : MARK_RANK[kind] - (mine ? 0.5 : 0) });
             });
             markFit = Vzhled.declutter(marks);
             svg.querySelectorAll('.cq-mark').forEach(element => element.classList.toggle('cq-mark-out', markFit.get(element.dataset.mark) === 0));
