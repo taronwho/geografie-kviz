@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ozdoby hnízda do scény (docs/obrazky/151-ozdoby-do-sceny.md).
+"""Ozdoby hnízda do scény (docs/obrazky/155-ozdoby-do-sceny.md).
 Z obrázku do Tržnice (icons/hnizdo/predmet-<id>.webp) udělá podobu do hnízda (icons/hnizdo/scena-<id>.webp): bez světlého okraje
 samolepky, s tenčím obrysem do dřeva, měkčím světlem shora, zavěšené na provázku a hřebíku, nebo zapuštěné v mechu se stínem.
   python3 scripts/ozdoby-scena.py [id …]      zapíše obrázky

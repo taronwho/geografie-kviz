@@ -171,7 +171,9 @@
     const kindWord = (c) => (c && Nest.isCreatureSp(c.sp) ? Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase() : 'sova');
     const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
     // Na koho přetáhnout lék (4. pád): vejce, sovičku, nebo super vzácného tvora
-    const ACC = { dracek: 'dráčka', fenix: 'fénixe', lochneska: 'Lochnesku', jednorozec: 'jednorožce', hydra: 'hydru', bazilisek: 'baziliška', ohnivak: 'ptáka Ohniváka', cinskydrak: 'čínského draka', bennu: 'Bennu', dodo: 'blbouna nejapného', origami: 'origami ptáčka', pchanku: 'Pchan-kua', kejhal: 'Velkého Kejhala', cheprer: 'Cheprera', motyl: 'Obsidiánového motýla', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku', lednacek: 'ledňáčka', tukan: 'tukana', plamenak: 'plameňáka', sykora: 'sýkoru', kos: 'kosa', vrabec: 'vrabce', cap: 'čápa', vlastovka: 'vlaštovku', kachna: 'kachnu', cervenka: 'červenku', stehlik: 'stehlíka', sojka: 'sojku', straka: 'straku', strakapoud: 'strakapouda', holub: 'holuba', brhlik: 'brhlíka', postolka: 'poštolku', chameleon: 'chameleona', jesterka: 'ještěrku', uzovka: 'užovku', varan: 'varana', gekon: 'gekona', agama: 'agamu', noh: 'ptáka Noha', hipogryf: 'hipogryfa', krtnik: 'krtníka', beruska: 'berušku', naga: 'nágu', salamandra: 'salamandru', kokatrice: 'kokatrici', wyverna: 'wyvernu', amfisbaena: 'amfisbaenu', garuda: 'Garudu', aruna: 'Arunu', cikavac: 'cikavace', vazka: 'vážku', svetluska: 'světlušku', tarantule: 'tarantuli', rohac: 'roháče', snek: 'šneka', rumenice: 'ruměnici', tesarik: 'tesaříka', golias: 'goliáše', jezura: 'ježuru', havran: 'havrana', krkavec: 'krkavce', kareta: 'karetu', chobotnice: 'chobotnici', alkoun: 'alkouna', tlustozoby: 'alkouna tlustozobého', kvesal: 'kvesala', mandelik: 'mandelíka', mandarinka: 'mandarinku', drozd: 'drozda', cetie: 'cetii', emu: 'emu', tinama: 'tinamu', sokol: 'sokola', kulik: 'kulíka', vlhovec: 'vlhovce', dudek: 'dudka', triceratops: 'triceratopse', stegosaurus: 'stegosaura', brachiosaurus: 'brachiosaura', archaeopteryx: 'archaeopteryxe', koi: 'kapra koi', krevetka: 'krevetku', konik: 'mořského koníka', mlok: 'mloka', strasna: 'pralesničku strašnou', dvoubarva: 'pralesničku dvoubarevnou', barvirska: 'pralesničku barvířskou', trojbarva: 'pralesničku trojbarvou', rohatka: 'rohatku', yatagarasu: 'Yatagarasu' };
+    const ACC = { papuchalk: 'papuchalka', kivi: 'kiviho', pav: 'páva', kolibrik: 'kolibříka', husa: 'husu', labut: 'labuť', pelikan: 'pelikána', kakadu: 'kakadu', ara: 'aru', vlha: 'vlhu', modrinka: 'modřinku', penkava: 'pěnkavu',
+        parukarka: 'parukářku', mlynarik: 'mlynaříka', zvonek: 'zvonka', cizek: 'čížka', dlask: 'dlaska', krivka: 'křivku', brkoslav: 'brkoslava', kralicek: 'králíčka',
+        dracek: 'dráčka', fenix: 'fénixe', lochneska: 'Lochnesku', jednorozec: 'jednorožce', hydra: 'hydru', bazilisek: 'baziliška', ohnivak: 'ptáka Ohniváka', cinskydrak: 'čínského draka', bennu: 'Bennu', dodo: 'blbouna nejapného', origami: 'origami ptáčka', pchanku: 'Pchan-kua', kejhal: 'Velkého Kejhala', cheprer: 'Cheprera', motyl: 'Obsidiánového motýla', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku', lednacek: 'ledňáčka', tukan: 'tukana', plamenak: 'plameňáka', sykora: 'sýkoru', kos: 'kosa', vrabec: 'vrabce', cap: 'čápa', vlastovka: 'vlaštovku', kachna: 'kachnu', cervenka: 'červenku', stehlik: 'stehlíka', sojka: 'sojku', straka: 'straku', strakapoud: 'strakapouda', holub: 'holuba', brhlik: 'brhlíka', postolka: 'poštolku', chameleon: 'chameleona', jesterka: 'ještěrku', uzovka: 'užovku', varan: 'varana', gekon: 'gekona', agama: 'agamu', noh: 'ptáka Noha', hipogryf: 'hipogryfa', krtnik: 'krtníka', beruska: 'berušku', naga: 'nágu', salamandra: 'salamandru', kokatrice: 'kokatrici', wyverna: 'wyvernu', amfisbaena: 'amfisbaenu', garuda: 'Garudu', aruna: 'Arunu', cikavac: 'cikavace', vazka: 'vážku', svetluska: 'světlušku', tarantule: 'tarantuli', rohac: 'roháče', snek: 'šneka', rumenice: 'ruměnici', tesarik: 'tesaříka', golias: 'goliáše', jezura: 'ježuru', havran: 'havrana', krkavec: 'krkavce', kareta: 'karetu', chobotnice: 'chobotnici', alkoun: 'alkouna', tlustozoby: 'alkouna tlustozobého', kvesal: 'kvesala', mandelik: 'mandelíka', mandarinka: 'mandarinku', drozd: 'drozda', cetie: 'cetii', emu: 'emu', tinama: 'tinamu', sokol: 'sokola', kulik: 'kulíka', vlhovec: 'vlhovce', dudek: 'dudka', triceratops: 'triceratopse', stegosaurus: 'stegosaura', brachiosaurus: 'brachiosaura', archaeopteryx: 'archaeopteryxe', koi: 'kapra koi', krevetka: 'krevetku', konik: 'mořského koníka', mlok: 'mloka', strasna: 'pralesničku strašnou', dvoubarva: 'pralesničku dvoubarevnou', barvirska: 'pralesničku barvířskou', trojbarva: 'pralesničku trojbarvou', rohatka: 'rohatku', yatagarasu: 'Yatagarasu' };
     const cureTarget = (c) => (!c || !c.hatched ? 'vejce' : ACC[c.sp] || 'sovičku');
     // Přídavné jméno se shoduje s názvem druhu (dospělá sova, dospělý dráček), ne s pohlavím
     const adultWord = (c) => `${Nest.nounMasc(c) ? 'Dospělý' : 'Dospělá'} ${kindWord(c)}`;
@@ -233,9 +235,9 @@
     const dots = (cls, list) => list.map(([x, y], i) => `<span class="${cls} hn-a${i % 6} absolute" ${at(x, y)}></span>`).join('');
     const sceneHtml = (tod) => {
         const bg = Nest.sceneArt('nest', tod);
-        // V zimě nesvítí lampička, nelétají světlušky a měsíc není vidět (nest-zima.js)
+        // V zimě nejsou listy, nesvítí lampička, nelétají světlušky a měsíc není vidět (nest-zima.js)
         const zima = Zima.zasnezeno('nest');
-        const parts = LEAVES.map(([x, y, w, h, o], i) => `<span class="hn-leaf hn-o-${o} hn-a${i} absolute" ${at(x, y, w, h)} data-bg="${bg}"></span>`);
+        const parts = (zima ? [] : LEAVES).map(([x, y, w, h, o], i) => `<span class="hn-leaf hn-o-${o} hn-a${i} absolute" ${at(x, y, w, h)} data-bg="${bg}"></span>`);
         if (tod === 'den') {
             // Sluneční paprsky pulzují, ve světle plují zrnka prachu
             parts.push(`<span class="hn-ray absolute" ${at(0.3, 0.1, 0.5, 0.46)}></span>`);
@@ -531,15 +533,15 @@
     const neporadek = NeporadekUi.create({ Nest, ART, at });
     // Kategorie Tržnice (karta Zboží): ať se seznam vejde bez posouvání, je zboží rozdělené jako inventář
     const MARKET_CATS = [
-        { id: 'jidlo', label: 'Jídlo', has: (item) => item.need === 'hlad' && !item.tone },
+        { id: 'jidlo', label: 'Jídlo', art: 'zalozka-hlad', has: (item) => item.need === 'hlad' && !item.tone },
         // Barevné pamlsky mají vlastní dlaždice se vzorkem barvy (Album.treatsTab), do 30. 12. 2026 to byla samostatná záložka
-        { id: 'pamlsky', label: 'Pamlsky', has: (item) => Boolean(item.tone) },
-        { id: 'pece', label: 'Péče', has: (item) => item.need === 'cistota' },
-        { id: 'hracky', label: 'Hračky', has: (item) => item.need === 'nalada' },
-        { id: 'spanek', label: 'Spánek', has: (item) => item.need === 'odpocinek' || item.need === 'zima' },
+        { id: 'pamlsky', label: 'Pamlsky', art: 'predmet-boruvky', has: (item) => Boolean(item.tone) },
+        { id: 'pece', label: 'Péče', art: 'zalozka-cistota', has: (item) => item.need === 'cistota' },
+        { id: 'hracky', label: 'Hračky', art: 'zalozka-nalada', has: (item) => item.need === 'nalada' },
+        { id: 'spanek', label: 'Spánek', art: 'zalozka-odpocinek', has: (item) => item.need === 'odpocinek' || item.need === 'zima' },
         // Léky s lékárničkou a od 11. 12. 2026 i posilovače (za 80 peříček, přání hráče): jedna karta, ať se kategorie vejdou do řádku
-        { id: 'leky', label: 'Lékárna', has: (item) => Boolean(item.cure || item.boost || item.forget) },
-        { id: 'vyzdoba', label: 'Výzdoba', has: (item) => Boolean(item.deco) }
+        { id: 'leky', label: 'Lékárna', art: 'zalozka-leky', has: (item) => Boolean(item.cure || item.boost || item.forget) },
+        { id: 'vyzdoba', label: 'Výzdoba', art: 'ikona-vyzdoba', has: (item) => Boolean(item.deco) }
     ];
 
     // deps: appContent, setScreen, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey, showDialog, closeDialog,

@@ -1,4 +1,4 @@
-// Zima ve hnízdě na stromě a ve skále (docs/sovicka/206-zasnezena-hnizda.md): od prosince do února sníh chvílemi napadne a zase
+// Zima ve hnízdě na stromě a ve skále (docs/sovicka/208-zasnezena-hnizda.md): od prosince do února sníh chvílemi napadne a zase
 // sleze. O Vánocích leží vždycky. Rozhoduje jen pražský den, takže všichni hráči mají stejné počasí a při každém otevření sedí.
 (function (root) {
     'use strict';

@@ -213,3 +213,6 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [203. Revize Sovího lesa (plán, 30. 12. 2026)](sovicka/203-revize-lesa.md)
 - [204. Ozdoby jako součást hnízda (30. 12. 2026)](sovicka/204-ozdoby-ve-scene.md)
 - [205. Profil hráče: jméno obrázku, vlastní výsledky a vzájemné výhry (30. 12. 2026)](sovicka/205-profil-hrace.md)
+- [206. Křivka obecná, brkoslav severní a králíček obecný (30. 12. 2026, schéma 143)](sovicka/206-krivka-brkoslav-kralicek.md)
+- [207. Přehlednější Tržnice (30. 12. 2026)](sovicka/207-prehledna-trznice.md)
+- [208. Zasněžený dub, lípa a skála (30. 12. 2026)](sovicka/208-zasnezena-hnizda.md)

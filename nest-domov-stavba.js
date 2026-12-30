@@ -119,7 +119,10 @@
                 mlynarik: 'Mlynařík dlouhoocasý si splétá kulovité hnízdo z mechu, lišejníků a pavučin v keři nebo na stromě.',
                 zvonek: 'Zvonek zelený si staví pevné miskovité hnízdo z větviček, mechu a kořínků v hustém keři nebo živém plotě.',
                 cizek: 'Čížek lesní si splétá drobné hnízdo z mechu a lišejníků vysoko v koruně smrku nebo borovice.',
-                dlask: 'Dlask tlustozobý si staví mělčí hnízdo z tenkých větviček a kořínků vysoko v korunách listnatých stromů.'
+                dlask: 'Dlask tlustozobý si staví mělčí hnízdo z tenkých větviček a kořínků vysoko v korunách listnatých stromů.',
+                krivka: 'Křivka obecná hnízdí i uprostřed zimy a její miskovité hnízdo je silně vystlané mechem, lišejníkem a peřím.',
+                brkoslav: 'Brkoslav severní si staví pevné hnízdo vysoko ve větvích jehličnanů a vystýlá ho mechem a srstí.',
+                kralicek: 'Králíček obecný zavěšuje drobné kulovité hnízdo z mechu a pavučin pod konce větví smrků.'
             },
             kroky: [
                 { name: 'Základ z proutků', text: 'Proutky zapletené mezi větve. Hnízdo nespadne ani ve větru.', need: { proutky: 4 } },

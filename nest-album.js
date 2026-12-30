@@ -75,14 +75,20 @@
     };
     // Kategorie Pamlsky v Tržnici (karta Zboží): dva sloupce velkých karet (10 pamlsků od 30. 11. 2026), ať je na první pohled jasné, co pamlsek dělá
     // (cls = třídy tlačítek a nápovědy z nest-ui.js)
+    // Dlaždice v Tržnici: počet v zásobě a cena na štítku (old = cena před slevou)
+    const shopBits = (feather) => ({
+        haveHtml: (bal, id) => (bal.items[id] ? `<span class="hn-shop-have whitespace-nowrap text-[9.5px] font-black leading-none tabular-nums">máš <span data-item-count>${bal.items[id] > 99 ? '99+' : bal.items[id]}</span></span>` : ''),
+        priceHtml: (price, old = 0, sign = '') => `<span class="flex items-center gap-x-0.5"><span class="hn-shop-price flex items-center gap-0.5 rounded-full py-0.5 pl-1 ${old ? 'pr-1.5' : 'pr-2'} text-[12.5px] font-black leading-none tabular-nums">${feather(old ? 'h-3.5 w-3.5' : 'h-4 w-4 -my-0.5')}${sign}${price}</span>${old ? `<s data-item-old aria-hidden="true" class="hn-ink-2 text-[10px] font-bold">${old}</s>` : ''}</span>`
+    });
     const treatsList = (bal, cls) => {
+        const { haveHtml, priceHtml } = shopBits(cls.icon);
         const rows = Nest.TREAT_IDS.map(id => {
             const item = Nest.ITEMS[id];
             const afford = bal.feathers >= item.price;
             const tones = Object.keys(item.tone);
-            return `<button type="button" data-action="nest-buy" data-item="${id}" data-treat="${id}" ${afford ? '' : 'aria-disabled="true"'} aria-label="${esc(`${item.name}, ${item.price} peříček. ${item.note} Máš ${bal.items[id] || 0}`)}" class="hn-panel relative flex min-h-[3.6rem] min-w-0 items-center gap-1.5 rounded-2xl px-1.5 py-1 text-left ${afford ? '' : 'opacity-60'}">
-                <span class="relative shrink-0">${img(Nest.itemArt(id), 'h-10 w-10 object-contain short:h-8 short:w-8')}${bal.items[id] ? `<span data-item-count class="hn-badge absolute -bottom-1 -right-1.5 min-w-[1.15rem] rounded-full px-1 text-center text-[9px] font-black leading-[1.15rem] tabular-nums">${bal.items[id] > 99 ? '99+' : bal.items[id]}</span>` : ''}</span>
-                <span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere hyphens-auto text-[12px] font-black leading-[1.1]" lang="cs">${esc(item.name)}</span><span class="hn-ink-2 mt-0.5 flex flex-wrap items-center gap-x-1 text-[10.5px] font-semibold leading-tight">${tones.map(col => swatch(col, 'h-2.5 w-2.5')).join('')}<span>${esc(item.note.replace(/^Barevný pamlsek: /, ''))}</span></span><span class="mt-0.5 flex items-center gap-0.5 text-[11px] font-black tabular-nums text-gold-700 dark:text-gold-300">${cls.feather}${item.price}</span></span>
+            return `<button type="button" data-action="nest-buy" data-item="${id}" data-treat="${id}" ${afford ? '' : 'aria-disabled="true"'} aria-label="${esc(`${item.name}, ${item.price} peříček. ${item.note} Máš ${bal.items[id] || 0}`)}" class="hn-panel relative flex min-h-[3.6rem] min-w-0 items-center gap-1.5 rounded-2xl px-1.5 py-1 text-left ${afford ? '' : 'hn-shop-poor'}">
+                <span class="flex w-10 shrink-0 flex-col items-center justify-center gap-0.5">${img(Nest.itemArt(id), 'hn-shop-art h-10 w-10 object-contain short:h-8 short:w-8')}${haveHtml(bal, id)}</span>
+                <span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere hyphens-auto text-[12px] font-black leading-[1.1]" lang="cs">${esc(item.name)}</span><span class="hn-ink-2 mt-0.5 flex flex-wrap items-center gap-x-1 text-[10.5px] font-semibold leading-tight">${tones.map(col => swatch(col, 'h-2.5 w-2.5')).join('')}<span>${esc(item.note.replace(/^Barevný pamlsek: /, ''))}</span></span><span class="mt-1 block">${priceHtml(item.price)}</span></span>
             </button>`;
         }).join('');
         return `${rows}
@@ -234,6 +240,6 @@
         <button type="button" data-zoom-act="add" class="${BTN_SOFT}"><i data-lucide="plus" class="h-4 w-4"></i>Přidat do alba</button>
         ${custom ? `<button type="button" data-zoom-act="remove" class="${BTN_SOFT}"><i data-lucide="minus" class="h-4 w-4"></i>Vyjmout z alba</button>` : ''}
     </div>`;
-    return { cardShown, extraShown, sparkle, sparkler, watchSparklers, isShiny, isShinyTier, shineOf, swatch, colorLine, colorWord, treatsList, albumHtml, albumCards, albumTabs, ALBUM_TABS, collectionCards, collectionHtml, COLLECTION_EMPTY, CUSTOM_EMPTY, cardStyle, GROUP_NAMES, memoryCard,
+    return { cardShown, extraShown, sparkle, sparkler, watchSparklers, isShiny, isShinyTier, shineOf, swatch, colorLine, colorWord, shopBits, treatsList, albumHtml, albumCards, albumTabs, ALBUM_TABS, collectionCards, collectionHtml, COLLECTION_EMPTY, CUSTOM_EMPTY, cardStyle, GROUP_NAMES, memoryCard,
         orderedCards, defaultKeys, cardsWord, menuHtml, formHtml, pickHtml, zoomExtraHtml };
 });
