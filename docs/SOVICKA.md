@@ -191,3 +191,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [182. Váhy: živý stánek a pohyblivý Mudrlant (30. 12. 2026)](sovicka/182-zive-vahy.md)
 - [183. Čtyřlístková louka: vlastní domov želvičky z Novoročního vejce a rychlý růst (30. 12. 2026, schéma 135)](sovicka/183-ctyrlistkova-louka.md)
 - [184. Přesun vzácnosti: šest druhů mezi běžné, Fénix a Dráček mezi legendární (30. 12. 2026, schéma 136)](sovicka/184-presun-vzacnosti.md)
+- [185. Přihlášení přes Google rovnou na adresu hry (30. 12. 2026)](sovicka/185-prihlaseni-google.md)
