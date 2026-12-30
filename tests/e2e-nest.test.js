@@ -1523,8 +1523,11 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
             await tab.click('#nest-row');
             await tab.waitForSelector('[data-nest-stage] [data-nest-creature]');
             const spot = await creatureAt(tab);
-            // Klepání: po mnoha klepnutích tvor řekne „Hmpf!“ (bublina s textem)
-            for (let i = 0; i < 14; i++) await tab.mouse.click(spot.x, spot.y);
+            // Klepání: po mnoha klepnutích tvor řekne „Hmpf!“ (bublina s textem). Dál se neklepe, po šestém „Hmpf!“ by se místo toho svěřil (nest-hovor.js)
+            for (let i = 0; i < 14; i++) {
+                await tab.mouse.click(spot.x, spot.y);
+                if (await tab.$('[data-nest-creature][data-pet="otravena"]')) break;
+            }
             await tab.waitForFunction(() => [...document.querySelectorAll('[data-nest-fx] .hn-speech > span')].some(el => Number(getComputedStyle(el.parentElement).opacity) > 0.95), null, { timeout: 4000 });
             const boxes = await tab.evaluate(() => {
                 const stage = document.querySelector('[data-nest-stage]').getBoundingClientRect();

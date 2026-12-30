@@ -34,3 +34,4 @@ Odhadovaná cena celkem: **~11,5 Kč**.
 - **Křídla křivky 4 a brkoslava 2–4** měla uříznutý a posunutý ocas, chybějící část je domalovaná. Z hrudi křivky 4 zmizel zbytek složeného křídla.
 - **Brkoslav** má zavřené oko tmavé jako černá maska, dřív na něm byl béžový kotouč.
 - **Nohy:** vyříznuté světlé mezery mezi nohama křivky a mladého brkoslava, souvislý dlouhý prst brkoslava 2–5 a králíčka 2.
+- **Dlask 5 s křídly** (starší dávka) neměl ocas, je domalovaný podle těla.
