@@ -312,7 +312,7 @@
         // společný domov Hvězdný kruh. grow: vejce 21 hvězd, pak stejně dlouho jako ostatní (o 14 víc než GROW)
         pchanku: { name: 'Pchan-ku', short: 'Pchan-ku', say: 'Pchan-ku', tier: 'super', kind: 'pohadka', divine: true, g: 'm', wings: false, grow: [0, 21, 28, 42, 63, 84], fact: 'Obr z čínských bájí o vzniku světa. Na začátku byl jen chaos podobný vejci a v něm vyrostl Pchan-ku. Osmnáct tisíc let pak rostl a odděloval nebe od země. V Číně má dodnes chrámy.' },
         kejhal: { name: 'Velký Kejhal', short: 'Kejhal', say: 'Velký Kejhal', tier: 'super', kind: 'pohadka', divine: true, g: 'm', wings: true, grow: [0, 21, 28, 42, 63, 84], fact: 'Husa z bájí starého Egypta. O jejím vejci píšou Texty rakví i Kniha mrtvých a badatelé ho vykládají jako vejce slunce. Jméno má podle hlasitého kejhání.' },
-        cheprer: { name: 'Cheprer', short: 'Cheprer', say: 'Cheprer', tier: 'super', kind: 'pohadka', divine: true, g: 'm', wings: true, grow: [0, 21, 28, 42, 63, 84], fact: 'Skarabeus z bájí starého Egypta, který představuje ranní slunce. Brouk valí po zemi kuličku a Egypťanům připomínal slunce putující po obloze. Nosili proto amulety skarabů, třeba z modrého lazuritu.' }
+        cheprer: { name: 'Cheprer', short: 'Cheprer', say: 'Cheprer', tier: 'super', kind: 'pohadka', divine: true, g: 'm', wings: true, wingsFrom: 4, grow: [0, 21, 28, 42, 63, 84], fact: 'Skarabeus z bájí starého Egypta, který představuje ranní slunce. Brouk valí po zemi kuličku a Egypťanům připomínal slunce putující po obloze. Nosili proto amulety skarabů, třeba z modrého lazuritu.' }
     };
     const SPECIES_IDS = Object.keys(SPECIES);
     // Sovy = druhy bez super vzácnosti (bezne, vzacne); od 1. 12. 2026 mají barevné formy (docs/SOVICKA.md oddíl 27, OWL_FORMS)
@@ -2091,7 +2091,7 @@
         return out;
     };
     const keepRaised = (state) => { const keys = raised(state); if (Object.keys(keys).length) state.dch = keys; };
-    const { DIVINE_IDS, DIVINE_STARS, DIVINE_TEXTS, divineGoals, divineNews, divineWaits, isDivine, isDivineEgg, isDivineSp, lightStars, settleDivine, starsOf } = Bozske.create({
+    const { DIVINE_IDS, DIVINE_STARS, DIVINE_TEXTS, divineCard, divineGoals, divineNews, divineWaits, isDivine, isDivineEgg, isDivineSp, lightStars, settleDivine, starsOf } = Bozske.create({
         addCreature, AUTO_AT, EGG_SHAPES, freeTajne: (...args) => freeTajne(...args), grant, growOf, growth, has, isBugSp, isFeathered, isSuperSp, newCreature, raised, SPECIES, wasSuper
     });
     // Správná odpověď v kterékoli hře: hvězda dne na božských vejcích. Vrací { state, ids } (ids prázdné = beze změny)
@@ -4464,7 +4464,7 @@
     });
     // Oddíl 135: výchova z jídla a hraček (nest-vychova.js)
     const { chooseVychova, cleanVychova, duelVychova, forgetInfo, forgetVychova, itemTeaches, mergeVychova, noteVychova, reopenVychova, seeVychova, settleVychova, shiftVychova, vychovaNews, vychovaOf, vychovaWaiting, vychovaWaits } = Vychova.create({
-        balance, clone, fail, growOf, growth, isDay, isObject, persOf, phaseOf, useItem
+        balance, bezVychovy: (c) => Boolean(SPECIES[c.sp] && SPECIES[c.sp].divine), clone, fail, growOf, growth, isDay, isObject, persOf, phaseOf, useItem
     });
     // Oddíl 137: přání dne (nest-prani-dne.js)
     const { PRANI_DNE_F, PRANI_DNE_KINDS, autoriPohadek, carePraniDne, cleanPraniDne, dropPraniDne, mergePraniDne, petPraniDne, praniDne, settlePraniDne, shiftPraniDne, splnPraniDne } = PraniDne.create({
@@ -5070,7 +5070,7 @@
     const sparklerOf = (look, phase) => { const sp = parseLook(look).sp; return phase >= 5 && has(SPARKLER, sp) ? SPARKLER[sp] : null; };
     const wingArt = (look, phase) => {
         const { sp, p, col } = colorPath(look, phase);
-        if (phase < 2 || !hasWings(sp)) return '';
+        if (phase < (SPECIES[sp] && SPECIES[sp].wingsFrom || 2) || !hasWings(sp)) return ''; // Cheprer: larva a kukla křídla nemají
         return col ? `${ART}/barvy/hnizdo-${sp}-${p}-kridla-${col}.webp` : `${ART}/hnizdo-${sp}-${p}-kridla.webp`;
     };
     // Vrstva otevřené pusinky pro bezkřídlé druhy (Nága, oddíl 60): občas se usměje místo mávání křídel.
@@ -5129,7 +5129,7 @@
         sitInfo, startSit, endSit, storeLeft, marketEggs, buyItem, BUY_MAX, buyLimit, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
         merge, creatureView, homeView, owlArt, moodArt, eggArt, lookArt, offerLook, realOf, eggLayers, itemArt, wingArt, hasLeg, mouthArt, sinkOf, dxOf, placeCls, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,
-        CREATURE_PHASES, BIRD_PHASES, phaseNames, phaseNamesOf, isSuperSp, isLegendSp, isLegendEgg, DIVINE_IDS, DIVINE_STARS, DIVINE_TEXTS, divineGoals, divineNews, divineStar, isDivine, isDivineEgg, isDivineSp, starsOf, rankMark, isBirdSp, isReptileSp, isBugSp, isFishSp, isWaterSp, isFeathered, careGroup, illOf, needOf, partWord, isMoodColSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, LIVE_SUPER, BUG_FROM, wasSuper, rankOf, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
+        CREATURE_PHASES, BIRD_PHASES, phaseNames, phaseNamesOf, isSuperSp, isLegendSp, isLegendEgg, DIVINE_IDS, DIVINE_STARS, DIVINE_TEXTS, divineCard, divineGoals, divineNews, divineStar, isDivine, isDivineEgg, isDivineSp, starsOf, rankMark, isBirdSp, isReptileSp, isBugSp, isFishSp, isWaterSp, isFeathered, careGroup, illOf, needOf, partWord, isMoodColSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, LIVE_SUPER, BUG_FROM, wasSuper, rankOf, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
         STREAK_AGAIN_FROM, STREAK_EGGS, STREAK_RARE, STREAK_RARE_SUPER, streakEggs, streakEggText, streakFuture, streakWaits, streakWaitText, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
         MIDNIGHT_EGG, midnightKey, midnightDone, midnightReward,
         // Oddíl 114: odměny za Karetní duel

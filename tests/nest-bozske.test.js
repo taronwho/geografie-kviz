@@ -114,3 +114,15 @@ test('texty: hvězdy a zprávy', () => {
     assert.match(Ui.starNews('Vejce úsvitu', 21, 21), /líhne/);
     assert.deepEqual([1, 3, 5].map(Ui.starWord), ['hvězda', 'hvězdy', 'hvězd']);
 });
+
+test('dospělý božský tvor: karta prostředí místo výchovy a karty tvora v duelu', () => {
+    const K = require('../duel-katalog.js');
+    const Hnizdo = require('../duel-hnizdo.js');
+    for (const id of K.DIVINE_IDS) assert.equal(Nest.divineCard({ sp: K.OTHERS[id].divine }), K.OTHERS[id].name);
+    assert.equal(Nest.divineCard({ sp: 'fenix' }), '');
+    const c = { sp: 'kejhal', hatched: '2027-01-01', w: 'forest', grown: Array.from({ length: 84 }, (_, i) => Nest.addDays('2026-10-01', i)), eg: { s: 'bozske2', c: 'kremova' } };
+    assert.equal(Nest.vychovaOf(c, 'x'), null);
+    assert.deepEqual(Nest.vychovaWaits(c), { t: false, s: false }, 'žádná volba výchovy');
+    assert.equal(Nest.itemTeaches({ ...c, grown: c.grown.slice(0, 22) }, 'klubicko'), null, 'hračka nic do duelu neučí');
+    assert.equal(Hnizdo.entryOf({ c: { x: c } }, 'x'), null);
+});

@@ -94,9 +94,10 @@
             }[main.kind]();
             // Dospělost s novou kartou: karta se odhalí přímo v okně Dospělost (rub, klepnutím se otočí)
             // Výchova (oddíl 135): u dospělosti věta, jaké má tělo a schopnost do duelu, jen jednou (vychova.seen)
-            const grown = main.kind === 'adult' && vychova ? vychova.news(main.id) : '';
+            const card = main.kind === 'adult' && who ? Nest.divineCard(who) : '';
+            const grown = card ? `Do Karetního duelu za to máš kartu prostředí ${card}. Najdeš ji při stavbě balíčku.` : main.kind === 'adult' && vychova ? vychova.news(main.id) : '';
             const intro = [texts[1], grown, newEgg, ...news].filter(Boolean).join(' ');
-            if (grown) vychova.seen(main.id);
+            if (grown && !card) vychova.seen(main.id);
             if (main.kind === 'adult' && who && who.kr && Nest.Cards.unseen(who.kr).some(r => r.k === 'd') && openReveal(main.id, { title: texts[0], intro })) return;
             dialog(texts[0], `
                 <div class="flex flex-col gap-3">
