@@ -22,7 +22,8 @@ const superShapes = Nest.SUPER_SHAPES.filter(shape => shape !== 'vanocni');
 const HOSTS = [...new Set(Nest.DOMOV_IDS.flatMap(id => Nest.DOMOVY[id].hosts))];
 // Druhy pro porovnání vejcí stejného vzhledu: každý druh s domovem, každý host a dva, kteří bydlí jen v hnízdě na stromě
 // (hýl jen ve Vánočním vejci)
-const LIVE = Nest.READY_IDS.filter(sp => Nest.isDomov(Nest.homeOf(sp)) || HOSTS.includes(sp) || ['sycek', 'sykora'].includes(sp));
+// Božské vejce není náhodné ani darované a má vlastní vzhled i péči (oddíl 180), do porovnání stejných vajec nepatří
+const LIVE = Nest.READY_IDS.filter(sp => !Nest.isDivineSp(sp)).filter(sp => Nest.isDomov(Nest.homeOf(sp)) || HOSTS.includes(sp) || ['sycek', 'sykora'].includes(sp));
 
 // Přijatý dárek jako od jiného hráče: vejce daného vzhledu a druhu projde prepareGift → payload → giftIn
 const GID = '0f6c2a0e-4b7a-4c1e-9d5e-2f1d7a3b9c11';
@@ -44,7 +45,7 @@ const residents = (away) => {
         const now = 100 + i;
         state = give(state, { s: 'ovalne-hladke', sp }, now);
         const c = state.c[idOf(now)];
-        Object.assign(c, { hatched: day(-60), adult: day(-20), gn: Nest.GROW[5], got: day(-80), name: `Obyvatel ${i + 1}`, w: away ? 'forest' : home, st: '' });
+        Object.assign(c, { hatched: day(-60), adult: day(-20), gn: Math.max(Nest.GROW[5], Nest.growOf(sp)[5]), got: day(-80), name: `Obyvatel ${i + 1}`, w: away ? 'forest' : home, st: '' });
     });
     state = Nest.settle(Nest.parse(copy(state)), D, 200).state;
     for (const home of OWNED) assert.equal(Boolean(Nest.homeId(state, home)), !away, home);
@@ -259,7 +260,7 @@ test('neprozradí: super vzácné vejce nezmění nic v prázdných domovech, kt
     // Tvary se stejnou vzácností (rámeček a značka legendárního vejce se liší vzhledem, ne domovem)
     // a stejným prostředím (voda, nebo zem: to hráč pozná záměrně, oddíl 164)
     for (const [legend, water] of [[false, false], [false, true], [true, false], [true, true]]) {
-        const shapes = superShapes.filter(shape => shape !== 'novorocni').filter(shape => Nest.isLegendEgg({ s: shape }) === legend && Nest.isTunka(Nest.tajneSlots({ eg: { s: shape } })[0]) === water);
+        const shapes = superShapes.filter(shape => shape !== 'novorocni' && !Nest.EGG_SHAPES[shape].divine && Nest.isLegendEgg({ s: shape }) === legend && Nest.isTunka(Nest.tajneSlots({ eg: { s: shape } })[0]) === water);
         if (shapes.length < 2) continue;
         const first = walk(shapes[0]);
         for (const shape of shapes.slice(1)) same(walk(shape), first, `${shape} se liší od ${shapes[0]}`);

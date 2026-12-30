@@ -28,16 +28,17 @@ const FRONTS = ['den', 'soumrak', 'noc'].map(tod => `krmitko-${tod}-predek`);
 // (768 × 1360, rozlišení zdroje v poměru ostatních pozadí) a přední vrstva domov-<domov>-<doba>-predek (výřez scény průhledný nad hranou pelíšku).
 // tajne = Tajemné hnízdo vajec (docs/obrazky/109-tajemne-hnizdo.md), jedna scéna pro všechna jeho místa
 const DOMOVY = ['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'sopka', 'sluj', 'oaza', 'laguna', 'kra', 'utes',
-    'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland', 'koruna', 'bazina', 'sad', 'vodopad', 'mauricius', 'ctyrlistky', 'tajne', 'tunka'];
+    'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland', 'koruna', 'bazina', 'sad', 'vodopad', 'mauricius', 'hvezdnykruh', 'pahorek', 'duny', 'ctyrlistky', 'tajne', 'tunka'];
 const DOMOV_BGS = DOMOVY.flatMap(d => ['den', 'soumrak', 'noc'].map(tod => `domov-${d}-${tod}`));
 const DOMOV_FRONTS = DOMOV_BGS.map(name => `${name}-predek`);
 // Snímek protřepání křídel od mláděte (holátko má jen chmýří, protřepe se kódem): vrstva křídel a maska scény s křídly.
 // Tvorové bez křídel (axolotl, robot, raptor, ptakopysk, želvička; nest.js wingArt) snímek nemají, protřepou se kódem v každé fázi.
 const WINGLESS = SPECIES.filter(s => Nest.SPECIES[s] && Nest.SPECIES[s].wings === false);
-const WINGS = SPECIES.filter(s => !WINGLESS.includes(s)).flatMap(s => [2, 3, 4, 5].map(n => `hnizdo-${s}-${n}-kridla`));
+const WINGS = SPECIES.filter(s => !WINGLESS.includes(s)).flatMap(s => [2, 3, 4, 5].filter(n => Nest.wingArt(s, n)).map(n => `hnizdo-${s}-${n}-kridla`));
 // Vzdálené oko zakryté kůží ve výrazu (scripts/hnizdo-art.py FAR_EYE) leží u malé hlavy amfisbainy ve fázi 4 při protřepání pod
 // křídlem (snímek křídel kreslí křídlo před hlavou), kruh toho oka se proto do očí nepočítá: [x, y, poloměr] v px vrstvy 512
 const FAR_EYE_UNDER_WING = { 'hnizdo-amfisbaena-4-kridla': [165, 177, 8] };
+// Cheprer má křídla až jako brouk (larva a kukla ne, wingsFrom)
 const WING_SCENES = WINGS.map(name => `${name}-scena`);
 // Zvednutá noha bezkřídlého tvora (scripts/hnizdo-noha.py z hotových těl, bez vlastního zdroje): stejná jména vrstev jako křídla
 const LEGS = SPECIES.filter(s => Nest.hasLeg(s)).flatMap(s => [2, 3, 4, 5].flatMap(n => [`hnizdo-${s}-${n}-kridla`, `hnizdo-${s}-${n}-kridla-scena`]));
@@ -67,7 +68,7 @@ const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-ba
     // Ikony profilu tvora a okna Víc (docs/OBRAZKY.md oddíl 62, č. 1980–1993): vlastnosti a talent, dlaždice Víc, akce profilu
     ...['moudrost', 'odvaha', 'hravost', 'pouto', 'talent', 'sklad', 'album', 'vyzdoba', 'partak-strazce', 'za-partaka', 'za-strazce', 'prestehovat', 'do-lesa', 'do-hnizda'].map(id => `ikona-${id}`),
     // Zážitky v záložce Užít si (docs/obrazky/131-ikony-zazitku.md)
-    ...['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'ohen', 'sopka', 'sluj', 'stit', 'horska', 'oaza', 'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland', 'koruna', 'bazina', 'sad', 'vodopad', 'mauricius', 'ctyrlistky', 'lednacek', 'cetie', 'vlhovec', 'tukan', 'ara', 'kolibrik', 'brylaty', 'tinama', 'husa', 'postolka', 'pav', 'sokol', 'kulik', 'pelikan', 'papuchalk', 'alkoun', 'strakapoud', 'brhlik', 'emu', 'pustovka', 'pohladit', 'pomazlit'].map(id => `zazitek-${id}`)];
+    ...['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'ohen', 'sopka', 'sluj', 'stit', 'horska', 'oaza', 'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland', 'koruna', 'bazina', 'sad', 'vodopad', 'mauricius', 'ctyrlistky', 'lednacek', 'cetie', 'vlhovec', 'tukan', 'ara', 'kolibrik', 'brylaty', 'tinama', 'husa', 'postolka', 'pav', 'sokol', 'kulik', 'pelikan', 'papuchalk', 'alkoun', 'strakapoud', 'brhlik', 'emu', 'pustovka', 'pohladit', 'pomazlit', 'hvezdnykruh', 'pahorek', 'duny'].map(id => `zazitek-${id}`)];
 // Široké obrázky do scény: vlaječky přes celou dutinu (oddíl 52) a pásy nepořádku podle místa a skupiny tvora (oddíl 94, tabulky
 // v nest-neporadek-ui.js), oříznuté na obsah, bez čtvercového rámu
 // Girlandy (hvězdičky, listí) visí obloukem, jsou o něco vyšší než vlaječky
@@ -143,7 +144,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     assert.deepEqual(SPECIES, Nest.SPECIES_IDS.filter(sp => !Nest.SPECIES[sp].stand && Nest.isReadySp(sp)).sort());
     for (const sp of Nest.SPECIES_IDS.filter(id => Nest.SPECIES[id].stand)) assert.ok(SPECIES.includes(Nest.SPECIES[sp].stand), `${sp}: zástupný druh má obrázky`);
     for (const id of Object.keys(Nest.SUPER_EGGS).filter(egg => Nest.SUPER_EGGS[egg].stand)) assert.ok(OWN_EGGS.includes(Nest.SUPER_EGGS[id].stand), `${id}: zástupné vejce má obrázky`);
-    assert.deepEqual(WINGLESS, ['axolotl', 'barvirska', 'bazilisek', 'beruska', 'brachiosaurus', 'chameleon', 'chobotnice', 'cinskydrak', 'dodo', 'dvoubarva', 'emu', 'golias', 'hydra', 'jednorozec', 'jesterka', 'jezura', 'kareta', 'kivi', 'koi', 'konik', 'krevetka', 'krtnik', 'lochneska', 'mlok', 'naga', 'origami', 'ptakopysk', 'raptor', 'robot', 'rohac', 'rohatka', 'rumenice', 'salamandra', 'snek', 'stegosaurus', 'strasna', 'svetluska', 'tarantule', 'tesarik', 'triceratops', 'trojbarva', 'uzovka', 'varan', 'zelvicka']);
+    assert.deepEqual(WINGLESS, ['axolotl', 'barvirska', 'bazilisek', 'beruska', 'brachiosaurus', 'chameleon', 'chobotnice', 'cinskydrak', 'dodo', 'dvoubarva', 'emu', 'golias', 'hydra', 'jednorozec', 'jesterka', 'jezura', 'kareta', 'kivi', 'koi', 'konik', 'krevetka', 'krtnik', 'lochneska', 'mlok', 'naga', 'origami', 'pchanku', 'ptakopysk', 'raptor', 'robot', 'rohac', 'rohatka', 'rumenice', 'salamandra', 'snek', 'stegosaurus', 'strasna', 'svetluska', 'tarantule', 'tesarik', 'triceratops', 'trojbarva', 'uzovka', 'varan', 'zelvicka']);
     // Nic navíc (staré názvy po přejmenování)
     const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...COATS, ...LAYERS, ...SCENES, ...WING_SCENES, ...LEGS, ...WINKS, ...MOUTHS, ...FRONTS, ...DOMOV_BGS, ...DOMOV_FRONTS, 'kad-les-predek', ...PLAYER, ...Object.keys(BOOK), ...Object.keys(ATLAS), ...Object.keys(BURZA), ...ZALOZKY, ...OBALY]);
     // Nic navíc (staré názvy po přejmenování); barevné varianty tvorů jsou ve složce barvy (scripts/hnizdo-barvy.py, tests/nest-barvy.test.js)
@@ -376,7 +377,8 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // 75 MiB: od 28. 12. 2026 čtyři dinosauři, kapr koi, krevetka, šest vajec, Podvodní zahrada a káď (docs/obrazky/126, +3 MiB), celkem asi 70,2 MiB.
     // 78 MiB: od 29. 12. 2026 Hydra a bazilišek, dvě vejce, domov Bažina, její nepořádek a zážitek (docs/obrazky/136), celkem asi 76 MiB.
     // 83 MiB: od 29. 12. 2026 pět legendárních tvorů, pět vajec, domovy Sad, Vodopád a Ostrovní les (docs/obrazky/137), celkem asi 80,4 MiB.
-    assert.ok(total < 83 * 1024 * 1024, `celkem ${total} B`);
+    // 88 MiB: od 30. 12. 2026 tři božští tvorové, tři vejce a domovy Hvězdný kruh, První pahorek a Zlaté duny (docs/obrazky/139), celkem asi 83,7 MiB.
+    assert.ok(total < 88 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
 });
@@ -538,7 +540,7 @@ test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou
             // Ohnivák ve fázi 5: vějíř ocasních per má mezi pery čtyři velké mezery (oddíl 137), zkontrolované okem
             assert.ok(r.approved < (wings === 'hnizdo-ohnivak-5-kridla' ? 1000 : GAP_MAX), `${wings}: schválené mezery nejsou větší než dosud (${JSON.stringify(r)})`);
         }
-        assert.equal(results.length, (SPECIES.length - WINGLESS.length) * 4);
+        assert.equal(results.length, WINGS.length);
     } finally {
         await browser.close();
     }
@@ -638,7 +640,9 @@ test('speciální domovy: tři denní doby, pozadí 768 × 1360 v poměru ostatn
         assert.ok(xs[0] < 540 && xs[xs.length - 1] > 540, `${domov}: hrana přes střed`);
         assert.ok(Math.min(...ys) > 1000 && Math.min(...ys) < 1250, `${domov}: vršek hrany ${Math.min(...ys)}`);
         const mid = pts.findIndex(p => p[0] >= 540);
-        assert.ok(pts[mid][1] <= 1247 && pts[mid - 1][1] <= 1247, `${domov}: hrana uprostřed ${pts[mid][1]}`);
+        // Hnízdo na Prvním pahorku má nižší přední okraj, tvor v něm proto sedí o kousek hlouběji
+        const deep = domov === 'pahorek' ? 1265 : 1247;
+        assert.ok(pts[mid][1] <= deep && pts[mid - 1][1] <= deep, `${domov}: hrana uprostřed ${pts[mid][1]}`);
         const box = [Math.trunc(Math.min(...xs)), Math.trunc(Math.min(Math.min(...ys) - feather - (wobble[domov] || 0) - 2, water[domov] || Infinity)), Math.ceil(Math.max(...xs)), bottoms[domov] || Math.max(1260, Math.max(...ys))];
         // Hra klade vrstvu přesně na tenhle výřez (nest-domovy-ui.js FRONT_PX)
         assert.deepEqual(DomovyUi.FRONT_PX[domov], box, `${domov}: výřez přední vrstvy ve hře`);
