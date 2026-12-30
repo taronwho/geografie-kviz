@@ -2568,7 +2568,7 @@
         alkoun: ['Árr-árr!', 'Šup do hlubin!', 'Rybka čeká!', 'Na útes!'],
         tlustozoby: ['Orr-orr!', 'Voda je akorát!', 'Skočím první!', 'Na římsu!'],
         kvesal: ['Kíu, kíu!', 'Pozor na ocas!', 'Nad mraky!', 'Avokádko!'],
-        mandelik: ['Rak-rak-rak!', 'Kááá!', 'Sleduj tenhle pád!', 'Výš na větev!'],
+        mandelik: ['Rak-rak-rak!', 'Kááá!', 'Koukej na pád!', 'Výš na větev!'],
         mandarinka: ['Víb-víb!', 'Čvacht!', 'Plachty nahoru!', 'Všechno ladí!'],
         drozd: ['Čír-líp!', 'Čír-li!', 'Jaro je tu!', 'Kde je žížalka?'],
         cetie: ['Čit! Či-či-čit!', 'Kví-kví!', 'Jsem v rákosí!', 'Z rákosí zním!'],
@@ -5142,7 +5142,7 @@
         return { sp, p, col: ok ? col : '' };
     };
     // Druh, jehož obrázky se kreslí: tvor, který ještě nemá vlastní obrázky, může dostat zástupné (SPECIES[…].stand: druh), vejce stejně
-    // (SUPER_EGGS[…].stand: jiné vejce); tak hrála Novoroční želvička před dodáním obrázků. Teď žádný druh ani vejce stand nemá.
+    // (SUPER_EGGS[…].stand: jiné vejce); tak hrála Novoroční želvička před dodáním obrázků. Teď ho mají jen vzory v plných barvách (nest-vzory.js), kdyby vejce nemělo skutečnou podobu.
     const artSp = (sp) => (SPECIES[sp] && SPECIES[sp].stand) || sp;
     const artEgg = (shape) => (EGG_SHAPES[shape] && EGG_SHAPES[shape].stand) || shape;
     const owlArt = (look, phase, expr = 'base') => {

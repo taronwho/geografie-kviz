@@ -38,7 +38,7 @@
     const PATTERN_IDS = Object.keys(PATTERNS);
     const COLORED = PATTERN_IDS.filter(id => PATTERNS[id].colored);
     // Tvary vajec pro vzory v plných barvách (nest.js EGG_SHAPES)
-    const SHAPES = Object.fromEntries(COLORED.map(id => [`ovalne-${id}`, { tier: 'vzacne', vzor: true }]));
+    const SHAPES = Object.fromEntries(COLORED.map(id => [`ovalne-${id}`, { tier: 'vzacne', vzor: true, stand: 'ovalne-hladke' }]));
     const NAMES = {
         cisarske: 'císařské', emailove: 'emailové', zilkovane: 'žilkované', draci: 'dračí', motyli: 'motýlí', alebrije: 'pestré', koralove: 'korálové', kolibrici: 'kolibří',
         polarni: 'polární', artdeco: 've stylu art deco', perske: 'perské', fenixove: 'fénixové', mapove: 'mapové', vavrinove: 'vavřínové', sovi: 'soví', hudebni: 'hudební',
