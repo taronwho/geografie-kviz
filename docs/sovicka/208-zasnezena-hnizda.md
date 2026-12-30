@@ -1,4 +1,4 @@
-## 206. Zasněžený dub, lípa a skála (30. 12. 2026)
+## 208. Zasněžený dub, lípa a skála (30. 12. 2026)
 
 Přání uživatele: v zimním období se sníh může objevit i v některých obyčejných hnízdech.
 
