@@ -3739,7 +3739,7 @@
             <div class="cq-podium flex items-end gap-1.5 px-1 pt-1">${podium}</div>
             ${prize}
             <section class="cq-ledger rounded-2xl px-2 pb-1.5 pt-1" aria-label="Konečné pořadí">${deska.playersStripHtml(view)}</section>
-            <p class="cq-stage-note px-1 short:hidden text-[11.5px] font-semibold leading-snug">Body: 1 za každé území (s dolem 2) a ${REGION_POINTS} za celý region. Při shodě vyhrává ten, kdo bodů dosáhl dřív, a pak kdo má víc vyhraných bitev.</p>
+            <p class="cq-stage-note -my-0.5 px-1 short:hidden text-[11.5px] font-semibold leading-snug">Body: 1 za každé území (s dolem 2) a ${REGION_POINTS} za celý region. Při shodě vyhrává ten, kdo bodů dosáhl dřív, a pak kdo má víc vyhraných bitev.</p>
             <button type="button" data-cq="replay" class="${GOLD_BUTTON} w-full py-2.5 text-[15px]"><i data-lucide="repeat" class="h-5 w-5"></i> Přehrát celé tažení</button></div>`;
     };
 

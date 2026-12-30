@@ -65,7 +65,7 @@ test('text → seznamy id pro server: druhy, vejce podle názvu (tvor ve vejci n
     // Každé id projde i kontrolou serveru (nest_market_ids)
     const all = F.findOf(Nest, 'e');
     for (const idv of [...all.sp, ...all.eg, ...all.i, ...all.k]) assert.match(idv, /^[a-z0-9-]{1,40}(~[a-z0-9-]{1,40})?$/);
-    assert.ok(all.eg.length <= 400 && all.sp.length <= 300 && all.i.length <= 300);
+    assert.ok(all.eg.length <= 700 && all.sp.length <= 300 && all.i.length <= 300);
 });
 
 test('zásoba a dotaz pro server: bez blokovaných příhozů, jen kladné počty', () => {

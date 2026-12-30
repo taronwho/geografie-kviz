@@ -10,7 +10,7 @@
     const {
         isDivine, bump, addCreature, addDays, balance, clone, COMMON_CAP, commonCount, dayNum, EGG_CARD_TIERS, EGG_PRICE, eggSpec, eggTier, ensureDevice, fail, grant, has, hash,
         homeId, HOMES, inHome, isAdult, isCreatureSp, isDay, ITEM_IDS, ITEMS, kindOf, lastCare, maxDay, needsOf, NESTS, newCreature, phaseOf,
-        placeOf, rollExtraCard, SPECIES, spend, STORE_MAX, stored, freeHome, siteBuilt, placeFor, canPlace, isDomov, isTajne, kindFor, secretEgg, eggPlace, CROWN, freeTajne, DOMOVY
+        placeOf, rollExtraCard, SPECIES, spend, STORE_MAX, stored, freeHome, siteBuilt, placeFor, canPlace, isDomov, isTajne, kindFor, secretEgg, eggPlace, CROWN, freeTajne, DOMOVY, realAttach
     } = ctx;
     // --- Tržnice, sklad vajec, předání do dobrých rukou ---
     const MARKET_ITEMS = ITEM_IDS.filter(id => ITEMS[id].price);
@@ -57,7 +57,10 @@
         const seed = state.seed || 'trh';
         return ['bezne', 'bezne', 'vzacne'].map((tier, i) => {
             const id = `t-${today}-${i}`;
-            return { id, tier, price: EGG_PRICE[tier], eg: eggSpec(seed, id, tier), sold: has(state.c, id) || has(state.x, id) };
+            // look = vejce přesně tak, jak ho hráč po koupi dostane (skutečný vzhled podle addCreature, přání uživatele 30. 12. 2026)
+            const look = { eg: eggSpec(seed, id, tier), got: today };
+            if (state.seed) realAttach(state, id, look);
+            return { id, tier, price: EGG_PRICE[tier], eg: look.eg, look, sold: has(state.c, id) || has(state.x, id) };
         });
     };
     // Nákup víc kusů naráz (oddíl 49): nejvýš BUY_MAX. buyLimit řekne, kolik kusů jde teď koupit (max, 0 = teď nic) a co počet

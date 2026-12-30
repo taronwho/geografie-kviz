@@ -65,7 +65,7 @@
             ]
         },
         utes: {
-            for: { papuchalk: 'Papuchalk severní si zobákem hrabe noru v hlíně nad mořem.', alkoun: 'Alkoun úzkozobý hnízdí na skalních římsách nad mořem.' },
+            for: { papuchalk: 'Papuchalk severní si zobákem hrabe noru v hlíně nad mořem.', alkoun: 'Alkoun úzkozobý hnízdí na skalních římsách nad mořem.', tlustozoby: 'Alkoun tlustozobý sedí na úzkých římsách v nejstrmější části útesu.' },
             kroky: [
                 { name: 'Rovná římsa', text: 'Oblázky vyplní díry ve skále, aby se nic neskutálelo dolů.', need: { oblazky: 4 } },
                 { name: 'Hlína na útesu', text: 'Silná vrstva hlíny, ve které jde vyhrabat nora.', need: { hlina: 4 } },
@@ -115,7 +115,8 @@
                 holub: 'Holub hřivnáč si staví ve větvích řídké hnízdo z proutků.', havran: 'Havran polní hnízdí v korunách vysokých stromů.',
                 krkavec: 'Krkavec velký hnízdí vysoko na stromě nebo na skále.', drozd: 'Drozd stěhovavý si staví na větvi hnízdo z trávy a hlíny.',
                 kolibrik: 'Kolibřík rubínový má na větvi hnízdo velké jako půlka ořechu.', cetie: 'Cetie jižní si staví hnízdo nízko ve větvích hustého keře.',
-                penkava: 'Pěnkava obecná si splétá úhledné hnízdo z mechu a lišejníků v rozsoše větví.'
+                penkava: 'Pěnkava obecná si splétá úhledné hnízdo z mechu a lišejníků v rozsoše větví.',
+                mlynarik: 'Mlynařík dlouhoocasý si splétá kulovité hnízdo z mechu, lišejníků a pavučin v keři nebo na stromě.'
             },
             kroky: [
                 { name: 'Základ z proutků', text: 'Proutky zapletené mezi větve. Hnízdo nespadne ani ve větru.', need: { proutky: 4 } },

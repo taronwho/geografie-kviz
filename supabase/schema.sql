@@ -12572,8 +12572,12 @@ language sql immutable set search_path = public as $$
                 ('modrinka', 'bezne', 70, 'malba', '[]', false, false),
                 ('penkava', 'bezne', 70, 'malba', '[]', false, false),
                 ('parukarka', 'bezne', 70, 'malba', '[]', false, false),
+                ('mlynarik', 'bezne', 70, 'malba', '[]', false, false),
                 ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'bezne', 70, 'malba', '[]', false, false),
                 ('uzovka', 'vzacne', 70, 'malba', '[]', false, false), ('varan', 'vzacne', 70, 'malba', '[]', false, false),
+                ('tlustozoby', 'vzacne', 70, 'malba', '[]', false, false), ('kvesal', 'vzacne', 70, 'malba', '[]', false, false),
+                ('mandelik', 'vzacne', 70, 'malba', '[]', false, false), ('mandarinka', 'vzacne', 70, 'malba', '[]', false, false),
+                ('gekon', 'vzacne', 70, 'malba', '[]', false, false), ('agama', 'vzacne', 70, 'malba', '[]', false, false),
                 ('kareta', 'vzacne', 70, 'malba', '[]', false, false),
                 ('konik', 'vzacne', 70, 'malba', '[]', false, false), ('mlok', 'vzacne', 70, 'malba', '[]', false, false),
                 ('strasna', 'vzacne', 70, 'malba', '[]', false, false), ('dvoubarva', 'vzacne', 70, 'malba', '[]', false, false),
@@ -12629,6 +12633,14 @@ language sql immutable set search_path = public as $$
             "ovalne-krajkove": {"tier": "vzacne"}, "ovalne-vitrazove": {"tier": "vzacne"}, "kulate-hvezdne": {"tier": "vzacne"},
             "ovalne-pavi": {"tier": "vzacne"}, "velke-mandalove": {"tier": "vzacne"}, "ovalne-girlandove": {"tier": "vzacne"},
             "ovalne-vejirove": {"tier": "vzacne"}, "protahle-plamenove": {"tier": "vzacne"}, "kulate-mesicni": {"tier": "vzacne"},
+            "ovalne-motyli": {"tier": "vzacne"}, "ovalne-kolibrici": {"tier": "vzacne"}, "ovalne-zilkovane": {"tier": "vzacne"}, "ovalne-emailove": {"tier": "vzacne"},
+            "ovalne-koralove": {"tier": "vzacne"}, "ovalne-perske": {"tier": "vzacne"}, "ovalne-artdeco": {"tier": "vzacne"}, "ovalne-alebrije": {"tier": "vzacne"},
+            "ovalne-polarni": {"tier": "vzacne"}, "ovalne-fenixove": {"tier": "vzacne"}, "ovalne-draci": {"tier": "vzacne"}, "ovalne-cisarske": {"tier": "vzacne"},
+            "ovalne-mapove": {"tier": "vzacne"}, "ovalne-vavrinove": {"tier": "vzacne"}, "ovalne-sovi": {"tier": "vzacne"}, "ovalne-hudebni": {"tier": "vzacne"},
+            "ovalne-vesmirne": {"tier": "vzacne"}, "ovalne-supinove": {"tier": "vzacne"}, "ovalne-soukolove": {"tier": "vzacne"}, "ovalne-goticke": {"tier": "vzacne"},
+            "ovalne-chemicke": {"tier": "vzacne"}, "ovalne-filmove": {"tier": "vzacne"}, "ovalne-hodovni": {"tier": "vzacne"}, "ovalne-mineralove": {"tier": "vzacne"},
+            "ovalne-sportovni": {"tier": "vzacne"}, "ovalne-malirske": {"tier": "vzacne"}, "ovalne-praporkove": {"tier": "vzacne"}, "ovalne-knizni": {"tier": "vzacne"},
+            "ovalne-ctyrlistkove": {"tier": "vzacne"}, "ovalne-pirkove": {"tier": "vzacne"}, "ovalne-lisci": {"tier": "vzacne"}, "ovalne-ohnostrojove": {"tier": "vzacne"},
             "supinate": {"tier": "super", "sp": "dracek", "legend": true}, "ohnive": {"tier": "super", "sp": "fenix", "legend": true}, "vodni": {"tier": "super", "sp": "axolotl"},
             "ledove": {"tier": "super", "sp": "tucnak"}, "kovove": {"tier": "super", "sp": "robot"}, "otisky": {"tier": "super", "sp": "raptor"},
             "zkamenele": {"tier": "super", "sp": "pterodaktyl"}, "nebeske": {"tier": "super", "sp": "albatros"}, "zlate": {"tier": "super", "sp": "slepice"},
@@ -12689,8 +12701,8 @@ language sql immutable set search_path = public as $$
             "americky", "sykora", "kos", "vrabec", "cap", "vlastovka", "kachna", "cervenka", "stehlik", "sojka", "straka",
             "strakapoud", "holub", "brhlik", "postolka", "havran", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
             "blakiston", "trpaslici", "lednacek", "tukan", "plamenak", "papuchalk", "kivi", "pav", "kolibrik", "husa", "labut",
-            "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec", "dudek", "vlha", "modrinka", "penkava", "parukarka",
-            "chameleon", "jesterka", "uzovka", "varan", "kareta", "konik", "mlok", "strasna", "dvoubarva", "barvirska", "trojbarva", "rohatka", "koi",
+            "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec", "dudek", "vlha", "modrinka", "penkava", "parukarka", "mlynarik",
+            "chameleon", "jesterka", "uzovka", "varan", "gekon", "agama", "tlustozoby", "kvesal", "mandelik", "mandarinka", "kareta", "konik", "mlok", "strasna", "dvoubarva", "barvirska", "trojbarva", "rohatka", "koi",
             "beruska", "vazka", "svetluska", "tarantule",
             "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice"]'::jsonb)
 $$;
@@ -15020,7 +15032,7 @@ begin
     q := coalesce(p_find -> 'q' = 'true'::jsonb, false);
     bs := coalesce(p_find -> 'bs' = 'true'::jsonb, false);
     sp := public.nest_market_ids(p_find -> 'sp', 300);
-    eg := public.nest_market_ids(p_find -> 'eg', 400);
+    eg := public.nest_market_ids(p_find -> 'eg', 700);
     it := public.nest_market_ids(p_find -> 'i', 300);
     kd := public.nest_market_ids(p_find -> 'k', 6);
     pt := public.nest_market_ids(p_find -> 'pt', 12);
@@ -15962,7 +15974,7 @@ language sql immutable set search_path = public as $$
         ('vazka', 'jezirko'), ('mlok', 'jezirko'), ('svetluska', 'louka'), ('tarantule', 'prales'), ('rohac', 'kmen'),
         ('snek', 'louka'), ('rumenice', 'louka'), ('tesarik', 'kmen'), ('golias', 'prales'),
         ('strasna', 'prales'), ('dvoubarva', 'prales'), ('barvirska', 'prales'), ('trojbarva', 'prales'), ('rohatka', 'prales'),
-        ('uzovka', 'zidka'), ('varan', 'haj'), ('jezura', 'haj'),
+        ('uzovka', 'zidka'), ('varan', 'haj'), ('gekon', 'skaly'), ('agama', 'skaly'), ('jezura', 'haj'),
         ('garuda', 'usvit'), ('aruna', 'usvit'), ('cikavac', 'vcelin'),
         ('lochneska', 'jezero'), ('jednorozec', 'paseka'), ('yatagarasu', 'svatyne'), ('hydra', 'bazina'), ('bazilisek', 'hrad'),
         ('ohnivak', 'sad'), ('cinskydrak', 'vodopad'), ('bennu', 'oaza'), ('dodo', 'mauricius'), ('origami', 'dilna'), ('motyl', 'obsidian'),
@@ -15974,7 +15986,7 @@ revoke all on function public.nest_domov_of(text) from public, anon, authenticat
 create or replace function public.nest_domov_ids() returns text[]
 language sql immutable set search_path = public as $$
     select array['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'ohen', 'sopka', 'sluj', 'stit', 'horska', 'oaza',
-        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland', 'koruna', 'bazina', 'sad', 'vodopad', 'mauricius', 'ctyrlistky', 'obsidian']::text[]
+        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland', 'koruna', 'bazina', 'sad', 'vodopad', 'mauricius', 'ctyrlistky', 'obsidian', 'skaly']::text[]
 $$;
 revoke all on function public.nest_domov_ids() from public, anon, authenticated;
 
@@ -18955,7 +18967,7 @@ exception when others then raise notice 'Úklid převodů se do pg_cron nezapsal
 end $$;
 -- ===== 125: Převod hry na novou adresu — KONEC BLOKU =====
 
--- ===== 139: Vstup do účtu: věk, podmínky a doby uložení =====
+-- ===== 141: Vstup do účtu: věk, podmínky a doby uložení =====
 -- docs/sovicka/189-vstup-do-uctu.md. account_terms drží jen to, že hráč potvrdil věk aspoň 16 let a kterou verzi podmínek přijal. Datum
 -- narození se na server neposílá. osobni_uklid() maže osobní údaje, kterým vypršela doba ze zásad (soukromi.html).
 create table if not exists public.account_terms (
@@ -19024,7 +19036,7 @@ do $$ begin
     if to_regnamespace('cron') is not null then execute $q$select cron.schedule('osobni-uklid', '37 * * * *', 'select public.osobni_uklid()')$q$; end if;
 exception when others then raise notice 'Úklid osobních údajů se do pg_cron nezapsal: %', sqlerrm;
 end $$;
--- ===== 139: Vstup do účtu: věk, podmínky a doby uložení — KONEC BLOKU =====
+-- ===== 141: Vstup do účtu: věk, podmínky a doby uložení — KONEC BLOKU =====
 
 -- ===== 129: Dobývání – další kolo začne v rychlé hře samo (docs/sovicka/167-dobyvani-revize.md) — ZAČÁTEK BLOKU =====
 -- Rychlá hra = kolo po 5 nebo 10 minutách ('min5', 'min10'). Jakmile kolo dohrají všichni, začne odpočet 5 s (conquest_round_countdown) do dalšího
@@ -19229,14 +19241,18 @@ revoke all on function public.conquest_round_fast(public.conquest_games), public
 -- 136: želvička z Novoročního vejce má vlastní domov Čtyřlístková louka a dospěje za 22 dní jako hýlek (nest_admin_catalog,
 --     nest_domov_of, nest_domov_ids), viz docs/sovicka/186-ctyrlistkova-louka.md.
 -- 137: šest vzácných druhů je běžných, Fénix a Dráček jsou legendární (nest_admin_catalog), viz docs/sovicka/184-presun-vzacnosti.md.
--- 138: legendární Obsidiánový motýl a jeho domov Obsidiánová jeskyně (nest_admin_catalog, nest_domov_of, nest_domov_ids), viz
+-- 138: mlynařík dlouhoocasý (ptáci z ČR) v katalogu Hnízda (nest_admin_catalog: species i real), viz docs/sovicka/187-mlynarik-dlouhoocasy.md.
+-- 139: legendární Obsidiánový motýl a jeho domov Obsidiánová jeskyně (nest_admin_catalog, nest_domov_of, nest_domov_ids), viz
 --     docs/sovicka/188-obsidianovy-motyl.md.
--- 139: vstup do účtu (account_terms, my_terms, accept_terms), první přezdívka nového účtu je „Hráč 1234“ místo jména z Googlu, úklid osobních
---     údajů podle dob v zásadách (osobni_uklid), upozornění provozovateli na nahlášeného hráče (report_push_items), viz blok 139
+-- 141: vstup do účtu (account_terms, my_terms, accept_terms), první přezdívka nového účtu je „Hráč 1234“ místo jména z Googlu, úklid osobních
+--     údajů podle dob v zásadách (osobni_uklid), upozornění provozovateli na nahlášeného hráče (report_push_items), viz blok 141
 --     a docs/sovicka/189-vstup-do-uctu.md.
+-- 140: vzácní tvorové gekon leopardí, agama vousatá, alkoun tlustozobý, kvesal chocholatý, mandelík fialovoprsý a kachnička mandarinská,
+--     domov Vyhřáté skály a 32 vzorů vajec (nest_admin_catalog, nest_domov_of, nest_domov_ids, nest_market_find), viz
+--     docs/sovicka/193-gekon-a-agama.md a 195-vzory-na-vejce.md.
 delete from public.conquest_games g where g.status = 'lobby' and g.preset in ('cesko-12h', 'afrika-7d')
     and not exists (select 1 from public.conquest_players c where c.game_id = g.id);
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 139 $$;
+language sql immutable as $$ select 141 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;
