@@ -2164,7 +2164,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await waitForHome(tab);
         await tab.click('#status-badge');
         await tab.waitForSelector('#tab-postup [data-open-levels]');
-        // Karta s úrovní: sova titulu Zvědavec–Posluchač (stupeň 1) v zeleném taláru, bez doplňků, a štítek úrovně
+        // Karta s úrovní: sova titulu Zvědavý nos–Pozorné ucho (stupeň 1) v zeleném taláru, bez doplňků, a štítek úrovně
         assert.equal(await tab.getAttribute('[data-open-levels] [data-title-owl] img', 'src'), 'icons/topics/sova-titul-1-zelena.webp');
         assert.equal(await tab.locator('[data-open-levels] img[src*="doplnky"]').count(), 0, 'sova titulu je bez doplňků');
         assert.match(await tab.textContent('[data-open-levels] [data-title-owl]'), /úr\.\s*6/);

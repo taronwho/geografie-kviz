@@ -224,7 +224,7 @@ test('sova jako obrázek profilu', { skip: !chromium && 'Playwright není nainst
     await t.test('sova titulu jako profilovka: dosažená jde vybrat, vyšší je zamčená; uloží se s pózou, druhý hráč ji vidí', async () => {
         db.profiles['u-1'].owl = null;
         db.profiles['u-1'].avatar = '🦊';
-        // Úroveň 18 (PROGRESS): sovy titulů 1–4 (Zvědavec … Znalec) jsou dosažené, 5–11 zamčené; zelený talár a brýle
+        // Úroveň 18 (PROGRESS): sovy titulů 1–4 (Zvědavý nos … Sečtělá hlava) jsou dosažené, 5–11 zamčené; zelený talár a brýle
         const one = await open('tok-u1', { extra: { 'mudrlant.look': JSON.stringify({ robe: 'zelena', acc: { face: { id: 'bryle', color: 'original' } } }) } });
         await nav.settings(one.tab);
         await one.tab.click('[data-me-tab="profile"]');
@@ -250,7 +250,7 @@ test('sova jako obrázek profilu', { skip: !chromium && 'Playwright není nainst
         assert.equal(await one.tab.locator(`${locked} .grayscale img`).count(), 1);
         assert.equal(await one.tab.locator(`${locked}[data-pick-owl]`).count(), 0);
         await one.tab.click(locked, { force: true });
-        await one.tab.waitForFunction(() => /Sova titulu Učenec se odemkne od úrovně 27\./.test(document.getElementById('settings-overlay').textContent));
+        await one.tab.waitForFunction(() => /Sova titulu Učená hlava se odemkne od úrovně 27\./.test(document.getElementById('settings-overlay').textContent));
         assert.equal(await one.tab.locator('[data-pick-owl][aria-pressed="true"]').count(), 0, 'zamčená sova se nevybrala');
         await one.tab.click('[data-pic-group="zviratka"]');
         assert.equal(await one.tab.getAttribute('[data-pick-avatar="🦊"]', 'aria-pressed'), 'true', 'vybraná zůstala liška');
