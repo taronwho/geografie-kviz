@@ -49,8 +49,8 @@
     const PONOR = 0.38;
     // Jak se tvor dostane k vodě a zpět: ptáci a vážka letí (číslo = délka jednoho máchnutí v ms), mládě bez křídel skočí, ostatní dojdou
     // nebo sklouznou nízko při zemi. HLEDI = kam tvor na obrázku kouká (1 doprava, -1 doleva), ať se cestou otočí po směru pohybu
-    const LETCI = { alkoun: 75, kachna: 90, labut: 120, plamenak: 120, vazka: 45, kos: 80, stehlik: 70, sojka: 90, straka: 90, holub: 90, havran: 110, krkavec: 120, drozd: 80, kolibrik: 45, cetie: 65 };
-    const HLEDI = { alkoun: 1, kachna: 1, labut: 1, plamenak: 1, vazka: 1, mlok: 1, zelvicka: 1, kareta: 1, konik: 1, ptakopysk: -1, kos: 1, stehlik: 1, sojka: 1, straka: 1, holub: 1, havran: 1, krkavec: 1, drozd: 1, kolibrik: 1, cetie: 1, beruska: 1, svetluska: 1, snek: 1, rumenice: 1 };
+    const LETCI = { alkoun: 75, kachna: 90, labut: 120, plamenak: 120, vazka: 45, kos: 80, stehlik: 70, sojka: 90, straka: 90, holub: 90, havran: 110, krkavec: 120, drozd: 80, kolibrik: 45, cetie: 65, penkava: 70 };
+    const HLEDI = { alkoun: 1, kachna: 1, labut: 1, plamenak: 1, vazka: 1, mlok: 1, zelvicka: 1, kareta: 1, konik: 1, ptakopysk: -1, kos: 1, stehlik: 1, sojka: 1, straka: 1, holub: 1, havran: 1, krkavec: 1, drozd: 1, kolibrik: 1, cetie: 1, penkava: 1, beruska: 1, svetluska: 1, snek: 1, rumenice: 1 };
     // Velikost těla v záběru podle fáze (holátko je menší než dospělý)
     const FAZE = [0.72, 0.72, 0.8, 0.88, 0.94, 1];
 
@@ -88,7 +88,7 @@
         return { tvor: k.tvor.map(([t, ...a]) => [kdy(t), ...a]), oci: k.oci.map(([a, b, o]) => [kdy(a), kdy(b), o]), castice: k.castice.map(([t, ...a]) => [kdy(t), ...a]), zvuky: k.zvuky.map(([t, n]) => [kdy(t), n]), pryc: k.pryc && k.pryc.map(kdy) };
     };
     // Mávání: v každém páru taktů jsou křídla o něco déle nahoře než u těla
-    const mavani = (od, konec, takt) => { const out = []; for (let t = od; t < konec; t += 2 * takt) out.push([t, Math.min(t + 1.25 * takt, konec)]); return out; };
+    const mavani = (od, konec, takt) => { if (!(takt > 0)) return []; const out = []; for (let t = od; t < konec; t += 2 * takt) out.push([t, Math.min(t + 1.25 * takt, konec)]); return out; };
     const cestaOf = (x) => (!x.leti ? 'skluz' : x.kridla ? 'let' : 'skok');
     // Oklepání: rychlé kývání ze strany na stranu
     const oklep = (od, krok, n, r) => Array.from({ length: n }, (_, i) => [od + i * krok, { x: (i % 2 ? 0.02 : -0.02), y: -0.03, r: i % 2 ? r : -r, sx: 1.03, sy: 0.98 }, 'ease-in-out']);
@@ -250,12 +250,16 @@
         return { kamera: null, voda: [0, KLID], vnitr: [0, KLID], tvor: [[0, { y }], [KLID, { y }]], oci: [[0, KLID, 'stastne']], kridla: [], castice: [], dest: dest && [0, KLID], slunce: slunce && [0, KLID], zvuky: [[typ.klid ? 0 : 150, zvuk]] };
     };
 
+    const hlasOf = (sp) => {
+        const hlasy = root.MudrlantNestHlasy || (typeof require === 'function' ? require('./nest-hlasy.js') : null);
+        return (hlasy && hlasy.nameOf(sp)) || `hlas-${sp}`;
+    };
     // Animace zážitku tvora: { typ, misto, kousek, ponor }, nebo null
     const zazitekOf = (art, sp) => {
         const z = Object.prototype.hasOwnProperty.call(ZAZITKY, String(art)) ? ZAZITKY[art] : null;
         if (!z) return null;
         const { druhy = {}, zpiva, ...zaklad } = z;
-        return { ...(zpiva ? { hlas: `hlas-${sp}` } : {}), kousek: 'plavani', ponor: PONOR, leti: LETCI[sp] || 0, hledi: HLEDI[sp] || 0, ...zaklad, ...(druhy[sp] || {}) };
+        return { ...(zpiva ? { hlas: hlasOf(sp) } : {}), kousek: 'plavani', ponor: PONOR, leti: LETCI[sp] || 0, hledi: HLEDI[sp] || 0, ...zaklad, ...(druhy[sp] || {}) };
     };
     // Celý předpis (podoba: 'cela', 'kratka', 'klid'). Mládě alkouna bez křídel z moře na útes nevyskočí, to se scéna jen prolne
     const planOf = (z, podoba, x = {}) => {
