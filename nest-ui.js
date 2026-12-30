@@ -82,6 +82,7 @@
     const NeporadekUi = typeof module === 'object' && module.exports ? require('./nest-neporadek-ui.js') : root.MudrlantNestNeporadekUi;
     // Sníh v krmítku a na kře (nest-snih.js, docs/sovicka/200-snih.md)
     const Snih = typeof module === 'object' && module.exports ? require('./nest-snih.js') : root.MudrlantNestSnih;
+    const Zima = typeof module === 'object' && module.exports ? require('./nest-zima.js') : root.MudrlantNestZima;
     // Místa a pohyb ozdob (nest-ozdoby-mista.js, docs/sovicka/204-ozdoby-ve-scene.md)
     const OzdobyMista = typeof module === 'object' && module.exports ? require('./nest-ozdoby-mista.js') : root.MudrlantOzdobyMista;
     // Kapky a kruhy na hladině (nest-voda.js, docs/sovicka/199-hladina.md)
@@ -231,12 +232,16 @@
     const at = (x, y, w = 0, h = 0) => `data-at="${x},${y},${w},${h}"`;
     const dots = (cls, list) => list.map(([x, y], i) => `<span class="${cls} hn-a${i % 6} absolute" ${at(x, y)}></span>`).join('');
     const sceneHtml = (tod) => {
-        const bg = `${ART}/hnizdo-${tod}.webp`;
+        const bg = Nest.sceneArt('nest', tod);
+        // V zimě nesvítí lampička, nelétají světlušky a měsíc není vidět (nest-zima.js)
+        const zima = Zima.zasnezeno('nest');
         const parts = LEAVES.map(([x, y, w, h, o], i) => `<span class="hn-leaf hn-o-${o} hn-a${i} absolute" ${at(x, y, w, h)} data-bg="${bg}"></span>`);
         if (tod === 'den') {
             // Sluneční paprsky pulzují, ve světle plují zrnka prachu
             parts.push(`<span class="hn-ray absolute" ${at(0.3, 0.1, 0.5, 0.46)}></span>`);
             parts.push(dots('hn-mote', [[0.42, 0.42], [0.5, 0.36], [0.58, 0.47], [0.47, 0.3], [0.62, 0.38], [0.53, 0.5]]));
+        } else if (zima) {
+            if (tod === 'noc') parts.push(`<span class="hn-moonlight absolute" ${at(0.22, 0.08, 0.6, 0.5)}></span>`);
         } else if (tod === 'soumrak') {
             // Lampička v dutině bliká, přilétne pár světlušek
             parts.push(`<span class="hn-glow hn-flicker absolute" ${at(0.635, 0.378, 0.22, 0.124)}></span>`);
@@ -267,16 +272,17 @@
     };
     const siteSceneHtml = (place, tod) => {
         const spec = SITE_SCENE[place];
+        const zima = Zima.zasnezeno(place);
         const parts = [];
         if (tod === 'den') {
             parts.push(`<span class="hn-ray absolute" ${at(0.3, 0.1, 0.5, 0.46)}></span>`);
             parts.push(dots('hn-mote', [[0.42, 0.42], [0.5, 0.36], [0.58, 0.47], [0.47, 0.3], [0.62, 0.38], [0.53, 0.5]]));
         } else if (tod === 'soumrak') {
-            parts.push(dots('hn-firefly', [[0.25, 0.62], [0.7, 0.66], [0.4, 0.33], [0.82, 0.52]]));
+            if (!zima) parts.push(dots('hn-firefly', [[0.25, 0.62], [0.7, 0.66], [0.4, 0.33], [0.82, 0.52]]));
         } else {
             parts.push(`<span class="hn-moonlight absolute" ${at(...spec.light)}></span>`);
-            if (spec.moon) parts.push(`<span class="hn-moonglow absolute" ${at(...spec.moon)}></span>`);
-            parts.push(dots('hn-firefly', [[0.22, 0.42], [0.74, 0.47], [0.3, 0.66], [0.68, 0.7], [0.5, 0.36]]));
+            if (spec.moon && !zima) parts.push(`<span class="hn-moonglow absolute" ${at(...spec.moon)}></span>`);
+            if (!zima) parts.push(dots('hn-firefly', [[0.22, 0.42], [0.74, 0.47], [0.3, 0.66], [0.68, 0.7], [0.5, 0.36]]));
         }
         if (spec.water.length) parts.push(dots(tod === 'soumrak' ? 'hn-star hn-star-warm' : 'hn-star', spec.water));
         return `<div data-nest-scene="${place}-${tod}" aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full">${parts.join('')}</div>`;
@@ -387,6 +393,8 @@
         return `<div data-nest-decor="${kind}" aria-hidden="true" class="hn-amb hn-xmas pointer-events-none absolute ${kind === 'les' ? 'inset-x-0 top-[-7.143%] h-[114.286%]' : 'left-0 top-0 h-full w-full'}">
             <svg class="hn-wires absolute inset-0 h-full w-full" viewBox="0 0 900 1600" preserveAspectRatio="none" aria-hidden="true" focusable="false">${wire}</svg>${bulbs}${snow}</div>`;
     };
+    // Padající sníh přes zasněžené hnízdo (nest-zima.js), i mimo Vánoce
+    const snihHtml = (place) => (Zima.snezi(place) ? '<div data-nest-snezi aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full"><canvas class="hn-snih pointer-events-none absolute inset-0 h-full w-full"></canvas></div>' : '');
     // Rozmístění: procenta z data-at, výřez z pozadí přes velikost a polohu obrázku pozadí (CSSOM, ne inline styl v HTML)
     const placeScene = (scope) => {
         scope.querySelectorAll('[data-nest-scene] [data-at], [data-nest-decor] [data-at], [data-nest-layer] [data-at]').forEach(el => {
@@ -565,6 +573,7 @@
         let morph = null;
         const stopMorph = () => { if (morph) { const m = morph; morph = null; m.skip(); } };
         const today = () => deps.getDayKey();
+        Zima.napoj(today);
         // Obrazovka hnízda, nebo Vánočního krmítka: s kým se právě pečuje (Nest.care … place)
         const here = () => (isHome(view) ? view : 'nest');
         const hereId = (state) => Nest.homeId(state, here());
@@ -1047,7 +1056,7 @@
                     ${par.visitLayer(state, v, place)}
                     ${place === 'krmitko' ? krmitkoFrontHtml(tod) : frontHtml(tod, place)}
                     ${mess ? neporadek.front(place, messLevel, c.sp) : ''}
-                    ${christmas() ? decorHtml(place) : ''}
+                    ${snihHtml(place)}${christmas() ? decorHtml(place) : ''}
                     <span data-nest-dim aria-hidden="true" class="hn-dim pointer-events-none absolute inset-0 opacity-0"></span>
                     <span data-nest-fx aria-hidden="true" class="pointer-events-none absolute inset-0"></span>
                     <div data-nest-tags class="pointer-events-none absolute inset-x-2 top-2 flex flex-col items-start gap-1${sw ? ' pr-[3.5rem]' : ''}">${tags.join('')}</div>
@@ -1344,7 +1353,7 @@
                 return domovy.emptyHtml(state, place, head, {
                     tod,
                     under: `${img(Nest.sceneArt(place, tod), 'absolute inset-0 h-full w-full object-cover object-[50%_60%]')}${ambientHtml(place, tod)}${decoLayer(state, place)}`,
-                    over: `${frontHtml(tod, place)}${christmas() ? decorHtml(place) : ''}${switchPlaque(state, place)}${placeDots(state, place)}
+                    over: `${frontHtml(tod, place)}${snihHtml(place)}${christmas() ? decorHtml(place) : ''}${switchPlaque(state, place)}${placeDots(state, place)}
                         <button type="button" data-action="nest-forest" class="${SCENE_BTN}"><i data-lucide="trees" class="ml-1.5 h-4 w-4"></i>Soví les</button>
                         ${sceneMore()}`
                 }, ROOT);
@@ -1372,7 +1381,7 @@
                             <span class="hn-scale relative block h-full w-full" data-scale="0.6"><span class="hn-empty-egg absolute flex items-center justify-center"><i data-lucide="plus" class="h-7 w-7 text-white/90"></i></span></span>
                         </button>
                         ${frontHtml(tod, place)}
-                        ${christmas() ? decorHtml(place) : ''}
+                        ${snihHtml(place)}${christmas() ? decorHtml(place) : ''}
                         ${sw}${bp}
                         ${placeDots(state, place, Boolean(bp))}
                         <button type="button" data-action="nest-forest" class="${SCENE_BTN}"><i data-lucide="trees" class="ml-1.5 h-4 w-4"></i>Soví les</button>

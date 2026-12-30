@@ -13,7 +13,7 @@
     const s = (x, y) => ['s', x, y];
     const z = (x, y) => ['z', x, y];
     const M = (vlevo, vpravo, l, r, nahore) => ({ ...(nahore ? { nahore } : {}), vlevo, vpravo, 'mech-l': l, ...(r ? { 'mech-r': r } : {}) });
-    const DUTINA = M(h(0.165, 0.4), h(0.88, 0.425), z(0.27, 0.625), z(0.735, 0.625), ['r', 0.5, 0.335, 0.64]);
+    const DUTINA = M(h(0.165, 0.4), h(0.88, 0.447), z(0.27, 0.625), z(0.735, 0.625), ['r', 0.5, 0.335, 0.64]);
     const MISTA = {
         nest: DUTINA,
         skala: M(h(0.105, 0.42), h(0.87, 0.42), z(0.215, 0.665), z(0.765, 0.64), ['r', 0.52, 0.375, 0.56]),
