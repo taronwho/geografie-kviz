@@ -464,7 +464,7 @@
         // na stromě být nemá, se přesune do Tajemného hnízda nebo tůňky a hráč se dozví proč (kdo se vylíhne, neříká, oddíl 164)
         const news = (state, events) => events.filter(e => e.kind === 'domov-move' && state.c[e.id] && Nest.SITE_INFO[e.to]).map(e => {
             const c = state.c[e.id];
-            if (!c.hatched && (e.to === Nest.CROWN || e.to === Nest.LUCKY)) return `Vejce se přestěhovalo ${Nest.SITE_INFO[e.to].to}. Péče mu zůstala.`;
+            if (!c.hatched && (e.to === Nest.CROWN || e.to === Nest.ownHomeEgg(c))) return `Vejce se přestěhovalo ${Nest.SITE_INFO[e.to].to}. Péče mu zůstala.`;
             // Vejce, které starší verze dala do domova, se vrátí potichu
             if (!c.hatched && !Nest.NESTS.includes(e.from)) return '';
             if (!c.hatched) return `Vejce se přestěhovalo ${Nest.SITE_INFO[e.to].to}${Nest.isTunka(e.to) ? ', patří do vody' : c.re && Nest.offTree(c.re.s) ? ', na strom nepatří' : ''}.`;

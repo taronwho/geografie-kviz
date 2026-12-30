@@ -156,3 +156,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [146. Hnízdo – revize přírodních vajec podle skutečných předloh a malované stíny, 10 archů (610 kreditů), prompty](obrazky/146-revize-vajec.md)
 - [147. Hnízdo – malované vzory na vejce, 14 archů (854 kreditů), prompty](obrazky/147-malovane-vzory.md)
 - [148. Hnízdo – kvesal chocholatý, mandelík fialovoprsý a kachnička mandarinská, 21 obrázků (1 281 kreditů), prompty](obrazky/148-tri-ptaci.md)
+- [150. Hnízdo – obloha a hvězdy u božského vejce, Muse Image 2 (427 kreditů), prompty](obrazky/150-hvezdna-obloha.md)
