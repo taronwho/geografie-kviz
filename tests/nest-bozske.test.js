@@ -1,129 +1,116 @@
-// Božská vejce (docs/sovicka/134-bozska-vejce.md, nest-bozske.js): připravená logika, v aplikaci zatím nezapojená
+// Božská vejce za pevné cíle (docs/sovicka/180-bozska-vejce.md, nest-bozske.js)
+'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
+const Nest = require('../nest.js');
 const B = require('../nest-bozske.js');
+const Ui = require('../nest-bozske-ui.js');
 
-const root = path.join(__dirname, '..');
-const day = (n) => new Date(Date.UTC(2027, 0, 1 + n)).toISOString().slice(0, 10);
-const keyFor = (id, i) => (['vedeni', 'pece'].includes(id) ? day(i) : id === 'den' ? `${day(i >> 1)}|hra${i % 2}` : id === 'obzor' ? B.SIDES.flatMap(s => B.STRANY[s].topics)[i] : `${id}-${i}`);
-const sealed = (skip = '') => { let s = B.empty(); for (const id of B.SEALS) if (id !== skip) for (let i = 0; i < B.PECETI[id].goal; i++) s = B.add(s, id, keyFor(id, i), day(40)).state; return s; };
-const lit = (sides, from = sealed()) => { let s = from; for (let i = 0; i < B.STARS; i++) s = B.star(s, day(40 + i), { [B.STRANY[sides[i % sides.length]].topics[0]]: 3 }).state; return s; };
+const T = '2027-03-01';
+const NOW = Date.parse(`${T}T10:00:00Z`);
+// Stav hráče, který už vychoval dané druhy (album domova)
+const withRaised = (list, day = '2027-02-01') => {
+    const state = Nest.parse(JSON.parse(JSON.stringify(EMPTY)));
+    state.dch = Object.fromEntries(list.map(sp => [sp, day]));
+    return state;
+};
+const EMPTY = { v: 1, seed: 'zkouska', c: { a: { sp: 'sycek', w: 'nest', got: '2027-02-20', eg: { s: 'ovalne-hladke', c: 'kremova' }, warm: ['2027-02-28'], at: 1 } } };
+const settle = (state, day = T) => Nest.settle(state, day, Date.parse(`${day}T10:00:00Z`)).state;
 
-test('vejce není zapojené: aplikace ho nenačítá ani nenasazuje, dokud nejsou obrázky', () => {
-    for (const file of ['index.html', 'sw.js', '.github/workflows/pages.yml']) assert.doesNotMatch(fs.readFileSync(path.join(root, file), 'utf8'), /nest-bozske/, file);
+test('prahy: 2 super vzácní nebo legendární, 10 ptáků včetně sov, 3 bezobratlí', () => {
+    assert.deepEqual(B.CILE.map(x => [x.id, x.kind, x.need]), [['bozske1', 'vzacni', 2], ['bozske2', 'ptaci', 10], ['bozske3', 'bezobratli', 3]]);
+    for (const x of B.CILE) assert.doesNotMatch(x.goal, /všech/i);
 });
 
-test('každé téma kvízu patří právě jedné světové straně', () => {
-    const topics = fs.readdirSync(path.join(root, 'topics')).filter(f => f.endsWith('.js')).map(f => f.replace('.js', '')).sort();
-    assert.deepEqual(B.SIDES.flatMap(s => B.STRANY[s].topics).sort(), topics);
-    assert.ok(B.PECETI.obzor.goal <= topics.length);
-    assert.equal(new Set(B.GUARDIANS).size, 4);
+test('počítání cílů: kdo platí a kdo ne', () => {
+    const have = (list) => Object.fromEntries(Nest.divineGoals(withRaised(list)).map(g => [g.id, g.have]));
+    assert.deepEqual(have(['fenix', 'sycek', 'kos', 'rohac']), { bozske1: 1, bozske2: 3, bozske3: 1 });
+    assert.equal(have(['raptor', 'hipogryf']).bozske2, 0, 'opeření, ale ne ptáci');
+    assert.equal(have(['origami']).bozske2, 1);
+    // Božští tvorové se do žádného cíle nepočítají
+    assert.deepEqual(have(['pchanku', 'kejhal', 'cheprer']), { bozske1: 0, bozske2: 0, bozske3: 0 });
 });
 
-test('sedm pečetí v libovolném pořadí probudí vejce, opakovaný klíč se nepočítá', () => {
-    assert.equal(B.SEALS.length, 7);
-    let s = B.empty();
-    assert.equal(B.phase(s), 'spi');
-    s = B.add(s, 'vedeni', day(0), day(0)).state;
-    assert.equal(B.add(s, 'vedeni', day(0), day(0)).changed, false);
-    const almost = sealed('uceni');
-    assert.equal(B.phase(almost), 'spi');
-    let last;
-    let x = almost;
-    for (let i = 0; i < B.PECETI.uceni.goal; i++) { last = B.add(x, 'uceni', keyFor('uceni', i), day(41)); x = last.state; }
-    assert.deepEqual([last.seal, last.awake, B.phase(x), x.w], [true, true, 'sviti', day(41)]);
-    assert.equal(B.add(x, 'uceni', 'jina', day(41)).changed, false);
+test('splněný cíl dá vejce jednou, napořád a do Tajemného hnízda', () => {
+    let state = settle(withRaised(['fenix']));
+    assert.equal(state.c.bozske1, undefined);
+    state = settle(withRaised(['fenix', 'axolotl']));
+    const egg = state.c.bozske1;
+    assert.ok(egg, 'vejce přišlo');
+    assert.ok(Nest.isTajne(egg.w) || egg.w === 'sklad', egg.w);
+    assert.equal(Nest.eggName(egg), 'Vejce chaosu');
+    assert.equal(Nest.eggTierName(egg), 'Božské vejce');
+    assert.deepEqual(Nest.divineNews(state), ['bozske1']);
+    assert.deepEqual(Nest.divineNews(Nest.seeHint(state, 'bozske1', T).state), []);
+    const again = settle(settle(state), '2027-03-02');
+    assert.equal(Object.keys(again.c).filter(id => id.startsWith('bozske')).length, 1);
+    assert.equal(Nest.divineGoals(again).find(g => g.id === 'bozske1').got, T);
+    // Ani po uložení a načtení
+    assert.ok(Nest.parse(JSON.parse(JSON.stringify(again))).c.bozske1);
 });
 
-test('události z her: jen to, co se počítá', () => {
-    const e = (one) => B.event(B.empty(), one, day(0)).state.p;
-    assert.deepEqual(e({ type: 'odpovedi', day: day(0), correct: 9 }), {});
-    assert.deepEqual(e({ type: 'odpovedi', day: day(0), correct: 10 }), { vedeni: [day(0)] });
-    assert.deepEqual(e({ type: 'tema', topic: 'vlajky' }), { obzor: ['vlajky'] });
-    assert.deepEqual(e({ type: 'tema', topic: 'nezname' }), {});
-    assert.deepEqual(e({ type: 'denni', day: day(0), game: 'vahy' }), { den: [`${day(0)}|vahy`] });
-    assert.deepEqual(e({ type: 'souboj', id: '' }), {});
-    assert.deepEqual(e({ type: 'cokoliv' }), {});
-    assert.deepEqual(e(null), {});
-});
-
-test('hvězda: jedna za den, vynechaný den nic nebere, před probuzením a zpětně nic', () => {
-    assert.equal(B.star(B.empty(), day(0), { film: 1 }).changed, false);
-    const s = sealed();
-    assert.equal(B.star(s, day(39), { film: 1 }).changed, false, 'den před probuzením');
-    assert.equal(B.star(s, day(40), {}).changed, false, 'bez správné odpovědi');
-    const one = B.star(s, day(40), { film: 1 });
-    assert.deepEqual([one.fresh, B.view(one.state).stars, one.state.h[day(40)]], [true, 1, 'jih']);
-    const more = B.star(one.state, day(40), { film: 1, sport: 4 });
-    assert.deepEqual([more.fresh, B.view(more.state).stars, more.state.h[day(40)]], [false, 1, 'zapad'], 'během dne se barva smí změnit');
-    const later = B.star(more.state, day(90), { chemie: 1 });
-    assert.equal(B.view(later.state).stars, 2, 'po dlouhé pauze se pokračuje');
-});
-
-test('kdo se vylíhne, určí světlo; každé další vejce dá nového strážce a po čtvrtém cesta končí', () => {
-    assert.equal(B.phase(lit(['sever'])), 'lihne');
-    assert.equal(B.guardianFor(lit(['sever'])), 'cerna-zelva');
-    assert.equal(B.guardianFor(lit(['zapad', 'zapad', 'sever'])), 'bily-tygr');
-    let s = B.empty();
-    const seen = [];
-    for (let n = 0; n < 4; n++) {
-        const start = { ...sealed(), n: s.n, got: s.got };
-        const done = B.hatch(lit(['jih'], start));
-        assert.ok(done.ok && done.id === `bozske-${n}`);
-        seen.push(done.sp);
-        s = done.state;
+test('hvězdy: jedna denně, vynechaný den nic nebere, po 21 se líhne', () => {
+    let state = settle(withRaised(['fenix', 'axolotl']));
+    assert.equal(Nest.starsOf(state.c.bozske1), 0);
+    for (let n = 1, i = 0; n <= 21; n += 1, i += n % 3 === 0 ? 20 : 1) {
+        const day = Nest.addDays(T, i);
+        state = settle(state, day);
+        const once = Nest.divineStar(state, day);
+        assert.deepEqual(once.ids, ['bozske1'], day);
+        assert.deepEqual(Nest.divineStar(once.state, day).ids, [], 'podruhé za den nic');
+        state = once.state;
+        assert.equal(Nest.starsOf(state.c.bozske1), n);
+        assert.equal(Nest.hatchReady(state.c.bozske1), n === 21);
+        assert.notEqual(state.c.bozske1.w, 'memory');
     }
-    assert.equal(seen[0], 'rudy-ptak');
-    assert.equal(new Set(seen).size, 4);
-    assert.equal(B.phase(s), 'konec');
-    assert.equal(B.add(s, 'vedeni', day(0), day(0)).changed, false);
-    assert.equal(B.hatch(s).ok, false);
+    assert.equal(Nest.divineStar(state, '2028-01-01').ids.length, 0);
+    const hatched = Nest.hatch(state, '2028-01-01', 'Obřík', Date.parse('2028-01-01T10:00:00Z'), state.c.bozske1.w);
+    assert.ok(hatched.ok !== false, hatched.error || hatched.reason);
+    assert.equal(hatched.state.c.bozske1.sp, 'pchanku');
+    assert.equal(hatched.state.c.bozske1.col || 'puvodni', 'puvodni');
 });
 
-test('dvě zařízení: nic se nepočítá dvakrát, nic nezmizí a pořadí spojení je jedno', () => {
-    const part = (from, to) => { let s = B.empty(); for (let i = from; i < to; i++) s = B.add(s, 'vedeni', day(i), day(i)).state; return s; };
-    const m = B.merge(part(0, 8), part(5, 12));
-    assert.equal(m.p.vedeni.length, 12);
-    assert.deepEqual(m, B.merge(part(5, 12), part(0, 8)));
-    assert.deepEqual(B.merge(m, m), m);
-    // Každé zařízení má část pečetí, spojením je hotovo: vejce se probudí při otevření
-    const [a, b] = [sealed('pece'), sealed('uceni')];
-    const both = B.merge(a, b);
-    assert.equal(B.phase(both), 'spi');
-    assert.deepEqual(B.wake(both, day(50)).state.w, day(50));
-    // Hvězdy z obou zařízení, stejný den jednou
-    const s = sealed();
-    const x = B.star(B.star(s, day(40), { film: 1 }).state, day(41), { film: 1 }).state;
-    const y = B.star(B.star(s, day(41), { sport: 1 }).state, day(42), { sport: 1 }).state;
-    assert.equal(B.view(B.merge(x, y)).stars, 3);
-    assert.deepEqual(B.merge(x, y), B.merge(y, x));
-    // Jedno zařízení už vylíhlo, druhé ještě svítí: platí to dál došlé
-    const hatched = B.hatch(lit(['sever'])).state;
-    assert.deepEqual(B.merge(hatched, x), hatched);
-    assert.deepEqual(B.merge(x, hatched), hatched);
-    // Obě vylíhla stejné vejce s jiným světlem: jeden tvor
-    const other = B.hatch(lit(['jih'])).state;
-    assert.deepEqual(B.merge(hatched, other).got, { 0: 'rudy-ptak' });
-    assert.deepEqual(B.merge(other, hatched), B.merge(hatched, other));
-    // Různě dlouhá historie: platí celá ta delší, nikdo není dvakrát
-    const two = B.hatch(lit(['jih'], { ...sealed(), n: 1, got: { 0: 'bily-tygr' } })).state;
-    assert.deepEqual(B.merge(two, other).got, { 0: 'bily-tygr', 1: 'rudy-ptak' });
+test('dvě zařízení: hvězdy se sečtou, vejce je jedno', () => {
+    const a0 = settle(withRaised(['fenix', 'axolotl']));
+    const b0 = settle(withRaised(['fenix', 'axolotl']), '2027-03-02');
+    const a = Nest.divineStar(a0, '2027-03-03').state;
+    const b = Nest.divineStar(b0, '2027-03-04').state;
+    const m = Nest.merge(a, b);
+    assert.equal(Nest.starsOf(m.c.bozske1), 2);
+    assert.equal(Nest.starsOf(Nest.merge(b, a).c.bozske1), 2);
+    assert.equal(Object.keys(m.c).filter(id => id.startsWith('bozske')).length, 1);
 });
 
-test('poškozená data nic neshodí a nic nepřidají', () => {
-    for (const raw of [null, 5, [], 'x', { n: -1 }, { n: 9 }, { p: 3, h: [], got: 7 }, { p: { vedeni: [1, null, '<b>'] } }, { w: day(0) }, { h: { x: 'jih' }, w: day(1) }]) {
-        const s = B.clean(raw);
-        assert.ok(['spi', 'konec'].includes(B.phase(s)), JSON.stringify(raw));
-        assert.deepEqual(B.clean(s), s);
-    }
-    const whole = lit(['sever']);
-    assert.deepEqual(B.clean(JSON.parse(JSON.stringify(whole))), whole);
+test('péče: žádné zahřívání ani urychlovač, vejce nevychladne a neprozradí tvora', () => {
+    const state = settle(withRaised(['fenix', 'axolotl']));
+    const c = state.c.bozske1;
+    assert.deepEqual(Nest.needsOf(c), []);
+    const late = settle(state, '2027-09-01');
+    assert.notEqual(late.c.bozske1.w, 'memory');
+    assert.equal(late.c.bozske1.w, c.w, 'zůstalo, kde bylo');
+    const boost = Nest.ITEM_IDS.find(id => Nest.ITEMS[id].boost && !Nest.ITEMS[id].hatched);
+    assert.equal(Nest.boost(state, 'bozske1', boost, T, NOW).ok, false);
+    const card = JSON.stringify(Nest.eggCardData ? Nest.eggCardData(state, 'bozske1', c) || {} : {});
+    assert.doesNotMatch(card, /Pchan-ku/);
 });
 
-test('texty pečetí jsou krátké a neprozradí strážce', () => {
-    const texts = Object.values(B.PECETI).flatMap(p => [p.name, p.text]).join(' ');
-    assert.doesNotMatch(texts, /drak|pták|tygr|želv|…|\.\.\./i);
-    for (const p of Object.values(B.PECETI)) assert.ok(p.text.length <= 80 && p.name.length <= 16, p.name);
+test('nejde darovat, vyměnit ani prodat a nepadá náhodně', () => {
+    const state = settle(withRaised(['fenix', 'axolotl']));
+    for (const can of [Nest.canGift, Nest.canTrade, Nest.canMarket]) assert.equal(can(state, 'bozske1', T).ok, false);
+    assert.equal(Nest.canSell(state.c.bozske1), false);
+    for (const id of Nest.DIVINE_IDS) assert.ok(!Nest.LIVE_SUPER || !Nest.LIVE_SUPER.includes(id));
+    assert.deepEqual(Nest.colorsFor('kejhal'), ['puvodni']);
+});
+
+test('atlas: předem jen obrys, cíl a postup, vlastní oddíl', () => {
+    const state = withRaised(['fenix']);
+    const part = Nest.eggAtlas(state, state.dch || {}).parts.find(p => p.id === 'bozske');
+    assert.equal(part.list.length, 3);
+    assert.ok(part.list.every(x => !x.got && x.divine));
+});
+
+test('texty: hvězdy a zprávy', () => {
+    assert.equal(Ui.starNews('Vejce úsvitu', 5, 21), 'Vejce úsvitu: nová hvězda. Svítí 5 z 21.');
+    assert.match(Ui.starNews('Vejce úsvitu', 21, 21), /líhne/);
+    assert.deepEqual([1, 3, 5].map(Ui.starWord), ['hvězda', 'hvězdy', 'hvězd']);
 });

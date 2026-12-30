@@ -145,3 +145,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [136. Hnízdo – Hydra, bazilišek, dvě legendární vejce a domov Bažina: Muse Image 2, 20 obrázků (asi 1 220 kreditů), prompty](obrazky/136-hydra-bazilisek.md)
 - [137. Hnízdo – pět legendárních tvorů, pět vajec a tři domovy: Muse Image 2, 48 obrázků (2 928 kreditů), prompty](obrazky/137-pet-legendarnich.md)
 - [138. Hnízdo – sýkora modřinka (ptáci z ČR): fáze 1–5, roztažená křídla a přírodní vejce přes Antigravity `generate_image` (č. 5125–5134)](obrazky/138-sykora-modrinka.md)
+- [139. Hnízdo – tři božská vejce: Pchan-ku, Kejhal Velký, Cheprer, domov Hvězdný kruh a tři karty do duelu, prompty](obrazky/139-bozska-vejce.md)

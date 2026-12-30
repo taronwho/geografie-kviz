@@ -10,7 +10,7 @@
 })(typeof self !== 'undefined' ? self : this, () => {
     'use strict';
     // Super tvorové s peřím (ostatní ptáky a sovy pozná isFeathered podle příznaků druhu)
-    const PEROVI = ['fenix', 'tucnak', 'raptor', 'albatros', 'slepice', 'pstros', 'hyl', 'noh', 'hipogryf', 'kokatrice', 'garuda', 'aruna', 'cikavac', 'yatagarasu', 'archaeopteryx', 'ohnivak', 'bennu', 'dodo'];
+    const PEROVI = ['fenix', 'tucnak', 'raptor', 'albatros', 'slepice', 'pstros', 'hyl', 'noh', 'hipogryf', 'kokatrice', 'garuda', 'aruna', 'cikavac', 'yatagarasu', 'archaeopteryx', 'ohnivak', 'bennu', 'dodo', 'kejhal'];
     // Nemoci (nest.js ILLS), které mají pro skupinu jiné texty: name, acc = 4. pád do „Na …“, sign = podle čeho se pozná
     const BEZ_ILLS = {
         bricho: { sign: 'Choulí se a nechce jíst.' },

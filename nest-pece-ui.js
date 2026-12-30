@@ -17,7 +17,7 @@
     const UdalostiUi = typeof module === 'object' && module.exports ? require('./nest-udalosti-ui.js') : root.MudrlantNestUdalostiUi;
     const create = (ctx) => {
         const {
-            adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
+            adultWord, ART, BTN, BTN_SOFT, bozske, calm, cap, CARE_FX, deps, dialog, esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
             load, hlasy, lookHere, neporadek, Nest, now, openSit, plural, root, save, say, Skills, sound, TalentUi, thumb, toast, today, useBoost, vychova, zazitek, open, openReveal, refillNeed, render, revealCards
         } = ctx;
         // Barva se ustálila (dospělý super vzácný tvor): věta do okna Dospělost
@@ -69,6 +69,8 @@
         const showOne = (events, more) => {
             const state = load();
             const nameOf = (id) => (state.c[id] && state.c[id].name) || 'Sovička';
+            const divine = events.find(e => e.kind === 'divine');
+            if (divine) { bozske.openGot(divine.id, more, more ? (event) => { if (event.target.closest('[data-event-next]') && !udalosti.next()) deps.closeDialog(); } : null); return; }
             const main = events.find(e => e.kind === 'adult' || UdalostiUi.KINDS.includes(e.kind));
             if (!main) return;
             const news = newsOf(state, events);
