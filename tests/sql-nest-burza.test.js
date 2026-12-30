@@ -1,5 +1,5 @@
 // Burza v Hnízdě v databázi (PostgreSQL 16, bloky 57 a 58 v supabase/schema.sql, cena z jakýchkoli předmětů z bloku 64): cena bez horního limitu (jen technická mez),
-// mladý tvor (kupující potřebuje volné hnízdo), karty tvora a ze Sbírky karet (tvor si nechá aspoň jednu, karta na Burze blokuje tvora),
+// mladý tvor (kupující potřebuje volné hnízdo), karty tvora a ze Sbírky karet (tvor si nechá aspoň jednu, karta na burze blokuje tvora),
 // dražba (vyvolávací cena, krok 5 % a aspoň 10, vlastní dražba, vedoucí, blokovaná peříčka a jejich uvolnění po přehození, anti-sniping
 // s mezí 24 hodin, vyhodnocení bez cronu, dražba bez příhozu, stáhnout s příhozem nejde), souběh (dvě koupě, dva příhozy, příhozy
 // jednoho hráče do dvou dražeb, příhoz a vyhodnocení konce), připsání bez časového limitu, historie, RLS a zakázané pomocné funkce.
@@ -129,13 +129,13 @@ test('SQL: burza v2 (bloky 57 a 58)', { skip: !available && 'PostgreSQL není do
         denied(as(id(2), `select nest_market_buy('${mid}')`), /volné hnízdo|někdo jiný/);
     });
 
-    await t.test('karty: tvor si nechá aspoň jednu, karta na Burze blokuje tvora, karta ze sbírky jen jednou', () => {
+    await t.test('karty: tvor si nechá aspoň jednu, karta na burze blokuje tvora, karta ze sbírky jen jednou', () => {
         denied(offer(id(1), { key: 'jedna-k1', kind: 'karta', card: { c: 'jedna', s: 'zlaty-ram' }, price: { f: 50 } }), /aspoň jednu kartu/);
         denied(offer(id(1), { key: 'karty-k0', kind: 'karta', card: { c: 'karty', s: 'cerveny' }, price: { f: 50 } }), /už u tvora není/);
         const k = json(offer(id(1), { key: 'karty-k1', kind: 'karta', card: { c: 'karty', s: 'zlaty-ram' }, price: { f: 50 } }));
         assert.deepEqual([k.kind, k.cls, k.card, k.creature, k.payload], ['karta', 'karta', { c: 'karty', s: 'zlaty-ram' }, '', { v: 1, k: { sp: 'pustik', s: 'zlaty-ram' } }]);
         denied(offer(id(1), { key: 'karty-k2', kind: 'karta', card: { c: 'karty', s: 'modra-noc' }, price: { f: 50 } }), /aspoň jednu kartu/);
-        denied(offer(id(1), { key: 'karty-t1', kind: 'tvor', creature: 'karty', cls: 'bezne', price: { f: 50 } }), /Karta tohoto tvora je na Burze/);
+        denied(offer(id(1), { key: 'karty-t1', kind: 'tvor', creature: 'karty', cls: 'bezne', price: { f: 50 } }), /Karta tohoto tvora je na burze/);
         // Kupující ji vidí bez zdroje (card jen prodávajícímu)
         const seen = json(as(id(2), `select nest_market_list('karta', 0)`));
         assert.deepEqual([seen.total, seen.size], [1, 20], 'po 20 na stránce (blok 65)');
@@ -145,7 +145,7 @@ test('SQL: burza v2 (bloky 57 a 58)', { skip: !available && 'PostgreSQL není do
         denied(offer(id(1), { key: 'karty-k3', kind: 'karta', card: { c: 'karty', s: 'zlaty-ram' }, price: { f: 50 } }), /už u tvora není/);
         const sb = json(offer(id(1), { key: 'sb-k1', kind: 'karta', card: { sb: 'liga|abc#1' }, price: { f: 40 } }));
         assert.deepEqual(sb.payload.k, { sp: 'kalous', s: 'zlaty-ram', c: 'seda' });
-        denied(offer(id(1), { key: 'sb-k2', kind: 'karta', card: { sb: 'liga|abc#1' }, price: { f: 40 } }), /na Burze nebo prodaná/);
+        denied(offer(id(1), { key: 'sb-k2', kind: 'karta', card: { sb: 'liga|abc#1' }, price: { f: 40 } }), /na burze nebo prodaná/);
         ok(as(id(1), `select nest_market_cancel('${sb.id}')`));
         // Denní limit: 3 nové nabídky za pražský den (i zrušené)
         q(`update nest_market set created_at = now() where offer_key in ('mlady-x1', 'kal-x1', 'sb-k1')`);
