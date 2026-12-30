@@ -1002,7 +1002,11 @@
     // takže se dnešní sada uprostřed dne nezmění a všichni hráči mají stejné možnosti. options.mode = hra, pro kterou se otázka chystá
     const uniqueSwapsNow = (options, forMode = options.mode || mode) => Boolean(options.wrong) || Boolean(options.stableChoices)
         || (!options.plain && (forMode === 'practice' || forMode === 'challenge' || forMode === 'midnight'));
-    const createRoundData = async (item, ctx, rng, options = {}) => {
+    const createRoundData = async (item, baseCtx, rng, options = {}) => {
+        // Otázky dne, výzvy a turnaj před SAME_LAND_FROM (topics/zemepis.js) mají možnosti u míst jako dřív, trénink hned nové
+        const landFrom = baseCtx.topic.SAME_LAND_FROM;
+        const legacyLand = Boolean(landFrom) && String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : landFrom)) < landFrom;
+        const ctx = legacyLand ? { ...baseCtx, legacyLand } : baseCtx;
         const { topic, items } = ctx;
         // Pořadí volání rng je stálé, aby dnešní otázka vyšla všem stejně
         // options.plain = vždy základní otázka „Co je to?“ bez mapy a zvláštních druhů (Tajemná otázka dne, mystery.js)
