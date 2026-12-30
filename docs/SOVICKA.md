@@ -206,3 +206,5 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [196. Profil hráče: jméno obrázku, vlastní výsledky a vzájemné výhry (30. 12. 2026)](sovicka/196-profil-hrace.md)
 - [197. Názvy fází podle druhu (30. 12. 2026)](sovicka/197-nazvy-fazi.md)
 - [198. Kam odcházejí dospělí tvorové: víc prostředí, návrh (30. 12. 2026)](sovicka/198-prostredi-dospelych.md)
+- [199. Kapky a kruhy na hladině (30. 12. 2026)](sovicka/199-hladina.md)
+- [200. Sníh jen tam, kde leží (30. 12. 2026)](sovicka/200-snih.md)
