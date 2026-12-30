@@ -144,12 +144,12 @@ test('řádek Dobývání (Čeká na tebe): pozvánka od přítele s Přidat se;
 });
 
 test('okno s pozvánkou po otevření aplikace: kdo zve, mapa a druh hry, Přijmout / Odmítnout / Později; bez rodu a bez inline stylů', () => {
-    assert.equal(C.inviteLine(invite({ preset: 'evropa-3d' })), 'Evropa · Rychlá hra');
-    assert.equal(C.inviteLine(invite({ preset: 'blesk-20m' })), 'Evropa · Blesk');
+    assert.equal(C.inviteLine(invite({ preset: 'evropa-3d', hours: 72, minutes: 4320 })), 'Evropa · 3 dny');
+    assert.equal(C.inviteLine(invite({ preset: 'blesk-20m', hours: null, minutes: 20 })), 'Evropa · 20 min');
     assert.equal(C.inviteLine(invite({ preset: null, map: 'asie', hours: 24 })), 'Asie · 1 den');
     const html = C.invitePromptHtml(invite({ preset: 'evropa-3d' }), { maps, avatar });
     clean(html, 'okno s pozvánkou');
-    assert.match(text(html), /^🦊 Jana Nováková tě zve do Dobývání: Evropa · Rychlá hra S přáteli soupeříte o mapu a každé území dobudeš správnou odpovědí\. 1\/4 hráčů, soukromá hra\. Přijmout Odmítnout Později$/);
+    assert.match(text(html), /^🦊 Jana Nováková tě zve do Dobývání: Evropa · 3 dny S přáteli soupeříte o mapu a každé území dobudeš správnou odpovědí\. 1\/4 hráčů, soukromá hra\. Přijmout Odmítnout Později$/);
     assert.match(html, /data-cq-invite-prompt="g-2"/);
     assert.deepEqual([...html.matchAll(/data-cq-prompt="(\w+)"/g)].map(match => match[1]), ['accept', 'decline', 'later']);
     assert.doesNotMatch(text(html), /\b(pozval|pozvala|přijal|přijala|mohl|mohla)\b/, 'bez rodu');

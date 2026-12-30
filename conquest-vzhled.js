@@ -47,5 +47,16 @@
         return out;
     };
 
-    return { cornersHtml, empireSvg, targetsSvg, declutter, SMALL };
+    // Stavba na malém území (Slovinsko, Lucembursko): stojí na středu území a roste nahoru, takže by z dálky celá ležela v sousedním státě.
+    // Když je vyšší než místo nad středem (room = poloměr území), zmenší se a posune dolů, nejvýš na svůj střed. Po přiblížení
+    // se vejde a stojí jako dřív. tall = výška stavby ve stejných jednotkách. Vrací { k: měřítko, down: posun dolů }
+    const MIN_SEAT = 0.72;
+    const seat = (tall, room) => {
+        if (!(tall > 0) || !(room > 0) || tall <= room) return { k: 1, down: 0 };
+        const k = Math.max(MIN_SEAT, Math.min(1, 2.2 * room / tall));
+        const high = tall * k;
+        return { k, down: Math.max(0, Math.min(high / 2, high - room)) };
+    };
+
+    return { cornersHtml, empireSvg, targetsSvg, declutter, seat, SMALL };
 });

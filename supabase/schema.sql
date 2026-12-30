@@ -5413,8 +5413,8 @@ language sql immutable as $$ select array['lev', 'orel', 'sova', 'drak', 'koruna
 drop function if exists public.conquest_presets();
 create function public.conquest_presets() returns table (preset text, map text, max_players integer, hours integer, minutes integer, period text, actions integer)
 language sql immutable as $$
-    select * from (values ('evropa-3d', 'evropa', 6, 72, null::integer, 'day', 5), ('cesko-12h', 'cesko', 4, 12, null, 'hour', 3),
-            ('afrika-7d', 'afrika', 8, 168, null, 'day', 5), ('blesk-20m', 'evropa', 4, null, 20, 'min5', 5))
+    select * from (values ('cesko-20m', 'cesko', 4, null::integer, 20, 'min5', 5), ('blesk-20m', 'evropa', 4, null, 20, 'min5', 5),
+            ('afrika-60m', 'afrika', 6, null, 60, 'min10', 5), ('evropa-3d', 'evropa', 6, 72, null, 'day', 5))
         v (preset, map, max_players, hours, minutes, period, actions)
 $$;
 -- Vzácné znaky (conquest_rare_emblems, blok 38) projdou jen jako platné id; jestli je hráč má odemčené, hlídá conquest_check_style
@@ -19143,7 +19143,11 @@ revoke all on function public.conquest_round_fast(public.conquest_games), public
 -- 132: pět legendárních tvorů (Ohnivák, čínský drak, Bennu, dodo, origami ptáček) a domovy Sad, Vodopád a Ostrovní les v katalogu Hnízda
 --     (nest_admin_catalog, nest_domov_of, nest_domov_ids), viz docs/sovicka/178-pet-legendarnich.md.
 -- 133: sýkora modřinka (ptáci z ČR) v katalogu Hnízda (nest_admin_catalog: species i real), viz docs/sovicka/179-sykora-modrinka.md.
+-- 134: Lobby Dobývání nabízí hlavně krátké hry: Česko a Evropa na 20 minut, Afrika na hodinu a jedna dlouhá Evropa na 3 dny
+--     (conquest_presets). Prázdné otevřené hry zrušených předvoleb zmizí, viz docs/sovicka/181-dobyvani-kratke-hry.md.
+delete from public.conquest_games g where g.status = 'lobby' and g.preset in ('cesko-12h', 'afrika-7d')
+    and not exists (select 1 from public.conquest_players c where c.game_id = g.id);
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 133 $$;
+language sql immutable as $$ select 134 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;
