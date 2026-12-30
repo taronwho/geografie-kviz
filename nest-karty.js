@@ -827,7 +827,7 @@
     const EGG_CARD_TIERS = ['bezne', 'vzacne', 'super'];
     const PHASE_KINDS = ['f1', 'f2', 'f3', 'f4'];
     const isLegendEgg = (eg) => isSuperEgg(eg) && Boolean(EGG_SHAPES[eg.s].legend);
-    const eggCardClass = (c) => Cards.eggClass(eggTier(c), isLegendEgg(c.eg));
+    const eggCardClass = (c) => Cards.eggClass(eggTier(c), isLegendEgg(c.eg) || Boolean(EGG_SHAPES[c.eg.s] && EGG_SHAPES[c.eg.s].divine));
     const extraClass = (c, kind) => (kind === 'e' ? eggCardClass(c) : cardClass(c));
     // Šance karty navíc (v %, pořadí TIERS) podle vzácnosti vejce či tvora; floor = pojistka, která pomohla
     const extraChances = (c, kind, floor = '') => (kind === 'e' ? Cards.eggChances(eggCardClass(c), floor) : Cards.chancesFor(cardClass(c), floor));

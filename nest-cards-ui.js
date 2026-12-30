@@ -130,7 +130,7 @@
             <p class="hn-ink flex flex-wrap items-center gap-1.5 text-[13px] font-black">${chip(p.from)}<i data-lucide="arrow-right" class="h-4 w-4"></i>${chip(p.to)}</p>
             <p class="hn-ink-2 text-[12px] font-semibold leading-snug">Karta dostane vzácnější styl. Vyber si jeden ze tří.</p>
             <p data-polish-need class="hn-ink-2 text-[12px] font-semibold leading-snug">Potřebuješ ${plural(p.cost, 'peříčko', 'peříčka', 'peříček')} (máš ${feathers}) a splněný úkol.</p>
-            <p data-polish-quest class="hn-ink text-[12px] font-bold leading-snug">${questDone ? `Úkol je hotový (${q.have} z ${q.need}).` : `Úkol: ${q.need} různé dny správně odpověz v kvízu, zatímco ${p.egg ? 'vejce leží v hnízdě' : 'je tvor v hnízdě nebo je tvůj parťák'} (hotovo ${q.have} z ${q.need}).`}</p>
+            <p data-polish-quest class="hn-ink text-[12px] font-bold leading-snug">${questDone ? `Úkol je hotový (${q.have} z ${q.need}).` : `Úkol: ${q.need} různé dny odpověz správně v kvízu v době, kdy ${p.egg ? 'vejce leží v hnízdě' : 'je tvor v hnízdě nebo je tvůj parťák'} (hotovo ${q.have} z ${q.need}).`}</p>
             <div class="grid grid-cols-3 gap-1.5">${tiles}</div>
             ${why ? `<p data-polish-why class="hn-ink text-[12px] font-bold leading-snug">${esc(why)}</p>` : ''}
             <button type="button" data-polish-do ${p.can && pick ? '' : 'disabled'} class="${BTN} w-full">Vyleštit za ${featherImg}<span class="tabular-nums">${p.cost}</span></button>
@@ -183,7 +183,7 @@
         if (!lux || lux.used) return '';
         if (lux.ready) return `<button type="button" data-card-album-lux="ready" class="hn-lux-row flex min-h-[2.75rem] w-full items-center gap-2 rounded-2xl px-3 text-left text-[12.5px] font-black"><i data-lucide="gem" class="h-4 w-4 shrink-0"></i><span class="min-w-0 flex-1">Luxusní karta čeká: vyber tvora</span><i data-lucide="chevron-right" class="h-4 w-4 shrink-0"></i></button>`;
         const n = Math.min(lux.count, lux.need);
-        return `<div data-card-album-lux="${n}" class="flex items-center gap-2 px-1"><span class="hn-lux-bar relative h-1.5 w-12 shrink-0 overflow-hidden rounded-full" aria-hidden="true"><span data-progress="${Math.floor(n / lux.need * 100)}" class="hn-lux-fill absolute inset-y-0 left-0 rounded-full"></span></span><span class="hn-ink-2 min-w-0 text-[11.5px] font-semibold leading-snug">Objeveno <b class="hn-ink tabular-nums">${n}</b> z ${lux.need}: pak luxusní karta</span></div>`;
+        return `<div data-card-album-lux="${n}" class="flex items-center gap-2 px-1"><span class="hn-lux-bar relative h-1.5 w-12 shrink-0 overflow-hidden rounded-full" aria-hidden="true"><span data-progress="${Math.floor(n / lux.need * 100)}" class="hn-lux-fill absolute inset-y-0 left-0 rounded-full"></span></span><span class="hn-ink-2 min-w-0 text-[11.5px] font-semibold leading-snug">Objeveno <b class="hn-ink tabular-nums">${n}</b> z ${lux.need}, pak dostaneš luxusní kartu</span></div>`;
     };
     // ----- Luxusní karta za milník alba (oddíl 24): oslava a výběr tvora. Tvorové po 6 na stránce (bez posouvání okna); klepnutí na
     // tvora ho vybere, tlačítko kartu dá. Styl karty se vylosuje (přednostně luxusní styl, který hráč ještě nemá). -----

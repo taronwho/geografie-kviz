@@ -61,7 +61,7 @@ test('známost: položky k = 1, které Češi skoro neznají (Klaus Ebner, Čern
     assert.ok(fresh > 10);
 });
 
-test('obor osobnosti z popisu, když je obor kategorie zavádějící (Henry Scott Tuke malíř a fotograf, Vangelis skladatel, Kepler astronom)', () => {
+test('obor osobnosti z popisu, když je obor kategorie závodná (Henry Scott Tuke malíř a fotograf, Vangelis skladatel, Kepler astronom)', () => {
     const facts = (topicId, name) => Time.timeFacts(read(`data/${topicId}.json`).items.find(item => item.n === name), topicId);
     assert.equal(facts('umeni', 'Henry Scott Tuke').ty, 'malíř a fotograf');
     assert.equal(facts('hudba', 'Vangelis').ty, 'skladatel');

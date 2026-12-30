@@ -48,7 +48,7 @@ test('texty: proměna podle rodu, pravdivá věta o skutečném zbarvení, 4. p�
         const short = Nest.SPECIES[sp].short.toLowerCase();
         const f = FEM.includes(sp);
         assert.equal(Promena.sayOf(bird(sp), 5).title, f ? `Je z ní dospělá ${short}!` : `Je z něj dospělý ${short}!`);
-        assert.match(Nest.formFact(sp, 'rubinova'), /^Rubínová barva je pohádková, jen ve hře\. Skutečn/);
+        assert.match(Nest.formFact(sp, 'rubinova'), /^Rubínová barva je pohádková, jen ve hře\. (Skutečn|Sameček skutečn)/);
         assert.match(Nest.treatFact('kastany', sp), /jen ve hře/);
     }
     const ui = fs.readFileSync(path.join(ROOT, 'nest-ui.js'), 'utf8');

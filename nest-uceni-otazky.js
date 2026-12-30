@@ -39,7 +39,7 @@ pt24|Který z těchto ptáků umí napodobit lidskou řeč?|Papoušek|Tučňák|
 pt25|Který pták sází duby tím, že zapomíná na žaludy?|Sojka|Sýkora|Skřivan|Konipas|Sojka si na podzim schová do země tisíce žaludů. Na část zapomene a z nich vyrostou nové duby.
 pt26|Který pták leze po kmeni i hlavou dolů?|Brhlík|Datel|Strakapoud|Žluna|Brhlík leze hlavou dolů stejně jistě jako nahoru. Vchod do hnízda si zmenší blátem, aby dovnitř nevlezl nikdo větší.
 pt27|Co udělá pštros, když se lekne?|Uteče|Strčí hlavu do písku|Vyletí na strom|Skočí do vody|Pštros hlavu do písku nestrká. Uteče, nebo si lehne s krkem u země a z dálky vypadá jako keř.
-pt28|Kolik slepičích vajec váží jako jedno pštrosí?|Asi 24|Asi 3|Asi 8|Asi 200|Pštrosí vejce váží asi jeden a půl kilogramu a unese i dospělého člověka, který se na něj opatrně postaví.
+pt28|Kolik slepičích vajec váží stejně jako jedno pštrosí?|Asi 24|Asi 3|Asi 8|Asi 200|Pštrosí vejce váží asi jeden a půl kilogramu a unese i dospělého člověka, který se na něj opatrně postaví.
 pt29|Který pták je symbolem moudrosti?|Sova|Papoušek|Páv|Kohout|Sova patřila řecké bohyni moudrosti Athéně a dodnes je na řecké minci jednoho eura.
 pt30|Který pták je symbolem míru?|Holubice|Labuť|Orel|Vlaštovka|Holubici míru proslavil malíř Pablo Picasso, když ji nakreslil na plakát mírového kongresu v Paříži.
 pt31|Čím krmí holubi čerstvě vylíhlá mláďata?|Kašičkou z volete|Žížalami|Drobnými rybkami|Mravenci|Holubí mléko je výživná kašička z volete. Umí ji vytvořit holubí máma i táta.
@@ -199,7 +199,7 @@ mo1|Kolik srdcí má chobotnice?|Tři|Jedno|Dvě|Osm|Chobotnice má tři srdce a
 mo2|Kolik ramen má chobotnice?|Osm|Šest|Deset|Dvanáct|Většinu nervových buněk má chobotnice v ramenech, a tak každé z nich umí trochu myslet samo.
 mo3|Co vypustí chobotnice, když se lekne?|Inkoust|Bubliny|Elektřinu|Písek|Oblak inkoustu lovce splete a chobotnice zatím uplave. Navíc mu na chvíli otupí čich.
 mo4|U které ryby nosí mláďata ve vaku tatínek?|U mořského koníka|U mořského ďasa|U žraloka bílého|U pstruha potočního|U mořských koníků se o vajíčka stará samec. Nosí je ve vaku a malé koníky pak sám porodí.
-mo5|Kdo z těchto není ryba?|Delfín|Žralok|Úhoř|Tuňák|Delfín je savec, dýchá vzduch a mláďata krmí mlékem. Ocasem mává nahoru a dolů, ryby do stran.
+mo5|Které z těchto zvířat není ryba?|Delfín|Žralok|Úhoř|Tuňák|Delfín je savec, dýchá vzduch a mláďata krmí mlékem. Ocasem mává nahoru a dolů, ryby do stran.
 mo6|Z čeho má žralok kostru?|Z chrupavky|Z kostí|Z rohoviny|Z vápence|Žralok nemá v těle ani jednu pravou kost. Jeho kostra je z chrupavky, jakou máme v uchu.
 mo7|Která ryba je největší na světě?|Žralok obrovský|Žralok bílý|Manta|Sumec velký|Žralok obrovský měří i přes dvanáct metrů, ale živí se drobným planktonem a lidem neublíží.
 mo8|Co dýchají ryby pod vodou?|Kyslík z vody|Bublinky ze dna|Nic, zadrží dech|Vzduch ze zásoby|Ryba žene vodu přes žábry, které z ní vytáhnou rozpuštěný kyslík.
@@ -343,14 +343,14 @@ ve30|Kdy je v noci na obloze vidět celý Měsíc?|Při úplňku|Při novu|V prv
 ve31|Co se stane při zatmění Slunce?|Zakryje ho Měsíc|Na chvíli zhasne|Zakryjí ho mraky|Zastíní ho Mars|Při úplném zatmění Slunce se ve dne setmí, ochladí a ptáci přestanou zpívat. Trvá jen pár minut.
 ve32|Který dalekohled létá ve vesmíru?|Hubbleův|Galileův|Perkův|Tychonův|Hubbleův dalekohled obíhá Zemi od roku 1990. Nad vzduchem vidí hvězdy ostřeji než ze země.
 ve33|Který vědec tvrdil, že Země obíhá kolem Slunce?|Mikuláš Koperník|Ptolemaios|Aristoteles|Hippokratés|Mikuláš Koperník vydal svou knihu až ke konci života. Do té doby si většina lidí myslela, že je Země uprostřed.
-ve34|Kolik měsíců má Země?|Jeden|Dva|Čtyři|Žádný|Měsíc se od nás každý rok vzdálí skoro o čtyři centimetry, asi tolik, o kolik vyrostou nehty.
+ve34|Kolik měsíců má Země?|Jeden|Dva|Čtyři|Žádný|Měsíc se od nás každý rok vzdálí skoro o čtyři centimetry, asi o tolik, o kolik vyrostou nehty.
 ` },
         { id: 'po', name: 'Počasí a Země', topic: 'geologie', lines: `
 po1|Kde vzniká blesk?|V bouřkovém mraku|V jádru Země|Na vrcholcích hor|Na dně moře|Blesk zahřeje vzduch kolem sebe asi na 30 tisíc stupňů, to je mnohem víc, než má povrch Slunce.
 po2|Proč vidíme blesk dřív, než slyšíme hrom?|Světlo je rychlejší|Hrom čeká na déšť|Hrom letí oklikou|Oči jsou blíž než uši|Mezi bleskem a hromem počítej vteřiny. Každé tři znamenají, že je bouřka asi kilometr daleko.
 po3|Kolik barev se obvykle počítá v duze?|Sedm|Tři|Pět|Dvanáct|Duha je ve skutečnosti celý kruh. Ze země vidíme jen oblouk, z letadla se dá zahlédnout celá.
 po4|Co je potřeba, aby vznikla duha?|Slunce a kapky vody|Sníh a mlha|Vítr a prach|Blesk a hrom|Duhu uvidíš, jen když máš slunce za zády. Kapky rozloží bílé světlo na barvy.
-po5|Proč je obloha modrá?|Světlo se v ní rozptýlí|Odráží se v ní moře|Vesmír je modrý|Barví ji pára z oceánu|Vzduch rozhazuje modré světlo do všech stran víc než červené. Při západu dorazí k nám hlavně červené.
+po5|Proč je obloha modrá?|Světlo se v ní rozptýlí|Odráží se v ní moře|Vesmír je modrý|Barví ji pára z oceánu|Vzduch rozhazuje modré světlo do všech stran víc než červené. Při západu k nám dorazí hlavně červené.
 po6|Kolik cípů má sněhová vločka?|Šest|Pět|Sedm|Osm|Šesticípý tvar vločky dělají molekuly vody, které se v ledu skládají do šestiúhelníků.
 po7|Co je mlha?|Mrak u země|Studený kouř|Vodní prach z moře|Pára z trávy|Mlha je obyčejný mrak, který leží na zemi. Kdo jde na horách mlhou, prochází se vlastně v oblacích.
 po8|Který mrak přináší bouřky?|Kumulonimbus|Cirrus|Stratus|Mlha|Kumulonimbus vypadá jako kovadlina a může být vysoký i přes deset kilometrů.
@@ -595,7 +595,7 @@ um3|Kdo vyzdobil strop Sixtinské kaple?|Michelangelo|Leonardo da Vinci|Donatell
 um4|Který malíř je známý kubismem a obrazem Guernica?|Pablo Picasso|Salvador Dalí|Henri Matisse|Edvard Munch|Picasso uměl kreslit dřív, než pořádně mluvil. Jeho první slovo prý bylo tužka.
 um5|Který český malíř maloval plakáty se secesními dívkami?|Alfons Mucha|Josef Lada|Mikoláš Aleš|Max Švabinský|Mucha se proslavil přes noc plakátem pro herečku Sarah Bernhardt. Namaloval i první československé známky.
 um6|Kdo nakreslil kocoura Mikeše a obrázky ke Švejkovi?|Josef Lada|Alfons Mucha|Ondřej Sekora|Zdeněk Miler|Josef Lada od dětství viděl jen na jedno oko, a přesto se stal jedním z nejmilejších českých malířů.
-um7|Kdo nakreslil Krtečka?|Zdeněk Miler|Adolf Born|Josef Lada|Jiří Trnka|Zdeněk Miler prý na krtka přišel, když v lese zakopl o krtinu. Krtečkovi půjčily hlas jeho dcery.
+um7|Kdo nakreslil Krtečka?|Zdeněk Miler|Adolf Born|Josef Lada|Jiří Trnka|Zdeněk Miler prý na krtka přišel, když v lese zakopl o krtinu. Krtečkovi půjčily hlas malířovy dcery.
 um8|Kdo namaloval vodní lekníny ve své zahradě?|Claude Monet|Vincent van Gogh|Paul Gauguin|Andy Warhol|Monet maloval lekníny skoro třicet let ve své zahradě v Giverny, i když už špatně viděl.
 um9|Kdo namaloval obraz Výkřik?|Edvard Munch|Gustav Klimt|Pablo Picasso|Claude Monet|Munch namaloval Výkřik ve více verzích. Napadl ho při západu slunce u fjordu v Oslu.
 um10|Kdo namaloval Polibek plný zlata?|Gustav Klimt|Alfons Mucha|Salvador Dalí|Rembrandt|Gustav Klimt používal na obrazy opravdové plátky zlata. Jeho táta byl rytec zlata.
@@ -802,11 +802,11 @@ ji32|Který dort má jméno po vídeňském cukráři?|Sachr|Pražský dort|Medo
 ja1|Co znamená rčení mít obě ruce levé?|Být nešikovný|Být levák|Být silný|Být lakomý|Leváci bývají šikovní stejně jako praváci. Rčení vzniklo proto, že většinu lidí levá ruka moc neposlouchá.
 ja2|Co znamená rčení dělat z komára velblouda?|Přehánět|Lhát o zvířatech|Být trpělivý|Dobře kreslit|V jiných jazycích dělají místo velblouda slona, třeba v němčině a ruštině.
 ja3|Co znamená rčení kupovat zajíce v pytli?|Brát něco naslepo|Chodit na lov|Být bohatý|Šetřit na zimu|Angličané v pytli nekupují zajíce, ale prase, a Němci kočku.
-ja4|Jak končí přísloví Bez práce nejsou?|Koláče|Peníze|Přátelé|Prázdniny|Koláče z přísloví jsou odměna za práci. Angličané místo toho říkají, že bez bolesti není výsledek.
-ja5|Jak končí přísloví Kdo jinému jámu kopá?|Sám do ní padá|Ten je horník|Ten má lopatu|Brzy se unaví|O jámě, do které spadne ten, kdo ji vykopal, se píše už v Bibli.
-ja6|Jak končí přísloví Jablko nepadá daleko?|Od stromu|Od koše|Od zahrady|Od hlavy|Přísloví říká, že děti bývají podobné rodičům. Jabloň ale ze semínka skoro nikdy nemá stejná jablka.
-ja7|Jak končí přísloví Jedna vlaštovka?|Jaro nedělá|Létá sama|Hnízdo nestaví|Mráz přivolá|Vlaštovky se k nám vracejí z Afriky v dubnu. První z nich ještě občas zažije sníh.
-ja8|Jak končí přísloví Ranní ptáče?|Dál doskáče|Dlouho spí|Krásně zpívá|Žížalu nechá|V angličtině ranní ptáče chytí žížalu. Kos opravdu začíná zpívat dávno před východem slunce.
+ja4|Jak končí přísloví „Bez práce nejsou“?|Koláče|Peníze|Přátelé|Prázdniny|Koláče z přísloví jsou odměna za práci. Angličané místo toho říkají, že bez bolesti není výsledek.
+ja5|Jak končí přísloví „Kdo jinému jámu kopá“?|Sám do ní padá|Ten je horník|Ten má lopatu|Brzy se unaví|O jámě, do které spadne ten, kdo ji vykopal, se píše už v Bibli.
+ja6|Jak končí přísloví „Jablko nepadá daleko“?|Od stromu|Od koše|Od zahrady|Od hlavy|Přísloví říká, že děti bývají podobné rodičům. Jabloň ale ze semínka skoro nikdy nemá stejná jablka.
+ja7|Jak končí přísloví „Jedna vlaštovka“?|Jaro nedělá|Létá sama|Hnízdo nestaví|Mráz přivolá|Vlaštovky se k nám vracejí z Afriky v dubnu. První z nich ještě občas zažije sníh.
+ja8|Jak končí přísloví „Ranní ptáče“?|Dál doskáče|Dlouho spí|Krásně zpívá|Žížalu nechá|V angličtině ranní ptáče chytí žížalu. Kos opravdu začíná zpívat dávno před východem slunce.
 ja9|Co znamená nosit dříví do lesa?|Dělat něco zbytečného|Pomáhat hajnému|Topit v kamnech|Stavět krmelec|Staří Řekové říkali místo dříví do lesa: nosit sovy do Athén. Sov tam totiž bylo dost.
 ja10|Co znamená rčení házet flintu do žita?|Vzdát to|Začít bojovat|Jít na lov|Zasít obilí|Rčení připomíná vojáka, který odhodí zbraň do obilí a uteče. Dnes to říkáme tomu, kdo to moc brzy vzdává.
 ja11|Co znamená rčení mít máslo na hlavě?|Mít něco na svědomí|Mít mastné vlasy|Být bohatý|Být ospalý|Kdo má podle rčení máslo na hlavě, neměl by chodit na slunce. Rozteklo by se a prozradilo ho.
@@ -815,7 +815,7 @@ ja13|Co znamená, když se někdo směje pod vousy?|Směje se potají|Má dlouh�
 ja14|Co má podle přísloví krátké nohy?|Lež|Jezevčík|Strach|Štěstí|Lež má krátké nohy, protože daleko neuteče a pravda ji brzy dohoní.
 ja15|Co podle přísloví léčí všechny rány?|Čas|Med|Smích|Spánek|Drobná odřenina se zahojí asi za týden. Nová kůže pod strupem roste od krajů doprostřed.
 ja16|Které písmeno v češtině nemá skoro žádný jiný jazyk?|Ř|Š|Č|Ž|Hlásku ř se české děti učí vyslovit často až jako poslední. Cizincům dá obrovskou práci.
-ja17|Co znamená Strč prst skrz krk?|Je to jazykolam|Je to nadávka|Je to rada lékaře|Je to zaklínadlo|Ve větě strč prst skrz krk není jediná samohláska, a cizinci ji obdivují.
+ja17|Co znamená „Strč prst skrz krk“?|Je to jazykolam|Je to nadávka|Je to rada lékaře|Je to zaklínadlo|Ve větě „Strč prst skrz krk“ není jediná samohláska, a cizinci ji obdivují.
 ja18|Kolik pádů má čeština?|Sedm|Čtyři|Pět|Šest|Němčina má pády čtyři, finština patnáct a angličtina skoro žádné.
 ja19|Která slova se čtou zepředu i zezadu stejně?|Palindromy|Synonyma|Zkratky|Přezdívky|Palindrom je třeba slovo krk nebo oko, ale i celá věta: kobyla má malý bok.
 ja20|Co jsou synonyma?|Slova stejného významu|Slova opačného významu|Slova bez samohlásek|Slova z cizí řeči|Čeština má na jednu věc někdy desítky slov. Zkus vymyslet, kolika způsoby jde říct, že někdo jde.
@@ -834,7 +834,7 @@ ja32|Jak se dorozumívají neslyšící?|Znakovým jazykem|Morseovkou|Pískání
 ja33|Co znamená rčení být pod psa?|Být špatný|Být věrný|Být rychlý|Být hlídaný|Když je počasí pod psa, je hnusně. Anglicky místo toho padají z nebe kočky a psi.
 ja34|Podle čeho se jmenuje měsíc říjen?|Podle jelení říje|Podle starého boha|Podle řeky|Podle ryb|České názvy měsíců jsou z přírody. V říjnu troubí jeleni a v listopadu padá listí.
 ja35|Odkud má jméno středa?|Je uprostřed týdne|Podle středníku|Podle starého krále|Podle střely|Neděle se jmenuje podle toho, že se nedělá. Pátek je pátý a čtvrtek čtvrtý den.
-ja36|Co je pranostika?|Lidová předpověď počasí|Stará večerní modlitba|Slovo z cizího jazyka|Nápoj z lesních bylin|Pranostika Medardova kápě, čtyřicet dní kape vychází jen někdy, ale začátek léta u nás bývá deštivý.
+ja36|Co je pranostika?|Lidová předpověď počasí|Stará večerní modlitba|Slovo z cizího jazyka|Nápoj z lesních bylin|Pranostika „Medardova kápě, čtyřicet dní kape“ vychází jen někdy, ale začátek léta u nás bývá deštivý.
 ` }
     ];
     // Řádky se rozdělí až při prvním použití (start aplikace jen načte text): [{ id, theme, topic, q, choices (první je správná), fact }]

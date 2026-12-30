@@ -1938,7 +1938,7 @@ enginu (`Duel.creatureStats`, `Duel.adviceOf`) a vět z `duel-texty.js`, nic se 
 - **Profil tvora, čtvrtá záložka Duel** (`o`, `s`, `k`, `d`): karta s čísly, cena, útok, výdrž, skupina, **Silnější útok na** a **Slabší
   obrana proti**, okna **Co umí celý druh** a **Co má z druhu a z výchovy** (oddíl 135.6). Klepnutí na kartu ukáže celé vysvětlení jako ve hře po
   podržení. Dole jsou jen **Za hrdinu** (85.38) a **Hrát karetní duel**, ostatní akce i Za parťáka jsou na zbylých záložkách. Vejce záložku nemá.
-- **Album:** zvětšená karta tvora i karta ze Sbírky má tlačítko **Do duelu**. Karta se otočí na duelovou stranu (místo loga) a tlačítkem
+- **Album:** zvětšená karta tvora i karta ze Sbírky má tlačítko **Karta v duelu** (do 30. 12. 2026 Do duelu, znělo to jako přechod do hry). Karta se otočí na duelovou stranu (místo loga) a tlačítkem
   **Otočit zpět** se vrátí. Při „omezit pohyb“ se strana vymění hned. Karta vejce tlačítko nemá.
 - **Burza:** zvětšená karta má dole řádek „V duelu: cena 3, útok 3, výdrž 4“, profil nabízeného tvora záložku Duel jen ke čtení.
 - **Okno Moudrost** (klepnutí na záložce Schopnosti): řádek **V duelu**, kolikrát za hru tvor jako hrdina poradí. Okno Talent ho od 27. 12. 2026 nemá, hvězdičky v duelu nahradila výchova (oddíl 135).

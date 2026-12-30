@@ -90,3 +90,21 @@ test('chyba serveru, výpadek sítě a zrušení u Googlu: srozumitelná hlášk
     assert.ok(state.error);
     assert.equal(session.map.size, 0);
 });
+
+test('návrat v zobrazení pro počítač: telefon načte hru jednou znovu, jinak se nic nenačítá', async () => {
+    const back = async (screen, innerWidth, answer = ok) => {
+        const { attempt, session } = await start();
+        const s = setup({ hash: `#state=${attempt.state}&id_token=potvrzeni`, session, reply: answer });
+        const again = [];
+        globalThis.location.replace = url => again.push(url);
+        globalThis.screen = screen;
+        globalThis.innerWidth = innerWidth;
+        try { await s.Auth.init(); return [again, Boolean(globalThis.localStorage.map.size)]; }
+        finally { delete globalThis.screen; delete globalThis.innerWidth; }
+    };
+    assert.deepEqual(await back({ width: 412, height: 915 }, 980), [['/app/'], true], 'přihlášení je uložené dřív než nové načtení');
+    assert.deepEqual((await back({ width: 412, height: 915 }, 412))[0], [], 'telefon v pořádku');
+    assert.deepEqual((await back({ width: 915, height: 412 }, 915))[0], [], 'telefon na šířku');
+    assert.deepEqual((await back({ width: 1920, height: 1080 }, 1920))[0], [], 'počítač');
+    assert.deepEqual((await back({ width: 412, height: 915 }, 980, () => json({}, 400)))[0], [], 'nepovedené přihlášení ukáže chybu');
+});

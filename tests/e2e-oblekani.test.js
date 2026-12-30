@@ -171,7 +171,7 @@ test('šatník Mudrlanta', { skip: !chromium && 'Playwright není nainstalovaný
         await tab.click('[data-owl-slot="head"]');
         await tab.click('[data-owl-pick="head:helma"]', { force: true });
         await tab.waitForSelector('[data-owl-locked="helma"]');
-        assert.match(await tab.textContent('[data-owl-locked]'), /Posel bohů[\s\S]*Mytologie/);
+        assert.match(await tab.textContent('[data-owl-locked]'), /Spojka s Olympem[\s\S]*Mytologie/);
         await tab.click('[data-owl-slot="neck"]');
         await tab.waitForSelector('[data-owl-items="neck"]');
         assert.equal(await tab.locator('[data-owl-locked]').count(), 0);

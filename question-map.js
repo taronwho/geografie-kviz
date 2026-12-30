@@ -1142,7 +1142,7 @@
             badge: !region.projection ? region.label : question.map.view === 'continent' ? (REGION_BY_ID[question.map.region] || {}).label : '',
             fullText: `Plné ${formatPoints(max)} ${line ? `do ${full} od řeky` : question.map.shape ? `uvnitř i do ${full} od okraje` : `do ${full}`}`,
             tiers: [...tiers.map(tier => `${formatPoints(tier.points)} do ${formatKm(tier.km)}${edge}`), 'dál 0 bodů'],
-            ariaLabel: `${region.projection ? 'Mapa světa' : `Mapa ${region.label}`} bez popisků. Klepni, kde místo leží; šipkami tip posuneš, plus a minus přiblíží, Enter potvrdí.`,
+            ariaLabel: `${region.projection ? 'Mapa světa' : `Mapa ${region.label}`} bez popisků. Klepni, kde místo leží. Šipkami tip posuneš, plus a minus přiblíží, Enter potvrdí.`,
             zoomButtons: ZOOM_BUTTONS, frameClass: MAP_FRAME, confirmLabel
         };
     };
@@ -1188,7 +1188,7 @@
     const showFailure = (element) => {
         const failure = root.document.createElement('p');
         failure.className = 'absolute inset-0 flex items-center justify-center p-4 text-center text-sm text-slate-600 dark:text-slate-300';
-        failure.textContent = 'Mapu se nepodařilo načíst. Zkus to znovu s internetem, nebo klepni na „Nevím“.';
+        failure.textContent = 'Mapu se nepodařilo načíst. Připoj se k internetu a zkus to znovu, nebo klepni na „Nevím“.';
         element.textContent = '';
         element.appendChild(failure);
     };

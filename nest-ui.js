@@ -67,6 +67,8 @@
     const ZasobaUi = typeof module === 'object' && module.exports ? require('./nest-zasoba-ui.js') : root.MudrlantNestZasobaUi;
     const NalezyUi = typeof module === 'object' && module.exports ? require('./nest-nalezy-ui.js') : root.MudrlantNestNalezyUi;
     // Péče (okna událostí, péče a potřeby navíc, reakce, pohlazení, lék a věc přetažením na tvora; nest-pece-ui.js)
+    // Božská vejce: panel s hvězdami, okno za splněný cíl a cíle v atlasu (nest-bozske-ui.js, oddíl 180)
+    const BozskeUi = typeof module === 'object' && module.exports ? require('./nest-bozske-ui.js') : root.MudrlantNestBozskeUi;
     const PeceUi = typeof module === 'object' && module.exports ? require('./nest-pece-ui.js') : root.MudrlantNestPeceUi;
     // Stavba a zdobení (výzdoba, foťák a stavba hnízda; nest-stavba-ui.js)
     const StavbaUi = typeof module === 'object' && module.exports ? require('./nest-stavba-ui.js') : root.MudrlantNestStavbaUi;
@@ -161,7 +163,7 @@
     const kindWord = (c) => (c && Nest.isCreatureSp(c.sp) ? Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase() : 'sova');
     const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
     // Na koho přetáhnout lék (4. pád): vejce, sovičku, nebo super vzácného tvora
-    const ACC = { dracek: 'dráčka', fenix: 'fénixe', lochneska: 'Lochnesku', jednorozec: 'jednorožce', hydra: 'hydru', bazilisek: 'baziliška', ohnivak: 'ptáka Ohniváka', cinskydrak: 'čínského draka', bennu: 'Bennu', dodo: 'blbouna nejapného', origami: 'origami ptáčka', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku', lednacek: 'ledňáčka', tukan: 'tukana', plamenak: 'plameňáka', sykora: 'sýkoru', kos: 'kosa', vrabec: 'vrabce', cap: 'čápa', vlastovka: 'vlaštovku', kachna: 'kachnu', cervenka: 'červenku', stehlik: 'stehlíka', sojka: 'sojku', straka: 'straku', strakapoud: 'strakapouda', holub: 'holuba', brhlik: 'brhlíka', postolka: 'poštolku', chameleon: 'chameleona', jesterka: 'ještěrku', uzovka: 'užovku', varan: 'varana', noh: 'ptáka Noha', hipogryf: 'hipogryfa', krtnik: 'krtníka', beruska: 'berušku', naga: 'nágu', salamandra: 'salamandru', kokatrice: 'kokatrici', wyverna: 'wyvernu', amfisbaena: 'amfisbaenu', garuda: 'Garudu', aruna: 'Arunu', cikavac: 'cikavace', vazka: 'vážku', svetluska: 'světlušku', tarantule: 'tarantuli', rohac: 'roháče', snek: 'šneka', rumenice: 'ruměnici', tesarik: 'tesaříka', golias: 'goliáše', jezura: 'ježuru', havran: 'havrana', krkavec: 'krkavce', kareta: 'karetu', chobotnice: 'chobotnici', alkoun: 'alkouna', drozd: 'drozda', cetie: 'cetii', emu: 'emu', tinama: 'tinamu', sokol: 'sokola', kulik: 'kulíka', vlhovec: 'vlhovce', dudek: 'dudka', triceratops: 'triceratopse', stegosaurus: 'stegosaura', brachiosaurus: 'brachiosaura', archaeopteryx: 'archaeopteryxe', koi: 'kapra koi', krevetka: 'krevetku', konik: 'mořského koníka', mlok: 'mloka', strasna: 'pralesničku strašnou', dvoubarva: 'pralesničku dvoubarevnou', barvirska: 'pralesničku barvířskou', trojbarva: 'pralesničku trojbarvou', rohatka: 'rohatku', yatagarasu: 'Yatagarasu' };
+    const ACC = { dracek: 'dráčka', fenix: 'fénixe', lochneska: 'Lochnesku', jednorozec: 'jednorožce', hydra: 'hydru', bazilisek: 'baziliška', ohnivak: 'ptáka Ohniváka', cinskydrak: 'čínského draka', bennu: 'Bennu', dodo: 'blbouna nejapného', origami: 'origami ptáčka', pchanku: 'Pchan-kua', kejhal: 'Velkého Kejhala', cheprer: 'Cheprera', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku', lednacek: 'ledňáčka', tukan: 'tukana', plamenak: 'plameňáka', sykora: 'sýkoru', kos: 'kosa', vrabec: 'vrabce', cap: 'čápa', vlastovka: 'vlaštovku', kachna: 'kachnu', cervenka: 'červenku', stehlik: 'stehlíka', sojka: 'sojku', straka: 'straku', strakapoud: 'strakapouda', holub: 'holuba', brhlik: 'brhlíka', postolka: 'poštolku', chameleon: 'chameleona', jesterka: 'ještěrku', uzovka: 'užovku', varan: 'varana', noh: 'ptáka Noha', hipogryf: 'hipogryfa', krtnik: 'krtníka', beruska: 'berušku', naga: 'nágu', salamandra: 'salamandru', kokatrice: 'kokatrici', wyverna: 'wyvernu', amfisbaena: 'amfisbaenu', garuda: 'Garudu', aruna: 'Arunu', cikavac: 'cikavace', vazka: 'vážku', svetluska: 'světlušku', tarantule: 'tarantuli', rohac: 'roháče', snek: 'šneka', rumenice: 'ruměnici', tesarik: 'tesaříka', golias: 'goliáše', jezura: 'ježuru', havran: 'havrana', krkavec: 'krkavce', kareta: 'karetu', chobotnice: 'chobotnici', alkoun: 'alkouna', drozd: 'drozda', cetie: 'cetii', emu: 'emu', tinama: 'tinamu', sokol: 'sokola', kulik: 'kulíka', vlhovec: 'vlhovce', dudek: 'dudka', triceratops: 'triceratopse', stegosaurus: 'stegosaura', brachiosaurus: 'brachiosaura', archaeopteryx: 'archaeopteryxe', koi: 'kapra koi', krevetka: 'krevetku', konik: 'mořského koníka', mlok: 'mloka', strasna: 'pralesničku strašnou', dvoubarva: 'pralesničku dvoubarevnou', barvirska: 'pralesničku barvířskou', trojbarva: 'pralesničku trojbarvou', rohatka: 'rohatku', yatagarasu: 'Yatagarasu' };
     const cureTarget = (c) => (!c || !c.hatched ? 'vejce' : ACC[c.sp] || 'sovičku');
     // Přídavné jméno se shoduje s názvem druhu (dospělá sova, dospělý dráček), ne s pohlavím
     const adultWord = (c) => `${Nest.nounMasc(c) ? 'Dospělý' : 'Dospělá'} ${kindWord(c)}`;
@@ -514,6 +516,8 @@
     // Kategorie Tržnice (karta Zboží): ať se seznam vejde bez posouvání, je zboží rozdělené jako inventář
     const MARKET_CATS = [
         { id: 'jidlo', label: 'Jídlo', has: (item) => item.need === 'hlad' && !item.tone },
+        // Barevné pamlsky mají vlastní dlaždice se vzorkem barvy (Album.treatsTab), do 30. 12. 2026 to byla samostatná záložka
+        { id: 'pamlsky', label: 'Pamlsky', has: (item) => Boolean(item.tone) },
         { id: 'pece', label: 'Péče', has: (item) => item.need === 'cistota' },
         { id: 'hracky', label: 'Hračky', has: (item) => item.need === 'nalada' },
         { id: 'spanek', label: 'Spánek', has: (item) => item.need === 'odpocinek' || item.need === 'zima' },
@@ -1153,7 +1157,7 @@
         // barva, barvu vybral Mudrlant) nebo „Tohoto tvora nebarví“; plná věta treatNote jde do aria-label
         const treatEffect = (note) => {
             if (!note.startsWith('Barevný pamlsek:')) return /až mláděti/.test(note) ? 'Barví až mládě' : /ustálená|vybral Mudrlant/.test(note) ? 'Už nebarví' : 'Tohoto tvora nebarví';
-            const text = note.replace(/^[^:]*:\s*/, '').replace(/,\s*pohádková barva jen ve hře/, '').replace(/^sovu táhne (k .+) formě/, '$1 formy').replace(/^k /, 'barví do ').replace(/\.$/, '');
+            const text = note.replace(/^[^:]*:\s*/, '').replace(/,\s*pohádková barva jen ve hře/, '').replace(/^sovu táhne (k .+) formě/, '$1 formy').replace(/^ke? /, 'barví do ').replace(/\.$/, '');
             return text.charAt(0).toLocaleUpperCase('cs') + text.slice(1);
         };
         // Popisek věci v záložce potřeby: barva u barevného pamlsku, jinak oblíbená věc a peříčko navíc (myší sušenka); u oblíbeného
@@ -1384,14 +1388,14 @@
             // Podtitulek se zalomí za tečkou: „líhnutí za 5 dní“ drží pohromadě (nezlomitelné mezery), ať na druhém řádku nezůstane samotné „dní“
             const together = (text) => text.replace(/ /g, '\u00a0');
             const sub = !v.c.hatched
-                ? (v.hatchReady ? 'Vejce se líhne!' : `${Nest.eggTierName(v.c)} · ${together(`líhnutí za ${daysText(info.left)}`)}`)
+                ? (v.hatchReady ? 'Vejce se líhne!' : Nest.isDivineEgg(v.c.eg) ? `Božské vejce · ${together(`chybí ${plural(info.left, 'hvězda', 'hvězdy', 'hvězd')}`)}` : `${Nest.eggTierName(v.c)} · ${together(`líhnutí za ${daysText(info.left)}`)}`)
                 : info.phase >= 5 ? `${info.name}${v.species ? ` · ${v.species.short}` : ''}` : `${info.name} · ${together(`ještě ${daysText(info.left)}`)}`;
             // Super vzácné vejce má v nadpisu své jméno (Šupinaté vejce…)
             const title = esc(v.c.hatched ? v.name : v.egg.tier === 'super' ? Nest.eggName(v.c) : 'Vejce');
             // Dospělá v hnízdě nic nepotřebuje; do Sovího lesa ji pošle jen hráč (s potvrzením)
             const adultPanel = v.adult && !sit ? `
                 <section data-nest-adult aria-label="${esc(adultWord(v.c))}" class="hn-panel flex shrink-0 flex-col gap-1.5 rounded-2xl px-3 py-2">
-                    <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(adultWord(v.c))} nic nepotřebuje a nikdy ne${Nest.partWord(v.c.sp, 'ted')}. Může zůstat tady, nebo se přestěhovat do Sovího lesa. ${krm ? 'Pak bude krmítko volné pro další Vánoční vejce.' : domov ? 'Pak se tu uvolní místo pro dalšího tvora.' : 'Pak bude hnízdo volné pro nové vejce.'}</p>
+                    <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(adultWord(v.c))} nic nepotřebuje a nikdy ne${Nest.partWord(v.c.sp, 'ted')}. Může zůstat tady, nebo se přestěhovat do Sovího lesa. ${krm ? 'Pak bude krmítko volné pro další vánoční vejce.' : domov ? 'Pak se tu uvolní místo pro dalšího tvora.' : 'Pak bude hnízdo volné pro nové vejce.'}</p>
                     <button type="button" data-action="nest-send" data-id="${esc(id)}" class="${BTN} w-full"><i data-lucide="trees" class="h-4 w-4"></i>Poslat do Sovího lesa</button>
                 </section>` : '';
             // Babička sova hlídá: místo zásoby jen zpráva; jinak inventář se záložkami potřeb (invHtml)
@@ -1399,7 +1403,7 @@
                 <div class="hn-panel flex shrink-0 items-center gap-2 rounded-2xl px-3 py-2">
                     <span class="hn-ink-2 min-w-0 flex-1 text-[13px] font-semibold leading-snug">Babička sova se stará. Nic se nezhorší, jen se na chvíli zastaví růst.</span>
                     <button type="button" data-action="nest-sit-end" class="${BTN_SOFT} shrink-0">Jsem zpět</button>
-                </div>` : invHtml(state, v);
+                </div>` : !v.c.hatched && Nest.isDivineEgg(v.c.eg) ? bozske.panelHtml(v) : invHtml(state, v);
             return `
                 <div id="${screenId}" data-nest-screen="${place}" data-nest-place-name="${esc(placeTitle)}" data-nest-phase="${v.phase}" class="fade-in ${ROOT}">
                     ${head(title, esc(sub), v.c.hatched && info.phase < 5 ? info.pct : !v.c.hatched ? info.pct : null, id)}
@@ -1475,8 +1479,9 @@
         });
         // Péče: okna událostí, péče a potřeby navíc, reakce, pohlazení, lék a věc přetažením na tvora (nest-pece-ui.js)
         const zazitek = ZazitekUi.create({ Nest, calm, cut, deps, front: (place, tod) => (Nest.domovArtReady(place) ? { src: DomovyUi.frontSrc(place, tod), box: DomovyUi.frontBox(place) } : null), img, root, sceneMask, sound, sparkle: Album.sparkle, tint, today, ztis: hlasy.hush });
+        const bozske = BozskeUi.create({ BTN, BTN_SOFT, deps, dialog, esc, img, load, Nest, save, today });
         const pece = PeceUi.create({
-            adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, domovNews: (...args) => domovy.news(...args), nalezNews: (...args) => nalezy.announce(...args), praniDne: { done: (...args) => praniDne.done(...args), whenClear: (fn) => praniDne.whenClear(fn) }, duelNews: (...args) => duelOdmeny.news(...args), esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
+            adultWord, ART, BTN, BTN_SOFT, bozske, calm, cap, CARE_FX, deps, dialog, domovNews: (...args) => domovy.news(...args), nalezNews: (...args) => nalezy.announce(...args), praniDne: { done: (...args) => praniDne.done(...args), whenClear: (fn) => praniDne.whenClear(fn) }, duelNews: (...args) => duelOdmeny.news(...args), esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
             load, hlasy, lookHere, neporadek, Nest, now, openSit, plural, root, save, Skills, sound, TalentUi, thumb, toast, today, useBoost, zazitek, say: bublina.say, vychova: { afterCare: (...args) => vychova.afterCare(...args), news: (id) => vychova.news(id), seen: (id) => vychova.seen(id), short: (id) => vychova.short(id) },
             open: (...args) => open(...args), openReveal: (...args) => openReveal(...args), refillNeed, render: (...args) => render(...args), revealCards: (...args) => revealCards(...args),
             get busy() { return busy; }, set busy(value) { busy = value; }, get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
@@ -1678,7 +1683,7 @@
         });
         // Atlas vajec (oddíl 94): záložka v albu, zpět do alb karet vede štítek v záhlaví
         const atlas = AtlasUi.create({
-            Binder, boxOf: LihnutiUi.boxOf, calm, deps, dialog, esc, img, load, Nest, step, tint, openAlbum: (...args) => openAlbum(...args)
+            Binder, boxOf: LihnutiUi.boxOf, bozske, calm, deps, dialog, esc, img, load, Nest, step, tint, openAlbum: (...args) => openAlbum(...args)
         });
         // Karetní duel (nest-duel-ui.js): záložka v profilu, karta v albu a na Burze, okno Víc. Komu duel není, nevrací nic
         const duel = DuelUi.create({ BTN_SOFT, calm, deps, ROW });
@@ -1841,6 +1846,8 @@
                 return result.learned;
             } catch (error) { return []; }
         };
+        // Správná odpověď v kterékoli hře (app.js nestStar): hvězda dne na božských vejcích (oddíl 180). Otevřené Hnízdo se překreslí
+        const star = () => { try { const text = bozske.star(); if (text && isHome(view)) refresh(); return text; } catch (error) { return ''; } };
         // Nápověda parťáka v tréninku (app.js jen tam, kde Nest.hintAllowed): co umí v tématu, obrázek a použití.
         // outside = trénink (ne Kvíz dne): s Moudrostí 4 i příbuzná témata, s 5 každé (oddíl 47)
         const hint = (topic, outside = false) => {
@@ -2166,7 +2173,7 @@
                 return !Nest.started(state) && state.offer.n > 0 && !Nest.offerDue(state, today(), deps.played && deps.played());
             } catch (error) { return false; }
         };
-        return { open, offerSoon: pruvodce.offerSoon, leave, back, refresh, newDay, accountChanged, dialogBack: () => zpet.back(), place, home, reward, duelReward: duelOdmeny.reward, conquestReward: conquestOdmeny.reward, tournament, chest, midnight, midnightDone, actions, openPack, packCount, grantPack, stakes, cleanDays, freeFeathers, tint, offerChip, note, hint, useHint, advisor, advisorMiss, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
+        return { open, offerSoon: pruvodce.offerSoon, leave, back, refresh, newDay, accountChanged, dialogBack: () => zpet.back(), place, home, reward, duelReward: duelOdmeny.reward, conquestReward: conquestOdmeny.reward, tournament, chest, midnight, midnightDone, actions, openPack, packCount, grantPack, stakes, cleanDays, freeFeathers, tint, offerChip, note, star, hint, useHint, advisor, advisorMiss, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
     };
 
     return { createController, timeOfDay, pragueHour };

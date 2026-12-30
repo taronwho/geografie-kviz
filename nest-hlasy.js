@@ -33,7 +33,7 @@
         cupitani: [0.75, 1.4, 'tarantule rumenice'],
         vazka: [0.64, 1, 'vazka'],
         kridla: [0.75, 1.1, 'svetluska beruska'],
-        brouk: [0.49, 1.4, 'rohac golias'],
+        brouk: [0.49, 1.4, 'rohac golias cheprer'],
         bublinky: [0.75, 1.3, 'axolotl chobotnice konik krevetka'],
         splouch: [0.75, 0.8, 'kareta koi ptakopysk'],
         syceni: [0.46, 1.9, 'uzovka varan']
@@ -43,7 +43,9 @@
     // Hydra má hluboký vodní hlas Lochnesky, bazilišek hlas Nágy: podobní bájní tvorové
     const PUJCENE = { dudek: 'belavy', vlha: 'lednacek', hydra: 'lochneska', bazilisek: 'naga',
         // Ohnivák volá jako páv, čínský drak hluboce jako wyverna, Bennu jako plameňák, dodo jako holub (jeho příbuzný), papírový ptáček tence jako stehlík
-        ohnivak: 'pav', cinskydrak: 'wyverna', bennu: 'plamenak', dodo: 'holub', origami: 'stehlik', modrinka: 'sykora', penkava: 'stehlik', parukarka: 'sykora', mlynarik: 'sykora' };
+        ohnivak: 'pav', cinskydrak: 'wyverna', bennu: 'plamenak', dodo: 'holub', origami: 'stehlik', modrinka: 'sykora',
+        // Pchan-ku bručí hluboce jako triceratops, Velký Kejhal kejhá jako husa
+        pchanku: 'triceratops', kejhal: 'husa', penkava: 'stehlik', parukarka: 'sykora', mlynarik: 'sykora' };
     // Zvuky dějů: tone = tón ze sound.js, než se soubor stáhne (null = ticho), gain, rank a takes jako v zvuky.js, s = délka,
     // kanal = zvuky, které se navzájem nehromadí (tentýž zazní znovu, až dozní)
     const DEJE = {

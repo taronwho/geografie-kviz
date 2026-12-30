@@ -10,15 +10,15 @@
     // Server (blok 32 ve schema.sql, check_reaction a unlock_catalog) přijme jen reakci, kterou má odesílatel odemčenou.
     const REACTIONS = ['👍', '🔥', '😅', '🤝'];
     // level = od úrovně, badge = za odznak (i vyšší stupeň téže skupiny), season = stupeň Sezóny Mudrlanta (10 = Truhla v půli sezóny
-    // s druhým rámečkem měsíce, 20 = Sezónní truhla s titulem Šampion sezóny; pozná se podle těchto věcí mezi dárky), referral = odměna
+    // s druhým rámečkem měsíce, 20 = Sezónní truhla s titulem Hvězda sezóny; pozná se podle těchto věcí mezi dárky), referral = odměna
     // za pozvané kamarády (referral.js, klíč odměny ze serveru)
     const EXTRA_REACTIONS = [
         { emoji: '😮', label: 'Wow', level: 5 },
         { emoji: '🧠', label: 'Chytrá hlava', level: 15 },
         { emoji: '🦉', label: 'Mudrlantsky', level: 30 },
         { emoji: '🙌', label: 'Klobouk dolů', level: 50 },
-        { emoji: '🎯', label: 'Přesná trefa', badge: 'strelec', badgeTitle: 'Střelec' },
-        { emoji: '💪', label: 'Silný soupeř', badge: 'vyzvy-25', badgeTitle: 'Zkušený bojovník' },
+        { emoji: '🎯', label: 'Přesná trefa', badge: 'strelec', badgeTitle: 'Přesná muška' },
+        { emoji: '💪', label: 'Silný soupeř', badge: 'vyzvy-25', badgeTitle: 'Ostřílené eso' },
         { emoji: '🎉', label: 'Oslava', season: 10 },
         { emoji: '👑', label: 'Královská hra', season: 20 },
         { emoji: '🤗', label: 'Vítej mezi námi', referral: 'pritel-3' }
@@ -33,7 +33,7 @@
         { id: 'konfety', title: 'Konfety', level: 5 },
         { id: 'hvezdy', title: 'Hvězdný déšť', level: 20 },
         { id: 'ohnostroj', title: 'Ohňostroj', level: 40 },
-        { id: 'koruna', title: 'Zlatá koruna', badge: 'vyhry-25', badgeTitle: 'Šampion' },
+        { id: 'koruna', title: 'Zlatá koruna', badge: 'vyhry-25', badgeTitle: 'Hvězda arény' },
         { id: 'blesky', title: 'Blesky', badge: 'vyhry-v-rade-5', badgeTitle: 'Pětka v řadě' },
         { id: 'sezona', title: 'Sezónní záře', season: 20 },
         { id: 'srdicka', title: 'Srdíčka přátel', referral: 'pritel-3' }

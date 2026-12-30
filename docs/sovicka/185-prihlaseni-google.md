@@ -11,6 +11,10 @@ Nové hráčce přišel od Googlu e-mail, že sdílí data se službou `huddetwg
 
 Cizí, stará nebo opakovaná odpověď se nepoužije a hráč uvidí „Přihlášení se nepodařilo dokončit. Zkus to prosím znovu.“
 
+### Drobné zobrazení po návratu
+
+Kdo má v Chromu pro Google zapnutou verzi webu pro počítač, tomu prohlížeč po návratu nechal i hru zmenšenou (hlášení uživatele 30. 12. 2026). `auth.js` (`freshView`) to pozná podle šířky okna proti šířce displeje a po uloženém přihlášení načte hru jednou znovu. Chování Chromu nejde v kontejneru vyzkoušet, ověřuje se na telefonu.
+
 ### Zapnutí
 
 Zapnuto 30. 12. 2026 pro `https://mudrlant.eu/app/` (Google adresu přijímá, ověřeno). Postup pro další adresu:

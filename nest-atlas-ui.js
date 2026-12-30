@@ -16,8 +16,12 @@
     const PARTS = {
         bezne: { tab: 'Běžná', name: 'Běžná vejce', color: 'zelena', lining: 'mech' },
         vzacne: { tab: 'Vzácná', name: 'Vzácná vejce', color: 'modra', lining: 'trava' },
-        super: { tab: 'Super vzácná', name: 'Super vzácná vejce', color: 'svestkova', lining: 'samet' }
+        super: { tab: 'Super vzácná', name: 'Super vzácná vejce', color: 'svestkova', lining: 'samet' },
+        // Božská vejce za splněný cíl (oddíl 180)
+        bozske: { tab: 'Božská', name: 'Božská vejce', color: 'vinova', lining: 'samet' }
     };
+    // Vejce s vlastním jménem a vzhledem (ne přírodní vejce druhu)
+    const special = (x) => x.tier === 'super' || x.tier === 'bozske';
     const COLOR = 'medova';
     // Kdy se sváteční vejce objevuje (EGG_SHAPES season); nové období bez věty dostane obecnou
     const SEASONS = {
@@ -93,15 +97,18 @@
 
     const api = { PARTS, COLOR, SEASONS, seasonText, layout, sheets, cmOf, sizeOf, shortHint, longDay, GAP };
     const create = (ctx) => {
-        const { Binder, boxOf, calm, deps, dialog, esc, img, load, Nest, openAlbum, step, tint } = ctx;
+        const { Binder, boxOf, bozske, calm, deps, dialog, esc, img, load, Nest, openAlbum, step, tint } = ctx;
         const doc = root.document;
         const artOf = (x) => `${Nest.ART}/vejce-${x.art}.webp`;
         const nameOf = (x) => x.name || Nest.SPECIES[x.who].name;
+        // Božské vejce: cíl a kolik z něj je splněno (Nest.divineGoals), vzhled vejce se předem neříká
+        const goalOf = (x) => Nest.divineGoals(load()).find(g => g.id === x.id);
+        const goalText = (x) => { const g = goalOf(x); return `${g.goal} Splněno ${g.have} z ${g.need}.`; };
         // Nápověda neobjeveného vejce: u super vzácného celý popis (hra ho píše i u vejce v hnízdě), u přírodního jen barva a tvar,
         // protože jeho celý popis může prozradit skupinu („protáhlejší než u jiných sov“)
         // Novoroční vejce uvidí hráč až při předání (Půlnoční výzva), do té doby jen kde se dá získat
-        const clue = (x) => (x.season === 'novyrok' ? '' : x.tier === 'super' ? x.hint : `${shortHint(x.hint)}.`);
-        const say = (x) => (x.got ? `Vejce: ${nameOf(x)}` : `Neobjevené vejce. ${clue(x) || seasonText(x.season)}`);
+        const clue = (x) => (x.season === 'novyrok' ? '' : x.divine ? goalText(x) : x.tier === 'super' ? x.hint : `${shortHint(x.hint)}.`);
+        const say = (x) => (x.got ? `Vejce: ${nameOf(x)}` : `${x.divine ? 'Božské vejce, které ještě nemáš.' : 'Neobjevené vejce.'} ${clue(x) || seasonText(x.season)}`);
 
         // ----- Okénko: výstelka, vejce (nebo jeho otisk) a stín. Rozměry doplní place() podle skutečné velikosti okénka. -----
         const eggHtml = (x) => {
@@ -109,7 +116,7 @@
             const cm = x.got ? cmOf(x.d) : 0;
             const box = boxOf(src);
             // U neobjeveného se velikost bere jen z obrázku (podle skutečné velikosti by šel druh odhadnout)
-            const attrs = `data-at-egg data-at-trim="${x.tier === 'super' ? 3 : TRIM}" data-at-box="${box.join(',')}" data-at-size="${sizeOf(cm, box).toFixed(3)}"${cm ? ` data-at-cm="${cm}"` : ''}`;
+            const attrs = `data-at-egg data-at-trim="${special(x) ? 3 : TRIM}" data-at-box="${box.join(',')}" data-at-size="${sizeOf(cm, box).toFixed(3)}"${cm ? ` data-at-cm="${cm}"` : ''}`;
             const mask = esc(Nest.maskArt(src));
             if (!x.got) return `<span ${attrs} class="hn-at-egg hn-at-print"><span class="hn-cut hn-at-dent" data-cut="${mask}"></span><span class="hn-at-ask">?</span></span>`;
             return `<span ${attrs} class="hn-at-egg"><span class="hn-at-rock"><span class="hn-cut hn-at-shell" data-cut="${mask}">${img(src, 'hn-at-img')}<i class="hn-at-glint"></i></span></span></span>`;
@@ -119,7 +126,7 @@
             const { lining } = PARTS[x.tier];
             const label = x.got
                 ? `<span class="hn-at-name" data-at-fit="12">${esc(nameOf(x))}</span><span class="hn-at-note" data-at-fit="10">${esc(x.d || (x.who ? Nest.SPECIES[x.who].name : 'Kdo je uvnitř?'))}</span>`
-                : `<span class="hn-at-hint" data-at-fit="12">${esc(shortHint(x.hint))}</span>`;
+                : `<span class="hn-at-hint" data-at-fit="12">${x.divine ? `Splněno ${goalOf(x).have} z ${goalOf(x).need}` : esc(shortHint(x.hint))}</span>`;
             return `<button type="button" data-atlas-egg="${index}" data-atlas-got="${x.got ? 1 : 0}" aria-label="${esc(say(x))}" class="hn-at-cell${x.got ? '' : ' hn-at-closed'}${x.legend ? ' hn-at-legend' : ''}">
                 ${trayHtml(x, lining)}
                 <span class="hn-at-label" aria-hidden="true">${label}</span>
@@ -148,11 +155,12 @@
             const latin = x.who && Nest.LATIN[x.who] ? `<p class="hn-at-latin" lang="la">${esc(Nest.LATIN[x.who])}</p>` : '';
             const text = (value) => (value ? `<p class="hn-at-text">${esc(value)}</p>` : '');
             const how = [seasonText(x.season), x.legend ? 'Legendární vejce. Padá jen velmi vzácně.' : ''].filter(Boolean).join(' ');
+            if (!x.got && x.divine) return `<p class="hn-at-title hn-at-title-closed">Božské vejce</p>${bozske.goalHtml(goalOf(x))}`;
             if (!x.got) {
                 return `<p class="hn-at-title hn-at-title-closed">Zatím neobjevené</p>${text(clue(x))}${text(how)}
                     <p class="hn-at-text hn-at-soft">${x.tier === 'super' ? 'Objeví se, až takové vejce získáš.' : 'Objeví se, až se ti z takového vejce někdo vylíhne.'}</p>`;
             }
-            if (x.tier !== 'super') {
+            if (!special(x)) {
                 return `<p class="hn-at-title" data-at-fit="17">${esc(species.name)}</p>${latin}${text(x.hint)}
                     <dl class="hn-at-rows">${row('Velikost', x.d)}${row('Snůška', x.n)}${x.i ? row(Nest.isReptileSp(x.id) || Nest.isBugSp(x.id) || Nest.isFishSp(x.id) ? 'Líhnutí' : 'Sezení', x.i) : ''}</dl>${text(x.fact)}`;
             }

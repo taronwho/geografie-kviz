@@ -305,7 +305,7 @@ test('barva tvora: přírodní táhne k Původní, nátěr k barvě nátěru, po
     assert.deepEqual(Nest.colorWeights(owl), Nest.colorWeights(owlOld));
 });
 
-test('vzácnost vejce z re: nátěr se vzorem nezmění třídu v Burze ani kartu vejce', () => {
+test('vzácnost vejce z re: nátěr se vzorem nezmění třídu na Burze ani kartu vejce', () => {
     const s = Nest.realPick(realEgg('trida', 'e'), 'e', -1).state;
     const painted = Nest.realRepaint(s, 'e', { s: 'ovalne-pruhovane', c: 'zlata' }).state;
     const c = painted.c.e;

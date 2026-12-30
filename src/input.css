@@ -5326,6 +5326,17 @@ body:has(> #dialog-overlay [data-card-reveal]) [data-nest-screen] * { animation-
    se hlavička a řádky zmenší, ať se Schopnosti vejdou celé bez posouvání. Animace žádné, jen barvy a stíny. */
 .hn-pf-portrait { width: 5.75rem; height: 5.75rem; }
 .hn-pf-portrait .hn-pf-scene { filter: saturate(1.05) brightness(0.98); }
+/* Stejná hlavička, výška okna a tlačítka na všech záložkách profilu (nest-sbirka-ui.js evenTabs změří a nastaví --pf-*). hn-pf-dense =
+   některá záložka se musela zhustit, pak mají nižší záložky a tlačítka všechny */
+[data-nest-profile] { min-height: var(--pf-height, 0); }
+[data-nest-profile] .hn-pf-portrait { width: var(--pf-portrait, 5.75rem) !important; height: var(--pf-portrait, 5.75rem) !important; }
+[data-nest-profile] [data-profile-hero] { min-height: var(--pf-hero, 0); }
+[data-nest-profile] [data-profile-actions] { margin-top: auto; }
+.hn-pf-plain [data-profile-roles] { display: none; }
+.hn-pf-dense { gap: 0.25rem !important; }
+.hn-pf-dense .hn-pf-tab { min-height: 2.2rem; }
+.hn-pf-dense .hn-pf-act { min-height: 3.1rem; }
+.hn-pf-dense .hn-pf-sticky { padding-bottom: 0.75rem; }
 .hn-pf-portrait::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(96 62 30 / 0.35), inset 0 -18px 22px -14px rgb(40 24 8 / 0.45); pointer-events: none; }
 .hn-pf-tab { min-height: 2.5rem; }
 /* Čtyři záložky (se záložkou Duel): šířka podle slova, ať mají všechna plné písmo i na šířce 360 */
@@ -7719,8 +7730,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     /* Schopnost učí až čtyři hračky a jejich jména potřebují řádek navíc (oddíl 138): portrét v hlavičce je jen tak vysoký jako jméno vedle něj */
     [data-nest-profile][data-tab="d"]:has(.dp-roste) .hn-pf-portrait { width: 2.05rem; height: 2.05rem; border-radius: 0.7rem; }
     /* Šest schopností jsou dvě řady žetonů: okno smí využít celou výšku kromě okrajů 1rem a mezera pod jeho nadpisem je menší */
-    #dialog-overlay > div:has(.dp-roste) { max-height: calc(100dvh - 2rem); }
-    #dialog-overlay > div:has(.dp-roste) > [data-dialog-head] { margin-bottom: 0.2rem; } }
+    #dialog-overlay > div:has([data-nest-profile]) { max-height: calc(100dvh - 2rem); }
+    #dialog-overlay > div:has([data-nest-profile]) > [data-dialog-head] { margin-bottom: 0.2rem; } }
 @media (prefers-color-scheme: dark) { .dp .du-detail-stats div { background: rgb(20 12 8 / 0.45); box-shadow: inset 0 0 0 1px rgb(224 191 141 / 0.35); } }
 /* Duelová strana karty: stejně velká jako zvětšená karta (.hn-zoom-card), vždy světlý papír jako karta sama */
 .dp-back { --dp-w: calc(min(58dvh, 30rem, calc((100vw - 2.5rem) * 1.4)) / 1.4); position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: calc(var(--dp-w) * 0.045); font-size: calc(var(--dp-w) * 0.046); font-weight: 600; line-height: 1.25; text-align: left; color: #3c121c; background: #f6e7c4 url(icons/hnizdo/textura-pergamen.webp) 50% 0 / 420px; box-shadow: inset 0 0 0 3px #3c121c, inset 0 0 0 6px #c9a25c; border-radius: inherit; }
@@ -9807,3 +9818,22 @@ body:has(#conquest-hub) #app-header { display: none; }
 .prenos-velka-tlacitko { display: flex; min-height: 2.75rem; width: 100%; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 0.875rem; color: #fff; font-size: 17px; font-weight: 900; background: linear-gradient(#a3244a, #861b3b); box-shadow: 0 4px 0 #5a0f26; }
 @media (prefers-reduced-motion: no-preference) { .prenos-velka-tlacitko { animation: prenosPulz 1.8s ease-in-out infinite; } }
 @keyframes prenosPulz { 50% { transform: scale(1.025); box-shadow: 0 4px 0 #5a0f26, 0 0 0 5px rgb(163 36 74 / 0.28); } }
+
+/* Božská vejce (nest-bozske-ui.js, docs/sovicka/180-bozska-vejce.md): hvězdy na noční obloze, okno za splněný cíl a kroky cíle v atlasu */
+.hn-bz-sky { gap: 2px 4px; padding: 0.35rem 0.75rem; border-radius: 0.9rem; background: linear-gradient(180deg, #1d2450, #3a2f6b); box-shadow: inset 0 0 0 1px rgb(255 226 150 / 0.35), inset 0 6px 14px rgb(0 0 0 / 0.35); }
+.hn-bz-star { height: 1.35rem; width: 1.35rem; fill: rgb(255 255 255 / 0.13); stroke: rgb(214 220 255 / 0.45); stroke-width: 1.2; stroke-linejoin: round; }
+.hn-bz-on { fill: #ffd45e; stroke: #fff2bf; filter: drop-shadow(0 0 4px rgb(255 205 80 / 0.85)); }
+.hn-bz-now { stroke: #ffd45e; stroke-width: 1.6; }
+.hn-bz-rays { border-radius: 9999px; background: radial-gradient(circle, rgb(255 226 140 / 0.9), rgb(255 206 90 / 0.35) 45%, transparent 70%); }
+.hn-bz-show img { filter: drop-shadow(0 6px 10px rgb(60 30 0 / 0.35)); }
+.hn-bz-steps { display: flex; gap: 4px; }
+.hn-bz-steps i { height: 0.55rem; flex: 1; border-radius: 9999px; background: rgb(120 80 40 / 0.2); box-shadow: inset 0 0 0 1px rgb(120 80 40 / 0.35); }
+.hn-bz-steps .hn-bz-step-on { background: linear-gradient(180deg, #ffdf7e, #e0a02c); }
+@media (max-height: 770px) { .hn-bz-star { height: 1.15rem; width: 1.15rem; } }
+@media (prefers-color-scheme: dark) { .hn-bz-steps i { background: rgb(255 230 180 / 0.12); box-shadow: inset 0 0 0 1px rgb(255 230 180 / 0.28); } }
+@media (prefers-reduced-motion: no-preference) {
+    .hn-bz-now { animation: hnBzNow 1.6s ease-in-out infinite alternate; }
+    .hn-bz-rays { animation: hnBzRays 2.4s ease-in-out infinite alternate; }
+}
+@keyframes hnBzNow { to { fill: rgb(255 212 94 / 0.4); } }
+@keyframes hnBzRays { to { transform: scale(1.12); opacity: 0.8; } }

@@ -416,5 +416,5 @@ test('Okno s čekající hrou: ukáže úroveň a den, pokračuje v ní, načist
     assert.deepEqual(late.log, [['toast', 'Teď to nejde, zkus to za chvíli.']]);
     const offline = uiOf({ wait: () => true });
     offline.ui.open(); offline.click('dal');
-    assert.deepEqual(offline.log.pop(), ['toast', 'Hráč se vystřídá, až se telefon připojí k internetu.']);
+    assert.deepEqual(offline.log.pop(), ['toast', 'Hráči se vystřídají, až se telefon připojí k internetu.']);
 });

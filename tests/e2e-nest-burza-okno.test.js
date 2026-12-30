@@ -1,7 +1,7 @@
 // Hnízdo, oddíl 34 (docs/SOVICKA.md) v prohlížeči: okno Burza přes celou obrazovku. Ve Víc je jedna dlaždice Burza místo Dárků,
 // Výměn a Burzy; okno má malovaný pruh tržiště, peněženku s peříčky a záložky Nabídky, Moje, Kamarádi (Výměny | Dárky) a Historie
 // (Burza | Kamarádi) s počtem toho, co čeká. Kroky (Co daruješ?, Koupit?) jsou ve stejném okně; Escape a křížek z kroku vedou zpět
-// do Burzy, z hlavního pohledu okno zavřou. Dar začatý v Burze se po odeslání vrátí do Kamarádi › Dárky. Telefon 360×640 světle
+// do Burzy, z hlavního pohledu okno zavřou. Dar začatý na Burze se po odeslání vrátí do Kamarádi › Dárky. Telefon 360×640 světle
 // a 390×780 tmavě; okno se neposouvá, posouvá se jen seznam uvnitř (data-burza-scroll, až 20 záznamů na stránku, blok 65), bez tří
 // teček, bez chyb a porušení CSP. SHOTS_DIR = kam uložit snímky (burza-okno-*.png, ve dvojnásobném rozlišení).
 const test = require('node:test');
@@ -37,7 +37,7 @@ const serveFile = (pathname) => {
 const base = { grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0 };
 const adult = (extra = {}) => ({ ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'kalous', got: ago(90), hatched: ago(83), gn: 70, name: 'Hůhů', nameAt: 1, w: 'forest', at: 2, adult: ago(13), col: 'puvodni', ...extra });
 const egg = (extra = {}) => ({ ...base, eg: { s: 'ovalne-kropenate', c: 'modra' }, sp: '', got: ago(3), hatched: '', st: ago(3), w: 'sklad', at: 3, ...extra });
-// V lese kalous Hůhů, ve skladu dvě vejce, na burze moje vejce, ve vzpomínkách vejce v nabídce výměny pro Evu; 200 peříček
+// V lese kalous Hůhů, ve skladu dvě vejce, na Burze moje vejce, ve vzpomínkách vejce v nabídce výměny pro Evu; 200 peříček
 const seeded = () => ({
     v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' }, nap: { novinkaBurza: ago(1) },
     c: {
@@ -340,7 +340,7 @@ test('Hnízdo oddíl 34: okno Burza přes celou obrazovku', { skip: !chromium &&
         });
     }
 
-    await t.test('dar začatý v Burze: výběr, přítel, potvrzení, po odeslání zpátky v Kamarádi › Dárky; Koupit? a křížek', async () => {
+    await t.test('dar začatý na Burze: výběr, přítel, potvrzení, po odeslání zpátky v Kamarádi › Dárky; Koupit? a křížek', async () => {
         const viewport = { width: 360, height: 640 };
         const { context, tab, problems, db } = await open({ viewport, colorScheme: 'light' });
         await openNest(tab);
@@ -361,7 +361,7 @@ test('Hnízdo oddíl 34: okno Burza přes celou obrazovku', { skip: !chromium &&
         await tab.click('#dialog-overlay [data-burza-take="kal"]');
         await tab.waitForSelector('#dialog-overlay [data-gift-pick="kal"] [data-gift-friends]');
         await assertFits(tab, 'Komu daruješ?');
-        // Zpět z výběru přítele: znovu Co daruješ? v Burze (ne profil tvora)
+        // Zpět z výběru přítele: znovu Co daruješ? na Burze (ne profil tvora)
         await tab.click('#dialog-overlay [data-gift-back]');
         await tab.waitForSelector('#dialog-overlay [data-burza-pick="gift"] [data-burza-take="kal"]');
         await tab.click('#dialog-overlay [data-burza-take="kal"]');

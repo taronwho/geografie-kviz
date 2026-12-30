@@ -51,6 +51,8 @@ const seeded = (c, { nap = {}, items = ITEMS, raw = false } = {}) => {
     s = Nest.settle(s, DAY, NOW).state;
     for (const id of Object.keys(s.c)) if (s.c[id].kr) s = Nest.seeCards(s, id).state;
     for (const e of Nest.extraUnseen(s)) s = Nest.seeExtra(s, e.id, e.kind).state;
+    // Dospělí dráček a tučňák splní cíl Vejce chaosu (oddíl 180): i jeho okno už hráč viděl
+    for (const id of Nest.divineNews(s)) s = Nest.seeHint(s, id, DAY).state;
     return s;
 };
 
@@ -140,7 +142,7 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
             await shot(tab, `jidlo-${sfx}`);
             // Poprvé věta Mudrlanta místo štítku, zapíše se jednou
             await tab.click('.hn-card[data-item="maso"]');
-            await waitBubble(tab, /Jídlo posiluje útok, nebo výdrž do Karetního duelu\./);
+            await waitBubble(tab, /Jídlo posiluje útok, nebo výdrž pro Karetní duel\./);
             const fed = await nestOf(tab);
             assert.match(fed.c.tvor.vc[DAY], /^a/);
             assert.equal(fed.nap.vychova, DAY);
@@ -163,7 +165,7 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
             assert.equal(await tab.$(`${DLG} [data-duel-dot]`), null, 'mládě na volbu nečeká');
             await tab.waitForSelector(`${DLG} [data-nest-profile="tvor"][data-tab="d"] [data-vychova-body="a"]`);
             const body = await read(tab, `${DLG} [data-vychova-body]`);
-            assert.match(body, /Útok, nebo výdrž rozhodne se za 29 dní Výdrž 4 dny 9 dní Útok rostliny, semínka, sušenky maso, ryby, hmyz výdrž o 2 obojí o 1 útok o 2 Co má aspoň dvě třetiny dnů, bude v duelu o 2 vyšší, jinak obojí o 1\. Teď by tvor získal o 2 vyšší útok ?\./);
+            assert.match(body, /Útok, nebo výdrž rozhodne se za 29 dní Výdrž 4 dny 9 dní Útok rostliny, semínka, sušenky maso, ryby, hmyz výdrž o 2 obojí o 1 útok o 2 Co posílíš aspoň ve dvou třetinách dnů, bude v duelu o 2 vyšší\. Jinak bude obojí vyšší o 1\. Teď by tvor získal o 2 vyšší útok ?\./);
             assert.match(await read(tab, `${DLG} [data-vychova-rule]`), /^Získá tu, kterou se učí nejvíc dní(\.|, zatím vede Lov\.)/);
             assert.match(await read(tab, `${DLG} [data-vychova-line]`), /^Lov v duelu: Když ho zahraješ po správné odpovědi, .*\. ?Učí ji: Peříčko na proutku, Šiška, Papírový drak nebo Schovaný poklad\.$/);
             const pin = await tab.$eval(`${DLG} .vy-pin`, el => { const a = el.getBoundingClientRect(); const b = el.parentElement.getBoundingClientRect(); return { at: (a.left + a.width / 2 - b.left) / b.width, inside: a.left >= b.left - 1 && a.right <= b.right + 1 }; });

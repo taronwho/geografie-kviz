@@ -1,8 +1,8 @@
 // Hádej, co jsem (logika hadej-co.js): obrazovky úvod, hra a výsledek. Mudrlant je detektiv s lupou (scéna icons/hadej/detektiv.webp
 // v úvodu). Ve hře nahoře karta s poslední odpovědí (při nové odpovědi se otočí a přejede ji lupa), pod ní zápis stop (otázky
 // s odpověďmi, nejnovější nahoře, i špatné tipy), dole nabídka otázek jako krátké štítky (plné znění je v popisku) a řádek s tipem
-// (do 21. 12. 2026 s našeptávačem, od 22. 12. a v archivu bez něj: tip pozná hadej-co-tip.js, hodně blízko nic nestojí). Otázka Co jsi zač? prozradí druh a přidá otázky k němu. Od hádanky 22. 12. 2026 je v nabídce naráz pět otázek
-// po stupních s cenou na žetonu (2 obecné za 1 bod, 2 navádějící za 2, 1 velká za 4, ve volné hře a od 23. 12. 2026 za 1, 3 a 6,
+// (do 21. 12. 2026 s našeptávačem, od 22. 12. a v archivu bez něj: tip pozná hadej-co-tip.js, hodně blízko nic nestojí). Otázka „Co jsi zač?“ prozradí druh a přidá otázky k němu. Od hádanky 22. 12. 2026 je v nabídce naráz pět otázek
+// po stupních s cenou na žetonu (2 obecné za 1 bod, 2 návodná za 2, 1 velká za 4, ve volné hře a od 23. 12. 2026 za 1, 3 a 6,
 // docs/sovicka/74-hadej-stupne.md). Od 23. 12. 2026 i otázky na druh za bod (Jsi město?, štítky v SHORT), druh odhalený otázkami
 // dostane razítko jako po Co jsi zač?. Výsledek: uzavřený spis s fotkou věci z Commons a razítkem
 // Vyřešeno nebo Nevyřešeno, XP, pořadí dne a celý zápis. Vzhled od 21. 12. 2026 (docs/sovicka/79-hadej-vzhled.md): stopy na papírech na korkové
@@ -94,17 +94,17 @@
 
     const RULES_OLD = [
         ['circle-help', 'Ptej se z nabídky. Každá otázka stojí bod, špatný tip taky.'],
-        ['search', 'Co jsi zač? prozradí druh věci a odemkne otázky k němu.'],
+        ['search', '„Co jsi zač?“ prozradí druh věci a odemkne otázky k němu.'],
         ['trophy', `Méně bodů vyhrává, při shodě rychlejší čas. Do ${Co.LIMITS_OLD.bonus} bodů XP navíc.`]
     ];
-    // Ceny a hranice podle kola (Co.costsOf, Co.limitsOf): ve volné hře a v hádance dne od 23. 12. 2026 navádějící 3 body a velká 6,
+    // Ceny a hranice podle kola (Co.costsOf, Co.limitsOf): ve volné hře a v hádance dne od 23. 12. 2026 návodná 3 body a velká 6,
     // starší hádanky dne (i z archivu) 2 a 4 body
     // V úvodu jen tři krátké řádky (na 360×640 s dolní lištou se delší nevešly, 24. 12. 2026), všechno vysvětlí okno Jak se hraje
     const rulesTiers = (round) => {
         const cost = Co.costsOf(round);
         return [
             ['circle-help', `Každá otázka stojí ${cost[1]}, ${cost[2]} nebo ${Co.pointsText(cost[3])}.`],
-            ['search', 'Druh věci prozradí otázka Co jsi zač?'],
+            ['search', 'Druh věci prozradí otázka „Co jsi zač?“'],
             ['trophy', `Špatný tip stojí bod${Co.freeNear(round) ? ', skoro správný nic' : ''}. Do ${Co.limitsOf(round).bonus} bodů XP navíc.`]
         ];
     };
@@ -114,7 +114,7 @@
     // v úvodu hráč nevidí. Při prvním vstupu do kola s novými pravidly (usesTiers: hádanka dne, volná hra i archiv) vyskočí okno,
     // po zavření se zapíše do vlastního klíče (stav hry v Co.KEY čte parse, které neznámá pole zahodí) a samo se už neukáže.
     // Znovu ho otevře otazník v hlavičce hry. Čas hry při otevřeném okně stojí. Vyšší RULES_VERSION ukáže okno všem znovu
-    // (2: dražší navádějící a velká otázka od 22. 12. 2026 večer).
+    // (2: dražší návodná a velká otázka od 22. 12. 2026 večer).
     const RULES_KEY = 'mudrlant.hadejCo.pravidla';
     const RULES_VERSION = 2;
     const RULES_TITLE = 'Jak se hraje';
@@ -123,14 +123,14 @@
         ['globe', 'Mudrlant si myslí věc z celého světa: osobnost, zvíře, místo, stavbu, dílo, jídlo nebo chemický prvek.'],
         ['circle-help', 'Ptej se otázkami z nabídky dole. Číslo u otázky říká, kolik bodů stojí. Místo položené otázky se ukáže další.'],
         // Od 23. 12. 2026 (Co.usesV3) zjistí druh i levné otázky na druh (hadej-co-druhy.js)
-        ['search', `Velká otázka Co jsi zač? prozradí druh věci a odemkne další otázky.${Co.usesV3(round) ? ' Levnější je ptát se třeba Jsi město?' : ''}`],
+        ['search', `Velká otázka „Co jsi zač?“ prozradí druh věci a odemkne další otázky.${Co.usesV3(round) ? ' Levnější je ptát se třeba „Jsi město?“' : ''}`],
         ['pen-line', `Tip napiš do pole dole, drobný překlep nevadí. Špatný tip stojí bod${Co.freeNear(round) ? ', skoro správný nic' : ''}.`],
         ['trophy', `Méně bodů je lepší, při shodě rozhodne čas. Do ${Co.pointsText(Co.limitsOf(round).bonus)} XP navíc.`]
     ];
-    const RULES_PRICES = [[1, 'obecná'], [2, 'navádějící'], [3, 'velká']];
+    const RULES_PRICES = [[1, 'obecná'], [2, 'návodná'], [3, 'velká']];
     const rulesPricesText = (round) => {
         const cost = Co.costsOf(round);
-        return `Obecná otázka stojí ${Co.pointsText(cost[1])}, navádějící ${Co.pointsText(cost[2])}, velká ${Co.pointsText(cost[3])}.`;
+        return `Obecná otázka stojí ${Co.pointsText(cost[1])}, návodná ${Co.pointsText(cost[2])}, velká ${Co.pointsText(cost[3])}.`;
     };
     // Záře žetonu vybrané otázky před překreslením (ms, jen bez omezeného pohybu)
     const ASK_GLOW_MS = 200;
@@ -208,7 +208,7 @@
             const label = zaco ? `Co jsi zač? Velká otázka, prozradí druh věci. ${priceText(q.cost)}` : `${q.text} ${priceText(q.cost)}`;
             return `<button type="button" data-action="hadej-co-ask" data-q="${q.id}" data-cena="${q.cost}" aria-label="${esc(label)}" title="${esc(q.text)}" class="hadej-chip hadej-chip-t${q.tier}${fresh}">${zaco ? '<i data-lucide="search" class="h-3.5 w-3.5 shrink-0"></i>' : ''}<span class="hadej-chip-text">${esc(shortOf(q.id))}</span><span class="hadej-cena" aria-hidden="true">${q.cost}</span></button>`;
         };
-        return `<div data-hadej-questions data-hadej-offer role="group" aria-label="Otázky pro Mudrlanta: obecné za ${esc(Co.pointsText(Co.costsOf(round)[1]))}, navádějící za ${esc(Co.pointsText(Co.costsOf(round)[2]))}, velká za ${esc(Co.pointsText(Co.costsOf(round)[3]))}" class="hadej-questions hadej-offer flex shrink-0 flex-wrap gap-1.5">
+        return `<div data-hadej-questions data-hadej-offer role="group" aria-label="Otázky pro Mudrlanta: obecné za ${esc(Co.pointsText(Co.costsOf(round)[1]))}, návodná za ${esc(Co.pointsText(Co.costsOf(round)[2]))}, velká za ${esc(Co.pointsText(Co.costsOf(round)[3]))}" class="hadej-questions hadej-offer flex shrink-0 flex-wrap gap-1.5">
             ${offer.map(chip).join('')}
             ${!offer.length ? '<p class="text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">Otázky došly. Teď už jen tipnout.</p>' : ''}
         </div>`;

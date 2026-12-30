@@ -63,3 +63,13 @@ test('kratší text si bere jen Karetní duel', () => {
     assert.equal((app.match(/textMax: DUEL_TEXT_LENGTH/g) || []).length, 1);
     assert.match(app, /mode: 'duel', textMax: DUEL_TEXT_LENGTH/);
 });
+
+test('text každé otázky se vejde na telefon: krátí se po větách, otázky dne od SHORT_TEXT_FROM, Tajemná otázka zůstává', () => {
+    const { SCREEN_TEXT_LENGTH, SHORT_TEXT_FROM } = Core;
+    assert.ok(SCREEN_TEXT_LENGTH > DUEL_TEXT_LENGTH && SCREEN_TEXT_LENGTH <= 300);
+    assert.match(SHORT_TEXT_FROM, /^\d{4}-\d{2}-\d{2}$/);
+    const long = '[***] je bájný pták, který se vyskytuje v mytologiích mnoha národů. V podrobnostech se jednotlivé mytologie liší, základním atributem je však fakt, že [***] zemře spálením sebe samého a opět se ze svého popela narodí. Nejstarším východiskem představy je egyptský pták Bennu, spojovaný s bohem Re a zobrazovaný jako volavka nebo sokol s volavčí hlavou. Prvním autorem, který použil toto slovo, byl Hérodotos.';
+    const { text, left } = shortenText(long, SCREEN_TEXT_LENGTH);
+    assert.ok(text.length <= SCREEN_TEXT_LENGTH && text.endsWith('narodí.') && left.startsWith('Nejstarším'), text);
+    assert.match(require('./source-read.js').readSource ? require('./source-read.js').readSource('app.js') : '', /SHORT_TEXT_FROM \? 0 : SCREEN_TEXT_LENGTH/);
+});

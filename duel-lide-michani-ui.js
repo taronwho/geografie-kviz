@@ -1,10 +1,10 @@
-// Karetní duel proti lidem: obrazovka míchání před Odvetou (docs/sovicka/98-duel-proti-lidem.md, oddíl 98.26). Logika je v duel-lide-michani.js,
+// Karetní duel proti lidem: obrazovka míchání před odvetou (docs/sovicka/98-duel-proti-lidem.md, oddíl 98.26). Logika je v duel-lide-michani.js,
 // skládá ji duel-lide-ui.js.
 // - Míchá se na stejné obrazovce jako před hrou (duel-vyber-ui.js). Místo mečů je na ní čas a pod soupeřem, co zrovna dělá. Na změně tvorů a
 //   nad každým oknem je čas ve štítku, takže je vidět pořád. Posledních 10 s je červený a větší.
 // - Kdo dá Hrát, čeká na soupeře. Že soupeř balíček změnil, se nikde neukáže.
 // - Karty, které hráč poslal do poslední hry proti člověku, si zařízení pamatuje (ui.sent): { hra, seed, choice } a next = upravený balíček z
-//   Odvety, která nezačala. Ten se nabídne v příští hře proti člověku i s půjčenými kartami.
+//   odvety, která nezačala. Ten se nabídne v příští hře proti člověku i s půjčenými kartami.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(
@@ -18,26 +18,26 @@
     'use strict';
     const { esc } = Karta;
     const { HUMAN } = Odmeny;
-    const NEWS = 4000; // jak dlouho je ve štítku vidět, že soupeř Odvetu přijal
-    const RECENT = 3 * 60000; // starší rozdělaná Odveta už po otevření aplikace nikoho nezajímá
+    const NEWS = 4000; // jak dlouho je ve štítku vidět, že soupeř odvetu přijal
+    const RECENT = 3 * 60000; // starší rozdělaná odveta už po otevření aplikace nikoho nezajímá
     // Zbývající čas: 0:42, posledních 10 s jen číslo
     const clock = (ms) => { const n = Math.ceil(Math.max(0, ms) / 1000); return n <= Michani.LOW / 1000 ? String(n) : `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
     const OLD = { overeni: 'Nový balíček se nepodařilo ověřit. Hraješ s minulým.', cas: 'Nový balíček se nestihl ověřit. Hraješ s minulým.', verze: 'Vyšly nové karty. Hraješ s minulým balíčkem.' };
     // Co dělá soupeř, pod jeho jménem na balíčku
     const foeText = (s) => (s.faze === 'ceka' ? 'čeká se na odpověď' : s.souper ? 'má hotovo' : 'míchá balíček');
-    // Obrazovka po Hrát a po konci Odvety: { title, text, time = zbývající čas, dots = pořád se čeká, end = konec }
+    // Obrazovka po Hrát a po konci odvety: { title, text, time = zbývající čas, dots = pořád se čeká, end = konec }
     const waitText = (s, { left = 1, note = '', edited = false } = {}) => {
         if (s.stav === 'konec') {
             const none = 'Hra nezačala a nic se nezapočítalo.';
             return { end: true, ...({
-                odesel: { title: 'Soupeř odešel', text: none }, neprijal: { title: 'Soupeř Odvetu nepřijal', text: edited ? 'Upravený balíček ti zůstane na příště.' : none },
+                odesel: { title: 'Soupeř odešel', text: none }, neprijal: { title: 'Soupeř odvetu nepřijal', text: edited ? 'Upravený balíček ti zůstane na příště.' : none },
                 jinde: { title: 'Hraješ na jiném zařízení', text: 'Odveta pokračuje tam.' }
             }[s.kod] || { title: 'Odveta skončila', text: none }) };
         }
         if (s.stav === 'zacina' || (s.faze === 'micha' && !s.overuje && (s.souper || left <= 0) && s.spojeni)) return { title: 'Hra začíná', text: note, dots: true };
         if (!s.spojeni) return { title: 'Spojení vypadlo', text: 'Zkouší se znovu.', time: left > 0, dots: true };
         if (s.overuje) return { title: 'Kontroluje se balíček', text: 'Server ho porovnává s tvým Hnízdem.', time: left > 0, dots: true };
-        if (s.faze === 'ceka') return { title: 'Čeká se na soupeře', text: note || 'Hra začne, až Odvetu přijme a dá Hrát.', time: true, dots: true };
+        if (s.faze === 'ceka') return { title: 'Čeká se na soupeře', text: note || 'Hra začne, až odvetu přijme a dá Hrát.', time: true, dots: true };
         return { title: 'Soupeř ještě míchá', text: note || 'Hra začne, až dá Hrát nebo až doběhne čas.', time: true, dots: true };
     };
 
@@ -62,7 +62,7 @@
         const sent = () => ui.sent() || {};
         const chosen = ({ prep, plan }) => ui.sent({ hra: '', seed: prep.seed, choice: choiceOf(prep, plan) });
         const bind = (id) => { const last = sent(); if (last.choice && !last.hra) ui.sent({ ...last, hra: id }); };
-        // Nabídka na příští hru. Upravený balíček z Odvety, která nezačala, platí jen se svou nabídkou půjčených karet
+        // Nabídka na příští hru. Upravený balíček z odvety, která nezačala, platí jen se svou nabídkou půjčených karet
         const offer = async () => {
             const { next } = sent();
             if (next) { const kept = await lobby.offer(false); if (kept.seminko === next.seed) return { seed: next.seed, ...fields(next.choice) }; }
@@ -95,7 +95,7 @@
             ui.sound.play('duel-nalezeno');
             app.vibrate('record');
             const mine = chip;
-            if (!mine) { ui.toast('Soupeř přijal Odvetu. Hra začne, až dáte Hrát oba.'); return; }
+            if (!mine) { ui.toast('Soupeř přijal odvetu. Hra začne, až dáte Hrát oba.'); return; }
             const say = (text) => { mine.querySelector('[data-dx-nove]').textContent = text; mine.dataset.nove = text && '1'; };
             say('Soupeř přijal');
             later(() => say(''), NEWS);
@@ -178,7 +178,7 @@
             mix.start();
             if (!waiting()) host.toDeck();
         };
-        // used = volba, se kterou server hru založil. Když ji telefon neví, minulý balíček zapomene a v příští Odvetě ho nechá ověřit
+        // used = volba, se kterou server hru založil. Když ji telefon neví, minulý balíček zapomene a v příští odvetě ho nechá ověřit
         const begin = (hra, used) => {
             const now = ui.current();
             const { friend } = info;
@@ -204,7 +204,7 @@
                 ui.toast('Odveta už začala. Hra čeká v Karetním duelu.');
             });
         };
-        const askLeave = () => ui.openBox(`<h2>Odejít z Odvety?</h2><p class="du-box-note">Hra nezačne a nic se nezapočítá.</p>${button('close', 'Zůstat')}${button('odveta-odejit', 'Odejít', ' dv-go-light')}`, 'Odejít z Odvety');
+        const askLeave = () => ui.openBox(`<h2>Odejít z odvety?</h2><p class="du-box-note">Hra nezačne a nic se nezapočítá.</p>${button('close', 'Zůstat')}${button('odveta-odejit', 'Odejít', ' dv-go-light')}`, 'Odejít z odvety');
 
         const actions = { 'odveta-odejit': () => leave(), 'odveta-zpet': () => { finish(); host.toPeople(); } };
 
@@ -219,7 +219,7 @@
                 else if (state().stav === 'bezi') { if (!waiting() && (ui.getPrep() || {}).step === 'vlastni') return false; if (state().faze === 'micha') askLeave(); else leave(); }
                 return true;
             },
-            // Po obnovení stránky: kept = značka v zařízení. Vrací true, když se Odveta nebo její výsledek otevřely
+            // Po obnovení stránky: kept = značka v zařízení. Vrací true, když se odveta nebo její výsledek otevřely
             resume: async (kept) => {
                 const r = Date.now() - kept.at < RECENT ? await conn.rpc('duel_pulse', { p_game: kept.id, p_ver: 1000000, p_device: app.device(), p_take: false, p_background: false }).catch(() => null) : null;
                 const o = r && !r.jinde && r.odveta;

@@ -15,7 +15,7 @@ const count = (tier) => Nest.READY_IDS.filter(sp => Nest.SPECIES[sp].tier === ti
 test('šest druhů je běžných a Fénix s Dráčkem legendární', () => {
     assert.deepEqual([...Nest.NOW_COMMON].sort(), [...MOVED].sort());
     for (const sp of MOVED) assert.equal(Nest.SPECIES[sp].tier, 'bezne', sp);
-    assert.deepEqual([count('bezne'), count('vzacne')], [35, 48]);
+    assert.deepEqual([count('bezne'), count('vzacne')], [36, 48]);   // 36. běžný je mlynařík (30. 12. 2026)
     for (const sp of ['fenix', 'dracek']) assert.ok(Nest.isLegendSp(sp), sp);
     for (const s of ['ohnive', 'supinate', 'halloweenske']) assert.ok(Nest.isLegendEgg({ s }), s);
     const legends = Nest.READY_IDS.filter(Nest.isLegendSp);
@@ -51,7 +51,7 @@ test('nevylíhnuté vzácné vejce z doby před přesunem si nechá vzhled, vzá
     }
 });
 
-test('karta ve sbírce, balíček a nabídka v Burze: rozhoduje den', () => {
+test('karta ve sbírce, balíček a nabídka na Burze: rozhoduje den', () => {
     const card = (d) => ({ sp: 'labut', s: 'list', c: 'puvodni', d });
     const at = (d) => Nest.sbCardData({ seed: 'x', sb: { 'burza|00000000-0000-4000-8000-000000000001': card(d) } }, 'burza|00000000-0000-4000-8000-000000000001').tier;
     assert.deepEqual([at(BEFORE), at(AFTER)], ['vzacne', 'bezne']);

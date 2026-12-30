@@ -165,7 +165,7 @@
         const tips = tipsOf(round, list, data);
         const place = round.item.n;
         const secret = Kde.dataOf(round, data).byQ.get(round.item.q) || round.item;
-        const wait = regionData === false ? 'Mapa se nenačetla. Zkus to znovu s připojením.' : 'Kreslím mapu';
+        const wait = regionData === false ? 'Mapa se nenačetla. Připoj se k internetu a zkus to znovu.' : 'Kreslím mapu';
         return `<div data-kde-mapa class="flex flex-col gap-2.5">
             <div class="hadej-mapa relative overflow-hidden rounded-2xl border border-sky-200 bg-sky-200 dark:border-slate-700 dark:bg-sky-950"${regionData ? ` role="img" aria-label="${esc(altText(tips, place))}"` : ''}>
                 ${regionData ? mapSvg(viewOf(secret, tips), regionData, secret) : `<p role="status" class="absolute inset-0 flex items-center justify-center p-4 text-center text-sm font-bold text-slate-700 dark:text-slate-200">${wait}</p>`}

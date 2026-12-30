@@ -48,7 +48,7 @@ test('tlačítka Hnízda: album a zvětšená karta s třídami z nest-ui.js', (
     assert.match(zoom, /data-zoom-open class="tlacitko-hlavni"/);
     // Podoba z create sdílí stav modulu: mezipaměť malých karet je jedna (e2e-nest-album čte window.MudrlantNestBinder.cache)
     assert.equal(Binder.cache, require('../nest-binder.js').cache);
-    // Karta v Burze zvětšuje přes Binder z nest-ui.js (s třídami tlačítek), ne přes vlastní kopii bez nich
+    // Karta na Burze zvětšuje přes Binder z nest-ui.js (s třídami tlačítek), ne přes vlastní kopii bez nich
     assert.match(read('nest-burza-karta-ui.js'), /const Binder = ctx\.Binder \|\|/);
     assert.match(read('nest-ui.js'), /BurzaKarta\.create\(\{ Binder, /);
 });

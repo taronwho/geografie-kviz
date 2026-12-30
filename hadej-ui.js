@@ -229,7 +229,7 @@
         form.addEventListener('submit', (event) => {
             event.preventDefault();
             const tip = picked && picked.n === input.value ? { entry: picked } : H.readGuess(getIndex(), input.value, skip(), said());
-            if (!tip) { shake(); onReject('Napiš tip, nabídka pod rukou pomůže.'); return; }
+            if (!tip) { shake(); onReject('Napiš tip, při psaní ti pomůže nabídka.'); return; }
             if (tip.pick) {
                 if (!items.length) refresh();
                 shake();

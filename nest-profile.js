@@ -232,7 +232,7 @@
             ? `<p data-nest-favs class="hn-ink flex flex-wrap items-center gap-x-1 text-[13px] font-black leading-snug">${favs.map(item => `<span class="inline-flex items-center gap-0.5">${img(Nest.itemArt(item), 'h-6 w-6 -my-1 shrink-0 object-contain')}${esc(Nest.likesOf(item))}</span>`).join('<span class="hn-ink-2 font-bold">a</span>')}</p>${favs.length < total && !ro ? note('Ještě něco objevíš. Zkoušej jídlo a hračky.') : ''}`
             : note('Co má nejradši? Zkoušej jídlo a hračky, objevíš to.', 'data-nest-favs'));
         const later = Nest.phaseNames(c.sp)[Nest.PERSONALITY_FROM] === 'Mladá sova' ? 'bude mladou sovou' : 'bude odrostlým mládětem';
-        const egg = c.re && c.re.u ? 'z kukaččího vejce' : Nest.isLegendEgg(c.eg) ? 'z legendárního vejce' : v.egg.tier === 'super' ? 'ze super vzácného vejce' : v.egg.tier === 'vzacne' ? 'ze vzácného vejce' : 'z běžného vejce';
+        const egg = c.re && c.re.u ? 'z kukaččího vejce' : Nest.isDivineEgg(c.eg) ? 'z božského vejce' : Nest.isLegendEgg(c.eg) ? 'z legendárního vejce' : v.egg.tier === 'super' ? 'ze super vzácného vejce' : v.egg.tier === 'vzacne' ? 'ze vzácného vejce' : 'z běžného vejce';
         // Oddíl 41: rodné jméno (když se liší od současného) a zvykání dospělého na nové jméno; na nízkém displeji místo věty o druhu.
         // Jen pro čtení (profil z Burzy): rodné jméno ano, když ho tvor nese, zvykání ne (zůstává starému majiteli)
         const jm = Nest.nameInfo ? Nest.nameInfo(ro && c.nz ? { ...c, nz: null } : c, today) : null;
@@ -396,7 +396,7 @@
         // Oddíl 34: burza (prodej ostatním hráčům za pevnou cenu nebo v dražbě) u každého tvora v Hnízdě, i mladého
         if (opts.trade && Nest.canMarket && c.w !== 'memory') {
             const sell = Nest.canMarket(state, id, today);
-            items.push({ id: 'market', icon: disc9('<i data-lucide="tag" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Nabídnout na burze', text: sell.ok ? 'Prodáš ho jinému hráči za pevnou cenu nebo v dražbě.' : sell.reason, off: !sell.ok });
+            items.push({ id: 'market', icon: disc9('<i data-lucide="tag" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Nabídnout na Burze', text: sell.ok ? 'Prodáš ho jinému hráči za pevnou cenu nebo v dražbě.' : sell.reason, off: !sell.ok });
         }
         if (c.w === 'forest') {
             const v = Nest.creatureView(state, id, today);
