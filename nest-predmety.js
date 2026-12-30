@@ -16,7 +16,7 @@
     // plodů a robot bez všeho (jí jen olej). Ptáci ochutnají skoro cokoli, stejně jako dnes semínka a datle.
     const ROBOT = ['robot'];
     const BYLOZRAVCI = ['zelvicka', 'husa', 'snek', 'rohac', 'tesarik', 'golias', 'jednorozec', 'triceratops', 'stegosaurus', 'brachiosaurus'];
-    const MASOZRAVCI = ['tarantule', 'vazka', 'uzovka', 'hydra', 'bazilisek', 'axolotl', 'konik', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'chobotnice', 'jezura', 'ptakopysk', 'archaeopteryx', 'raptor', 'pterodaktyl'];
+    const MASOZRAVCI = ['tarantule', 'vazka', 'uzovka', 'gekon', 'hydra', 'bazilisek', 'axolotl', 'konik', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'chobotnice', 'jezura', 'ptakopysk', 'archaeopteryx', 'raptor', 'pterodaktyl'];
     const maso = (item) => ({ need: 'hlad', tier: 'basic', not: [...BYLOZRAVCI, ...ROBOT], ...item });
     const rostliny = (item) => ({ need: 'hlad', tier: 'basic', not: [...MASOZRAVCI, ...ROBOT], ...item });
     const hracka = (item) => ({ need: 'nalada', tier: 'basic', price: 6, ...item });
@@ -84,6 +84,8 @@
         emu: { id: 'kobylky', fact: 'Emu v létě spořádá spoustu hmyzu: kobylky, cvrčky i housenky.' },
         chameleon: { id: 'kobylky', fact: 'Chameleon umí otáčet každým okem zvlášť. Jakmile zahlédne kobylku, zaměří na ni obě a vystřelí jazyk.' },
         jesterka: { id: 'kobylky', fact: 'Ještěrka obecná loví na sluníčku kobylky, cvrčky, brouky a pavouky.' },
+        gekon: { id: 'kobylky', fact: 'Gekon leopardí má nejradši živou kořist. Kobylku nejdřív pozoruje, zavrtí ocasem a pak po ní skočí.' },
+        agama: { id: 'jahody', fact: 'Agama vousatá je všežravec. K hmyzu si ráda dá květy a sladké plody.' },
         archaeopteryx: { id: 'kobylky', fact: 'Kobylky žily už za dob archaeopteryxe. Zkameněly ve stejném bavorském vápenci, ve kterém se našel i on.' },
         brylaty: { id: 'krabi-klepeto', fact: 'V mangrovech u moře loví puštík brýlatý i kraby.' },
         chobotnice: { id: 'krabi-klepeto', fact: 'Chobotnice má mezi rameny tvrdý zobák, podobný papouščímu. Poradí si s ním i s krunýřem kraba.' },
@@ -112,6 +114,10 @@
         kakadu: { id: 'orechovy-kolac', fact: 'Kakadu si jídlo přidržuje nohou jako rukou. Většina z nich přitom dává přednost levé.' },
         krkavec: { id: 'susene-maso', fact: 'Krkavec si zbytky masa schovává na horší časy. Dává pozor, jestli se přitom nedívá jiný krkavec.' },
         alkoun: { id: 'sardinky', fact: 'Alkoun loví malé hejnové ryby, třeba sledě a šproty. Sardinka je jejich blízká příbuzná.' },
+        tlustozoby: { id: 'sardinky', fact: 'Rodiče nosí mláděti na útes vždycky jen jednu rybu. Drží ji v zobáku podélně, ocasem ven.' },
+        kvesal: { id: 'hrozny', fact: 'Kvesal plody polyká celé a pecky pak vyvrhne. Pomáhá tak lesu růst na nových místech.' },
+        mandelik: { id: 'kobylky', fact: 'Když savana hoří, mandelík čeká poblíž na větvi a loví hmyz, který před ohněm utíká.' },
+        mandarinka: { id: 'larvy', fact: 'Malé mandarinky se živí hlavně drobnými vodními živočichy. Matka je k vodě odvede hned, jak vyskočí z dutiny.' },
         papuchalk: { id: 'sardinky', fact: 'Papuchalk nosí mláďatům malé tučné rybky, třeba šproty. Sardinka je podobně výživná.' },
         tucnak: { id: 'sardinky', fact: 'Sardinky loví třeba tučňák brýlový, který žije v Africe. V ledové Antarktidě sardinky nejsou, tučňák císařský tam chytá jiné malé ryby.' },
         blakiston: { id: 'losos', fact: 'Výr Blakistonův žije na Hokkaidu a na ruském Dálném východě u řek, kterými táhnou lososi.' },

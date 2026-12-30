@@ -16,7 +16,7 @@
     else root.MudrlantNestRealVejce = { create };
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
-    const { balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail, has, hash, isCream, isObject, isSuperEgg, patternOf, rand, offTree, crownSp, READY_IDS, SPECIES, speciesFor, spend, tierFits, wasSuper } = ctx;
+    const { balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail, has, hash, isCream, isObject, isSuperEgg, ownsPattern, patternIds, patternOf, rand, offTree, crownSp, READY_IDS, SPECIES, speciesFor, spend, tierFits, wasSuper } = ctx;
 
     // Den zapojení: vejce vzniklá dřív re nemají a chovají se jako dřív
     const REAL_FROM = '2026-12-22';
@@ -24,14 +24,14 @@
     // (u plazů a bezobratlých doba líhnutí, chybí, když není ověřená), t = jak vejce vypadá. Údaje z tabulky v docs/sovicka/82-realisticka-vejce.md (tukan, ara, chameleon, užovka, varan a puštík brýlatý jen přibližně, k ověření).
     // Ukazují se až po vylíhnutí druhu (atlas vajec, nest-atlas-ui.js).
     const REAL_EGGS = {
-        sycek: { z: 'M', g: 'A1', d: 'asi 3,4 cm', n: '3 až 5 vajec', i: 'asi 28 dní', t: 'Bílé, skoro kulaté.' },
-        pustik: { z: 'L', g: 'A1', d: 'asi 4,7 cm', n: '2 až 5 vajec', i: 'asi 29 dní', t: 'Bílé, skoro kulaté.' },
+        sycek: { z: 'M', g: 'A1', d: 'asi 3,4 cm', n: '3 až 5 vajec', i: 'asi 28 dní', t: 'Bílé, kulatě oválné.' },
+        pustik: { z: 'L', g: 'A1', d: 'asi 4,7 cm', n: '2 až 5 vajec', i: 'asi 29 dní', t: 'Bílé, kulatě oválné.' },
         palena: { z: 'M', g: 'A1', d: '3,9 až 4,4 cm', n: '4 až 7 vajec', i: 'asi 31 dní', t: 'Matně bílé, protáhlejší než u jiných sov, od hnízda zašpiněné.' },
         kalous: { z: 'M', g: 'A2', d: 'asi 4 cm', n: '4 až 6 vajec', i: 'asi 27 dní', t: 'Bílé, krátce oválné.' },
         pustovka: { z: 'M', g: 'A2', d: 'asi 4 cm', n: '4 až 8 vajec', i: 'asi 26 dní', t: 'Krémově bílé, oválné.' },
         vyrecek: { z: 'M', g: 'A1', d: 'asi 3,1 cm', n: '3 až 5 vajec', i: 'asi 25 dní', t: 'Lesklé bílé, skoro kulaté.' },
         kulisek: { z: 'M', g: 'A1', d: 'asi 2,9 cm', n: '4 až 7 vajec', i: 'asi 29 dní', t: 'Bílé, kulatě oválné.' },
-        kralici: { z: 'M', g: 'A1', d: 'asi 3,1 cm', n: '4 až 12 vajec', i: 'asi 28 dní', t: 'Bílé, skoro kulaté, od nory zašpiněné hlínou.' },
+        kralici: { z: 'M', g: 'A1', d: 'asi 3,1 cm', n: '4 až 12 vajec', i: 'asi 28 dní', t: 'Bílé, kulatě oválné, od nory zašpiněné hlínou.' },
         virginsky: { z: 'L', g: 'A2', d: '5,6 × 4,8 cm', n: '1 až 4 vejce', i: 'asi 33 dní', t: 'Matně bílé, kulatě oválné.' },
         brylaty: { z: 'L', g: 'A1', d: 'asi 5 cm', n: '1 až 2 vejce', i: 'asi 35 dní', t: 'Bílé, kulatě oválné.' },
         americky: { z: 'M', g: 'A1', d: '3,6 × 3 cm', n: '3 až 5 vajec', i: 'asi 26 dní', t: 'Bílé, skoro kulaté.' },
@@ -50,16 +50,16 @@
         brhlik: { z: 'S', g: 'B', d: 'asi 2 cm', n: '6 až 8 vajec', i: 'asi 16 dní', t: 'Bílé s rezavými skvrnkami. Leží na podložce ze šupinek kůry.' },
         postolka: { z: 'M', g: 'B', d: 'asi 3,9 cm', n: '4 až 5 vajec', i: 'asi 28 dní', t: 'Žlutavě bílé, skoro celé překryté červenohnědými skvrnami.' },
         havran: { z: 'M', g: 'C', d: 'asi 4 cm', n: '3 až 5 vajec', i: 'asi 18 dní', t: 'Bledě modrozelené až šedozelené s olivově hnědými tečkami a skvrnami.' },
-        modrinka: { z: 'S', g: 'C', d: 'asi 1,5 × 1,2 cm', n: '8 až 12 vajec', i: '13 až 15 dní', t: 'Drobné matně bílé až krémové vejce s jemnými rezavě hnědými tečkami hlavně u širšího konce.' },
+        modrinka: { z: 'S', g: 'B', d: 'asi 1,5 × 1,2 cm', n: '8 až 12 vajec', i: '13 až 15 dní', t: 'Drobné matně bílé až krémové vejce s jemnými rezavě hnědými tečkami hlavně u širšího konce.' },
         penkava: { z: 'S', g: 'C', d: 'asi 1,9 × 1,4 cm', n: '4 až 5 vajec', i: '11 až 13 dní', t: 'Světle modrozelené až narůžověle šedé vejce s tmavohnědými až purpurovými skvrnkami a jemnými čárkami.' },
         parukarka: { z: 'S', g: 'B', d: 'asi 1,6 × 1,3 cm', n: '5 až 6 vajec', i: '13 až 15 dní', t: 'Matně bílé s výraznými rezavě hnědými až kaštanovými skvrnami. Na tupém konci tvoří hustší věneček.' },
         mlynarik: { z: 'S', g: 'B', d: 'asi 1,4 × 1,1 cm', n: '8 až 12 vajec', i: '12 až 14 dní', t: 'Drobné krémově bílé s jemnými rezavými tečkami. Vejce leží v měkkém mechovém hnízdě vystlaném peřím.' },
-        rousny: { z: 'M', g: 'A1', d: 'asi 3,2 cm', n: '3 až 7 vajec', i: 'asi 28 dní', t: 'Bílé, skoro kulaté.' },
-        belavy: { z: 'L', g: 'A1', d: 'asi 5 cm', n: '2 až 4 vejce', i: 'asi 28 dní', t: 'Bílé, skoro kulaté.' },
+        rousny: { z: 'M', g: 'A1', d: 'asi 3,2 cm', n: '3 až 7 vajec', i: 'asi 28 dní', t: 'Bílé, kulatě oválné.' },
+        belavy: { z: 'L', g: 'A1', d: 'asi 5 cm', n: '2 až 4 vejce', i: 'asi 28 dní', t: 'Bílé, kulatě oválné.' },
         krahujova: { z: 'M', g: 'A1', d: 'asi 4 cm', n: '3 až 10 vajec', i: 'asi 27 dní', t: 'Bílé, oválné.' },
         snezna: { z: 'L', g: 'A2', d: 'asi 5,7 cm', n: '3 až 11 vajec', i: 'asi 32 dní', t: 'Bílé s krémovým nádechem, protáhlé.' },
         bradaty: { z: 'L', g: 'A2', d: 'asi 5,3 cm', n: '2 až 5 vajec', i: 'asi 30 dní', t: 'Matně bílé, oválné.' },
-        vyr: { z: 'XL', g: 'A2', d: 'asi 6 cm', n: '2 až 4 vejce', i: 'asi 35 dní', t: 'Krémově bílé, skoro kulaté, drsnější.' },
+        vyr: { z: 'XL', g: 'A2', d: 'asi 6 cm', n: '2 až 4 vejce', i: 'asi 35 dní', t: 'Krémově bílé, kulatě oválné, drsnější.' },
         blakiston: { z: 'XL', g: 'A1', d: '6,1 × 4,8 cm', n: '1 až 3 vejce', i: 'asi 35 dní', t: 'Bílé, široce oválné.' },
         trpaslici: { z: 'M', g: 'A1', d: '2,7 až 3 cm', n: '1 až 5 vajec', i: 'asi 23 dní', t: 'Bílé, kulaté až oválné.' },
         lednacek: { z: 'S', g: 'A1', d: '2,3 × 2 cm', n: '5 až 7 vajec', i: 'asi 20 dní', t: 'Lesklé porcelánově bílé, skoro kulaté.' },
@@ -76,6 +76,10 @@
         ara: { z: 'L', g: 'A1', d: 'asi 4,5 cm', n: '2 až 4 vejce', i: 'asi 25 dní', t: 'Bílé, lehce lesklé.' },
         krkavec: { z: 'L', g: 'C', d: 'asi 5 cm', n: '4 až 6 vajec', i: 'asi 20 dní', t: 'Zelenavé až modrozelené s výraznými tmavohnědými a olivovými skvrnami.' },
         alkoun: { z: 'XL', g: 'C', d: 'asi 8 × 5 cm', n: '1 vejce', i: 'asi 32 dní', t: 'Výrazně hruškovité, modrozelené až tyrkysové s tmavohnědými klikyháky a skvrnami. Špičatý tvar mu brání skulit se ze skalní římsy.' },
+        tlustozoby: { z: 'XL', g: 'B', d: 'asi 8 × 5 cm', n: '1 vejce', i: '30 až 35 dní', t: 'Hruškovité, skoro bílé, hustě pokreslené černohnědými skvrnami a čárkami. Leží na holé skalní římse a každé vypadá trochu jinak.' },
+        kvesal: { z: 'M', g: 'C', d: 'asi 3,9 × 3,2 cm', n: '1 až 3 vejce, nejčastěji 2', i: '17 až 19 dní', t: 'Světle modré, bez skvrn. Leží v dutině, kterou si rodiče vyhloubí v trouchnivém stromě. Na vejcích se střídají oba.' },
+        mandelik: { z: 'M', g: 'A1', d: 'asi 3,4 × 2,7 cm', n: '2 až 4 vejce', i: '22 až 24 dní', t: 'Čistě bílé, bez skvrn. Leží v dutině stromu nebo v boku termitiště. Na vejcích se střídají oba rodiče.' },
+        mandarinka: { z: 'L', g: 'E', d: 'asi 4,9 × 3,7 cm', n: '9 až 12 vajec', i: '28 až 30 dní', t: 'Krémové, hladké a bez skvrn. Leží v dutině stromu blízko vody a sedí na nich jen samička.' },
         drozd: { z: 'M', g: 'C', d: 'asi 2,8 × 2,1 cm', n: '3 až 5 vajec', i: 'asi 13 dní', t: 'Čistě nebesky tyrkysové bez jediné tečky. Přesně tenhle odstín dal jméno barvě „robin’s egg blue“.' },
         cetie: { z: 'S', g: 'B', d: 'asi 1,8 × 1,4 cm', n: '4 až 5 vajec', i: 'asi 16 dní', t: 'Jednobarevné, sytě cihlově až kaštanově červené bez teček.' },
         emu: { z: 'XL', g: 'C', d: 'asi 13 × 9 cm', n: '5 až 15 vajec', i: 'asi 56 dní', t: 'Obrovské, tmavě smaragdově zelené až zelenočerné s hrubě zrnitou skořápkou. Sedí na něm výhradně samec.' },
@@ -84,11 +88,13 @@
         kulik: { z: 'L', g: 'B', d: 'asi 5,2 × 3,6 cm', n: '4 vejce', i: 'asi 27 dní', t: 'Hruškovité, žlutookrové až pískové s velkými tmavě hnědými až černými skvrnami.' },
         vlhovec: { z: 'S', g: 'C', d: 'asi 2,5 × 1,8 cm', n: '3 až 5 vajec', i: 'asi 12 dní', t: 'Bledě modrozelené s tmavými klikyháky, čárkami a skvrnkami hlavně u širšího konce.' },
         dudek: { z: 'S', g: 'C', d: 'asi 2,6 × 1,8 cm', n: '5 až 8 vajec', i: '15 až 16 dní', t: 'Oválné, zprvu bledě modrozelené až šedoolivové, během sezení postupně hnědnoucí v dutině.' },
-        vlha: { z: 'S', g: 'C', d: 'asi 2,6 × 2,2 cm', n: '5 až 7 vajec', i: 'asi 20 dní', t: 'Téměř kulaté, lesklé čistě bílé vejce kladené na konec hluboké nory v písčité stěně.' },
+        vlha: { z: 'S', g: 'C', d: 'asi 2,6 × 2,2 cm', n: '5 až 7 vajec', i: 'asi 20 dní', t: 'Kulatě oválné, lesklé a čistě bílé. Leží na konci hluboké nory v písčité stěně.' },
         chameleon: { z: 'S', g: 'F', d: 'asi 1,5 cm', n: '10 až 40 vajec', i: '7 až 12 měsíců', t: 'Kožovitá bělavá skořápka, samice snůšku zahrabe do země.' },
         jesterka: { z: 'S', g: 'F', d: '1,2 až 1,5 cm', n: '5 až 14 vajec', i: 'asi 2 měsíce', t: 'Bílá pergamenová skořápka, před líhnutím houbovitá.' },
         uzovka: { z: 'M', g: 'F', d: 'asi 4 cm', n: '5 až 11 vajec', i: 'asi 8 týdnů', t: 'Krémově bílé, protáhlé, s měkkou pergamenovou skořápkou. Samička je klade třeba do tlejícího listí nebo kompostu.' },
         varan: { z: 'L', g: 'F', d: 'asi 5 cm', n: '6 až 12 vajec', i: 'asi 8 měsíců', t: 'Bílé s kožovitou skořápkou. Leží v termitišti, kde je pořád teplo.' },
+        gekon: { z: 'M', g: 'F', d: 'asi 2,8 × 1,5 cm', n: 'nejčastěji 2 vejce', i: 'asi 2 měsíce', t: 'Bílé a protáhlé, s měkkou poddajnou skořápkou. Podle tepla v hnízdě se vylíhne sameček, nebo samička.' },
+        agama: { z: 'M', g: 'F', d: 'asi 2,6 × 1,8 cm', n: '11 až 30 vajec', i: '2 až 3 měsíce', t: 'Bílé a oválné, s měkkou kožovitou skořápkou. Samička je zahrabe do písku a odejde.' },
         kareta: { z: 'L', g: 'F', d: 'asi 4,2 cm', n: '80 až 120 vajec', i: 'asi 2 měsíce', t: 'Skoro dokonale kulaté jako pingpongový míček, bílé s pružnou kožovitou skořápkou. Leží zahrabané v písku pláže.' },
         // Bezobratlí (zdroje a jistota údajů v docs/obrazky/106-prirodni-vejce-bezobratlych.md)
         beruska: { z: 'XS', g: 'G', d: 'asi 1,2 mm', n: '10 až 50 vajec', i: 'asi 5 až 8 dní', t: 'Žluté až oranžové, vřetenovité. Stojí na výšku na listu.' },
@@ -128,10 +134,9 @@
     // Měřítko vejce ve scéně podle skutečné velikosti (obrázky mají vejce vždy stejně velké): XS do 1 cm, S do 2,5 cm, M do 4 cm, L do 6 cm,
     // XL víc
     const REAL_SIZE = { XS: 0.8, S: 0.88, M: 0.94, L: 1, XL: 1.1 };
-    // Přemalování: barva nátěru 20 peříček u běžného a 40 u vzácného vejce, jiný vzor navíc polovinu (vzor je jen ozdoba, barvu tvora
-    // neovlivní). Umytí zpět na přírodní je zdarma. Pozdější nátěr táhne barvu tvora polovinou síly (EGG_PULL_LATE místo EGG_PULL).
+    // Přemalování: barva nátěru 20 peříček u běžného a 40 u vzácného vejce. Vzor je zdarma, ale jen ze sbírky vzorů hráče (oddíl 195;
+    // vzor je jen ozdoba, barvu tvora neovlivní). Umytí zpět na přírodní je zdarma. Pozdější nátěr táhne barvu tvora polovinou síly (EGG_PULL_LATE místo EGG_PULL).
     const REPAINT_PRICE = { bezne: 20, vzacne: 40 };
-    const PATTERN_PRICE = { bezne: 10, vzacne: 20 };
     const EGG_PULL_LATE = 2;
     // Šance, že kolo návrhů má jeden vzácnější nátěr (běžné vejce vzor ze vzácných, vzácné jedno z ozdobných vajec oddílu 63)
     const RARER_CHANCE = 0.2;
@@ -146,16 +151,18 @@
     // Tvary nátěrů: běžné hladké, vzácné vzory a 12 ozdobných vajec (oddíl 63)
     const ORNATE = ['ovalne-krystalove', 'ovalne-mrazive', 'ovalne-perlove', 'ovalne-krajkove', 'ovalne-vitrazove', 'kulate-hvezdne', 'ovalne-pavi', 'velke-mandalove', 'ovalne-girlandove', 'ovalne-vejirove', 'protahle-plamenove', 'kulate-mesicni'];
     const PLAIN = Object.keys(EGG_SHAPES).filter(id => EGG_SHAPES[id].tier === 'bezne' && !EGG_SHAPES[id].sp);
-    const PATTERNS = Object.keys(EGG_SHAPES).filter(id => EGG_SHAPES[id].tier === 'vzacne' && !EGG_SHAPES[id].sp && !ORNATE.includes(id));
+    const PATTERNS = Object.keys(EGG_SHAPES).filter(id => EGG_SHAPES[id].tier === 'vzacne' && !EGG_SHAPES[id].sp && !EGG_SHAPES[id].vzor && !ORNATE.includes(id));
     const ORNATE_IDS = ORNATE.filter(id => has(EGG_SHAPES, id) && EGG_SHAPES[id].tier === 'vzacne');
     const COLOR_IDS = Object.keys(EGG_COLORS);
     // Běžné návrhy a vzácnější překvapení podle vzácnosti vejce
     const offerPool = (t, rarer) => (t === 'bezne' ? (rarer ? PATTERNS : PLAIN) : rarer ? ORNATE_IDS : PATTERNS);
     const isRarer = (t, s) => (t === 'bezne' ? !PLAIN.includes(s) : ORNATE_IDS.includes(s));
-    // Vzory pro přemalování: běžné vejce hladké a vzácné vzory, vzácné navíc ozdobná vejce. Nabarvené vejce má dál obrys svého druhu
-    // (nest-nater.js), takže rozhoduje jen vzor: z tvarů se stejným vzorem je v nabídce jeden (uloží se platné ID z EGG_SHAPES).
-    const repaintShapes = (t) => (t === 'vzacne' ? [...PLAIN, ...PATTERNS, ...ORNATE_IDS] : [...PLAIN, ...PATTERNS])
-        .filter((s, i, list) => list.findIndex(x => patternOf(x) === patternOf(s)) === i);
+    // Vzory pro přemalování v pořadí sbírky vzorů, stejné pro všechna vejce. Nabarvené vejce má dál obrys svého druhu (nest-nater.js), takže
+    // rozhoduje jen vzor: z tvarů se stejným vzorem je v nabídce jeden (uloží se platné ID z EGG_SHAPES).
+    const SHAPE_OF = Object.fromEntries(patternIds.map(id => [id, [...PLAIN, ...PATTERNS, ...ORNATE_IDS, ...Object.keys(EGG_SHAPES)].find(s => patternOf(s) === id)]));
+    const repaintShapes = () => patternIds.map(id => SHAPE_OF[id]);
+    // Vzor na tomhle vejci použít jde: hráč ho má, nebo je na vejci už teď
+    const patternFree = (state, c, s) => ownsPattern(state, patternOf(s)) || Boolean(c.re && c.re.n && patternOf(s) === patternOf(c.eg.s));
 
     const TIERS = ['bezne', 'vzacne'];
     const realOk = (sp) => has(REAL_EGGS, sp) && has(SPECIES, sp) && TIERS.includes(SPECIES[sp].tier);
@@ -269,22 +276,22 @@
         else { c.eg = { s: offers[pick].s, c: offers[pick].c }; c.re = { ...c.re, n: 1, v: 1 }; }
         return { state, ok: true };
     };
-    // Cena přemalování na look = { s, c } (nebo { n: 0 } = umýt): barva nátěru, když je vejce přírodní nebo se mění barva, a vzor navíc,
-    // když se mění (jiný tvar se stejným vzorem není změna). Umytí zdarma. Vrací { price, color, pattern, wash, same }.
+    // Cena přemalování na look = { s, c } (nebo { n: 0 } = umýt): barva nátěru, když je vejce přírodní nebo se mění barva. Vzor a umytí
+    // zdarma. Vrací { price, color, pattern, wash, same }.
     const repaintPrice = (c, look) => {
         if (!c || !c.re) return { price: 0, same: true };
-        const t = c.re.t;
         if (!look || look.n === 0) return { price: 0, wash: true, same: !c.re.n };
         const color = !c.re.n || look.c !== c.eg.c;
         const pattern = patternOf(look.s) !== patternOf(c.eg.s);
-        return { price: (color ? REPAINT_PRICE[t] : 0) + (pattern ? PATTERN_PRICE[t] : 0), color, pattern, wash: false, same: Boolean(c.re.n) && !color && !pattern };
+        return { price: color ? REPAINT_PRICE[c.re.t] : 0, color, pattern, wash: false, same: Boolean(c.re.n) && !color && !pattern };
     };
     // Přemalování ve skladu nebo v hnízdě (do vylíhnutí, po převzetí): look = { s, c } nebo { n: 0 }
     const realRepaint = (input, id, look) => {
         const c0 = input.c[id];
         if (!c0 || !c0.re || c0.hatched || c0.w === 'memory' || c0.end) return fail(input, 'Tohle vejce už nejde přemalovat.');
         const wash = !look || look.n === 0;
-        if (!wash && (!isObject(look) || !has(EGG_SHAPES, look.s) || !repaintShapes(c0.re.t).some(s => patternOf(s) === patternOf(look.s)) || !has(EGG_COLORS, look.c))) return fail(input, 'Vyber barvu a vzor.');
+        if (!wash && (!isObject(look) || !has(EGG_SHAPES, look.s) || !repaintShapes().some(s => patternOf(s) === patternOf(look.s)) || !has(EGG_COLORS, look.c))) return fail(input, 'Vyber barvu a vzor.');
+        if (!wash && !patternFree(input, c0, look.s)) return fail(input, 'Tenhle vzor ještě nemáš.');
         const cost = repaintPrice(c0, wash ? { n: 0 } : look);
         if (cost.same) return fail(input, 'Vejce už tak vypadá.');
         if (balance(input).feathers < cost.price) return fail(input, 'Nemáš dost peříček.');
@@ -362,8 +369,8 @@
     const realName = (c) => `${isNatural(c) ? 'Přírodní' : EGG_COLORS[c.eg.c] || EGG_COLORS.kremova} ${EGG_TIERS[c.re.t].toLowerCase()}`;
 
     return {
-        REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, PATTERN_PRICE, EGG_PULL_LATE, RARER_CHANCE, ORNATE: ORNATE_IDS,
+        REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE,  EGG_PULL_LATE, RARER_CHANCE, ORNATE: ORNATE_IDS,
         realOk, realBase, realAttach, cleanReal, mergeReal, isNatural, eggLook, realSize, realFact, realOffers, realFree, realPending, realSeen, realPick, repaintPrice,
-        repaintShapes, realRepaint, realHatch, realLean, realIn, realAtlas, eggAtlas, realName, isRarer
+        repaintShapes, patternFree, realRepaint, realHatch, realLean, realIn, realAtlas, eggAtlas, realName, isRarer
     };
 });

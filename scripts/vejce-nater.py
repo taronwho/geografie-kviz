@@ -16,7 +16,7 @@
 # kresba (128 = přesně barva vzoru, tmavší obrys perel a květů, světlejší odlesk). Hra ho posadí na obdélník vejce druhu, vystínuje
 # maskou skořápky a ořízne jí, aby nic nepřesáhlo obrys (nest-nater.js, src/input.css .hn-vzor).
 # Do nest-nater.js mezi značky NATER skript zapíše obdélníky [x0, y0, x1, y1] (x1, y1 za posledním pixelem): skořápky druhu a celé
-# samolepky druhu (kvůli lomu skořápky při líhnutí), 1 = vejce má vlastní podklad pod vzor. K tomu OVAL = obdélník skořápky obecného
+# samolepky druhu (kvůli lomu skořápky při líhnutí), 1 = vejce má vlastní podklad pod vzor, poloviční šířka otvoru skořápky v tisícinách šířky samolepky. K tomu OVAL = obdélník skořápky obecného
 # oválného vejce (nabídka v Tržnici) a KREM = druhy, na kterých krémový hladký nátěr není poznat (CREAM_DE, CREAM_TOO).
 # Spuštění: python3 scripts/vejce-nater.py [druh | vzor …]   masky, vzory a tabulka (bez názvů všechno)
 #           python3 scripts/vejce-nater.py tabulka    jen přepočítá tabulku v nest-nater.js
@@ -44,14 +44,22 @@ MODEL = ('sycek', 'kakadu', 'cap', 'blakiston', 'tukan', 'trpaslici')
 _model = None
 # Vejce s velkými tmavými skvrnami u obrysu (osm běžných ptáků, docs/obrazky/99-novi-bezni-ptaci.md): skvrna, která se obrysu dotýká, by
 # kraj masky vtáhla dovnitř. Obrys je po celém obvodu skoro stejně silný, kraj se proto drží jeho obvyklé tloušťky v okolí (±1 px)
-EVEN_RIM = ('brhlik', 'postolka', 'straka', 'sojka', 'cervenka', 'stehlik')
+EVEN_RIM = ('brhlik', 'postolka', 'straka', 'sojka', 'cervenka', 'stehlik', 'alkoun', 'tlustozoby', 'kulik',
+            'vrabec', 'krkavec', 'vlhovec', 'havran', 'uzovka')
 STD = (72, 14, 440, 498)   # obdélník vejce ve vrstvě vzoru (px rámu 512, poměr stran běžného vejce)
-STRETCH = 1.04    # o kolik smí být vzor v jednom směru natažený víc než v druhém, zbytek se ořízne (kroužky zůstanou kroužky)
-# Vzory, které mají uvnitř vlastní kresbu (obrysy květů, odlesky perel, hrany krystalů): do vrstvy jde i jejich stínování a tenké čáry
-DRAWN = {'girlandove', 'perlove', 'krystalove', 'vitrazove', 'pavi'}
+# Malované listy vzorů po čtyřech (30. 12. 2026, docs/obrazky/147-malovane-vzory.md), políčka po řádcích
+LISTY = ('kvetinove girlandove listkove srdickove', 'hvezdickove hvezdne klikate kosoctverne', 'krajkove kropenate krystalove mandalove',
+         'mesicni mramorovane mrazive pavi', 'perlove plamenove pruhovane puntikate', 'spiralove vejirove vitrazove vlnkovane',
+         'cisarske emailove zilkovane draci', 'motyli alebrije koralove kolibrici', 'polarni artdeco perske fenixove',
+         'mapove vavrinove sovi hudebni', 'ctyrlistkove vesmirne supinove soukolove', 'goticke chemicke filmove hodovni',
+         'mineralove sportovni malirske praporkove', 'knizni pirkove lisci ohnostrojove')
+COLORED = 7       # od tohoto listu jsou vzory v plných barvách (nest-vzory.js COLORED): barva vejce mění jen skořápku pod nimi
+WRAP = 0.75       # jak moc se plochá malba obtočí kolem oblého vejce (0 = vůbec, 1 = jako koule)
+RAW = ()          # vzory, u kterých se tón měkkého kraje nedopočítává
 LUM = np.array([0.2126, 0.7152, 0.0722], np.float32)
 # Krémový nátěr (nest.js EGG_TINTS.kremova) na vejci, které je krémové samo: průměrný rozdíl barvy ΔE (CIE76) přes skořápku pod
 # CREAM_DE není na pohled poznat. CREAM_TOO: světlé krémové vejce nad mezí, u kterého nátěr na mobilu také splývá.
+LOM_CUT = 0.27   # stejné jako LOM_CUT v hnizdo-art.py a LOM.cut v nest-nater.js
 CREAM = (0xf3, 0xe3, 0xc2)
 CREAM_DE = 11.0
 CREAM_TOO = ('pav',)
@@ -113,10 +121,10 @@ def inner_edge(lum, alpha, even=False):
         while k > j - px(12) and L[i, k] < half: k -= 1
         r[i] = R[k]
     if even:
-        # Tloušťka obrysu s krémovým okrajem od kraje samolepky: širší okolí (čtvrtina obvodu) přes medián, odchylka nejvýš 1 px
+        # Tloušťka obrysu s krémovým okrajem od kraje samolepky: širší okolí (čtvrtina obvodu), skvrny tloušťku jen přidávají, odchylka nejvýš 1 px
         rim, n = R[out] - r, 90
         ext = np.concatenate([rim[-n:], rim, rim[:n]])
-        usual = np.array([np.median(ext[i:i + 2 * n + 1]) for i in range(RAYS)])
+        usual = np.array([np.percentile(ext[i:i + 2 * n + 1], 35) for i in range(RAYS)])
         r = R[out] - np.clip(rim, usual - UP, usual + UP)
     return cx, cy, smooth_ring(r)
 
@@ -177,6 +185,21 @@ def even_shade(L, dist, u, v, ang, share):
     return base, (base * sum(c * b for c, b in zip(cols, beta))).astype(np.float32)
 
 
+def glaze(ang, share):
+    """Světlo na lesklém nabarveném vejci (30. 12. 2026, přání uživatele: víc do prostoru). Vejce jako oblé těleso: hlavní světlo zleva
+    shora, stín vpravo dole, za ním odražené světlo u kraje a dva odlesky glazury. Vrací šeď vrstvy (128 = přesně zvolená barva)."""
+    rho = np.clip(share, 0, 1) * 0.985
+    n = np.dstack([np.cos(ang) * rho, np.sin(ang) * rho, np.sqrt(1 - rho ** 2)])
+    unit = lambda x: np.array(x, np.float32) / np.linalg.norm(x)
+    key, back = unit([-0.5, -0.62, 0.72]), unit([0.72, 0.62, 0.05])
+    d = np.clip((n @ key + 0.18) / 1.18, 0, 1)
+    body = 0.47 + 0.64 * d ** 1.1
+    bounce = 0.16 * np.clip(n @ back - 0.55, 0, 1) / 0.45 * (1 - d)
+    half = unit(key + unit([0, 0, 1]))
+    shine = 0.24 * np.clip(n @ half, 0, 1) ** 16 + 0.42 * np.clip((n @ half - 0.982) / 0.012, 0, 1) ** 1.5
+    return 128 * (body + bounce) + 110 * shine
+
+
 def spots(L, inside, dist):
     """Podíl plochy s drobnou tmavší kresbou (kropení, skvrny); ostrá hrana stínu ani hladký přechod se nepočítají."""
     L8 = np.clip(L * 180, 0, 255).astype(np.uint8)
@@ -217,78 +240,95 @@ def coat(sp):
         detail = np.clip(L / np.maximum(even, 0.05), 0, 1.12)
         mild = even / ref2 * detail ** SPOT_KEEP
         full, plain = [x * (1 - rim) + np.minimum(x, L / ref2) * rim for x in (mild, flat)]
-        size = [save(grey(full), weight, f'vejce-prirodni-{sp}-skorapka'), save(grey(plain), weight, f'vejce-prirodni-{sp}-podklad')]
+        light = glaze(ang, share)
+        grain = np.clip(full / np.maximum(plain, 0.05) * np.median(plain[inside] / full[inside]), 0.35, 1.06)
+        size = [save(np.clip(light * grain, 24, 236), weight, f'vejce-prirodni-{sp}-skorapka'), save(np.clip(light, 24, 236), weight, f'vejce-prirodni-{sp}-podklad')]
     else:
-        size = [save(grey(L), weight, f'vejce-prirodni-{sp}-skorapka')]
+        # Póry a jemná zrnitost skutečné skořápky (jen drobná struktura, světlo dává glaze)
+        grain = np.clip(L / np.maximum(cv2.GaussianBlur(L, (0, 0), 9 * UP), 0.05), 0.8, 1.08)
+        size = [save(np.clip(glaze(ang, share) * (grain * (1 - rim) + rim), 24, 236), weight, f'vejce-prirodni-{sp}-skorapka')]
         if os.path.exists(art(f'vejce-prirodni-{sp}-podklad')): os.remove(art(f'vejce-prirodni-{sp}-podklad'))
     print(f'{sp:12s} kresba {drawn * 100:5.2f} % {"podklad" if spotted else "       "} {" + ".join(f"{s / 1024:.0f} kB" for s in size)}')
     return spotted
 
 
 def sources():
-    """Zdroj každého vzoru: { vzor: tvar }, oválný tvar má přednost."""
-    out = {}
-    for path in sorted(glob.glob(os.path.join(SRC, 'vejce-*-*.png'))):
-        m = re.match(r'^vejce-(ovalne|kulate|velke|protahle)-([a-z]+)\.png$', os.path.basename(path))
-        if m and m[2] != 'hladke' and (m[2] not in out or m[1] == 'ovalne'): out[m[2]] = m[1]
-    return out
+    """Zdroj každého vzoru: { vzor: (list, políčko 0 až 3) }."""
+    return {name: (n + 1, k) for n, row in enumerate(LISTY) for k, name in enumerate(row.split())}
 
 
-def pattern_layer(name, shape):
-    """Vrstva vzoru: modrá kresba na šedém vejci → průhlednost a šeď ve standardním obdélníku STD."""
-    a = np.asarray(Image.open(os.path.join(SRC, f'vejce-{shape}-{name}.png')).convert('RGB').resize((1024, 1024), Image.LANCZOS)).astype(np.float32)
+def pattern_layer(name, place):
+    """Vrstva vzoru: modrá malba na plochém šedém vejci (branding/hnizdo/vzory-vajec-<list>.png, 2 × 2) → průhlednost a šeď ve
+    standardním obdélníku STD. Střední modrá = přesně barva vzoru (128), tmavé kontury tmavší, světlé tahy a bílá světlejší. Malba je
+    plochá, proto se tu obtočí kolem oblého vejce: uprostřed je větší, ke krajům se zužuje (WRAP)."""
+    sheet, k = place
+    a = np.asarray(Image.open(os.path.join(SRC, f'vzory-vajec-{sheet}.png')).convert('RGB')).astype(np.float32)
+    h, w = a.shape[0] // 2, a.shape[1] // 2
+    a = a[k // 2 * h:(k // 2 + 1) * h, k % 2 * w:(k % 2 + 1) * w]
+    body = cv2.morphologyEx((a.min(axis=2) < 215).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    hull = cv2.convexHull(max(cv2.findContours(body, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea))
+    egg = np.zeros((h, w), np.uint8)
+    cv2.drawContours(egg, [hull], -1, 1, -1)
+    x0, y0, x1, y1 = box(egg > 0)
     lum = a @ LUM
-    # Obrys samolepky: souvislé tmavé pozadí od rohu, pak vnitřní kraj obrysu stejně jako u přírodních vajec
-    ink = (a.max(axis=2) > 150).astype(np.uint8)
-    contours, _ = cv2.findContours(ink, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-    alpha = np.zeros((1024, 1024), np.uint8)
-    cv2.drawContours(alpha, [cv2.convexHull(max(contours, key=cv2.contourArea))], -1, 255, -1)
-    cx, cy, r = inner_edge(lum, alpha.astype(np.float32))
-    dist = disc(cx, cy, r, lum.shape)[0]
-    blue = a[..., 2] - (a[..., 0] + a[..., 1]) / 2
-    core = dist > 6
-    top = np.percentile(blue[core & (blue > 60)], 75)
-    cover = np.clip((blue / top - 0.12) / 0.5, 0, 1)
-    grey = np.full_like(lum, 128)
-    if name in DRAWN:
-        pure = np.median(lum[core & (blue > 0.9 * top)])
-        # Tmavé obrysy a tenké čáry (jen úzké: ostrý stín na skořápce není čára) a bílé odlesky uzavřené v modré
-        l8 = lum.clip(0, 255).astype(np.uint8)
-        wide = cv2.morphologyEx(l8, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))).astype(np.float32)
-        line = np.clip(((wide - lum) / np.maximum(wide, 1) - 0.1) / 0.35, 0, 1)
-        solid = cv2.morphologyEx((np.maximum(cover, line) > 0.5).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
-        n, labels, stats, _ = cv2.connectedComponentsWithStats(1 - solid, connectivity=4)
-        shiny = np.zeros_like(lum)
-        for i in range(1, n):
-            if stats[i, cv2.CC_STAT_AREA] < 900 and lum[labels == i].mean() > 215: shiny[labels == i] = 1
-        cover = np.maximum.reduce([cover, line, cv2.GaussianBlur(shiny, (0, 0), 0.8)])
-        ratio = lum / pure
-        grey = np.where(ratio < 1, 128 * np.maximum(ratio, 0.2), 128 + 110 * np.clip((lum - pure) / (255 - pure), 0, 1))
-        # Čára na holé skořápce (hrany krystalu, olovo vitráže) nemá modrou: barva vzoru, tmavší podle hloubky čáry
-        bare = np.clip(1 - blue / (0.3 * top), 0, 1)
-        grey = grey * (1 - bare) + bare * np.where(shiny > 0, 235, np.where(lum < 70, 128 * np.maximum(ratio, 0.3), 118))
-    # Přenos do STD: obdélník skořápky zdroje na STD, tvar se natáhne nejvýš o STRETCH, zbytek přesahuje a ořízne se. Za krajem
-    # skořápky zdroje se vzor bere z jejího kraje (stejný směr od středu), takže pokračuje.
-    x0, y0, x1, y1 = box(dist > 0)
-    sx, sy = (STD[2] - STD[0]) / (x1 - x0), (STD[3] - STD[1]) / (y1 - y0)
-    if sx > sy * STRETCH: sy = sx / STRETCH
-    if sy > sx * STRETCH: sx = sy / STRETCH
+    sat = a.max(axis=2) - a.min(axis=2)
+    inner = cv2.erode(egg, np.ones((7, 7), np.uint8)) > 0
+    plain = inner & (sat < 14) & (lum > 120) & (lum < 200)
+    shell = np.median(a[plain], axis=0)
+    diff = np.linalg.norm(a - shell, axis=2)
+    cover = np.clip((diff - 16) / 44, 0, 1) * inner
+    if sheet >= COLORED:
+        # Plná barva: z měkkého kraje se odečte šedá skořápka, ať vzor na jiné barvě vejce nemá šedý lem
+        c = np.maximum(cover, 0.12)[..., None]
+        tone = np.clip((a - shell * (1 - c)) / c, 0, 255)
+        weak = ((cover < 0.35) & (cover > 0)).astype(np.uint8)
+        tone = cv2.inpaint(tone.astype(np.uint8), weak, 2, cv2.INPAINT_TELEA).astype(np.float32)
+        tone = np.where((cover <= 0)[..., None], 128, tone)
+        return bend(name, sheet, tone, cover, hull, (x0, y0, x1, y1))
+    solid = cover > 0.95
+    # Polotóny malby: temná kontura (2 %) na 40, střední modrá na 128, bílá na 244
+    low, mid = np.percentile(lum[solid], 3), np.percentile(lum[solid], 46)
+    grey = np.interp(lum, [low, mid, 165, 250], [44, 122, 186, 246])
+    # Měkký kraj malby se míchá se šedou skořápkou: tón se bere z plné malby vedle
+    fill = cv2.inpaint(grey.clip(0, 255).astype(np.uint8), ((cover > 0.02) & (cover < 0.8)).astype(np.uint8), 2, cv2.INPAINT_TELEA) if name not in RAW else grey
+    grey = np.where(cover < 0.8, fill, grey)
+    grey = np.where(cover <= 0.02, 122, grey)
+    return bend(name, sheet, np.dstack([grey] * 3), cover, hull, (x0, y0, x1, y1))
+
+
+def bend(name, sheet, tone, cover, hull, egg):
+    """Obtočí plochou malbu kolem oblého vejce a uloží vrstvu vzoru."""
+    x0, y0, x1, y1 = egg
+    # Obtočení: bod cíle v podílu cesty ke kraji (0 střed, 1 kraj) → bod malby
+    sx, sy = (x1 - x0) / (STD[2] - STD[0]), (y1 - y0) / (STD[3] - STD[1])
     Y, X = np.mgrid[0:1024, 0:1024].astype(np.float32)
-    ux = ((X + 0.5) / 2 - (STD[0] + STD[2]) / 2) / sx + (x0 + x1) / 2 - 0.5
-    uy = ((Y + 0.5) / 2 - (STD[1] + STD[3]) / 2) / sy + (y0 + y1) / 2 - 0.5
-    dx, dy = ux - cx, uy - cy
-    rho = np.hypot(dx, dy)
-    rim = np.interp(np.mod(np.arctan2(dy, dx), 2 * np.pi), np.arange(RAYS + 1) * 2 * np.pi / RAYS, np.append(r, r[0])) - 5
-    k = np.minimum(1, rim / np.maximum(rho, 1)).astype(np.float32)
-    grab = lambda m: cv2.remap(m.astype(np.float32), cx + dx.astype(np.float32) * k, cy + dy.astype(np.float32) * k, cv2.INTER_LINEAR)
-    im = np.dstack([grab(grey)] * 3 + [grab(cover) * 255]).round().clip(0, 255).astype(np.uint8)
+    dx, dy = ((X + 0.5) / 2 - (STD[0] + STD[2]) / 2) * sx, ((Y + 0.5) / 2 - (STD[1] + STD[3]) / 2) * sy
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    pts = hull[:, 0].astype(np.float32) - [cx, cy]
+    th = np.mod(np.arctan2(pts[:, 1], pts[:, 0]), 2 * np.pi)
+    order = np.argsort(th)
+    rim = np.interp(np.mod(np.arctan2(dy, dx), 2 * np.pi), th[order], np.hypot(pts[:, 0], pts[:, 1])[order], period=2 * np.pi)
+    rho = np.hypot(dx, dy) / rim
+    bent = np.where(rho < 1, np.arcsin(np.clip(rho, 0, 1) * 0.985) / np.arcsin(0.985), rho)
+    k_ = np.where(rho > 1e-4, (rho * (1 - WRAP) + bent * WRAP) / np.maximum(rho, 1e-4), 1)
+    k_ = np.minimum(k_, 0.985 / np.maximum(rho, 1e-4))
+    grab = lambda m: cv2.remap(m.astype(np.float32), (cx + dx * k_).astype(np.float32), (cy + dy * k_).astype(np.float32), cv2.INTER_CUBIC)
+    im = np.dstack([grab(tone[..., i]) for i in range(3)] + [grab(cover) * 255]).round().clip(0, 255).astype(np.uint8)
     im = Image.fromarray(im, 'RGBA').resize((512, 512), Image.BOX)
-    im.save(art(f'nater-{name}'), 'WEBP', quality=80 if name in DRAWN else 20, alpha_quality=90, method=6)
-    print(f'{name:14s} z tvaru {shape:9s} {os.path.getsize(art(f"nater-{name}")) / 1024:.0f} kB')
+    im.save(art(f'nater-{name}'), 'WEBP', quality=74 if sheet >= COLORED else 62, alpha_quality=55, method=6)
+    print(f'{name:14s} list {sheet}  {os.path.getsize(art(f"nater-{name}")) / 1024:.0f} kB')
 
 
 def alpha_box(path, level=127):
     return box(np.asarray(Image.open(path).convert('RGBA'))[..., 3] > level)
+
+
+def half(sp):
+    """Poloviční šířka otvoru skořápky po vylíhnutí v tisícinách šířky samolepky (hnizdo-art.py themed_shells, LOM_CUT)."""
+    m = np.asarray(Image.open(art(f'vejce-prirodni-{sp}')).convert('RGBA'))[..., 3] > 127
+    x0, y0, x1, y1 = box(m)
+    row = np.nonzero(m[int(y0 + LOM_CUT * (y1 - y0))])[0]
+    return round((row.max() - row.min()) / 2 / (x1 - x0) * 1000)
 
 
 def table():
@@ -296,7 +336,7 @@ def table():
     for sp in species():
         shell = art(f'vejce-prirodni-{sp}-skorapka')
         if not os.path.exists(shell): sys.exit(f'{sp}: chybí maska nátěru, spusť python3 scripts/vejce-nater.py {sp}')
-        eggs[sp] = [*alpha_box(shell), *alpha_box(art(f'vejce-prirodni-{sp}')), int(os.path.exists(art(f'vejce-prirodni-{sp}-podklad')))]
+        eggs[sp] = [*alpha_box(shell), *alpha_box(art(f'vejce-prirodni-{sp}')), int(os.path.exists(art(f'vejce-prirodni-{sp}-podklad'))), half(sp)]
     return eggs
 
 

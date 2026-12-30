@@ -117,6 +117,7 @@
     const PraniDneUi = typeof module === 'object' && module.exports ? require('./nest-prani-dne-ui.js') : root.MudrlantNestPraniDneUi;
     const PraniUi = typeof module === 'object' && module.exports ? require('./nest-prani-ui.js') : root.MudrlantNestPraniUi;
     // Realistická vejce: okno převzetí a přemalování (nest-realvejce-ui.js, oddíl 82)
+    const VzoryUi = typeof module === 'object' && module.exports ? require('./nest-vzory-ui.js') : root.MudrlantNestVzoryUi;
     const RealVejceUi = typeof module === 'object' && module.exports ? require('./nest-realvejce-ui.js') : root.MudrlantNestRealVejceUi;
     // Atlas vajec: sbírka objevených vajec v kožených deskách (nest-atlas-ui.js, docs/sovicka/94-atlas-vajec.md)
     const AtlasUi = typeof module === 'object' && module.exports ? require('./nest-atlas-ui.js') : root.MudrlantNestAtlasUi;
@@ -163,7 +164,7 @@
     const kindWord = (c) => (c && Nest.isCreatureSp(c.sp) ? Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase() : 'sova');
     const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
     // Na koho přetáhnout lék (4. pád): vejce, sovičku, nebo super vzácného tvora
-    const ACC = { dracek: 'dráčka', fenix: 'fénixe', lochneska: 'Lochnesku', jednorozec: 'jednorožce', hydra: 'hydru', bazilisek: 'baziliška', ohnivak: 'ptáka Ohniváka', cinskydrak: 'čínského draka', bennu: 'Bennu', dodo: 'blbouna nejapného', origami: 'origami ptáčka', pchanku: 'Pchan-kua', kejhal: 'Velkého Kejhala', cheprer: 'Cheprera', motyl: 'Obsidiánového motýla', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku', lednacek: 'ledňáčka', tukan: 'tukana', plamenak: 'plameňáka', sykora: 'sýkoru', kos: 'kosa', vrabec: 'vrabce', cap: 'čápa', vlastovka: 'vlaštovku', kachna: 'kachnu', cervenka: 'červenku', stehlik: 'stehlíka', sojka: 'sojku', straka: 'straku', strakapoud: 'strakapouda', holub: 'holuba', brhlik: 'brhlíka', postolka: 'poštolku', chameleon: 'chameleona', jesterka: 'ještěrku', uzovka: 'užovku', varan: 'varana', noh: 'ptáka Noha', hipogryf: 'hipogryfa', krtnik: 'krtníka', beruska: 'berušku', naga: 'nágu', salamandra: 'salamandru', kokatrice: 'kokatrici', wyverna: 'wyvernu', amfisbaena: 'amfisbaenu', garuda: 'Garudu', aruna: 'Arunu', cikavac: 'cikavace', vazka: 'vážku', svetluska: 'světlušku', tarantule: 'tarantuli', rohac: 'roháče', snek: 'šneka', rumenice: 'ruměnici', tesarik: 'tesaříka', golias: 'goliáše', jezura: 'ježuru', havran: 'havrana', krkavec: 'krkavce', kareta: 'karetu', chobotnice: 'chobotnici', alkoun: 'alkouna', drozd: 'drozda', cetie: 'cetii', emu: 'emu', tinama: 'tinamu', sokol: 'sokola', kulik: 'kulíka', vlhovec: 'vlhovce', dudek: 'dudka', triceratops: 'triceratopse', stegosaurus: 'stegosaura', brachiosaurus: 'brachiosaura', archaeopteryx: 'archaeopteryxe', koi: 'kapra koi', krevetka: 'krevetku', konik: 'mořského koníka', mlok: 'mloka', strasna: 'pralesničku strašnou', dvoubarva: 'pralesničku dvoubarevnou', barvirska: 'pralesničku barvířskou', trojbarva: 'pralesničku trojbarvou', rohatka: 'rohatku', yatagarasu: 'Yatagarasu' };
+    const ACC = { dracek: 'dráčka', fenix: 'fénixe', lochneska: 'Lochnesku', jednorozec: 'jednorožce', hydra: 'hydru', bazilisek: 'baziliška', ohnivak: 'ptáka Ohniváka', cinskydrak: 'čínského draka', bennu: 'Bennu', dodo: 'blbouna nejapného', origami: 'origami ptáčka', pchanku: 'Pchan-kua', kejhal: 'Velkého Kejhala', cheprer: 'Cheprera', motyl: 'Obsidiánového motýla', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku', lednacek: 'ledňáčka', tukan: 'tukana', plamenak: 'plameňáka', sykora: 'sýkoru', kos: 'kosa', vrabec: 'vrabce', cap: 'čápa', vlastovka: 'vlaštovku', kachna: 'kachnu', cervenka: 'červenku', stehlik: 'stehlíka', sojka: 'sojku', straka: 'straku', strakapoud: 'strakapouda', holub: 'holuba', brhlik: 'brhlíka', postolka: 'poštolku', chameleon: 'chameleona', jesterka: 'ještěrku', uzovka: 'užovku', varan: 'varana', gekon: 'gekona', agama: 'agamu', noh: 'ptáka Noha', hipogryf: 'hipogryfa', krtnik: 'krtníka', beruska: 'berušku', naga: 'nágu', salamandra: 'salamandru', kokatrice: 'kokatrici', wyverna: 'wyvernu', amfisbaena: 'amfisbaenu', garuda: 'Garudu', aruna: 'Arunu', cikavac: 'cikavace', vazka: 'vážku', svetluska: 'světlušku', tarantule: 'tarantuli', rohac: 'roháče', snek: 'šneka', rumenice: 'ruměnici', tesarik: 'tesaříka', golias: 'goliáše', jezura: 'ježuru', havran: 'havrana', krkavec: 'krkavce', kareta: 'karetu', chobotnice: 'chobotnici', alkoun: 'alkouna', tlustozoby: 'alkouna tlustozobého', kvesal: 'kvesala', mandelik: 'mandelíka', mandarinka: 'mandarinku', drozd: 'drozda', cetie: 'cetii', emu: 'emu', tinama: 'tinamu', sokol: 'sokola', kulik: 'kulíka', vlhovec: 'vlhovce', dudek: 'dudka', triceratops: 'triceratopse', stegosaurus: 'stegosaura', brachiosaurus: 'brachiosaura', archaeopteryx: 'archaeopteryxe', koi: 'kapra koi', krevetka: 'krevetku', konik: 'mořského koníka', mlok: 'mloka', strasna: 'pralesničku strašnou', dvoubarva: 'pralesničku dvoubarevnou', barvirska: 'pralesničku barvířskou', trojbarva: 'pralesničku trojbarvou', rohatka: 'rohatku', yatagarasu: 'Yatagarasu' };
     const cureTarget = (c) => (!c || !c.hatched ? 'vejce' : ACC[c.sp] || 'sovičku');
     // Přídavné jméno se shoduje s názvem druhu (dospělá sova, dospělý dráček), ne s pohlavím
     const adultWord = (c) => `${Nest.nounMasc(c) ? 'Dospělý' : 'Dospělá'} ${kindWord(c)}`;
@@ -1676,10 +1677,12 @@
             BTN, BTN_SOFT, busy: () => busy || Boolean(morph), calm, deps, dialog, feather, flyFeathers: pece.flyFeathers, here, hereId, load, Nest, openPhoto, root: () => root(), save, showTab, sound, thumb, today,
             pet: () => { const owl = root() && root().querySelector('[data-nest-creature="owl"]'); if (owl) petTap(owl); }
         });
+        // Sbírka vzorů na vejce (oddíl 195, nest-vzory-ui.js)
+        const vzory = VzoryUi.create({ BTN, BTN_SOFT, deps, dialog, eggImg, esc, feather, load, Nest, plural, save, sound, tint, today, render: (...args) => render(...args) });
         // Realistická vejce (oddíl 82): okno převzetí nového vejce a přemalování (nest-realvejce-ui.js)
         const realvejce = RealVejceUi.create({
             BTN, BTN_SOFT, busy: () => busy || Boolean(morph), deps, dialog, eggImg, esc, feather, here, img, isHome, load, Nest, plural, prepareSound: hlasy.prepare, pruvodce, save, sound,
-            step, tint, today, render: (...args) => render(...args), openHome: (...args) => domovStavba.openHome(...args)
+            step, tint, today, render: (...args) => render(...args), openHome: (...args) => domovStavba.openHome(...args), openPatterns: (...args) => vzory.open(...args)
         });
         // Atlas vajec (oddíl 94): záložka v albu, zpět do alb karet vede štítek v záhlaví
         const atlas = AtlasUi.create({
@@ -1985,10 +1988,25 @@
                 const g = result.grant;
                 const eg = g.e ? Nest.eggLook(result.state.c[g.e]) : null;
                 if (isHome(view) && root() && !busy) render();
+                if (g.pattern) return { ...g, ...patternLook(g.pattern) };
                 // Kde vejce je (oddíl 72: super vzácné vejce rovnou v Tajemném hnízdě); app.js: „<jméno> <at>.“
                 const at = g.e && Nest.isTajne(g.home) ? `je ${domovy.homeAt(g.home)}` : 'čeká ve skladu v Hnízdě';
                 return { ...g, at, name: eg ? Nest.eggName(result.state.c[g.e]) : '', decoName: g.deco ? Nest.ITEMS[g.deco].name : '', art: eg ? eggImg(eg, 'h-20 w-20 -my-4 shrink-0 drop-shadow-lg') : g.pack && Pack ? Pack.packIcon('zlata', 'h-20 w-[3.6rem] -my-4 shrink-0 drop-shadow-lg') : '' };
             } catch (error) { return null; }
+        };
+
+        // Vzor na vejce pro oslavu: název a obrázek vejce s ním
+        const patternLook = (id) => ({ name: vzory.nameOf(id), art: eggImg({ s: vzory.shapeOf(id), c: 'kremova', n: 1 }, 'h-20 w-20 -my-4 shrink-0 drop-shadow-lg') });
+        // Vzory za Mistrovství témat (app.js po odpovědi a na úvodu, oddíl 195): { téma: hvězdičky }, vrací nově získané [{ name, topic, art }]
+        const topicPatterns = (stars) => {
+            try {
+                const state = load();
+                if (!Nest.started(state)) return [];
+                const result = Nest.topicPatterns(state, stars, today());
+                if (!result.ids.length) return [];
+                save(result.state);
+                return result.ids.map(id => ({ ...patternLook(id), topic: Nest.Vzory.PATTERNS[id].topic }));
+            } catch (error) { return []; }
         };
 
         // Půlnoční výzva (app.js po splněné výzvě): Novoroční vejce jednou za Silvestr do prázdného hnízda, jinak do skladu; vrací odměnu, nebo null
@@ -2035,6 +2053,7 @@
             'nest-photo': () => openPhoto(),
             'nest-forest': () => { forestPick = ''; if (view === 'nest' && root()) travel('forest'); else if (isHome(view) && root()) switchTo('forest', 1); else open('forest'); },
             'nest-market': (button) => { if (button && button.dataset.tab) marketTab = button.dataset.tab; open('market'); },
+            'nest-patterns': () => vzory.open({ tab: 'koupit' }),
             'nest-market-tab': (button) => { marketTab = button.dataset.tab; render(); },
             'nest-market-cat': (button) => { marketCat = button.dataset.cat; render(); },
             'nest-buy': (button) => confirmBuy(button.dataset.item),
@@ -2173,7 +2192,7 @@
                 return !Nest.started(state) && state.offer.n > 0 && !Nest.offerDue(state, today(), deps.played && deps.played());
             } catch (error) { return false; }
         };
-        return { open, offerSoon: pruvodce.offerSoon, leave, back, refresh, newDay, accountChanged, dialogBack: () => zpet.back(), place, home, reward, duelReward: duelOdmeny.reward, conquestReward: conquestOdmeny.reward, tournament, chest, midnight, midnightDone, actions, openPack, packCount, grantPack, stakes, cleanDays, freeFeathers, tint, offerChip, note, star, hint, useHint, advisor, advisorMiss, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
+        return { open, offerSoon: pruvodce.offerSoon, leave, back, refresh, newDay, accountChanged, dialogBack: () => zpet.back(), place, home, reward, duelReward: duelOdmeny.reward, conquestReward: conquestOdmeny.reward, tournament, chest, topicPatterns, midnight, midnightDone, actions, openPack, packCount, grantPack, stakes, cleanDays, freeFeathers, tint, offerChip, note, star, hint, useHint, advisor, advisorMiss, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
     };
 
     return { createController, timeOfDay, pragueHour };
