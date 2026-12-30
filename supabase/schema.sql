@@ -12555,17 +12555,17 @@ language sql immutable set search_path = public as $$
                 ('tukan', 'vzacne', 70, 'malba', '[]', false, false), ('plamenak', 'vzacne', 70, 'malba', '[]', false, false),
                 ('papuchalk', 'vzacne', 70, 'malba', '[]', false, false), ('kivi', 'vzacne', 70, 'malba', '[]', false, false),
                 ('pav', 'vzacne', 70, 'malba', '[]', false, false), ('kolibrik', 'vzacne', 70, 'malba', '[]', false, false),
-                ('husa', 'vzacne', 70, 'malba', '[]', false, false), ('labut', 'vzacne', 70, 'malba', '[]', false, false),
+                ('husa', 'bezne', 70, 'malba', '[]', false, false), ('labut', 'bezne', 70, 'malba', '[]', false, false),
                 ('pelikan', 'vzacne', 70, 'malba', '[]', false, false), ('kakadu', 'vzacne', 70, 'malba', '[]', false, false),
                 ('ara', 'vzacne', 70, 'malba', '[]', false, false),
                 ('krkavec', 'vzacne', 70, 'malba', '[]', false, false),
-                ('alkoun', 'vzacne', 70, 'malba', '[]', false, false), ('drozd', 'vzacne', 70, 'malba', '[]', false, false),
+                ('alkoun', 'vzacne', 70, 'malba', '[]', false, false), ('drozd', 'bezne', 70, 'malba', '[]', false, false),
                 ('cetie', 'vzacne', 70, 'malba', '[]', false, false), ('emu', 'vzacne', 70, 'malba', '[]', false, false),
                 ('tinama', 'vzacne', 70, 'malba', '[]', false, false), ('sokol', 'vzacne', 70, 'malba', '[]', false, false),
                 ('kulik', 'vzacne', 70, 'malba', '[]', false, false), ('vlhovec', 'vzacne', 70, 'malba', '[]', false, false),
                 ('dudek', 'vzacne', 70, 'malba', '[]', false, false), ('vlha', 'vzacne', 70, 'malba', '[]', false, false),
                 ('modrinka', 'bezne', 70, 'malba', '[]', false, false),
-                ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'vzacne', 70, 'malba', '[]', false, false),
+                ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'bezne', 70, 'malba', '[]', false, false),
                 ('uzovka', 'vzacne', 70, 'malba', '[]', false, false), ('varan', 'vzacne', 70, 'malba', '[]', false, false),
                 ('kareta', 'vzacne', 70, 'malba', '[]', false, false),
                 ('konik', 'vzacne', 70, 'malba', '[]', false, false), ('mlok', 'vzacne', 70, 'malba', '[]', false, false),
@@ -12575,10 +12575,10 @@ language sql immutable set search_path = public as $$
                 ('beruska', 'vzacne', 70, 'malba', '["zlatotecka", "vitrazova"]', false, false),
                 ('vazka', 'vzacne', 70, 'malba', '[]', false, false), ('svetluska', 'vzacne', 70, 'malba', '[]', false, false),
                 ('tarantule', 'vzacne', 70, 'malba', '[]', false, false), ('rohac', 'vzacne', 70, 'malba', '[]', false, false),
-                ('snek', 'vzacne', 70, 'malba', '[]', false, false), ('rumenice', 'vzacne', 70, 'malba', '[]', false, false),
+                ('snek', 'bezne', 70, 'malba', '[]', false, false), ('rumenice', 'bezne', 70, 'malba', '[]', false, false),
                 ('tesarik', 'vzacne', 70, 'malba', '[]', false, false), ('golias', 'vzacne', 70, 'malba', '[]', false, false),
                 ('chobotnice', 'vzacne', 70, 'malba', '[]', false, false),
-                ('dracek', 'super', 70, 'super', '["kostliva"]', false, false), ('fenix', 'super', 70, 'super', '["duhova"]', false, false),
+                ('dracek', 'super', 70, 'super', '["kostliva"]', false, true), ('fenix', 'super', 70, 'super', '["duhova"]', false, true),
                 ('axolotl', 'super', 70, 'super', '["hvezdna"]', false, false), ('tucnak', 'super', 70, 'super', '["polarni"]', false, false),
                 ('robot', 'super', 70, 'super', '["plechova"]', false, false), ('raptor', 'super', 70, 'super', '["bazanti"]', false, false),
                 ('pterodaktyl', 'super', 70, 'super', '["sopecna"]', false, false), ('albatros', 'super', 70, 'super', '["pribojova"]', false, false),
@@ -12621,12 +12621,12 @@ language sql immutable set search_path = public as $$
             "ovalne-krajkove": {"tier": "vzacne"}, "ovalne-vitrazove": {"tier": "vzacne"}, "kulate-hvezdne": {"tier": "vzacne"},
             "ovalne-pavi": {"tier": "vzacne"}, "velke-mandalove": {"tier": "vzacne"}, "ovalne-girlandove": {"tier": "vzacne"},
             "ovalne-vejirove": {"tier": "vzacne"}, "protahle-plamenove": {"tier": "vzacne"}, "kulate-mesicni": {"tier": "vzacne"},
-            "supinate": {"tier": "super", "sp": "dracek"}, "ohnive": {"tier": "super", "sp": "fenix"}, "vodni": {"tier": "super", "sp": "axolotl"},
+            "supinate": {"tier": "super", "sp": "dracek", "legend": true}, "ohnive": {"tier": "super", "sp": "fenix", "legend": true}, "vodni": {"tier": "super", "sp": "axolotl"},
             "ledove": {"tier": "super", "sp": "tucnak"}, "kovove": {"tier": "super", "sp": "robot"}, "otisky": {"tier": "super", "sp": "raptor"},
             "zkamenele": {"tier": "super", "sp": "pterodaktyl"}, "nebeske": {"tier": "super", "sp": "albatros"}, "zlate": {"tier": "super", "sp": "slepice"},
             "obri": {"tier": "super", "sp": "pstros"}, "ricni": {"tier": "super", "sp": "ptakopysk"},
             "vanocni": {"tier": "super", "sp": "hyl", "season": true}, "velikonocni": {"tier": "super", "sp": "slepice", "season": true},
-            "halloweenske": {"tier": "super", "sp": "dracek", "season": true}, "novorocni": {"tier": "super", "sp": "zelvicka", "season": true},
+            "halloweenske": {"tier": "super", "sp": "dracek", "season": true, "legend": true}, "novorocni": {"tier": "super", "sp": "zelvicka", "season": true},
             "balvanove": {"tier": "super", "sp": "noh", "legend": true}, "perite": {"tier": "super", "sp": "hipogryf", "legend": true},
             "hrbolate": {"tier": "super", "sp": "krtnik", "legend": true}, "jantarove": {"tier": "super", "sp": "beruska"},
             "nefritove": {"tier": "super", "sp": "naga", "legend": true},
@@ -19147,9 +19147,10 @@ revoke all on function public.conquest_round_fast(public.conquest_games), public
 --     (conquest_presets). Prázdné otevřené hry zrušených předvoleb zmizí, viz docs/sovicka/181-dobyvani-kratke-hry.md.
 -- 135: želvička z Novoročního vejce má vlastní domov Čtyřlístková louka a dospěje za 22 dní jako hýlek (nest_admin_catalog,
 --     nest_domov_of, nest_domov_ids), viz docs/sovicka/183-ctyrlistkova-louka.md.
+-- 136: šest vzácných druhů je běžných, Fénix a Dráček jsou legendární (nest_admin_catalog), viz docs/sovicka/184-presun-vzacnosti.md.
 delete from public.conquest_games g where g.status = 'lobby' and g.preset in ('cesko-12h', 'afrika-7d')
     and not exists (select 1 from public.conquest_players c where c.game_id = g.id);
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 135 $$;
+language sql immutable as $$ select 136 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

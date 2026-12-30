@@ -168,7 +168,7 @@ test('celý balíček: vlastní, půjčené a další karty dají platný balí�
     assert.equal(error, '');
     assert.equal(deck.length, R.DECK);
     assert.equal(deck.filter(c => c.src === 'pujcena').length, borrowed.length);
-    assert.deepEqual(B.tiersOf(deck), { B: 10, V: 2, S: 0, L: 0 });
+    assert.deepEqual(B.tiersOf(deck), { B: 11, V: 1, S: 0, L: 0 });
     assert.ok(deck.filter(c => c.src === 'pujcena').every(c => !c.own && c.st === 1));
     assert.notEqual(B.buildDeck({ own: ownCards, borrowed: ['sycek', ...borrowed.slice(1)], others }).error, '');
     assert.doesNotThrow(() => D.newGame({ seed: 'b', sides: [{ deck }, { deck }] }));

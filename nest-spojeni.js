@@ -12,7 +12,7 @@
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
     const {
-        addDays, AUTO_PHASE_FROM, Cards, colorsFor, growOf, growth, isDay, maxDay, nameFor, packEgg, packEggs, packId, PHASE_KINDS, phaseOf,
+        addDays, AUTO_PHASE_FROM, Cards, colorsFor, growOf, growth, isDay, maxDay, nameFor, packEgg, packEggs, packId, packTier, PHASE_KINDS, phaseOf,
         realAttach, rollExtraCard, SPECIES, validHelper
     } = ctx;
 
@@ -70,7 +70,7 @@
             const from = c.sp;
             const phase = phaseOf(c);
             c.sp = sp;
-            const tier = SPECIES[sp].tier;
+            const tier = packTier(sp, p);
             if (c.re && c.re.t === tier) c.re = { ...c.re, s: sp };
             else {
                 c.eg = packEgg(seed, id, sp, p);

@@ -6,7 +6,7 @@ Hráč se ptal, jestli má Novoroční vejce vlastní hnízdo, kam se hned přes
 - **Louka přijde zadarmo s vejcem.** Novoroční vejce se na ní rovnou zahřívá, neleží v Tajemném hnízdě ani na stromě (`Nest.LUCKY`, `luckyEgg`). Okno novinky mluví jen o místě a vejci, nikdy o tom, kdo se vylíhne.
 - **Obsazená louka:** dospělý obyvatel odejde do Sovího lesa, mládě nebo jiné vejce zůstane a nové vejce počká ve skladu s tlačítkem Na louku. Stejně to dělá Vánoční krmítko.
 - **Růst jako hýl:** vejce se líhne po 3 dnech a želvička je dospělá 22. den péče (`grow: [0, 3, 7, 12, 17, 22]`), dřív po 70 dnech. Želvičkám, které už rostou, se dny péče neberou.
-- **Obyčejné vejce, ve kterém je schovaná želvička** (dárek od Mudrlanta): po třech dnech by líhnutím prozradilo, že v něm není obyčejný tvor. Líhne se proto jako ostatní po 7 dnech a po vylíhnutí roste stejně rychle (`lag`, `hideLag`).
+- **Obyčejné vejce, ve kterém je schovaná želvička** (dárek od Mudrlanta): po třech dnech by líhnutím prozradilo, že v něm není obyčejný tvor. Líhne se proto jako ostatní po 7 dnech a dospělá je také 22. den (`lag`, `hideLag`, `lagLeft`).
 - **Prostředí:** ráno se louka zelená, za soumraku se rozsvítí lampiony a v noci je nad kopci ohňostroj. Oblíbená péče je Hledat čtyřlístek. Vlastní animace zážitku přibude s ostatními (oddíl [172](172-animace-zazitku.md)).
 - **Server:** schéma 135 (`supabase/aktualizace-134-na-135.sql`): domov v `nest_domov_of` a `nest_domov_ids`, v katalogu dospělost 22 dní. Tabulky ani data se nemění.
 - **Obrázky:** `docs/obrazky/142-ctyrlistkova-louka.md`.

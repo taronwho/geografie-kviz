@@ -119,7 +119,7 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         assert.deepEqual([egg.kind, egg.cls, Nest.giftView(egg.payload).kind, egg.payload.c.w, egg.payload.c.hatched, egg.payload.c.sp], ['egg', 'vzacne', 'egg', 'sklad', '', '']);
         assert.equal(item('egg', { v: 1, c: { eg: { s: 'perite' } } }).payload.c.sp, 'hipogryf', 'super vejce zná svůj druh');
         const f = item('tvor', fenix);
-        assert.deepEqual([f.cls, f.payload.c.gn, f.payload.c.w, f.payload.c.col, f.payload.c.name, f.payload.c.eg], ['super', 70, 'forest', 'duhova', 'Fénix', { s: 'ohnive', c: 'kremova' }]);
+        assert.deepEqual([f.cls, f.payload.c.gn, f.payload.c.w, f.payload.c.col, f.payload.c.name, f.payload.c.eg], ['legend', 70, 'forest', 'duhova', 'Fénix', { s: 'ohnive', c: 'kremova' }]);
         for (const key of ['dr', 'od', 'done', 'ps']) assert.ok(!(key in f.payload.c), `bez ${key}`);
         assert.ok(!('b' in f.payload.c.kr), 'karta tvora bez burzy');
         assert.deepEqual(item('mlady', mlady).payload.c.done, { hlad: today }, 'mladý si nese péči');

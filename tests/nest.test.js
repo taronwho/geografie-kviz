@@ -748,7 +748,7 @@ test('zkušební režim: snímek obsahuje Hnízdo, vrácení ho obnoví, ve zkou
     assert.match(app, /devBegin: \(\) => devApply\('nest'\)/);
 });
 
-test('druhy: 19 sov (11 běžných), 36 dalších ptáků (15 běžných), 5 vzácných plazů (chameleon, ještěrka, užovka, varan, kareta), kapr koi, 10 vzácných bezobratlých a 40 super vzácných tvorů (i 21 legendárních), z běžného vejce běžný druh, ze vzácného vzácný', () => {
+test('druhy: 19 sov (11 běžných), 36 dalších ptáků (18 běžných), 5 plazů (ještěrka běžná), kapr koi, 10 bezobratlých (šnek a ruměnice běžní) a 40 super vzácných tvorů (i 23 legendárních), z běžného vejce běžný druh, ze vzácného vzácný', () => {
     // Oddíl 29: výr Blakistonův a kulíšek trpasličí (sovy), ledňáček, tukan a plameňák (ptáci, tukan a plameňák s obrázky od 20. 12. 2026)
     // Oddíl 56: vzácný chameleon pardálí; oddíl 57: vzácná ještěrka obecná; oddíl 59: super vzácná beruška; oddíl 60: legendární Nága
     // Oddíl 61: běžní ptáci sýkora, kos, vrabec, čáp, vlaštovka a kachna z běžných vajec (schéma 83)
@@ -1015,9 +1015,9 @@ test('super vzácná vejce: série Kvízu dne 100 a 365 dní, jednou za život; 
 
 // Legendární vejce (docs/SOVICKA.md oddíl 28): pták Noh, hipogryf, krtník a Nága jsou super vejce jako ostatní,
 // ale padají dohromady jen v LEGEND_CHANCE (6 % celkem, bez ohledu na počet legendárních vajec; se čtyřmi každé asi 1,5 %)
-test('legendární vejce: všech 20 legendárních vajec padá dohromady v 6 % super vajec, každý mnohem vzácněji než ostatní super vejce', () => {
+test('legendární vejce: všech 23 legendárních vajec padá dohromady v 6 % super vajec, každý mnohem vzácněji než ostatní super vejce', () => {
     assert.deepEqual(Nest.SUPER_SHAPES.filter(id => Nest.EGG_SHAPES[id].legend).map(id => [id, Nest.EGG_SHAPES[id].sp]),
-        [['balvanove', 'noh'], ['perite', 'hipogryf'], ['hrbolate', 'krtnik'], ['nefritove', 'naga'],
+        [['supinate', 'dracek'], ['ohnive', 'fenix'], ['halloweenske', 'dracek'], ['balvanove', 'noh'], ['perite', 'hipogryf'], ['hrbolate', 'krtnik'], ['nefritove', 'naga'],
          ['magmaticke', 'salamandra'], ['erbovni', 'kokatrice'], ['safirove', 'wyverna'], ['dvojhlave', 'amfisbaena'],
          ['veku', 'garuda'], ['uhlove', 'cikavac'], ['hlubinne', 'lochneska'], ['opalove', 'jednorozec'], ['slunecni', 'yatagarasu'], ['bismutove', 'hydra'], ['rozetove', 'bazilisek'],
          ['filigranove', 'ohnivak'], ['celadonove', 'cinskydrak'], ['fajansove', 'bennu'], ['ebenove', 'dodo'], ['lakove', 'origami']]);

@@ -16,7 +16,7 @@
     else root.MudrlantNestRealVejce = { create };
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
-    const { balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail, has, hash, isCream, isObject, isSuperEgg, patternOf, rand, offTree, crownSp, READY_IDS, SPECIES, speciesFor, spend, wasSuper } = ctx;
+    const { balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail, has, hash, isCream, isObject, isSuperEgg, patternOf, rand, offTree, crownSp, READY_IDS, SPECIES, speciesFor, spend, tierFits, wasSuper } = ctx;
 
     // Den zapojení: vejce vzniklá dřív re nemají a chovají se jako dřív
     const REAL_FROM = '2026-12-22';
@@ -169,16 +169,18 @@
     const realAttach = (state, id, c) => {
         if (!isObject(c) || c.re || c.hatched || !c.got || c.got < REAL_FROM || !isObject(c.eg) || !has(EGG_SHAPES, c.eg.s)) return;
         if (isSuperEgg(c.eg) || EGG_SHAPES[c.eg.s].sp) return;
-        const t = c.sp ? (has(SPECIES, c.sp) ? SPECIES[c.sp].tier : '') : EGG_SHAPES[c.eg.s].tier;
+        const shape = EGG_SHAPES[c.eg.s].tier;
+        // (druh, který býval vzácný, má ze starého balíčku dál vzácné vejce)
+        const t = !c.sp || tierFits(c.sp, shape) ? shape : has(SPECIES, c.sp) ? SPECIES[c.sp].tier : '';
         if (!TIERS.includes(t)) return;
         const s = c.sp || realBase(ensureSeed(state), id, t);
-        if (!realOk(s) || SPECIES[s].tier !== t) return;
+        if (!realOk(s) || !tierFits(s, t)) return;
         c.re = { s, t, n: 0, k: 0, p: 0, v: 0 };
     };
     const bit = (x) => (x === 1 ? 1 : 0);
     // Úklid uloženého re (cleanCreature): neplatné re se zahodí, vejce pak vypadá a líhne se jako dřív
     const cleanReal = (raw, eg) => {
-        if (!isObject(raw) || !realOk(raw.s) || !TIERS.includes(raw.t) || SPECIES[raw.s].tier !== raw.t || isSuperEgg(eg)) return null;
+        if (!isObject(raw) || !realOk(raw.s) || !TIERS.includes(raw.t) || !tierFits(raw.s, raw.t) || isSuperEgg(eg)) return null;
         const out = { s: raw.s, t: raw.t, n: bit(raw.n), k: Number.isInteger(raw.k) && raw.k >= 0 && raw.k <= 1000 ? raw.k : 0, p: bit(raw.p), v: bit(raw.v) };
         if (raw.u === 1) out.u = 1;
         if (raw.f === 1) out.f = 1;

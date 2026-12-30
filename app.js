@@ -260,7 +260,8 @@
     // 131 = Hydra a bazilišek v katalogu Hnízda, domov Bažina u platanu.
     // 132 = pět legendárních tvorů v katalogu Hnízda, domovy Sad, Vodopád a Ostrovní les.
     // 135 = domov Čtyřlístková louka pro želvičku z Novoročního vejce, dospělá za 22 dní.
-    const REQUIRED_SCHEMA = 135;
+    // 136 = husa, labuť, drozd, ještěrka, šnek a ruměnice jsou běžní, Fénix a Dráček legendární (katalog Hnízda).
+    const REQUIRED_SCHEMA = 136;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
