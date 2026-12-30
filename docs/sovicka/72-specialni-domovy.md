@@ -41,7 +41,7 @@ Domov sdílí jen tvorové, u kterých je to jasné (dinosauři na pravěké mý
 | Pouštní oáza (`oaza`) | amfisbaena, Bennu | | | Zchladit se ve stínu |
 | Savana s akácií (`savana`) | pštros | sýček králičí | | Proběhnout se savanou |
 | Australský potok s norou (`potok`) | ptakopysk | | | Zalovit v potoce |
-| Čtyřlístková louka (`ctyrlistky`, oddíl [183](183-ctyrlistkova-louka.md)) | želvička | | | Hledat čtyřlístek |
+| Čtyřlístková louka (`ctyrlistky`, oddíl [186](186-ctyrlistkova-louka.md)) | želvička | | | Hledat čtyřlístek |
 | Písečná pláž (`laguna`) | kareta | pelikán, plameňák | | Zabrouzdat si v mělčině |
 | Ledová kra (`kra`) | tučňák | | | Sklouznout se po ledu |
 | Mořský útes (`utes`) | albatros | papuchalk | | Zaplachtit ve větru |

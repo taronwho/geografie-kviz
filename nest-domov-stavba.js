@@ -114,7 +114,8 @@
                 sojka: 'Sojka obecná si staví hnízdo ve větvích, často blízko kmene.', straka: 'Straka obecná si staví ve větvích velké hnízdo se stříškou.',
                 holub: 'Holub hřivnáč si staví ve větvích řídké hnízdo z proutků.', havran: 'Havran polní hnízdí v korunách vysokých stromů.',
                 krkavec: 'Krkavec velký hnízdí vysoko na stromě nebo na skále.', drozd: 'Drozd stěhovavý si staví na větvi hnízdo z trávy a hlíny.',
-                kolibrik: 'Kolibřík rubínový má na větvi hnízdo velké jako půlka ořechu.', cetie: 'Cetie jižní si staví hnízdo nízko ve větvích hustého keře.'
+                kolibrik: 'Kolibřík rubínový má na větvi hnízdo velké jako půlka ořechu.', cetie: 'Cetie jižní si staví hnízdo nízko ve větvích hustého keře.',
+                penkava: 'Pěnkava obecná si splétá úhledné hnízdo z mechu a lišejníků v rozsoše větví.'
             },
             kroky: [
                 { name: 'Základ z proutků', text: 'Proutky zapletené mezi větve. Hnízdo nespadne ani ve větru.', need: { proutky: 4 } },

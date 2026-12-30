@@ -288,7 +288,7 @@ test('Půlnoční výzva a Novoroční vejce', { skip: !chromium && 'Playwright 
         const seen = new Set(first.map(keyOf));
         assert.deepEqual(second.map(keyOf).filter(key => seen.has(key)), [], 'otázky se nevracejí');
         assert.equal(await tab.getAttribute('[data-mode-result]', 'data-midnight-pass'), '1');
-        // Vejce má vlastní louku, která s ním přijde zadarmo (oddíl 183)
+        // Vejce má vlastní louku, která s ním přijde zadarmo (oddíl 186)
         assert.match(await tab.textContent('[data-midnight-verdict]'), /Novoroční vejce je na čtyřlístkové louce/);
         // Snímek až po oslavách (vejce, úroveň), které se na chvíli ukážou přes výsledek
         if (SHOTS) { await tab.waitForTimeout(1500); await shot(tab, 'pulnoc-oslava-390'); await tab.waitForTimeout(9000); await shot(tab, 'pulnoc-vysledek-vejce-390'); }
