@@ -143,15 +143,6 @@ def layout(a, bg, masks, solid, phases, scale, adult=0):
     return out
 
 
-def grown_size(species, phases, out):
-    """Velikost hotového dospělého ve zdroji (oprava jedné fáze nebo arch jen s mladšími fázemi), 0 = dospělý je v archu."""
-    if 5 in phases: return 0
-    grown = next((q for q in (os.path.join(d, f'hnizdo-{species}-5.png') for d in (out, SRC)) if os.path.exists(q)), '')
-    if not grown: sys.exit(f'V archu není dospělý a hotový zdroj hnizdo-{species}-5.png také ne, nejde určit velikost fáze.')
-    b, bbg = load_sheet(grown)
-    return np.sqrt(silhouette(np.ones(b.shape[:2], bool), np.sqrt(((b - bbg) ** 2).sum(axis=2)) > NEAR)[0].sum())
-
-
 def contact(paths, target):
     size = 512
     sheet = Image.new('RGB', (len(paths) * size, size * 2), DARK)
@@ -235,13 +226,19 @@ def main(argv):
         if body.shape != a.shape: print(f'POZOR: arch těl má jinou velikost ({body.shape[1]} × {body.shape[0]}), přepočítává se')
         bmasks, bsolid, bproblems, _ = cells(body, bbg, cols, rows, len(order))
         if bproblems: sys.exit('Arch těl:\n' + '\n'.join(bproblems))
-        plan = layout(body, bbg, bmasks, bsolid, order, scale, grown_size(args[0], order, out))
+        plan = layout(body, bbg, bmasks, bsolid, order, scale)
         rx, ry = a.shape[1] / body.shape[1], a.shape[0] / body.shape[0]
         if abs(rx / ry - 1) > 0.01: sys.exit('Arch křídel má jiný poměr stran než arch těl, políčka by nesedla.')
         spots = [(plan[p][0] / rx, plan[p][1] * rx, plan[p][2] * ry) for p in phases]
         masks = [masks[order.index(p)] for p in phases]
     else:
-        plan = layout(a, bg, masks, solid, phases, scale, grown_size(args[0], phases, out))
+        adult = 0
+        if 5 not in phases:
+            grown = next((q for q in (os.path.join(d, f'hnizdo-{args[0]}-5.png') for d in (out, SRC)) if os.path.exists(q)), '')
+            if not grown: sys.exit(f'V archu není dospělý a hotový zdroj hnizdo-{args[0]}-5.png také ne, nejde určit velikost fáze.')
+            b, bbg = load_sheet(grown)
+            adult = np.sqrt(silhouette(np.ones(b.shape[:2], bool), np.sqrt(((b - bbg) ** 2).sum(axis=2)) > NEAR)[0].sum())
+        plan = layout(a, bg, masks, solid, phases, scale, adult)
         spots = [plan[p] for p in phases]
 
     done = []

@@ -75,12 +75,6 @@
         return out.sort((a, b) => rank(b) - rank(a) || (a.ref < b.ref ? -1 : 1));
     };
 
-    // Karty Prostředí za božské tvory, kteří hráči doma dospěli (oddíl 180). Platí napořád, i když se tvor později vypustí
-    const divineFromNest = (nestState) => {
-        const raised = nestState && nestState.c ? Nest.raised(nestState) : {};
-        return K.DIVINE_IDS.filter(id => raised[K.OTHERS[id].divine]);
-    };
-
     // --- Hrdina duelu (85.38) ---
     // Bez volby je to parťák z Hnízda (zvolený dospělý v lese, jinak tvor doma), bez parťáka Mudrlant. Volba platí jen pro duel,
     // state.pt v Hnízdě se nemění. pick = id zvoleného tvora z uložení duelu ('' = bez volby)
@@ -134,9 +128,9 @@
         const points = Balicek.collectionPoints(entries, hero.hp);
         return {
             hero, entries, own, plan: Balicek.draftPlan(own.length), points,
-            eggs: eggCardsFromNest(nestState), divine: divineFromNest(nestState), level: points + Balicek.resultPoints(opts.results), advice: Duel.adviceOf(hero.m), topics: playerTopics(nestState)
+            eggs: eggCardsFromNest(nestState), level: points + Balicek.resultPoints(opts.results), advice: Duel.adviceOf(hero.m), topics: playerTopics(nestState)
         };
     };
 
-    return { isLiving, entryOf, entriesFromNest, renewDeck, eggCardsFromNest, divineFromNest, heroFromNest, heroes, pickOf, heroStats, adviceAccuracy, playerTopics, deckFromNest };
+    return { isLiving, entryOf, entriesFromNest, renewDeck, eggCardsFromNest, heroFromNest, heroes, pickOf, heroStats, adviceAccuracy, playerTopics, deckFromNest };
 });

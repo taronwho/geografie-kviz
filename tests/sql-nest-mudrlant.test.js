@@ -47,9 +47,6 @@ const vejce = { v: 1, c: { eg: { s: 'ovalne-kropenate', c: 'modra' } } };
 const mlady = { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp: 'sycek', hatched: today, gn: 10, done: { hlad: today } } };
 const karta = { v: 1, k: { sp: 'kalous', s: 'zlato', c: 'mesicni', o: { e: 'm' } } };
 
-// Božské vejce ani tvora Mudrlant nedaruje a server je nezná (oddíl 180)
-const READY = Nest.SPECIES_IDS.filter(sp => Nest.isReadySp(sp) && !Nest.isDivineSp(sp));
-const SHAPES = Object.keys(Nest.EGG_SHAPES).filter(s => !Nest.EGG_SHAPES[s].divine);
 test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'PostgreSQL není dostupný' }, async (t) => {
     assert.equal(psql('postgres', `create database ${dbName}`).status, 0);
     t.after(() => psql('postgres', `drop database if exists ${dbName} with (force)`));
@@ -76,7 +73,7 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
 
     await t.test('katalog odpovídá nest.js a nest-cards.js, vzácnost jako marketClass', () => {
         const cat = JSON.parse(q('select nest_admin_catalog()'));
-        const ready = READY;
+        const ready = Nest.SPECIES_IDS.filter(Nest.isReadySp);
         assert.deepEqual(Object.keys(cat.species).sort(), [...ready].sort(), 'jen hotové druhy');
         for (const sp of ready) {
             const s = cat.species[sp];
@@ -86,8 +83,8 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
             assert.equal(s.season, Boolean(Nest.SPECIES[sp].season), `${sp}: svátek`);
             assert.equal(s.legend, Nest.giftSpecial({ eg: { s: 'ovalne-hladke', c: 'kremova' }, sp, hatched: '2027-01-10' }) === 'legend', `${sp}: legenda`);
         }
-        assert.deepEqual(Object.keys(cat.shapes).sort(), [...SHAPES].sort(), 'tvary vajec');
-        for (const [s, shape] of Object.entries(Nest.EGG_SHAPES).filter(([s]) => SHAPES.includes(s))) {
+        assert.deepEqual(Object.keys(cat.shapes).sort(), Object.keys(Nest.EGG_SHAPES).sort(), 'tvary vajec');
+        for (const [s, shape] of Object.entries(Nest.EGG_SHAPES)) {
             assert.deepEqual([cat.shapes[s].tier, cat.shapes[s].sp || '', Boolean(cat.shapes[s].season), Boolean(cat.shapes[s].legend)],
                 [shape.tier, shape.sp || '', Boolean(shape.season), Boolean(shape.legend)], `tvar ${s}`);
         }
@@ -98,7 +95,7 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         // Každý druh s každým běžným tvarem a super vejce se svým druhem: vzácnost vylíhlého tvora jako nest.js marketClass
         // (nevylíhnuté vejce řekne aplikace jen podle vzhledu, druh by prozradila, docs/sovicka/72-specialni-domovy.md)
         const pairs = [];
-        for (const sp of ready) for (const s of SHAPES) if (!Nest.EGG_SHAPES[s].sp || Nest.EGG_SHAPES[s].sp === sp) pairs.push([sp, s]);
+        for (const sp of ready) for (const s of Object.keys(Nest.EGG_SHAPES)) if (!Nest.EGG_SHAPES[s].sp || Nest.EGG_SHAPES[s].sp === sp) pairs.push([sp, s]);
         // Po částech: celý seznam je delší, než kolik smí mít jeden argument příkazu (128 kB)
         const got = {};
         for (let i = 0; i < pairs.length; i += 1000) Object.assign(got, JSON.parse(q(`select jsonb_object_agg(x.sp || '|' || x.s, public.nest_admin_item('tvor', jsonb_build_object('v', 1, 'c',
@@ -107,7 +104,7 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
     });
 
     await t.test('obsah od správce přijme aplikace (giftView, marketView, cardFromPayload)', () => {
-        for (const sp of READY) {
+        for (const sp of Nest.SPECIES_IDS.filter(Nest.isReadySp)) {
             const adult = item('tvor', { v: 1, c: { eg: { s: 'ovalne-hladke' }, sp, col: Nest.colorsFor(sp).at(-1) } });
             assert.ok(!adult.error, `${sp}: ${adult.error}`);
             assert.equal((Nest.giftView(adult.payload) || {}).kind, 'tvor', `${sp}: dospělý jako dárek`);
@@ -131,14 +128,14 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
 
     await t.test('obsah z okna Od Mudrlanta a ze zkoušky (mudrlantBuild, mudrlantItem) server přijme', () => {
         const pass = (kind, payload, what) => { const r = item(kind, payload); assert.ok(!r.error, `${what}: ${r.error}`); assert.equal(r.kind, kind, what); return r; };
-        for (const sp of READY) {
+        for (const sp of Nest.SPECIES_IDS.filter(Nest.isReadySp)) {
             const col = Nest.colorsFor(sp).at(-1);
             const pose = { e: 'm', ...(Nest.wingArt(sp, 5) ? { a: 'k' } : {}) };
             pass('tvor', Nest.mudrlantBuild({ kind: 'tvor', sp, col, name: 'Dárek', card: 'zlato', pose }, today).payload, `${sp} dospělý`);
             for (const phase of [1, 2, 3, 4]) pass('mlady', Nest.mudrlantBuild({ kind: 'mlady', sp, phase, card: 'list' }, today).payload, `${sp} mladý ve fázi ${phase}`);
             pass('karta', Nest.mudrlantBuild({ kind: 'karta', sp, col, card: 'zlato', pose }, today).payload, `${sp} karta`);
         }
-        for (const s of SHAPES) pass('egg', Nest.mudrlantBuild({ kind: 'egg', s, ec: 'modra', sp: 'kalous' }, today).payload, `vejce ${s}`);
+        for (const s of Object.keys(Nest.EGG_SHAPES)) pass('egg', Nest.mudrlantBuild({ kind: 'egg', s, ec: 'modra', sp: 'kalous' }, today).payload, `vejce ${s}`);
         // Zkušební Hnízdo z vývojářských nástrojů: dospělý s barvou, kartou a pózou, mladý v hnízdě, vejce ve skladu
         const ago = (n) => Nest.addDays(today, -n);
         const now = Date.now();
@@ -824,7 +821,7 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         assert.ok(Number(need) >= 70, 'barva dospělého je od schématu 70');
         assert.equal(q('select schema_version()'), need);
         // Skládačka z okna Od Mudrlanta: každý hotový druh s barvami, vejce i mladý
-        for (const sp of READY) {
+        for (const sp of Nest.SPECIES_IDS.filter(Nest.isReadySp)) {
             const ac = Nest.colorsFor(sp).at(-1);
             const shape = Object.keys(Nest.EGG_SHAPES).find(x => Nest.EGG_SHAPES[x].sp === sp) || 'ovalne-hladke';
             const e = item('egg', Nest.mudrlantBuild({ kind: 'egg', s: shape, ec: 'modra', sp: Nest.EGG_SHAPES[shape].sp ? '' : sp, ac }, today).payload);

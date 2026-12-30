@@ -10,7 +10,7 @@
         shadow, noShadow, linear, radial, holo, TRAIT_ORDER, TRAIT_NAMES, starText, textsOf, tierAdj, signBadge } = C.helpers;
     const P = (d) => new root.Path2D(d);
     // 4. pád za „jde o“ (Hnízdní noviny): jde o super vzácného tvora, o vzácnou sovu
-    const TIER_ACC = { 'běžný druh': 'běžný druh', 'vzácný druh': 'vzácný druh', 'super vzácný tvor': 'super vzácného tvora', 'legendární tvor': 'legendárního tvora', 'božský tvor': 'božského tvora' };
+    const TIER_ACC = { 'běžný druh': 'běžný druh', 'vzácný druh': 'vzácný druh', 'super vzácný tvor': 'super vzácného tvora', 'legendární tvor': 'legendárního tvora' };
     const rad = (deg) => deg * Math.PI / 180;
 
     // ---------- Společné pomůcky stylů ----------

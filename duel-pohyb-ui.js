@@ -313,7 +313,7 @@
                     const fly = await flyTo(face, envSpot(), start, { ms: move(CASY.ODLET), bow: 0.1, touch: thud(step.side) });
                     const tint = add('', `du-tint du-tint-${step.card.id}`);
                     run(tint, [{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { ms: 1100, soft: true }).then(() => drop(tint));
-                    if (fly) { fx.wave(fly.box, 'env', 4.5, 800); fx.sound(`duel-${K.OTHERS[step.card.id].zvuk || step.card.id}`); } // nálada místa pod dopadem karty
+                    if (fly) { fx.wave(fly.box, 'env', 4.5, 800); fx.sound(`duel-${step.card.id}`); } // nálada místa pod dopadem karty
                     const done = outcome(step);
                     if (fly) drop(fly.el);
                     await done;

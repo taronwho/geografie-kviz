@@ -22,7 +22,7 @@
         // pírka a slupky slunečnicových semínek
         ptak: ['sykora', 'kos', 'vrabec', 'vlastovka', 'kachna', 'husa', 'labut', 'kivi', 'pav', 'kolibrik', 'kakadu', 'ara', 'tukan', 'slepice',
             'pstros', 'dodo', 'hyl', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka', 'havran', 'krkavec', 'cikavac',
-            'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec', 'dudek', 'vlha', 'modrinka', 'kejhal'],
+            'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec', 'dudek', 'vlha', 'modrinka'],
         // pírko, rybí kostra, krunýř krevety a rybí šupina
         rybar: ['cap', 'lednacek', 'papuchalk', 'pelikan', 'plamenak', 'albatros', 'tucnak', 'chobotnice', 'alkoun', 'konik', 'bennu'],
         // svlečená kůže a šupiny
@@ -32,7 +32,7 @@
         // šupiny a prachová pírka
         pravek: ['raptor', 'pterodaktyl', 'triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx'],
         // ohryzané lístky a drobečky
-        hmyz: ['beruska', 'svetluska', 'rohac', 'rumenice', 'tesarik', 'golias', 'vazka', 'jednorozec', 'koi', 'origami', 'cheprer'],
+        hmyz: ['beruska', 'svetluska', 'rohac', 'rumenice', 'tesarik', 'golias', 'vazka', 'jednorozec', 'koi', 'origami'],
         // ohryzané lístky a stříbrné stopy slizu
         snek: ['snek'],
         // kousky pavučiny
@@ -50,7 +50,7 @@
         // chomáčky srsti a krunýře malých raků
         ptakopysk: ['ptakopysk'],
         // vypadlé ostny, chomáček srsti a rozhrabaná hlína
-        jezura: ['jezura', 'pchanku']
+        jezura: ['jezura']
     };
     const MESS_SP = Object.fromEntries(Object.entries(GROUPS).flatMap(([group, list]) => list.map(sp => [sp, group])));
     // Druh bez řádku v MESS_SP: podle příznaků druhu, pak podle sousedů ve stejném domově (když jsou všichni z jedné skupiny), sova (jediná nemá
@@ -119,9 +119,6 @@
         sad: { y: 1230, name: 'Vymést pelíšek', tool: BROOM, done: 'Proutěný pelíšek je čistý a nastlaný čerstvým jetelem.' },
         vodopad: { y: 1222, name: 'Omést ostrůvek', tool: BROOM, done: 'Mechový ostrůvek je ometený a zelený.' },
         mauricius: { y: 1240, name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo z palmových listů je čisté a suché.' },
-        hvezdnykruh: { y: 1223, name: 'Omést kruh', tool: BROOM, done: 'Kamenný kruh je ometený a mech uprostřed zase čistý.' },
-        pahorek: { y: 1236, name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo na pahorku je vymetené a nastlané suchou trávou.' },
-        duny: { y: 1213, name: 'Uhrabat písek', tool: RAKE, done: 'Písek v důlku je uhrabaný a hladký.' },
         ctyrlistky: { y: 1238, name: 'Vymést pelíšek', tool: BROOM, done: 'Pelíšek z jetele je čistý a nastlaný suchou trávou.' },
         bazina: { y: 1192, name: 'Uklidit mech', tool: BROOM, done: 'Rákosový ostrůvek je čistý a mech zase načechraný.' },
         zeland: { y: 1209, name: 'Uhrabat listí', tool: RAKE, done: 'Listí před norou je uhrabané a načechrané.' }

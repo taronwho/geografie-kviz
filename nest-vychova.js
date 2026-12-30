@@ -71,8 +71,7 @@
 
     const FORGET_ITEM = 'bylinka-zapomneni';
 
-    const create = ({ balance, bezVychovy, clone, fail, growOf, growth, isDay, isObject, persOf, phaseOf, useItem }) => {
-        // bezVychovy(c) = božský tvor: v duelu nemá kartu tvora, ale prostředí (oddíl 180), takže ho jídlo ani hraní nic do duelu neučí
+    const create = ({ balance, clone, fail, growOf, growth, isDay, isObject, persOf, phaseOf, useItem }) => {
         const pickOf = (v, pos) => (v ? v[pos] : BLANK);
         const okFood = (ch) => FOOD_KINDS.includes(ch) || ch === NONE || ch === BLANK;
         const okToy = (ch) => SKILLS.includes(ch) || ch === NONE || ch === BLANK;
@@ -121,7 +120,7 @@
         // První krmení a první hraní dne (nest.js care). Vrací, co se tvor naučil: { t } nebo { s }, jinak null
         const noteVychova = (c, need, itemId, today) => {
             const food = need === 'hlad';
-            if (!c.hatched || bezVychovy(c) || !(food || need === 'nalada')) return null;
+            if (!c.hatched || !(food || need === 'nalada')) return null;
             const phase = phaseOf(c);
             if (phase >= (food ? BODY_PHASE : SKILL_PHASE) || (c.vy && c.vy[food ? 't' : 's'])) return null;
             const was = (c.vc && c.vc[today]) || BLANK + BLANK;
@@ -135,7 +134,7 @@
         const itemTeaches = (c, itemId) => {
             const t = FOOD_BODY[itemId];
             const s = TOY_SKILL[itemId];
-            if (!c || !c.hatched || bezVychovy(c) || (!t && !s) || phaseOf(c) >= (t ? BODY_PHASE : SKILL_PHASE) || (c.vy && c.vy[t ? 't' : 's'])) return null;
+            if (!c || !c.hatched || (!t && !s) || phaseOf(c) >= (t ? BODY_PHASE : SKILL_PHASE) || (c.vy && c.vy[t ? 't' : 's'])) return null;
             return t ? { t } : { s };
         };
 
@@ -164,7 +163,7 @@
         // Ustálení (settle): co už je v téhle fázi hotové a má zápis. Bez zápisu čeká na volbu hráče (vychovaWaits)
         const settleVychova = (state, today, events) => {
             for (const [id, c] of Object.entries(state.c)) {
-                if (!c.hatched || !c.vc || bezVychovy(c)) continue;
+                if (!c.hatched || !c.vc) continue;
                 const phase = phaseOf(c);
                 const vy = { ...(c.vy || {}) };
                 const body = bodyCount(c);
@@ -177,7 +176,7 @@
 
         // Co čeká na volbu hráče: { t, s } (tvor vyrostlý před tímhle pravidlem nebo od někoho se starší verzí)
         const vychovaWaits = (c) => {
-            if (!c || !c.hatched || c.w === 'memory' || bezVychovy(c)) return { t: false, s: false };
+            if (!c || !c.hatched || c.w === 'memory') return { t: false, s: false };
             const phase = phaseOf(c);
             const vy = c.vy || {};
             return { t: phase >= BODY_PHASE && !vy.t && !bodyCount(c).noted, s: phase >= SKILL_PHASE && !vy.s && !skillCount(c).noted };
@@ -188,7 +187,7 @@
         // tWait a sWait = čeká na volbu hráče, body a skill = kolik dnů čeho, leftBody a leftSkill = kolik dnů růstu zbývá do ustálení,
         // nature = schopnost je zatím jen podle povahy (s = '', dokud se povaha neukázala)
         const vychovaOf = (c, id) => {
-            if (!c || !c.hatched || bezVychovy(c)) return null;
+            if (!c || !c.hatched) return null;
             const phase = phaseOf(c);
             const vy = c.vy || {};
             const body = bodyCount(c);
