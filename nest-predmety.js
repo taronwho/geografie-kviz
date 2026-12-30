@@ -91,6 +91,8 @@
         strakapoud: { id: 'larvy', fact: 'Strakapoud vysekává larvy brouků ze starých a nemocných stromů. Lepkavý jazyk vysune daleko před zobák.' },
         havran: { id: 'larvy', fact: 'Havrani rádi chodí po čerstvě zoraném poli za traktorem: v obrácené půdě je larev nejvíc.' },
         modrinka: { id: 'larvy', fact: 'Sýkora modřinka dokáže viset hlavou dolů na tenké větvičce a sbírat housenky a larvy z pupenů.' },
+        penkava: { id: 'larvy', fact: 'Dospělá pěnkava obecná zobe hlavně semínka, ale mláďata v hnízdě krmí téměř výhradně housenkami a larvami.' },
+        parukarka: { id: 'larvy', fact: 'Sýkora parukářka pátrá v jehličí smrků a borovic po housenkách, larvách a drobných pavoucích a na zimu si dělá zásoby semen.' },
         kulik: { id: 'larvy', fact: 'Kulík zlatý vytahuje z vlhké půdy larvy tiplic. Popoběhne, zastaví se, podívá se a klovne.' },
         dudek: { id: 'larvy', fact: 'Dudek chocholatý dlouhým zahnutým zobákem vytahuje ze země larvy brouků a krtonožky.' },
         vlha: { id: 'kobylky', fact: 'Vlha pestrá chytá velký hmyz v letu. Včele nebo vose nejdřív o větvičku odstraní žihadlo a teprve pak ji spolkne.' },
