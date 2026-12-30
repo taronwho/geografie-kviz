@@ -19,7 +19,7 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 - [x] **Kolibřík** — drobný, duhové odlesky *(přidáno 20. 12. 2026)*
 - [x] **Kakadu** — chocholka, která může reagovat na náladu *(přidáno 20. 12. 2026)*
 - [x] **Dudek chocholatý** — výrazná pruhovaná křídla a chocholka *(přidáno 29. 12. 2026, schéma 128, oddíl 174)*
-- [ ] **Kvesal** — dlouhá smaragdová ocasní pera
+- [x] **Kvesal** — dlouhá smaragdová ocasní pera (hotovo 30. 12. 2026, oddíl 193)
 - [x] **Vlha pestrá** — pestrý evropský pták *(přidáno 29. 12. 2026, schéma 130, oddíl 175)*
 - [x] **Krkavec** *(i straka)* — skvělý kontrast pro vědomostní hru *(straka přidána 23. 12. 2026, oddíl 99; krkavec 24. 12. 2026, oddíl 111)*
 - [x] **Červenka** — malá, kulatá, oranžová náprsenka *(přidáno 23. 12. 2026, schéma 100, oddíl 99)*
@@ -32,12 +32,12 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 
 - [ ] **Tukan krátkozobý** (*Ramphastos sulfuratus*) — Keel-billed toucan
 - [ ] **Amada Gouldové** (*Chloebia gouldiae*) — Gouldian finch
-- [ ] **Mandelík fialovoprsý** (*Coracias caudatus*) — Lilac-breasted roller
+- [x] **Mandelík fialovoprsý** (*Coracias caudatus*) — Lilac-breasted roller (hotovo 30. 12. 2026, oddíl 193)
 - [ ] **Mandelík indický** (*Coracias benghalensis*) — Indian roller
 - [ ] **Rajka holohlavá** (*Cicinnurus respublica*) — Wilson's bird of paradise ♂♀
-- [ ] **Kvesal chocholatý** (*Pharomachrus mocinno*) — Resplendent quetzal, nahrazuje Kvesala z oddílu 1 ♂♀
+- [x] **Kvesal chocholatý** (*Pharomachrus mocinno*) — Resplendent quetzal, nahrazuje Kvesala z oddílu 1 ♂♀ (hotovo 30. 12. 2026, oddíl 193)
 - [ ] **Kotinga (český název druhu ověřit)** (*Cotinga cayana*) — Spangled cotinga
-- [ ] **Kachnička mandarinská** (*Aix galericulata*) — Mandarin duck ♂♀
+- [x] **Kachnička mandarinská** (*Aix galericulata*) — Mandarin duck ♂♀ (hotovo 30. 12. 2026, oddíl 193)
 - [ ] **Kachnička karolínská** (*Aix sponsa*) — Wood duck ♂♀
 - [ ] **Rosela Pennantova** (*Platycercus elegans*) — Crimson rosella
 - [ ] **Vlha červenobradá** (*Nyctyornis amictus*) — Red-bearded bee-eater
@@ -57,8 +57,8 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 ### 2. Reální plazi, obojživelníci a vzácní vejcorodí savci (9)
 
 - [x] **Ježura krátkozobá** (ve hře Ježura australská) — kromě ptakopyska jediný další vejcorodý savec *(přidáno 22. 12. 2026, oddíl 89)*
-- [ ] **Gekon leopardí** — roztomilé tečky, velké oči a „úsměv“
-- [ ] **Agama vousatá** — přátelská, drobné ostny kolem hlavy
+- [x] **Gekon leopardí** — roztomilé tečky, velké oči a „úsměv“ (hotovo 30. 12. 2026, oddíl 193)
+- [x] **Agama vousatá** — přátelská, drobné ostny kolem hlavy (hotovo 30. 12. 2026, oddíl 193)
 - [ ] **Leguán zelený** — hřeben na zádech, živé odstíny
 - [ ] **Krokodýlek / kajman** — krátký čumáček, dobře vypadají velké oči
 - [ ] **Rosnička zelená** — výrazné oči a barvy *(4 pralesničky a rohatka Boieova přidány navíc 27. 12. 2026, oddíl 136)*
