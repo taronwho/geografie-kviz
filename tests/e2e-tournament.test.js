@@ -349,7 +349,7 @@ const backend = async (context, db) => {
     });
 };
 
-const setup = async (browser, storage, { viewport = { width: 400, height: 800 }, colorScheme = 'light', now = `${MON}T10:00:00Z` } = {}) => {
+const setup = async (browser, storage, { viewport = { width: 400, height: 800 }, colorScheme = 'light', now = `${MON}T10:00:00Z`, remind = false } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', colorScheme, viewport, deviceScaleFactor: SHOTS ? 2 : 1 });
     await context.addInitScript(() => { window.MUDRLANT_NUMERIC_RATE = 0; }); // jen obyčejné otázky (Seřaď a Odhadni číslo: e2e-numeric)
     await context.addInitScript(entries => {
@@ -357,6 +357,7 @@ const setup = async (browser, storage, { viewport = { width: 400, height: 800 },
         sessionStorage.setItem('test-storage-set', '1');
         Object.entries(entries).forEach(([key, value]) => (key.startsWith('session:') ? sessionStorage.setItem(key.slice(8), value) : localStorage.setItem(key, value)));
     }, { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), 'mudrlant.account': JSON.stringify('host'), 'session:mudrlant.nav': 'souperi:turnaje', ...storage });
+    if (remind) await context.addInitScript(() => { window.__mudrlantTurnaj = true; }); // okno připomínky zápasu (turnaj-pripominka.js)
     const tab = await context.newPage();
     const log = { errors: [], csp: [] };
     tab.on('pageerror', error => log.errors.push(error.message));
@@ -458,6 +459,33 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
         await context.close();
+    });
+
+    await t.test('připomínka zápasu: okno na záložce Dnes jmenuje soupeře, vrátí se po hodině, Hrát spustí zápas', async () => {
+        for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+            const db = newDb();
+            runningEight(db);
+            const { context, tab, log } = await start(db, { viewport, colorScheme, remind: true }, { ...login('tok-u1'), 'session:mudrlant.nav': 'dnes' });
+            await tab.waitForSelector('[data-tour-remind]');
+            assert.match((await tab.textContent('#dialog-overlay')).replace(/\s+/g, ' '), /Týdenní turnaj.*Dnes hraješ proti:.*Petr Svoboda.*Kolo končí o půlnoci\. Kdo zápas neodehraje, prohrává\..*Později.*Hrát/);
+            assert.deepEqual(await noHorizontalScroll(tab), { page: 0, content: 0, dialog: 0 });
+            await shot(tab, `turnaj-pripominka-${viewport.width}-${colorScheme}`);
+            await tab.click('[data-tour-remind] [data-close]');
+            await tab.waitForSelector('[data-tour-remind]', { state: 'detached' });
+            // Za půl hodiny ne, po hodině ano
+            await tab.clock.setFixedTime(new Date(`${MON}T10:30:00Z`));
+            await tab.reload(); await waitForHome(tab); await tab.waitForTimeout(800);
+            assert.equal(await tab.locator('[data-tour-remind]').count(), 0);
+            await tab.clock.setFixedTime(new Date(`${MON}T11:05:00Z`));
+            await tab.reload(); await waitForHome(tab);
+            await tab.waitForSelector('[data-tour-remind]');
+            await tab.click('[data-tour-remind-play]');
+            await tab.waitForFunction(() => !document.getElementById('dialog-overlay') && document.querySelector('[data-tour-timer]'));
+            assert.ok(db.results.some(row => row.user_id === 'u-1' && row.match_id === uuid(101)), 'zápas začal');
+            assert.deepEqual(log.errors, []);
+            assert.deepEqual(log.csp, []);
+            await context.close();
+        }
     });
 
     await t.test('plný turnaj: bez tlačítka Přihlásit se, přihlášený se odhlásit smí', async () => {

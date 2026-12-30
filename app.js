@@ -16203,7 +16203,7 @@
         const nestHeld = nestUcty ? nestUcty.held : (run) => run;
         const nestGuard = nestUcty ? nestUcty.guard : (api) => api;
         nestCtl = NestUI.createController({
-            appContent, setScreen: (name) => { screen = name; }, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey: () => nestClock.day(), now: () => nestClock.now(),
+            fitOverlay, appContent, setScreen: (name) => { screen = name; }, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey: () => nestClock.day(), now: () => nestClock.now(),
             undoFuture: nestMend,
             showDialog, closeDialog, showToast, sound: Sound, played: () => { const { answered = 0, days = 0 } = loadProgress().counters; return { answers: answered, days }; }, popupCalm: () => giftPopupCalm(), popupAllowed: () => popupAllowed(),
             learned: (topic, correct) => statsOther(topic, correct), // odpověď v Učit se
@@ -16389,6 +16389,7 @@
     // Pravidla a posun kol dělá databáze (supabase/schema.sql) a čistá logika je v tournament.js; tady se zobrazí karta na záložce Soupeři,
     // okno s koly a zápasy a hra zápasu (otázky z pevného semínka stejně jako ve výzvě, ale bez zápisu do tabulky výzev).
     const Tournament = window.MudrlantTournament;
+    const TourRemind = window.MudrlantTurnajPripominka;
     const TOUR_XP_KEY = 'mudrlant.tourXp';
     const TOUR_DIALOG = 'Týdenní turnaj';
     // Okno speciálního turnaje na téma (schéma 31) má vlastní nadpis; překreslení po načtení hlídá oba
@@ -16515,12 +16516,11 @@
     const showTournamentNotices = async (user, list = []) => {
         const notices = await Social.tournamentNotices(user.id);
         if (!notices || !notices.length || document.getElementById('dialog-overlay') || screen !== 'home') return;
-        const items = notices.map(notice => ({ notice, info: Tournament.noticeText(notice) })).filter(item => item.info);
+        // Večerní „ještě tě čeká zápas“ nahrazuje připomínka se jménem soupeře (turnaj-pripominka.js), tady jen zmizí z nepřečtených
+        const items = notices.map(notice => ({ notice, info: TourRemind && notice.kind === 'unplayed' ? null : Tournament.noticeText(notice) })).filter(item => item.info);
         Social.tournamentNoticesSeen(notices.map(notice => notice.id)).catch(() => {});
         if (!items.length) return;
-        // Večerní připomínka neodehraného zápasu: kdo nemá zapnutá upozornění, dostane po zavření okna nabídku (nejvýš jednou za 7 dní)
         if (items.some(({ notice }) => notice.kind === 'eliminated_noplay') && Sound) Sound.follow('turnaj-vyrazeni');
-        if (items.some(({ notice }) => notice.kind === 'unplayed')) schedulePushOffer('tournament');
         const shareViews = new Map();
         showDialog('Turnaj', `
             <div id="tournament-notices" class="flex flex-col gap-3">
@@ -17079,6 +17079,36 @@
         }
     };
 
+    // Připomínka neodehraného zápasu (turnaj-pripominka.js): okno na úvodu, dokud hráč nehraje. remindDue = má cenu načíst i mimo
+    // záložku Soupeři přihlášky a zápasy (nejvýš jednou za 5 minut, když na hráče žádný zápas nečeká). Automatické testy
+    // (navigator.webdriver) okno vidí jen s window.__mudrlantTurnaj, ať nezakrývá ostatní scénáře.
+    let remindEmptyAt = 0;
+    const remindDue = (mid = null) => Boolean(TourRemind) && (!navigator.webdriver || Boolean(window.__mudrlantTurnaj)) && mainShown()
+        && (mid || Date.now() - remindEmptyAt > 300000) && TourRemind.due(readJson(TourRemind.KEY, null), { mid, day: Tournament.pragueToday(), now: Date.now() });
+    const showTournamentReminder = () => {
+        syncTournamentStates();
+        const view = TourRemind ? TourRemind.waiting(tournamentView) : null;
+        if (!view) { remindEmptyAt = Date.now(); return; }
+        const { tournament, state } = view;
+        const mid = state.matchId;
+        if (!remindDue(mid) || document.getElementById('dialog-overlay') || document.getElementById('celebration')) return;
+        writeJson(TourRemind.KEY, TourRemind.mark(readJson(TourRemind.KEY, null), { mid, day: Tournament.pragueToday(), now: Date.now() }));
+        const foe = state.opponent && view.entries.find(entry => entry.user_id === state.opponent);
+        const resume = state.step === 'resume';
+        showDialog(Tournament.isSpecial(tournament) ? tournament.title : 'Týdenní turnaj', TourRemind.html({
+            round: state.roundName, name: foe ? playerName(foe.player) : '', avatar: foe && foe.player ? avatarHtml(foe.player, 'h-16 w-16 text-3xl') : '',
+            until: Number.isFinite(state.endsAt) ? Tournament.untilText(state.endsAt) : '', resume, primary: PRIMARY_BUTTON, secondary: SECONDARY_BUTTON
+        }, escapeHtml), { onClick: (event) => {
+            if (!event.target.closest('[data-tour-remind-play]')) return;
+            closeDialog();
+            if (resume) resumeTournament(tournament.id); else playTournament(tournament.id);
+        } });
+        // Kdo nemá zapnutá upozornění, dostane po zavření okna nabídku (nejvýš jednou za 7 dní)
+        schedulePushOffer('tournament');
+    };
+    // Návrat do aplikace, která zůstala otevřená na úvodu
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && signedUser() && remindDue()) refreshTournaments(); });
+
     // Načte turnaje: nejdřív je posune (tick), pak seznam, zprávy a (na záložce Soupeři nebo s force) přihlášky a zápasy. Chyba spojení nic nepřepíše.
     const refreshTournaments = async ({ force = false } = {}) => {
         const user = signedUser();
@@ -17097,7 +17127,7 @@
             tournamentsMissing = false;
             await showTournamentNotices(user, list).catch(() => {});
             await updateTournamentOffer(user, list).catch(() => {});
-            if (!force && navTab !== 'souperi') return;
+            if (!force && navTab !== 'souperi' && !remindDue()) return;
             // Hlasování o tématu speciálního turnaje: nejvýš jednou za minutu (a po hlasu hned z odpovědi serveru)
             if (force || Date.now() - tournamentPollAt > 60000) {
                 tournamentPollAt = Date.now();
@@ -17129,6 +17159,7 @@
             afterNotices(() => applyTournamentProgress({ wonIds, wonRounds, stats: force || Date.now() - tournamentStatsAt > 600000 }));
             paintChallenges();
             if (tournamentDialogId && tourDialogOpen()) renderTournamentDialog();
+            showTournamentReminder();
         } catch (error) {
             /* bez spojení zůstane, co už se ukázalo */
         } finally {
