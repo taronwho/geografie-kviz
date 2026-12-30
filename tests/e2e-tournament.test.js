@@ -467,7 +467,7 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
             runningEight(db);
             const { context, tab, log } = await start(db, { viewport, colorScheme, remind: true }, { ...login('tok-u1'), 'session:mudrlant.nav': 'dnes' });
             await tab.waitForSelector('[data-tour-remind]');
-            assert.match((await tab.textContent('#dialog-overlay')).replace(/\s+/g, ' '), /Týdenní turnaj.*Dnes hraješ proti:.*Petr Svoboda.*Kolo končí o půlnoci\. Kdo zápas neodehraje, prohrává\..*Později.*Hrát/);
+            assert.match((await tab.textContent('#dialog-overlay')).replace(/\s+/g, ' '), /Týdenní turnaj.*Dnes hraješ proti:.*Petr Svoboda.*Kolo končí o půlnoci\.\s*Kdo zápas neodehraje, prohrává\..*Později.*Hrát/);
             assert.deepEqual(await noHorizontalScroll(tab), { page: 0, content: 0, dialog: 0 });
             await shot(tab, `turnaj-pripominka-${viewport.width}-${colorScheme}`);
             await tab.click('[data-tour-remind] [data-close]');

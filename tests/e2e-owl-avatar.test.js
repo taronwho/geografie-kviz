@@ -241,7 +241,7 @@ test('sova jako obrázek profilu', { skip: !chromium && 'Playwright není nainst
         // Zamčená: zašedlá, s úrovní, od které se odemkne, nejde vybrat (klepnutí jen poradí)
         const locked = '[data-locked-owl="titul-5"]';
         assert.equal(await one.tab.getAttribute(locked, 'aria-disabled'), 'true');
-        assert.equal(await one.tab.getAttribute(locked, 'title'), 'Sova titulu Učenec (Učenec, Vzdělanec, Erudit): od úrovně 27');
+        assert.equal(await one.tab.getAttribute(locked, 'title'), 'Sova titulu Učená hlava (Učená hlava, Pokladnice znalostí, Erudovaná mysl): od úrovně 27');
         assert.match(await one.tab.textContent(locked), /úr\.\s27/);
         // Mudrlant (nejvyšší titul, úroveň 100) má vlastní sovu: jediný titul stupně, proto bez výčtu v závorce
         assert.equal(await one.tab.getAttribute('[data-locked-owl="titul-11"]', 'title'), 'Sova titulu Mudrlant: od úrovně 100');

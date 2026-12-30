@@ -32,7 +32,7 @@
     const html = (parts, esc) => `<div data-tour-remind class="flex flex-col items-center gap-3 text-center">
             ${parts.avatar || '<img src="icons/topics/turnaj.webp" alt="" class="h-16 w-16 object-contain">'}
             <p class="text-base font-bold leading-snug text-slate-600 dark:text-slate-300">${parts.name ? `${parts.resume ? 'Máš rozehraný zápas proti:' : 'Dnes hraješ proti:'}<br><b data-tour-remind-foe class="wrap-anywhere text-xl font-black text-slate-800 dark:text-slate-100">${esc(parts.name)}</b>` : `<b class="text-slate-800 dark:text-slate-100">${parts.resume ? 'Máš rozehraný zápas turnaje.' : 'Dnes hraješ zápas turnaje.'}</b>`}</p>
-            <p class="text-sm font-semibold leading-snug text-slate-600 dark:text-slate-300">${parts.round ? `${esc(parts.round)}. ` : ''}${parts.until ? `Kolo končí ${esc(parts.until)}.` : 'Kolo končí o půlnoci.'} Kdo zápas neodehraje, prohrává.</p>
+            <p class="text-sm font-semibold leading-snug text-slate-600 dark:text-slate-300">${parts.round ? `${esc(parts.round)}. ` : ''}${parts.until ? `Kolo končí ${esc(parts.until)}.` : 'Kolo končí o půlnoci.'}<br>Kdo zápas neodehraje, prohrává.</p>
             <div class="grid w-full grid-cols-2 gap-2"><button type="button" data-close class="${parts.secondary}">Později</button><button type="button" data-tour-remind-play class="${parts.primary}">${parts.resume ? 'Hrát dál' : 'Hrát'}</button></div>
         </div>`;
     return { KEY, TIMES, GAP, EVENING, due, mark, waiting, html };
