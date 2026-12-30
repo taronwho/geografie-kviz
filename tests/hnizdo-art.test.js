@@ -81,7 +81,7 @@ const WIDE = ['predmet-vlajecka', ...GARLANDS, ...MESS];
 const BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc',
     'krmitko-den', 'krmitko-soumrak', 'krmitko-noc',
     // Další hnízda ze stavby (docs/OBRAZKY.md oddíl 54): lípa u potoka a skalní výklenek
-    'lipa-den', 'lipa-soumrak', 'lipa-noc', 'skala-den', 'skala-soumrak', 'skala-noc',
+    'lipa-den', 'lipa-soumrak', 'lipa-noc', 'skala-den', 'skala-soumrak', 'skala-noc', ...['hnizdo', 'lipa', 'skala'].flatMap(p => ['den', 'soumrak', 'noc'].map(t => `zima-${p}-${t}`)),
     // Prázdné místo bez hnízda pro okno Stavba hnízda (oddíl 71), jen den
     'lipa-prazdna', 'skala-prazdna'];
 // Šest etap stavby hnízda (oddíl 71): průhledné, v původní velikosti, všech šest jednoho místa ve stejném rámečku (leží přesně na sobě)
@@ -135,7 +135,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     const sources = fs.readdirSync(path.join(ROOT, 'branding', 'hnizdo')).filter(f => f.endsWith('.png') && !f.startsWith('vzory-vajec-')).map(f => f.slice(0, -4)); // archy vzorů nátěru zpracuje scripts/vejce-nater.py
     const items = sources.filter(name => name.startsWith('predmet-') && !WIDE.includes(name));
     assert.ok(items.length >= 40, `předměty: ${items.length}`);
-    const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...WIDE, ...BACKGROUNDS, ...STAGE_NAMES, ...PANORAMAS, ...EXTENDED, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR, 'kad-les'];
+    const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...WIDE, ...BACKGROUNDS, ...STAGE_NAMES, ...PANORAMAS, ...EXTENDED, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR, 'kad-les', 'ozdoba-hul'];
     assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
     for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...COATS, ...LAYERS, ...SCENES, ...WING_SCENES, ...LEGS, ...WINKS, ...MOUTHS, ...FRONTS, ...DOMOV_BGS, ...DOMOV_FRONTS, 'kad-les-predek']) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
     // Všech 37 druhů s vlastními obrázky (15 sov, ledňáček, tukan a plameňák, chameleon a ještěrka, 17 super vzácných tvorů včetně

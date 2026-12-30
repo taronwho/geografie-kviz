@@ -151,6 +151,9 @@ BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-l
                # Další hnízda ze stavby (docs/OBRAZKY.md oddíl 54, docs/SOVICKA.md oddíl 25): dutina staré lípy u potoka a skalní výklenek;
                # mech, resp. vnitřek hnízda je jako v dubu uprostřed šířky v 60 % výšky, takže se neořezávají
                'lipa-den', 'lipa-soumrak', 'lipa-noc', 'skala-den', 'skala-soumrak', 'skala-noc',
+               # Zasněžený dub, lípa a skála (docs/obrazky/153-zasnezena-hnizda.md), stejná kompozice
+               'zima-hnizdo-den', 'zima-hnizdo-soumrak', 'zima-hnizdo-noc', 'zima-lipa-den', 'zima-lipa-soumrak', 'zima-lipa-noc',
+               'zima-skala-den', 'zima-skala-soumrak', 'zima-skala-noc',
                # Prázdné místo bez hnízda pro okno Stavba hnízda (docs/OBRAZKY.md oddíl 71), jen den; stejná kompozice jako lipa-den a skala-den
                'lipa-prazdna', 'skala-prazdna']
 # Šest etap stavby hnízda pro každé místo (docs/OBRAZKY.md oddíl 71, nest-stavba-ui.js): průhledné obrázky v původní velikosti

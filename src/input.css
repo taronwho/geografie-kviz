@@ -3701,7 +3701,75 @@ button.pas-odkaz { text-decoration: underline; text-decoration-color: rgb(110 76
    neukážou a bublina se jen prolne. */
 .hn-card-fav { color: #fff; background: radial-gradient(circle at 35% 30%, #ff9ab8, #d4245c 75%); box-shadow: 0 0 0 1.5px #fbf3e0, 0 1px 2px rgb(120 20 50 / 0.4); }
 .hn-card-fav svg { fill: currentColor; stroke-width: 2.5; }
-.hn-deco { filter: drop-shadow(0 3px 2px rgb(30 15 5 / 0.45)); }
+.hn-deco { --hn-light: brightness(1); filter: var(--hn-light); }
+[data-light="noc"] .hn-deco { --hn-light: brightness(0.6) saturate(0.75); }
+[data-light="soumrak"] .hn-deco { --hn-light: brightness(0.86) sepia(0.18); }
+[data-light="noc"] .hn-deco:is([data-deco="lucernicka"], [data-deco="lampion"]) { --hn-light: brightness(0.92); }
+.hn-deco[data-action] { pointer-events: auto; cursor: pointer; }
+.hn-deco-stoji { transform-origin: 50% 90%; }
+.hn-deco-zrcadlo { scale: -1 1; }
+.hn-deco-klati { clip-path: inset(44% 0 0 0); }
+.hn-deco-klati-kvet { clip-path: inset(0 0 55.5% 0); }
+.hn-deco-svetlo { opacity: 0.18; background: radial-gradient(circle, rgb(255 196 92 / 0.62) 0%, rgb(255 170 60 / 0.26) 34%, rgb(255 160 50 / 0) 68%); mix-blend-mode: screen; }
+[data-light="soumrak"] .hn-deco-svetlo { opacity: 0.55; }
+[data-light="noc"] .hn-deco-svetlo { opacity: 0.9; }
+/* Ozdoby ve vánku (docs/sovicka/204-ozdoby-ve-scene.md): chvíli klid, pak poryv a dozvuk. Visící věci se kývou kolem hřebíku, řetěz se
+   vlní pod svými konci, levandule se kloní nad květináčem, větrník se roztočí a zpomalí, svíčka v lucerně slabě mihotá. */
+.hn-deco-houpe { transform-origin: 50% 5%; }
+.hn-deco-vlni { transform-origin: 50% 0; object-position: 50% 0; }
+.hn-deco-klati-kvet { transform-origin: 50% 44.5%; }
+@media (prefers-reduced-motion: no-preference) {
+    .hn-deco-houpe { animation: hn-deco-houpe 13s ease-in-out infinite; }
+    .hn-deco-vlni { animation: hn-deco-vlni 13s ease-in-out infinite; }
+    .hn-deco-klati-kvet { animation: hn-deco-klati 13s ease-in-out infinite; }
+    .hn-deco-toci { animation: hn-deco-toci 13s linear infinite; }
+    .hn-deco-svetlo { animation: hn-deco-svetlo 3.7s ease-in-out infinite; }
+    .hn-deco-pozdeji { animation-delay: 0.7s; }
+}
+@keyframes hn-deco-houpe {
+    0%, 100% { transform: rotate(0.5deg); }
+    12% { transform: rotate(-0.6deg); }
+    24% { transform: rotate(0.6deg); }
+    34% { transform: rotate(-0.4deg); }
+    42% { transform: rotate(5.5deg); }
+    50% { transform: rotate(-3.6deg); }
+    58% { transform: rotate(4deg); }
+    66% { transform: rotate(-2.4deg); }
+    74% { transform: rotate(1.8deg); }
+    82% { transform: rotate(-1.1deg); }
+    91% { transform: rotate(0.8deg); }
+}
+@keyframes hn-deco-vlni {
+    0%, 34%, 100% { transform: skewX(0) scaleY(1); }
+    42% { transform: skewX(4deg) scaleY(0.93); }
+    50% { transform: skewX(-2.4deg) scaleY(1.03); }
+    58% { transform: skewX(2.6deg) scaleY(0.96); }
+    68% { transform: skewX(-1.4deg) scaleY(1.01); }
+    80% { transform: skewX(0.7deg) scaleY(1); }
+}
+@keyframes hn-deco-klati {
+    0%, 100% { transform: skewX(0); }
+    20% { transform: skewX(-0.8deg); }
+    42% { transform: skewX(-6deg); }
+    50% { transform: skewX(-1.5deg); }
+    57% { transform: skewX(-5deg); }
+    68% { transform: skewX(1.2deg); }
+    82% { transform: skewX(-0.8deg); }
+}
+@keyframes hn-deco-toci {
+    0% { transform: rotate(0); }
+    34% { transform: rotate(60deg); animation-timing-function: ease-in; }
+    46% { transform: rotate(460deg); }
+    60% { transform: rotate(1120deg); animation-timing-function: ease-out; }
+    88%, 100% { transform: rotate(1440deg); }
+}
+@keyframes hn-deco-svetlo {
+    0%, 100% { transform: scale(1); }
+    22% { transform: scale(1.05); }
+    41% { transform: scale(0.97); }
+    63% { transform: scale(1.03); }
+    82% { transform: scale(0.98); }
+}
 /* Nepořádek podle tvora a místa (nest-neporadek-ui.js): pásy sedí spodkem na čáře pelíšku */
 .hn-mess { --hn-light: brightness(1); display: block; object-position: 50% 100%; filter: drop-shadow(0 2px 1px rgb(30 15 5 / 0.45)) var(--hn-light); }
 /* Světlo podle denní doby jako u tvora (.hn-shade), ať krémové okraje v noci nesvítí */
