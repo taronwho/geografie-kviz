@@ -63,6 +63,7 @@
         varan: ['Krajka', 'Drápek', 'Šplhoun', 'Větvoun', 'Krajkoun', 'Mlsoun', 'Čmuchal', 'Ocasák'],
         jezura: ['Bodlinka', 'Ostninka', 'Kulička', 'Jehlička', 'Mravenka', 'Hrabalka', 'Čmuchalka', 'Pichlinka'],
         havran: ['Krák', 'Černík', 'Uhlík', 'Pírko', 'Křídlák', 'Polňák', 'Oříšek', 'Bystrouš'],
+        modrinka: ['Modřenka', 'Čepička', 'Azura', 'Kulička', 'Zvonilka', 'Blankytka', 'Budkařka', 'Pírka'],
         krkavec: ['Vichr', 'Stín', 'Krók', 'Havraník', 'Skalák', 'Onyx', 'Mudrc', 'Bystrý'],
         kareta: ['Vlnka', 'Lagunka', 'Korálka', 'Ploutvička', 'Písečka', 'Mořenka', 'Krunýřka', 'Perla'],
         chobotnice: ['Inkoustka', 'Chápadélka', 'Tyrkyska', 'Úteska', 'Modřenka', 'Přísavka', 'Vlnka', 'Korálka'],

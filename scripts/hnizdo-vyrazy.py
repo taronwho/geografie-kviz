@@ -561,6 +561,11 @@ for _n, _base, _eyes in (
     ('vlha-3', {**_CERNY_S, 'w': 6, 'vicko': ((105, 105, 118), 0.18)}, [{'ell': (615.0, 303.0, 30.5, 28.5)}]),
     ('vlha-4', {**_CERNY_S, 'w': 6, 'vicko': ((85, 82, 88), 0.08)}, [{'ell': (629.0, 249.5, 33.0, 31.5)}]),
     ('vlha-5', {**_CERNY_S, 'w': 6, 'vicko': ((140, 140, 155), 0.32)}, [{'ell': (616.5, 207.0, 31.5, 29.5)}]),
+    ('modrinka-1', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (579.0, 504.0, 29.0, 27.5)}]),
+    ('modrinka-2', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (628.0, 432.0, 29.5, 27.5)}]),
+    ('modrinka-3', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (653.5, 318.5, 25.0, 23.0)}]),
+    ('modrinka-4', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (640.0, 269.0, 28.0, 26.5)}]),
+    ('modrinka-5', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (619.0, 242.5, 28.5, 26.0)}]),
 ):
     EYES[f'hnizdo-{_n}'] = {'make': VSE, 'base': _base, 'eyes': _eyes}
 # Hydra a bazilišek (29. 12. 2026, docs/obrazky/136-hydra-bazilisek.md): všechny výrazy z vlastního těla. Mnohoúhelník je změřený obrys
