@@ -174,8 +174,8 @@
         kivi: { paint: true, name: 'Kivi jižní', short: 'Kivi', tier: 'vzacne', bird: true, g: 'm', wings: false, dx: [0, 0, 0.04, 0.06, 0.04, 0.06], fact: 'Nelétavý noční pták z Nového Zélandu. Křídla má tak drobná, že v peří nejsou skoro vidět. Jako jediný pták má nosní otvory až na špičce dlouhého zobáku, takže hledá potravu i čichem.' },
         pav: { paint: true, name: 'Páv korunkatý', short: 'Páv', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Nádherný vějíř pávů netvoří skutečný ocas, ale prodloužená horní ocasní pera. Oka na nich nehrají barvami kvůli barvivu, ale díky drobné stavbě pírek, která láme světlo.' },
         kolibrik: { paint: true, name: 'Kolibřík rubínový', short: 'Kolibřík', tier: 'vzacne', bird: true, g: 'm', wings: true, sink: [0, 0.06, 0.06, 0.11, 0.14, 0.11], dx: [0, 0, -0.04, 0, 0, 0], fact: 'Maličký americký pták, který dokáže viset na místě i couvat ve vzduchu. Křídly mávne až padesátkrát za vteřinu a živí se hlavně nektarem z květů a drobným hmyzem.' },
-        husa: { paint: true, name: 'Husa landeská', short: 'Husa', tier: 'vzacne', bird: true, g: 'f', wings: true, fact: 'Šedé plemeno domácí husy z francouzského kraje Landes. Jejím předkem je divoká husa velká, která bývá i víc než o polovinu lehčí než velké domácí husy.' },
-        labut: { paint: true, name: 'Labuť velká', short: 'Labuť', tier: 'vzacne', bird: true, g: 'f', wings: true, fact: 'Jeden z nejtěžších létajících ptáků. Mláďata jsou zpočátku šedohnědá a bílé peří získají až postupně, což inspirovalo pohádku o ošklivém káčátku.' },
+        husa: { paint: true, name: 'Husa landeská', short: 'Husa', tier: 'bezne', bird: true, g: 'f', wings: true, fact: 'Šedé plemeno domácí husy z francouzského kraje Landes. Jejím předkem je divoká husa velká, která bývá i víc než o polovinu lehčí než velké domácí husy.' },
+        labut: { paint: true, name: 'Labuť velká', short: 'Labuť', tier: 'bezne', bird: true, g: 'f', wings: true, fact: 'Jeden z nejtěžších létajících ptáků. Mláďata jsou zpočátku šedohnědá a bílé peří získají až postupně, což inspirovalo pohádku o ošklivém káčátku.' },
         pelikan: { paint: true, name: 'Pelikán bílý', short: 'Pelikán', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Pod dlouhým zobákem má pružný kožní vak, který slouží jako podběrák na ryby. Při lovu se často spojuje do hejna a společně nahání rybky k mělčině.' },
         kakadu: { paint: true, name: 'Kakadu žlutočečelatý', short: 'Kakadu', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Bílý papoušek z Austrálie a Nové Guineje s výraznou žlutou chocholkou. Chocholku vztyčí, když je nadšený, zvědavý nebo se chce ukázat, a dožívá se vysokého věku.' },
         ara: { paint: true, name: 'Ara ararauna', short: 'Ara', tier: 'vzacne', bird: true, g: 'm', wings: true, sink: [0, 0, 0, 0.06, 0.07, 0.07], dx: [0, 0, -0.04, 0, 0, 0], fact: 'Pestrý jihoamerický papoušek s modrými zády a zlatým bříškem. Silným zobákem snadno rozlouskne i tvrdé ořechy a žije v párech často po celý život.' },
@@ -183,7 +183,7 @@
         krkavec: { paint: true, name: 'Krkavec velký', short: 'Krkavec', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Největší pěvec světa s rozpětím křídel přes metr a čtvrt. Patří mezi nejchytřejší ptáky: dokáže řešit složité úkoly, používat nástroje i hrát si ve větru. Od havrana ho poznáš podle mohutného zobáku porostlého štětinami a rozčepýřeného peří na hrdle.' },
         // 8 vzácných ptáků s pestrými přírodními vejci (25. 12. 2026, schéma 119, docs/obrazky/117-osm-ptaku-pestra-vejce.md)
         alkoun: { paint: true, name: 'Alkoun úzkozobý', short: 'Alkoun', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Mořský pták severních útesů, který pod vodou doslova létá křídly a potopí se i hlouběji než sto metrů. Nestaví žádné hnízdo: samice klade jediné hruškovité vejce přímo na holou skalní římsu.' },
-        drozd: { paint: true, name: 'Drozd stěhovavý', short: 'Drozd', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Nejznámější severoamerický pěvec s cihlově oranžovou hrudí a žlutým zobákem. Často poskakuje po trávnících a poslouchá žížaly pod zemí. Proslavil se čistě tyrkysovými vejci bez jediné tečky.' },
+        drozd: { paint: true, name: 'Drozd stěhovavý', short: 'Drozd', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Nejznámější severoamerický pěvec s cihlově oranžovou hrudí a žlutým zobákem. Často poskakuje po trávnících a poslouchá žížaly pod zemí. Proslavil se čistě tyrkysovými vejci bez jediné tečky.' },
         cetie: { paint: true, name: 'Cetie jižní', short: 'Cetie', tier: 'vzacne', bird: true, g: 'f', wings: true, fact: 'Nenápadný hnědý rákosní pěvec s širokým vztyčeným ocasem, kterého mnohem spíš uslyšíš než uvidíš: z hustého křoví u vody se ozývá pronikavým výbušným zpěvem. Snáší sytě cihlově červená vejce.' },
         emu: { paint: true, name: 'Emu hnědý', short: 'Emu', tier: 'vzacne', bird: true, g: 'm', wings: false, fact: 'Druhý největší pták na světě po pštrosovi, který pochází z Austrálie. Neumí létat, ale dokáže běžet rychlostí až padesát kilometrů za hodinu. Na jeho obrovských tmavozelených vejcích sedí výhradně samec.' },
         tinama: { paint: true, name: 'Tinama větší', short: 'Tinama', tier: 'vzacne', bird: true, g: 'f', wings: true, fact: 'Plachý pralesní pták Střední a Jižní Ameriky, který se raději skrývá v podrostu a létá jen v nouzi. Snáší nápadná zářivě tyrkysová vejce tak lesklá, že vypadají jako glazovaný porcelán.' },
@@ -198,7 +198,7 @@
         // mění odstín a sytost podle nálady (moodCol, stejně jako skutečný chameleon díky drobným krystalkům v kůži).
         chameleon: { paint: true, moodCol: true, name: 'Chameleon pardálí', short: 'Chameleon', tier: 'vzacne', reptile: true, g: 'm', wings: false, fact: 'Pestrobarevný chameleon ze severu a východu Madagaskaru. Barvu mění během pár minut hlavně podle nálady, tepla a stresu, ne jen jako maskování: dělají to drobné krystalky v buňkách kůže, které odrážejí různé barvy světla. Očima umí hýbat každým zvlášť a hmyz chytá dlouhým lepkavým jazykem.' },
         // Vzácná ještěrka obecná (docs/SOVICKA.md oddíl 57, docs/OBRAZKY.md oddíl 75): plaz ze vzácného vejce, ženský rod, bez křídel, pohádkové barvy.
-        jesterka: { paint: true, name: 'Ještěrka obecná', short: 'Ještěrka', tier: 'vzacne', reptile: true, g: 'f', wings: false, dx: [0, 0, 0, -0.04, -0.04, -0.04], fact: 'Naše nejběžnější ještěrka: žije na slunných loukách, mezích a stráních. Sameček bývá na jaře jasně zelený, samička spíš hnědá. V nebezpečí umí pustit ocas, který jí pak znovu doroste.' },
+        jesterka: { paint: true, name: 'Ještěrka obecná', short: 'Ještěrka', tier: 'bezne', reptile: true, g: 'f', wings: false, dx: [0, 0, 0, -0.04, -0.04, -0.04], fact: 'Naše nejběžnější ještěrka: žije na slunných loukách, mezích a stráních. Sameček bývá na jaře jasně zelený, samička spíš hnědá. V nebezpečí umí pustit ocas, který jí pak znovu doroste.' },
         // Dva další vzácní plazi (22. 12. 2026, schéma 97, docs/obrazky/97-uzovka-varan-jezura.md): užovka stromová (had, na zídce vedle
         // ještěrky) a varan krajkový (Austrálie, od schématu 98 v blahovičníkovém háji). Bez křídel, pohádkové barvy jako ještěrka.
         uzovka: { paint: true, name: 'Užovka stromová', short: 'Užovka', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Nejvzácnější had Česka, žije jen na pár teplých místech, třeba v Poohří a v Podyjí. Bývá dlouhá přes metr, výborně šplhá po stromech a není jedovatá. Právě ona se ovíjí kolem hole řeckého boha lékařství Asklépia, která je dodnes znakem lékařů.' },
@@ -270,8 +270,8 @@
         svetluska: { paint: true, name: 'Světluška větší', short: 'Světluška', say: 'světluška', tier: 'vzacne', bug: true, g: 'f', wings: false, fact: 'Brouk známý svým jemným studeným světlem na konci zadečku, které vytváří chemická látka luciferin. Zářit dokážou už její larvy i malá kulatá vajíčka.' },
         tarantule: { paint: true, name: 'Sklípkan barevný', short: 'Tarantule', say: 'tarantule', tier: 'vzacne', bug: true, g: 'f', wings: false, fact: 'Stromový pavouk z karibského ostrova Martinik, proslulý zářivým tyrkysovým, purpurovým a oranžovým zbarvením. Svá vajíčka chrání v měkkém kulatém hedvábném kokonu.' },
         rohac: { paint: true, name: 'Roháč obecný', short: 'Roháč', say: 'roháč', tier: 'vzacne', bug: true, g: 'm', wings: false, fact: 'Největší brouk Evropy. Výrazné „parohy“ samečků jsou ve skutečnosti zvětšená kusadla, kterými se při soubojích snaží soupeře jen zvednout a shodit z větve. Jeho ponravy se vyvíjejí několik let v trouchnivějícím dubovém dřevě.' },
-        snek: { paint: true, name: 'Hlemýžď zahradní', short: 'Šnek', say: 'šnek', tier: 'vzacne', bug: true, g: 'm', wings: false, fact: 'Náš největší suchozemský plž. Na špičkách dvou delších tykadel má oči a kratšími hmatá kolem sebe. Do vlhké hlíny klade dokonale kulatá perleťově bílá vajíčka.' },
-        rumenice: { paint: true, name: 'Ruměnice pospolná', short: 'Ruměnice', say: 'ruměnice', tier: 'vzacne', bug: true, g: 'f', wings: false, fact: 'Nápadná červenočerná ploštice, která se ráda vyhřívá na slunci v celých skupinkách u lípy. Její jasné barvy varují ptáky, že nechutná dobře.' },
+        snek: { paint: true, name: 'Hlemýžď zahradní', short: 'Šnek', say: 'šnek', tier: 'bezne', bug: true, g: 'm', wings: false, fact: 'Náš největší suchozemský plž. Na špičkách dvou delších tykadel má oči a kratšími hmatá kolem sebe. Do vlhké hlíny klade dokonale kulatá perleťově bílá vajíčka.' },
+        rumenice: { paint: true, name: 'Ruměnice pospolná', short: 'Ruměnice', say: 'ruměnice', tier: 'bezne', bug: true, g: 'f', wings: false, fact: 'Nápadná červenočerná ploštice, která se ráda vyhřívá na slunci v celých skupinkách u lípy. Její jasné barvy varují ptáky, že nechutná dobře.' },
         tesarik: { paint: true, name: 'Tesařík alpský', short: 'Tesařík', say: 'tesařík', tier: 'vzacne', bug: true, g: 'm', wings: false, fact: 'Vzácný modrošedý brouk s černými sametovými páskami a mimořádně dlouhými pruhovanými tykadly. Jeho larvy žijí ve starém bukovém dřevě a u nás je přísně chráněný.' },
         golias: { paint: true, name: 'Goliáš obrovský', short: 'Goliáš', say: 'goliáš', tier: 'vzacne', bug: true, g: 'm', wings: false, fact: 'Jeden z nejtěžších a největších brouků světa, který žije v afrických pralesích. Poznáš ho podle černobíle pruhovaného štítu a vínových krovek lemovaných bílou barvou.' },
         // Chobotnice karibská (24. 12. 2026, schéma 108): vzácný mořský bezobratlý (Písečná pláž)
@@ -330,7 +330,19 @@
     // dál (třída karet, barvy, dárky): wasSuper = druh, jaký byl v daný den, rankOf = vzácnost konkrétního tvora
     const BUG_FROM = '2026-12-24';
     const wasSuper = (sp, day) => isSuperSp(sp) || (isBugSp(sp) && Boolean(day) && day < BUG_FROM);
-    const rankOf = (c) => (!c || !SPECIES[c.sp] ? 'bezne' : wasSuper(c.sp, c.hatched) || (isBugSp(c.sp) && isSuperEgg(c.eg)) ? 'super' : SPECIES[c.sp].tier);
+    // Šest vzácných druhů je od COMMON_FROM běžných (docs/sovicka/184-presun-vzacnosti.md). Tvor, vejce i karta z doby před tím dnem
+    // zůstanou vzácné: tierOn = vzácnost druhu v daný den, tierFits = vejce téhle vzácnosti druh smí skrývat (i vejce z doby před přesunem)
+    const COMMON_FROM = '2027-01-01';
+    const NOW_COMMON = ['husa', 'labut', 'drozd', 'jesterka', 'snek', 'rumenice'];
+    const wasRare = (sp, day) => NOW_COMMON.includes(sp) && Boolean(day) && day < COMMON_FROM;
+    const tierOn = (sp, day) => (!SPECIES[sp] ? 'bezne' : wasSuper(sp, day) ? 'super' : wasRare(sp, day) ? 'vzacne' : SPECIES[sp].tier);
+    const tierFits = (sp, tier) => Boolean(SPECIES[sp]) && (SPECIES[sp].tier === tier || (tier === 'vzacne' && NOW_COMMON.includes(sp)));
+    const rankOf = (c) => {
+        if (!c || !SPECIES[c.sp]) return 'bezne';
+        if (isBugSp(c.sp) && isSuperEgg(c.eg)) return 'super';
+        const tier = tierOn(c.sp, c.hatched);
+        return tier === 'bezne' && NOW_COMMON.includes(c.sp) && c.eg && EGG_SHAPES[c.eg.s] && eggTier(c) === 'vzacne' ? 'vzacne' : tier;
+    };
     // Druh má obrázky a může se vylíhnout (ready: false = zatím ne, oddíl 29)
     const isReadySp = (sp) => Boolean(SPECIES[sp]) && SPECIES[sp].ready !== false;
     const READY_IDS = SPECIES_IDS.filter(isReadySp);
@@ -547,8 +559,8 @@
     // v hnízdě: jen vejce, nikdy tvor (co se vylíhne, je překvapení); tone = jak vejce vypadá (EGG_COLORS): táhne tvora při ustálení
     // barvy k podobné barvě (COLORS, colorWeights; super vejce má jinak eg.c vždy kremova).
     const SUPER_EGGS = {
-        supinate: { sp: 'dracek', tone: 'zelena', name: 'Šupinaté vejce', hint: 'Smaragdové šupiny ve zlatě.', fx: '#2fae62' },
-        ohnive: { sp: 'fenix', tone: 'zlata', name: 'Ohnivé vejce', hint: 'Plameny a zlatá očka v rudém smaltu.', fx: '#f0702c' },
+        supinate: { sp: 'dracek', tone: 'zelena', name: 'Šupinaté vejce', hint: 'Smaragdové šupiny ve zlatě.', fx: '#2fae62', legend: true },
+        ohnive: { sp: 'fenix', tone: 'zlata', name: 'Ohnivé vejce', hint: 'Plameny a zlatá očka v rudém smaltu.', fx: '#f0702c', legend: true },
         vodni: { sp: 'axolotl', tone: 'ruzova', name: 'Vodní vejce', hint: 'Průsvitné jako rosol, s bublinkami a lekníny.', fx: '#f2a3bd' },
         ledove: { sp: 'tucnak', tone: 'modra', name: 'Ledové vejce', hint: 'Broušený led se stříbrnou vločkou.', fx: '#6cc4f5' },
         kovove: { sp: 'robot', tone: 'seda', name: 'Kovové vejce', hint: 'Ocel, měď a svítící soukolí za sklem.', fx: '#d9823c' },
@@ -562,7 +574,7 @@
         // podle něj); jde rovnou do Vánočního krmítka (deliverEgg)
         vanocni: { sp: 'hyl', tone: 'zelena', name: 'Vánoční vejce', hint: 'Ledově modré s vločkami, zlatou mašlí a cesmínou.', fx: '#8ccfc6', season: 'vanoce' },
         velikonocni: { sp: 'slepice', tone: 'ruzova', name: 'Velikonoční vejce', hint: 'Vínová kraslice se zlatým květem.', fx: '#e8a02e', season: 'velikonoce' },
-        halloweenske: { sp: 'dracek', tone: 'fialova', name: 'Halloweenské vejce', hint: 'Měsíc, netopýři a svítící dýně.', fx: '#8a55c4', season: 'halloween' },
+        halloweenske: { sp: 'dracek', tone: 'fialova', name: 'Halloweenské vejce', hint: 'Měsíc, netopýři a svítící dýně.', fx: '#8a55c4', season: 'halloween', legend: true },
         // Novoroční vejce: jen za Půlnoční výzvu (31. 12. od 18:00 do 1. 1., midnightReward), jednou za Silvestr; jde do hnízda, je-li
         // prázdné, jinak do skladu (i nad limit)
         novorocni: { sp: 'zelvicka', tone: 'zelena', name: 'Novoroční vejce', hint: 'Zlatý ohňostroj nad smaragdovými čtyřlístky.', fx: '#3fa86a', season: 'novyrok' },
@@ -617,10 +629,10 @@
     const SUPER_SHAPES = Object.keys(SUPER_EGGS);
     const LIVE_SUPER = SUPER_SHAPES.filter(id => !EGG_SHAPES[id].old);
     // Legendární tvor = druh z legendárního vejce. Vzácnost ve hře má dál super, liší se jen označení (karty, balíček, dárky, Burza)
-    const LEGEND_SP = Object.values(SUPER_EGGS).filter(egg => egg.legend).flatMap(egg => [egg.sp, egg.alt].filter(Boolean));
+    const LEGEND_SP = [...new Set(Object.values(SUPER_EGGS).filter(egg => egg.legend).flatMap(egg => [egg.sp, egg.alt].filter(Boolean)))];
     const isLegendSp = (sp) => LEGEND_SP.includes(sp);
     // Značka do klíčů uložených obrázků karet u druhů, kterým se na kartě změnilo slovo vzácnosti (ostatní karty se znovu nekreslí)
-    const rankMark = (sp) => (isLegendSp(sp) ? ['legend'] : isBugSp(sp) ? ['bezob'] : []);
+    const rankMark = (sp) => (isLegendSp(sp) ? ['legend'] : isBugSp(sp) ? ['bezob'] : NOW_COMMON.includes(sp) ? ['bezny'] : []);
     // Legendární vejce (pták Noh, hipogryf, krtník, Nága): super vejce je legendární v 6 % případů, bez ohledu na počet legendárních vajec
     // (pravidlo uživatele z 19. 12. 2026: celková šance skupiny zůstává, nový tvor si ji dělí s ostatními). Každé ze čtyř tedy asi v 1,5 %;
     // Kvíz dne dá legendární vejce asi jednou za 9 let hraní.
@@ -1775,7 +1787,7 @@
         REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, PATTERN_PRICE, EGG_PULL_LATE,
         realOk, realBase, realAttach, cleanReal, mergeReal, isNatural, eggLook, realSize, realFact, realOffers, realFree, realPending, realSeen, realPick, repaintPrice,
         repaintShapes, realRepaint, realHatch, realLean, realIn, realAtlas, eggAtlas, realName
-    } = RealVejce.create({ balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail: (...args) => fail(...args), has, hash, isObject, isCream: Nater.isCream, isSuperEgg, offTree: Domovy.offTree, crownSp: (sp) => DomovStavba.homesFor(sp).includes(DomovStavba.CROWN), patternOf: Nater.patternOf, rand, READY_IDS, SPECIES, speciesFor, spend, wasSuper });
+    } = RealVejce.create({ balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail: (...args) => fail(...args), has, hash, isObject, isCream: Nater.isCream, isSuperEgg, offTree: Domovy.offTree, crownSp: (sp) => DomovStavba.homesFor(sp).includes(DomovStavba.CROWN), patternOf: Nater.patternOf, rand, READY_IDS, SPECIES, speciesFor, spend, tierFits, wasSuper });
     // Druh při líhnutí: vlastní druh vejce (pár, balíček, super vejce), u realistického vejce druh podle vzhledu nebo kukaččí vejce, jinak los
     const hatchSpecies = (state, id, c) => {
         // Vejce věků: podle toho, jestli dozrálo (nest-zrani.js). Druh v c.sp do vylíhnutí nerozhoduje
@@ -2906,7 +2918,7 @@
         bump, addCreature, balance, Cards, cleanGiftName, clone, COLORS, colorsFor, EGG_SHAPES, eggSpec, eggTier, ensureDevice, ensureSeed, fail, formsOf,
         GIFT_KEY, grant, growOf, growth, has, hasColors, hash, homeOf, inHome, isAdult, isBirdSp, isBugSp, isDay, isFishSp, isObject, isOwlSp, isPaintSp, isReptileSp, isSuperEgg,
         isLegendSp, isSuperSp, kindOf, LEGEND_CHANCE, LIVE_SUPER, maxDay, minDay, newCreature, num, OWL_FORMS, parse, phaseNames, phaseOf, pickWeighted, rand, rankOf, READY_IDS,
-        SPECIES, SPECIES_IDS, spend, started, SUPER_SHAPES, WARM_ITEM, WARM_START, wasSuper, devDone: (...args) => devDone(...args),
+        SPECIES, SPECIES_IDS, spend, started, SUPER_SHAPES, WARM_ITEM, WARM_START, tierOn, devDone: (...args) => devDone(...args),
         freeHome: (...args) => freeHome(...args), placeFor: (...args) => placeFor(...args), hasWings: (...args) => hasWings(...args), presetPose: (...args) => presetPose(...args), oboryOf: (...args) => oboryOf(...args),
         sbHidden: (...args) => sbHidden(...args), traitsOf: (...args) => traitsOf(...args), settleForeignLux: (...args) => settleForeignLux(...args),
         get CARD_ID() { return CARD_ID; },
@@ -3023,7 +3035,7 @@
         placeFor: (...args) => placeFor(...args), isDomov, isTajne, DOMOVY: Domovy.DOMOVY, realIn,
         isLegendEgg: (...args) => isLegendEgg(...args), mergeCreature: (...args) => mergeCreature(...args),
         giftRowIn: (...args) => giftRowIn(...args), packMarketIn, packOfferView,
-        boxMarketIn: (...args) => boxMarketIn(...args), boxOfferView: (...args) => boxOfferView(...args), isBugSp, sbTier, wasSuper,
+        boxMarketIn: (...args) => boxMarketIn(...args), boxOfferView: (...args) => boxOfferView(...args), sbTier, tierOn,
         cameBack, isFinal, isGone, leaves, pragueDayOf: (...args) => pragueDayOf(...args), returns, rowTime, stamp, turnOf, renameLux: (...args) => renameLux(...args)
     });
     // Výměna čehokoliv mezi přáteli (docs/sovicka/44-vymena-cehokoliv.md; nest-smena.js)
@@ -3077,7 +3089,7 @@
     });
     // Karty a role po sloučení dvou zařízení (docs/sovicka/109-karty-a-ochrana-serie.md; nest-spojeni.js)
     const { mergeObory, mergeRoles, phaseCardsText, renameLux, settleForeignLux, settlePhaseCards, settlePick, settleRoles } = Spojeni.create({
-        addDays, AUTO_PHASE_FROM, Cards, colorsFor, growOf, growth, isDay, maxDay, nameFor, packEgg, packEggs, packId, PHASE_KINDS, phaseOf, realAttach, rollExtraCard,
+        addDays, AUTO_PHASE_FROM, Cards, colorsFor, growOf, growth, isDay, maxDay, nameFor, packEgg, packEggs, packId, packTier, PHASE_KINDS, phaseOf, realAttach, rollExtraCard,
         SPECIES, get TOPIC_IDS() { return TOPIC_IDS; }, validHelper: (...args) => validHelper(...args)
     });
     // --- Sloučení dvou stavů (zařízení a účet): nic se neztratí ---
@@ -5096,7 +5108,7 @@
         sitInfo, startSit, endSit, storeLeft, marketEggs, buyItem, BUY_MAX, buyLimit, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
         merge, creatureView, homeView, owlArt, moodArt, eggArt, lookArt, offerLook, realOf, eggLayers, itemArt, wingArt, hasLeg, mouthArt, sinkOf, dxOf, placeCls, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,
-        CREATURE_PHASES, BIRD_PHASES, phaseNames, phaseNamesOf, isSuperSp, isLegendSp, isLegendEgg, rankMark, isBirdSp, isReptileSp, isBugSp, isFishSp, isWaterSp, isFeathered, careGroup, illOf, needOf, partWord, isMoodColSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, LIVE_SUPER, BUG_FROM, wasSuper, rankOf, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
+        CREATURE_PHASES, BIRD_PHASES, phaseNames, phaseNamesOf, isSuperSp, isLegendSp, isLegendEgg, rankMark, COMMON_FROM, NOW_COMMON, tierOn, isBirdSp, isReptileSp, isBugSp, isFishSp, isWaterSp, isFeathered, careGroup, illOf, needOf, partWord, isMoodColSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, LIVE_SUPER, BUG_FROM, wasSuper, rankOf, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
         STREAK_AGAIN_FROM, STREAK_EGGS, STREAK_RARE, STREAK_RARE_SUPER, streakEggs, streakEggText, streakFuture, streakWaits, streakWaitText, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
         MIDNIGHT_EGG, midnightKey, midnightDone, midnightReward,
         // Oddíl 114: odměny za Karetní duel
