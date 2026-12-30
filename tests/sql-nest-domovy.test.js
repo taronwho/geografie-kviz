@@ -47,10 +47,9 @@ test('SQL: speciální domovy tvorů (blok 91)', { skip: !available && 'PostgreS
 
     await t.test('seznam domovů a druhů je stejný jako v aplikaci (nest-domovy.js)', () => {
         assert.ok(Number(q('select schema_version()')) >= 91);
-        assert.deepEqual(q('select array_to_string(nest_domov_ids(), \',\')').split(','), Nest.DOMOV_IDS.filter(id => !['hvezdnykruh', 'pahorek', 'duny'].includes(id)), 'domovy božských tvorů server nezná: božský tvor na Burzu ani do daru nesmí (180)');
-        const SPECIES = Nest.SPECIES_IDS.filter(sp => !Nest.isDivineSp(sp));
-        const rows = q(`select string_agg(sp || '=' || coalesce(nest_domov_of(sp), ''), ',' order by sp) from unnest(array[${SPECIES.map(sp => `'${sp}'`).join(', ')}, 'neznamy', '']) sp`);
-        const expected = [...SPECIES, 'neznamy', ''].sort().map(sp => `${sp}=${Domovy.domovOf(sp)}`).join(',');
+        assert.deepEqual(q('select array_to_string(nest_domov_ids(), \',\')').split(','), Nest.DOMOV_IDS);
+        const rows = q(`select string_agg(sp || '=' || coalesce(nest_domov_of(sp), ''), ',' order by sp) from unnest(array[${Nest.SPECIES_IDS.map(sp => `'${sp}'`).join(', ')}, 'neznamy', '']) sp`);
+        const expected = [...Nest.SPECIES_IDS, 'neznamy', ''].sort().map(sp => `${sp}=${Domovy.domovOf(sp)}`).join(',');
         assert.equal(rows, expected);
         // Každý druh se speciálním domovem je ve slovníku druhů aplikace a hýl má dál krmítko, ne domov
         assert.equal(q(`select coalesce(nest_domov_of('hyl'), '-')`), '-');

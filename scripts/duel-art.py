@@ -135,7 +135,6 @@ CARDS = [
     'louka', 'jezirko', 'prales', 'zidka', 'dub', 'skala', 'kra', 'sopka',
     'ostruzini', 'mrtvy-brouk', 'ukryt', 'varovne-barvy', 'kukacci-vejce', 'hejno', 'ozvena', 'mlha',
     'vrabec', 'kuratko',
-    'zrod', 'svitani', 'cesta',  # tři božští (docs/obrazky/139-bozska-vejce.md)
 ]
 EGGS = ['vejce-bezne', 'vejce-vzacne', 'vejce-super', 'vejce-legendarni']
 
@@ -145,8 +144,6 @@ EGGS = ['vejce-bezne', 'vejce-vzacne', 'vejce-super', 'vejce-legendarni']
 CROPS = {
     'jezirko': (104, 104, 814), 'teply-kamen': (210, 165, 800), 'lekarnicka': (105, 110, 860), 'lampicka': (60, 80, 900),
     'skala': (62, 62, 900), 'mlha': (112, 110, 800),
-    # Tři božští: postava celá ve výřezu 4 : 3 (obr s rukama v mracích, husa i s ostrůvkem, brouk se sluncem)
-    'zrod': (29, 88, 922), 'svitani': (51, 45, 907), 'cesta': (95, 66, 819),
     # Vejce ve středu výřezu 4 : 3, který karta ukazuje v ruce a na poli
     'vejce-bezne': (82, 52, 860), 'vejce-vzacne': (91, 86, 840), 'vejce-super': (62, 62, 900), 'vejce-legendarni': (81, 78, 860),
 }

@@ -190,7 +190,7 @@
         if (e.atkAll && !(e.except || []).includes(c.id)) return e.atkAll;
         return 0;
     };
-    const envHpFor = (e, c) => (!e || isEgg(c) ? 0 : (e.hpG && c.g === e.hpG ? e.hp : 0) + (e.hpAll || 0));
+    const envHpFor = (e, c) => (e && e.hpG && c.g === e.hpG ? e.hp : 0);
     // Útok tvora teď: základ (s trvalými posilami), dočasná posila do konce tahu a Prostředí. Vejce nemá útok nikdy
     const atkOf = (st, c) => (isEgg(c) ? 0 : Math.max(0, c.a + (c.tmp || 0) + envAtk(st, c)));
     const setEnv = (st, id, side, ev) => {
@@ -319,11 +319,11 @@
         if (s !== st.cur && !t.rb && takeSecret(st, s, 'mrtvy-brouk', ev, { u: t.u })) { t.h = 1; ev.push({ type: 'feign', side: s, u: t.u }); return true; }
         return false;
     };
-    const healCreature = (s, c, n, ev, by, kind = '') => {
+    const healCreature = (s, c, n, ev, by) => {
         if (isEgg(c)) return;
         const before = c.h;
         c.h = Math.min(c.m, c.h + n);
-        if (c.h > before) ev.push({ type: 'heal', side: s, u: c.u, n: c.h - before, by, ...(kind ? { kind } : {}) });
+        if (c.h > before) ev.push({ type: 'heal', side: s, u: c.u, n: c.h - before, by });
     };
     const healHero = (st, s, n, ev, by, why = '') => {
         const side = st.p[s];
@@ -488,9 +488,6 @@
         // Správná odpověď posílí do konce tahu všechny tvory, kteří teď na poli jsou (i právě vylíhlé)
         if (side.correct && st.od && st.od.atk) for (const c of side.board) if (!isEgg(c)) { c.tmp += st.od.atk; ev.push({ type: 'buff', side: s, u: c.u, a: st.od.atk, temp: true, why: 'odpoved' }); }
         draw(st, s, ev);
-        // První svítání: správná odpověď přidá kartu navíc. S prázdným balíčkem nic, ať za ni nikdo neztratí výdrž
-        const env = envDef(st);
-        if (side.correct && env && env.drawCorrect) for (let i = 0; i < env.drawCorrect && side.deck.length; i++) draw(st, s, ev);
         cleanup(st, ev);
         if (st.win) return;
         st.phase = 'main';
@@ -524,8 +521,6 @@
             for (let k = 0; k < 2; k++) for (const t of [...st.p[k].board]) hurt(st, k, t, env.endDmgAll, null, 'prostredi', ev);
             cleanup(st, ev);
         }
-        // Cesta slunce: uzdraví zraněné tvory hráče, kterému tah právě končí
-        if (!st.win && env && env.endHeal) for (const c of side.board) healCreature(s, c, env.endHeal, ev, undefined, 'prostredi');
     };
     const nextTurn = (st, ev) => {
         if (st.win) return;

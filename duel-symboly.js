@@ -50,7 +50,7 @@
     const CARDS = {
         rybicka: ['vlajka utok2'], decka: ['vlajka vydrz3'], lekarnicka: ['koruna vydrz5', '+naplast 2'], lampicka: ['zzz'], vitaminy: ['vlajka utok1 vydrz1', '+vlajka 2×'], paprika: ['vlajka utok2', 'blesk'],
         sisky: ['zasah 2'], mapa: ['karta 2'], lupa: ['oko', 'karta 1'], encyklopedie: ['karta 1', '+karta 3'], vichrice: ['plamen 2'], 'teply-kamen': ['lucerna 1'],
-        louka: ['vlajka vydrz1 bezob'], jezirko: ['vlajka utok1'], prales: ['vlajka utok1 skryty'], zidka: ['vlajka utok1 plaz'], dub: ['vlajka vydrz1 sova'], skala: ['stit 1 straz'], kra: ['vlajka utok−1'], sopka: ['plamen 1'], zrod: ['vlajka vydrz1'], svitani: ['karta 1'], cesta: ['naplast 1'],
+        louka: ['vlajka vydrz1 bezob'], jezirko: ['vlajka utok1'], prales: ['vlajka utok1 skryty'], zidka: ['vlajka utok1 plaz'], dub: ['vlajka vydrz1 sova'], skala: ['stit 1 straz'], kra: ['vlajka utok−1'], sopka: ['plamen 1'],
         ostruzini: ['ostny 3'], 'mrtvy-brouk': ['zivot'], ukryt: ['stit'], 'varovne-barvy': ['ostny 2'], 'kukacci-vejce': ['kuratko'], hejno: ['kuratko 2'], ozvena: ['!kniha'], mlha: ['zzz']
     };
 

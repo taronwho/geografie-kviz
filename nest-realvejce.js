@@ -343,15 +343,14 @@
         for (const sp of Object.keys(keys)) if (has(SPECIES, sp) && !seen[sp]) put(mainOf(sp, keys[sp]), keys[sp], sp);
         const rank = (s) => (EGG_SHAPES[s].legend ? 2 : EGG_SHAPES[s].season ? 1 : 0);
         return [0, 1, 2].flatMap(n => shapes.filter(s => rank(s) === n && (!EGG_SHAPES[s].old || got[s]))).map(s => {
-            const { name, hint, season = '', legend = false, divine = false } = EGG_SHAPES[s];
-            // Božská vejce (oddíl 180) mají vlastní oddíl atlasu, hráč u nich předem vidí jen obrys a cíl
-            return { id: s, art: s, tier: divine ? 'bozske' : 'super', got: got[s] || '', who: who[s] || '', name, hint, season, legend, divine };
+            const { name, hint, season = '', legend = false } = EGG_SHAPES[s];
+            return { id: s, art: s, tier: 'super', got: got[s] || '', who: who[s] || '', name, hint, season, legend };
         });
     };
     const eggAtlas = (state, keys) => {
         const real = realAtlas(keys).list.map(x => ({ id: x.sp, art: `prirodni-${x.sp}`, tier: x.tier, got: x.got, who: x.got ? x.sp : '', hint: x.t, d: x.d, n: x.n, i: x.i, fact: x.fact }));
         const list = [...real, ...superAtlas(state, keys)];
-        const parts = [...TIERS, 'super', 'bozske'].map(id => {
+        const parts = [...TIERS, 'super'].map(id => {
             const own = list.filter(x => x.tier === id);
             return { id, list: own, have: own.filter(x => x.got).length, total: own.length };
         });

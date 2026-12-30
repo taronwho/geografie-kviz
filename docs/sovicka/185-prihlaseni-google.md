@@ -13,6 +13,8 @@ Cizí, stará nebo opakovaná odpověď se nepoužije a hráč uvidí „Přihl�
 
 ### Zapnutí
 
+Zapnuto 30. 12. 2026 pro `https://mudrlant.eu/app/` (Google adresu přijímá, ověřeno). Postup pro další adresu:
+
 Dokud adresa není v Google Cloud mezi **Authorized redirect URIs**, Google by hlásil `redirect_uri_mismatch`. Pořadí je proto pevné:
 
 1. Google Cloud → projekt Mudrlant → **Google Auth Platform** → **Clients** → `Mudrlant web` → **Authorized redirect URIs** → přidat `https://mudrlant.eu/app/` (i s lomítkem na konci) a uložit. Dosavadní adresa Supabase tam zůstane, používá ji stará adresa hry.

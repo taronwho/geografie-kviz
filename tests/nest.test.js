@@ -768,16 +768,14 @@ test('druhy: 19 sov (11 běžných), 36 dalších ptáků (18 běžných), 5 pla
     // 29. 12. 2026: legendární Hydra a bazilišek (schéma 131, oddíl 177)
     // 29. 12. 2026: legendární Ohnivák, čínský drak, Bennu, dodo a origami ptáček (schéma 132, oddíl 178)
     // 30. 12. 2026: sýkora modřinka (ptáci z ČR, schéma 133, oddíl 179), pěnkava obecná a sýkora parukářka (schéma 135, oddíl 183)
-    assert.equal(Nest.SPECIES_IDS.length, 126);
+    assert.equal(Nest.SPECIES_IDS.length, 123);
     assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 83);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isFishSp), ['koi']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBugSp), ['beruska', 'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias', 'chobotnice', 'krevetka']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBirdSp), ['sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka', 'havran', 'lednacek', 'tukan', 'plamenak', 'papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara', 'krkavec', 'alkoun', 'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec', 'dudek', 'vlha', 'modrinka', 'penkava', 'parukarka']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isReptileSp), ['chameleon', 'jesterka', 'uzovka', 'varan', 'kareta', 'konik', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(sp => !Nest.isReadySp(sp)), []);
-    assert.equal(Nest.SPECIES_IDS.filter(sp => Nest.isSuperSp(sp) && !Nest.isDivineSp(sp)).length, 40);
-    // 30. 12. 2026: tři božští tvorové za splněný cíl (oddíl 180, tests/nest-bozske.test.js)
-    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isDivineSp).sort(), ['cheprer', 'kejhal', 'pchanku']);
+    assert.equal(Nest.SPECIES_IDS.filter(Nest.isSuperSp).length, 40);
     for (const tier of ['bezne', 'vzacne']) {
         const seen = new Set();
         for (let i = 0; i < (tier === 'vzacne' ? 600 : 200); i++) {
@@ -901,7 +899,7 @@ const withSuper = (sps) => {
 // Vejce v Tajemném hnízdě (Vánoční v krmítku), vylíhnutý tvor ve svém domově
 const home = (s, sp) => s.c[Nest.homeId(s, Nest.homeOf(sp)) || Nest.homeId(s, 'tajne1') || Nest.homeId(s, 'tajne21')];
 test('super vzácní tvorové: 40 tvorů s českým jménem a faktem, každé super vejce vylíhne vždy svého tvora', () => {
-    assert.deepEqual(Nest.SPECIES_IDS.filter(sp => Nest.isSuperSp(sp) && !Nest.isDivineSp(sp)).sort(), SUPER_SP);
+    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isSuperSp).sort(), SUPER_SP);
     for (const sp of SUPER_SP) {
         const info = Nest.SPECIES[sp];
         assert.ok(info.name && info.short && info.fact.length > 40, sp);
@@ -1407,7 +1405,7 @@ test('Vánoční krmítko: uložení a sloučení zařízení (nic se neztratí 
 // Vánoční hýlek roste rychleji (docs/SOVICKA.md oddíl 17): vejce 3 dny, fáze 4/5/5/5, dospělý za 22 dní péče; ostatní druhy beze změny
 test('hýlek: vejce se vylíhne za 3 dny, každá fáze 4–5 dní (dospělý za 22 dní); ostatní druhy beze změny', () => {
     assert.deepEqual(Nest.growOf('hyl'), [0, 3, 7, 12, 17, 22]);
-    for (const sp of Nest.SPECIES_IDS.filter(id => !['hyl', 'zelvicka'].includes(id) && !Nest.isDivineSp(id))) assert.deepEqual(Nest.growOf(sp), Nest.GROW, sp);
+    for (const sp of Nest.SPECIES_IDS.filter(id => !['hyl', 'zelvicka'].includes(id))) assert.deepEqual(Nest.growOf(sp), Nest.GROW, sp);
     assert.deepEqual(Nest.growOf('zelvicka'), Nest.growOf('hyl'), 'želvička z Novoročního vejce stejně');
     assert.deepEqual(Nest.growOf(''), Nest.GROW, 'běžné vejce (druh je překvapení) podle GROW');
     const spans = Nest.growOf('hyl').slice(2).map((g, i) => g - Nest.growOf('hyl')[i + 1]);

@@ -94,12 +94,6 @@ const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path
 const openNest = async (tab) => { await tab.click('[data-action="nest-open"]'); await tab.waitForSelector('[data-nest-screen="nest"] [data-nest-inv]'); };
 const openAtlas = async (tab) => {
     await openNest(tab);
-    // Kdo má splněný cíl, uvidí nejdřív okna božských vajec
-    await tab.waitForTimeout(500);
-    for (let i = 0; i < 4 && await tab.locator('[data-divine-got]').count(); i++) {
-        await tab.click('#dialog-overlay [data-divine-got] :is([data-event-next], [data-close])');
-        await tab.waitForTimeout(400);
-    }
     await tab.click('[data-action="nest-menu"]');
     await tab.click('#dialog-overlay [data-menu="album"]');
     await tab.click('#dialog-overlay [data-album-atlas]');

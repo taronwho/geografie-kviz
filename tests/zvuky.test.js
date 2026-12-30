@@ -84,8 +84,8 @@ test('duel hraje jen zvuky, které existují, každý soubor se někde použije 
     const code = fs.readdirSync(ROOT).filter(name => /^duel.*\.js$/.test(name)).map(read).join('\n');
     const used = new Set([...code.matchAll(/'((?:duel|kviz)-[a-z-]+)'/g)].map(m => m[1]).filter(name => name in Zvuky.FILES));
     const places = Object.keys(K.OTHERS).filter(id => K.OTHERS[id].k === 'prostredi');
-    for (const id of places) { const own = K.OTHERS[id].zvuk || id; assert.ok(`duel-${own}` in Zvuky.FILES, `Prostředí ${id} nemá zvuk`); used.add(`duel-${own}`); }
-    assert.match(code, /fx\.sound\(`duel-\$\{K\.OTHERS\[step\.card\.id\]\.zvuk \|\| step\.card\.id\}`\)/, 'Prostředí má zvuk podle svého jména');
+    for (const id of places) { assert.ok(`duel-${id}` in Zvuky.FILES, `Prostředí ${id} nemá zvuk`); used.add(`duel-${id}`); }
+    assert.match(code, /fx\.sound\(`duel-\$\{step\.card\.id\}`\)/, 'Prostředí má zvuk podle svého jména');
     for (const name of [...Zvuky.namesOf('duel'), ...Zvuky.namesOf('kviz')]) assert.ok(used.has(name), `${name} se nikde nehraje`);
     const played = [...code.matchAll(/(?:\bsound(?:\.play)?|playHere)\(([^();]*)\)/g)].flatMap(m => [...m[1].matchAll(/'([a-zA-Z-]+)'/g)].map(x => x[1])).filter(name => name !== 'win');
     assert.ok(played.length > 40, `našlo se ${played.length} volání`);
