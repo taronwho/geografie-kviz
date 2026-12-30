@@ -2226,15 +2226,15 @@
     // Dohrání nanečisto po přetržení (jen v paměti, platný pokus se jen čte)
     const nanecisto = ChainNanecisto.create({ LINKS, stripStates });
     // Dlaždice na úvodu (vykreslí app.js specialTile): krátký stav, celý v popisku pro čtečku; extra = hráč má pomůcku Záchrana navíc
-    // (u nedohrané hry se připíše „Záchrana navíc ✓“)
+    // (před začátkem je na dlaždici místo počtu článků „Záchrana navíc ✓“, obojí se na telefon nevejde)
     const homeTile = ({ status = 'new', step = 1, summary = null, rank = null, extra = false }) => {
         if (status === 'done' && summary) {
             return { text: rank ? `${pointsWord(summary.score)} · ${rank}.` : `${pointsWord(summary.score)} · ${summary.links}/${LINKS}`, fresh: false,
                 label: `Řetězovka dne: ${pointsWord(summary.score)}, ${summary.links} z ${LINKS} článků${rank ? `, ${rank}. místo` : ''}` };
         }
-        const more = extra ? { text: ' · Záchrana navíc ✓', label: ', máš Záchranu navíc' } : { text: '', label: '' };
-        if (status === 'progress') return { text: `Článek ${step}/${LINKS}${more.text}`, fresh: false, label: `Řetězovka dne: rozehráno, článek ${step} z ${LINKS}${more.label}` };
-        return { text: `${LINKS} článků${more.text}`, fresh: true, label: `Řetězovka dne: ${LINKS} článků, odpověď je začátkem další otázky${more.label}` };
+        const more = extra ? ', máš Záchranu navíc' : '';
+        if (status === 'progress') return { text: `Článek ${step}/${LINKS}`, fresh: false, label: `Řetězovka dne: rozehráno, článek ${step} z ${LINKS}${more}` };
+        return { text: extra ? 'Záchrana navíc ✓' : `${LINKS} článků`, fresh: true, label: `Řetězovka dne: ${LINKS} článků, odpověď je začátkem další otázky${more}` };
     };
 
     // --- Ovladač obrazovek (jen v prohlížeči): app.js předá pomocné funkce a napojí akce data-action="chain-…" ---

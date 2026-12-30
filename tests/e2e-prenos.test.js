@@ -39,7 +39,7 @@ test('převod hry na novou adresu', { skip: !chromium && 'Playwright není nains
     t.after(() => browser.close());
 
     // Prohlížeč s oběma adresami. seeds = { adresa: údaje }, schema = databáze převod umí, login = účet, který vrátí Google
-    const phone = async ({ seeds = {}, stage = 'vsem', schema = true, agent = ANDROID, icon = false, size = [360, 640], colorScheme = 'light', login = A, prompt = false } = {}) => {
+    const phone = async ({ seeds = {}, stage = 'vsem', schema = true, agent = ANDROID, icon = false, size = [360, 640], colorScheme = 'light', login = A, prompt = false, admin = '' } = {}) => {
         const packs = new Map();
         const net = { down: false, dropped: [], calls: [], login };
         const context = await browser.newContext({ serviceWorkers: 'block', userAgent: agent, viewport: { width: size[0], height: size[1] }, colorScheme, reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'], locale: 'cs-CZ', timezoneId: 'Europe/Prague' });
@@ -93,6 +93,7 @@ test('převod hry na novou adresu', { skip: !chromium && 'Playwright není nains
             if (name === 'push_subscriptions' && request.method() === 'DELETE') { net.dropped.push(url.searchParams.get('endpoint')); return json([]); }
             if (name === 'profiles' && request.method() === 'GET') { const who = (url.searchParams.get('id') || '').replace('eq.', '') || id; return json([{ id: who, display_name: who === B ? 'Petr' : 'Jana', avatar: '🦊', color: 'sky', xp: 0, badges: [], rating: 1200, rated_games: 0, blocked_topics: [], accepts_mix: true }]); }
             if (name === 'rpc/schema_version') return json(52);
+            if (name === 'rpc/dev_is_admin') return json(Boolean(admin) && id === admin);
             return json([]);
         });
         const problems = [];
@@ -118,6 +119,8 @@ test('převod hry na novou adresu', { skip: !chromium && 'Playwright není nains
         assert.match(flat(await old.innerText('#dialog-overlay')), /Mudrlant se stěhuje.*mudrlant\.eu.*sama nepřenese/);
         await old.click('#dialog-overlay [data-close]:not([aria-label])');
         assert.ok(await old.isVisible('#prenos-karta'), 'stálá karta na Dnes');
+        assert.match(flat(await old.innerText('#prenos-karta')), /Hra se stěhuje.*Převeď si ji na mudrlant\.eu.*Převést hru/);
+        await shot(old, 'karta-dnes');
         await old.reload();
         await nav.waitForHome(old);
         await old.waitForTimeout(3500);
@@ -429,6 +432,30 @@ test('převod hry na novou adresu', { skip: !chromium && 'Playwright není nains
         await hidden.waitForTimeout(2500);
         assert.equal(await hidden.$('#prenos-nabidka'), null, 'okno se samo neotevírá');
         await trial.close();
+    });
+
+    await t.test('vývojářský režim na ostré adrese zapne jen účet správce', async () => {
+        const dev = (tab) => tab.evaluate(() => localStorage.getItem('mudrlant.dev'));
+        const boss = await phone({ seeds: { [NEW]: OWNED }, admin: A });
+        const his = await boss.open(`${NEW}?vyvojar`);
+        await his.waitForFunction(() => localStorage.getItem('mudrlant.dev') === '1');
+        await boss.close();
+        const other = await phone({ seeds: { [NEW]: OWNED }, admin: B });
+        const asked = other.context.waitForEvent('response', (answer) => /dev_is_admin/.test(answer.url()));
+        const hers = await other.open(`${NEW}?vyvojar`);
+        await asked;
+        await hers.waitForTimeout(500);
+        assert.equal(await dev(hers), null, 'jiný účet ho nezapne');
+        await other.close();
+        const old = await phone({ seeds: { [NEW]: { ...OWNED, 'mudrlant.dev': 1 } }, admin: B });
+        const off = await old.open(NEW);
+        await off.waitForFunction(() => localStorage.getItem('mudrlant.dev') === null);
+        await old.close();
+        const guest = await phone({ seeds: { [NEW]: GAME } });
+        const nobody = await guest.open(`${NEW}?vyvojar`);
+        await nav.waitForHome(nobody);
+        assert.equal(await dev(nobody), null, 'bez přihlášení se nezapne');
+        await guest.close();
     });
 
     await t.test('zkouška vývojáře se nepřevádí a nový hráč jde rovnou na novou adresu', async () => {
