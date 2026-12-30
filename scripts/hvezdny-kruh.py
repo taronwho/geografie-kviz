@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# Zážitek a nepořádek domova Hvězdný kruh bez generování (docs/obrazky/139-bozska-vejce.md).
+# Zážitek domova Hvězdný kruh a nepořádek domovů božských tvorů bez generování (docs/obrazky/139-bozska-vejce.md).
 #   zazitek-hvezdnykruh.png          tři stojící kameny se souhvězdími na trávě, kreslené podle scény domova
-#   neporadek-misto-hvezdnykruh.png  pás čtyř kousků složený z hotových pásů jiných domovů (oblázky, větvička, sedmikráska, stočený list)
+#   neporadek-misto-<domov>.png      pás čtyř kousků složený z hotových pásů jiných domovů (PASY)
 # Zapíše zdroje do branding/hnizdo a rovnou z nich udělá icons/hnizdo/*.webp stejnou cestou jako scripts/hnizdo-art.py.   (Pillow, numpy, opencv)
 import importlib.util, os
 import cv2
@@ -96,16 +96,22 @@ def piece(name, index):
     return rgb[cut], cv2.GaussianBlur(cv2.erode(full, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), .9)[cut][..., None]
 
 
-def neporadek():
+PASY = {'hvezdnykruh': (('svatyne', 3), ('sad', 2), ('sad', 3), ('mauricius', 2)),      # oblázky, větvička, sedmikráska, stočený list
+        'pahorek': (('jezirko', 0), ('lotos', 1), ('bazina', 0), ('horska', 0)),         # stonek, list lotosu, stéblo papyru, suchá tráva
+        'duny': (('savana', 0), ('oaza', 1), ('svatyne', 3), ('savana', 1))}            # trs trávy, suché listy, modré kameny, lusk
+
+
+def neporadek(domov):
     out = np.full((1168, 2064, 3), BG, np.float32)
-    for (name, i), cx in zip((('svatyne', 3), ('sad', 2), ('sad', 3), ('mauricius', 2)), (300, 790, 1290, 1770)):
+    for (name, i), cx in zip(PASY[domov], (300, 790, 1290, 1770)):
         rgb, a = piece(name, i); h, w = a.shape[:2]; x, y = cx - w // 2, 584 - h // 2
         out[y:y + h, x:x + w] = out[y:y + h, x:x + w] * (1 - a) + rgb * a
-    Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(os.path.join(SRC, 'neporadek-misto-hvezdnykruh.png'), optimize=True)
+    Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(os.path.join(SRC, f'neporadek-misto-{domov}.png'), optimize=True)
 
 
 if __name__ == '__main__':
-    zazitek(); neporadek()
+    zazitek()
+    for domov in PASY: neporadek(domov)
     spec = importlib.util.spec_from_file_location('hnizdo_art', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hnizdo-art.py'))
     art = importlib.util.module_from_spec(spec); spec.loader.exec_module(art)
-    print(art.item('zazitek-hvezdnykruh'), art.wide('neporadek-misto-hvezdnykruh'))
+    print(art.item('zazitek-hvezdnykruh'), *(art.wide(f'neporadek-misto-{domov}') for domov in PASY))

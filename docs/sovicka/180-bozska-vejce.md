@@ -10,14 +10,14 @@ Nový stupeň vajec nad legendárními. Rozhodnutí uživatele 30. 12. 2026: prv
 | Vejce Nilu | `bozske3` | 3 různí bezobratlí | Cheprer (`cheprer`) | Cesta slunce (`cesta`) |
 
 - Počítají se druhy z `Nest.raised(state)`, tedy i tvorové vychovaní dřív. Práh se smí jen snížit. Božský tvor se do cílů nepočítá.
-- Vejce nepadá náhodně, není v balíčcích, Tržnici ani v daru od Mudrlanta (jen vývojářské okno). Darovat, vyměnit ani prodat ho nejde, ani vylíhlého tvora.
+- Vejce nepadá náhodně, není v balíčcích, Tržnici ani v daru od Mudrlanta (jen vývojářské okno). Darovat, vyměnit ani prodat ho nejde, ani vylíhlého tvora. Server je v katalogu nemá, takže takovou nabídku odmítne, a schéma se kvůli nim nemění.
 - Každé vejce dostane hráč jednou. Id vejce i klíč odměny jsou pevné (`bozske1`, `bozske|bozske1`), takže dvě zařízení nevyrobí dvě vejce.
 
 ### 180.2 Péče: živí se věděním
 Vejce se nezahřívá. Za každý den s aspoň jednou správnou odpovědí v kterékoli hře se rozsvítí jedna hvězda (`Nest.divineStar`, volá `app.js` ze zápisu statistik), i když je vejce ve skladu. S 21 hvězdami se líhne. Vynechaný den nic nebere a vejce nevychladne. Hvězdy jsou dny růstu (`c.grown`), takže se mezi zařízeními sčítají. Tvor pak roste jako ostatní, dospělý je za 63 dní péče po vylíhnutí.
 
 ### 180.3 Domov a obrazovky
-- Společný domov je Hvězdný kruh (`hvezdnykruh`). Vejce jde do Tajemného hnízda, při plném do skladu.
+- Každý tvor má svůj domov: Pchan-ku Hvězdný kruh (`hvezdnykruh`), Velký Kejhal První pahorek (`pahorek`) a Cheprer Zlaté duny (`duny`). Vejce jde do Tajemného hnízda, při plném do skladu.
 - Část `nest-bozske-ui.js`: okno za splněný cíl, panel s hvězdami místo zásoby, zpráva o nové hvězdě a cíl s postupem v Atlasu vajec (oddíl Božská). Dokud hráč vejce nemá, vidí jen obrys, cíl a postup.
 - Cheprer má křídla až jako brouk (`wingsFrom: 4`), larva a kukla se jen zavrtí.
 
