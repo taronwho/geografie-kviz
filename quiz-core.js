@@ -3918,7 +3918,7 @@
     addGroup('sazky', 'Výzvy o XP a peříčka', 'gem', (c) => c.bets, (g) => g === 1 ? 'Odehraj první výzvu o XP nebo peříčka.' : `Odehraj ${g} výzev o XP nebo peříčka.`,
         [T(1, 'První vklad'), T(5, 'Odvážná duše', 'sazkar'), T(15, 'Cinkající měšec'), T(30, 'Plná pokladnice'), T(60, 'Zlatý důl')]);
     addGroup('sazky-v-rade', 'Vyhrané výzvy o XP a peříčka v řadě', 'crown', (c) => c.betBestRun, (g) => `Vyhraj ${g} ${g < 5 ? 'výzvy' : 'výzev'} o XP nebo peříčka v řadě.`,
-        [T(3, 'Šťastná ruka'), T(5, 'Neomylný čich'), T(7, 'Vítězná smršť'), T(10, 'Zlatá ruka'), T(15, 'Legenda výzev')]);
+        [T(3, 'Šťastná ruka'), T(5, 'Neomylný čich'), T(7, 'Vítězná smršť'), T(10, 'Zlatá ruka'), T(15, 'Hvězda výzev')]);
     // Čistý den (cisty-den.js, docs/sovicka/77-cisty-den.md): celý kalendářní měsíc samých čistých dnů (všechny hry dne, péče v Hnízdě
     // a žádné čekající upozornění). Hodnotu dosazuje aplikace: x.clean = { months } (počet celých čistých měsíců, cisty-den.js fullMonths)
     addGroup('cisty-mesic', 'Čistý měsíc', 'calendar-check', (c, x) => (x && x.clean ? number(x.clean.months) : 0),

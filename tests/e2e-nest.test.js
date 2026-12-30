@@ -290,10 +290,10 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         await assertFits(tab, 'Hnízdo, na dnes hotovo');
         // „Omezit pohyb“: prostředí stojí (žádná animace vrstvy přes pozadí)
         assert.equal(await tab.evaluate(() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('[data-nest-scene]')).length), 0);
-        // Profil (jméno nad scénou): povaha se ukáže, až bude mladou sovou
+        // Profil (jméno nad scénou): povaha se ukáže, ve fázi mladá sova
         await tab.click('[data-nest-screen="nest"] h1 [data-action="nest-profile"]');
         await tab.waitForSelector('#dialog-overlay [data-nest-personality]');
-        assert.match(await tab.textContent('#dialog-overlay [data-nest-personality]'), /Ukáže se, až bude mladou sovou\./);
+        assert.match(await tab.textContent('#dialog-overlay [data-nest-personality]'), /Ukáže se, ve fázi mladá sova\./);
         await closeDialog(tab);
         assert.deepEqual(problems, []);
         await context.close();

@@ -1394,10 +1394,11 @@
             // Super vzácné vejce má v nadpisu své jméno (Šupinaté vejce…)
             const title = esc(v.c.hatched ? v.name : v.egg.tier === 'super' ? Nest.eggName(v.c) : 'Vejce');
             // Dospělá v hnízdě nic nepotřebuje; do Sovího lesa ji pošle jen hráč (s potvrzením)
+            const divine = Nest.isDivineSp(v.c.sp);
             const adultPanel = v.adult && !sit ? `
                 <section data-nest-adult aria-label="${esc(adultWord(v.c))}" class="hn-panel flex shrink-0 flex-col gap-1.5 rounded-2xl px-3 py-2">
-                    <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(adultWord(v.c))} nic nepotřebuje a nikdy ne${Nest.partWord(v.c.sp, 'ted')}. Může zůstat tady, nebo se přestěhovat do Sovího lesa. ${krm ? 'Pak bude krmítko volné pro další vánoční vejce.' : domov ? 'Pak se tu uvolní místo pro dalšího tvora.' : 'Pak bude hnízdo volné pro nové vejce.'}</p>
-                    <button type="button" data-action="nest-send" data-id="${esc(id)}" class="${BTN} w-full"><i data-lucide="trees" class="h-4 w-4"></i>Poslat do Sovího lesa</button>
+                    <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(adultWord(v.c))} nic nepotřebuje a nikdy ne${Nest.partWord(v.c.sp, 'ted')}. ${divine ? 'Tenhle domov má jen pro sebe a zůstane v něm napořád.' : `Může zůstat tady, nebo se přestěhovat do Sovího lesa. ${krm ? 'Pak bude krmítko volné pro další vánoční vejce.' : domov ? 'Pak se tu uvolní místo pro dalšího tvora.' : 'Pak bude hnízdo volné pro nové vejce.'}`}</p>
+                    ${divine ? '' : `<button type="button" data-action="nest-send" data-id="${esc(id)}" class="${BTN} w-full"><i data-lucide="trees" class="h-4 w-4"></i>Poslat do Sovího lesa</button>`}
                 </section>` : '';
             // Babička sova hlídá: místo zásoby jen zpráva; jinak inventář se záložkami potřeb (invHtml)
             const checklist = sit ? `
@@ -1624,7 +1625,7 @@
             // skupiny a hosté. Z hnízda na stromě jde vložit i vejce do Tajemného hnízda (oddíl 72): po klepnutí se ukáže tam
             const domov = Nest.isDomov(place);
             const tajne = !krm && !domov;
-            const ids = [...Nest.waiting(state), ...Nest.stored(state)].filter(id => Nest.canPlace(state, state.c[id], place) || (tajne && !state.c[id].hatched && Nest.placeFor(state, state.c[id]) === Nest.CROWN) || (tajne && (Nest.luckyEgg(state.c[id]) ? Nest.placeFor(state, state.c[id]) : Nest.kindFor(state.c[id]) === 'tajne' && Nest.freeTajne(state, state.c[id]))));
+            const ids = [...Nest.waiting(state), ...Nest.stored(state)].filter(id => Nest.canPlace(state, state.c[id], place) || (tajne && !state.c[id].hatched && Nest.placeFor(state, state.c[id]) === Nest.CROWN) || (tajne && (Nest.ownHomeEgg(state.c[id]) ? Nest.placeFor(state, state.c[id]) : Nest.kindFor(state.c[id]) === 'tajne' && Nest.freeTajne(state, state.c[id]))));
             const rows = ids.map(id => {
                 const c = state.c[id];
                 const left = c.w === 'sklad' ? Nest.storeLeft(state, c, t) : null;

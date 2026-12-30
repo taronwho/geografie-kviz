@@ -141,7 +141,8 @@ test('vzhled před proměnou: stará fáze se starým nádechem (lookOf s fází
 test('hlášky: v rodě tvora, v dospělosti s barvou', () => {
     const say = (over, to) => Promena.sayOf(creature(over), to);
     assert.equal(say({}, 3).title, 'Povyrostl!');
-    assert.equal(say({}, 3).sub, 'Odrostlé mládě');
+    assert.equal(say({}, 3).sub, 'Odrostlé dráče');
+    assert.deepEqual([say({ sp: 'motyl' }, 3).title, say({ sp: 'motyl' }, 3).sub, say({ sp: 'beruska' }, 3).title], ['Zakuklil se!', 'Kukla', 'Zakuklila se!']);
     assert.equal(say({ sp: 'slepice' }, 2).title, 'Povyrostla!');
     assert.equal(say({ sp: 'sycek' }, 2).title, 'Povyrostla!');
     assert.equal(say({ col: 'kostliva' }, 5).title, 'Je z něj Kostlivý dráček!');

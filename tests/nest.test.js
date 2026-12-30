@@ -929,7 +929,7 @@ test('super vzácní tvorové: 41 tvorů s českým jménem a faktem, každé su
         assert.equal(home(s, egg.sp).sp, egg.sp, 'druh je daný už ve vejci');
         assert.equal(Nest.eggName(home(s, egg.sp).eg), egg.name);
         // Vejce v Tajemném hnízdě (Vánoční v krmítku, Novoroční na louce), mládě po vylíhnutí ve svém domově (docs/sovicka/72-specialni-domovy.md)
-        const place = shape === 'vanocni' ? 'krmitko' : shape === 'novorocni' ? 'ctyrlistky' : Nest.tajneSlots({ eg: { s: shape } })[0];
+        const place = shape === 'vanocni' ? 'krmitko' : shape === 'novorocni' || egg.divine ? Nest.homeOf(egg.sp) : Nest.tajneSlots({ eg: { s: shape } })[0];
         s = Nest.devPhase(s, D0, 'ready', 101, place).state;
         const h = Nest.hatch(s, D0, 'Jiskra', 102, place);
         assert.ok(h.ok, shape);
@@ -938,7 +938,7 @@ test('super vzácní tvorové: 41 tvorů s českým jménem a faktem, každé su
         assert.equal(h.state.c[h.id].sp, egg.alt || egg.sp, shape);
     }
     // Názvy fází (tvorové nejsou sovy), rod a křídla: bezkřídlí tvorové nemají snímek křídel (nest-ui.js je načepýří kódem)
-    assert.deepEqual(Nest.phaseNames('dracek'), Nest.CREATURE_PHASES);
+    assert.deepEqual(Nest.phaseNames('dracek'), ['Vejce', 'Dráčátko', 'Dráče', 'Odrostlé dráče', 'Dospívající', 'Dospělý']);
     assert.equal(Nest.phaseNames('slepice')[5], 'Dospělá');
     assert.deepEqual(Nest.phaseNames('vyr'), Nest.PHASES);
     for (const sp of ['axolotl', 'beruska', 'naga', 'robot', 'raptor', 'ptakopysk', 'krtnik', 'uzovka', 'varan', 'gekon', 'agama', 'jezura']) assert.equal(Nest.wingArt(sp, 3), '', sp);

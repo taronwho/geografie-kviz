@@ -371,7 +371,13 @@
     const isPaintSp = (sp) => Boolean(SPECIES[sp] && SPECIES[sp].paint);
     // Fáze ptáků, kteří nejsou sovy (holátko jako u sov, dál jako tvorové)
     const BIRD_PHASES = ['Vejce', 'Holátko', 'Mládě', 'Odrostlé mládě', 'Dospívající', 'Dospělý'];
-    const phaseNames = (sp) => (isBirdSp(sp) ? BIRD_PHASES : (isSuperSp(sp) || isReptileSp(sp) || isBugSp(sp) || isFishSp(sp)) ? CREATURE_PHASES.map((name, i) => (i === 5 && SPECIES[sp].g === 'f' ? 'Dospělá' : name)) : PHASES);
+    const basePhases = (sp) => (isBirdSp(sp) ? BIRD_PHASES : (isSuperSp(sp) || isReptileSp(sp) || isBugSp(sp) || isFishSp(sp)) ? CREATURE_PHASES.map((name, i) => (i === 5 && SPECIES[sp].g === 'f' ? 'Dospělá' : name)) : PHASES);
+    // Larva, kukla, pulec, káčátko: druhy, které dospívají jinak, mají vlastní názvy fází 1 až 4 (nest-skupiny.js FAZE)
+    const phaseNames = (sp) => {
+        const base = basePhases(sp);
+        const own = Skupiny.FAZE[sp];
+        return own ? [base[0], ...own, base[5]] : base;
+    };
     // Názvy fází konkrétního tvora: dospělost podle jeho pohlaví („Dospělý“ u samečka sovy, „Dospělá“ u samičky dráčka)
     const phaseNamesOf = (c) => {
         // Vejce jen podle vzhledu (super vzácné „Mláďátko“, ostatní „Holátko“): podle druhu by napovědělo, kdo se vylíhne
@@ -2154,7 +2160,7 @@
     };
     const keepRaised = (state) => { const keys = raised(state); if (Object.keys(keys).length) state.dch = keys; };
     const { DIVINE_IDS, DIVINE_STARS, DIVINE_TEXTS, divineCard, divineGoals, divineNews, divineWaits, isDivine, isDivineEgg, isDivineSp, lightStars, settleDivine, starsOf } = Bozske.create({
-        addCreature, AUTO_AT, EGG_SHAPES, freeTajne: (...args) => freeTajne(...args), grant, growOf, growth, has, isBugSp, isFeathered, isSuperSp, newCreature, raised, SPECIES, wasSuper
+        addCreature, AUTO_AT, EGG_SHAPES, eggPlace: (...args) => eggPlace(...args), grant, growOf, growth, has, isBugSp, isFeathered, isSuperSp, newCreature, raised, SPECIES, wasSuper
     });
     // Správná odpověď v kterékoli hře: hvězda dne na božských vejcích. Vrací { state, ids } (ids prázdné = beze změny)
     const divineStar = (input, today) => {
@@ -2902,7 +2908,7 @@
         return home;
     };
     // Dečky k vejci: Vánoční vejce vždy (jako dřív), vejce, které šlo rovnou do Tajemného hnízda, taky (hráč ho tam nevkládal sám)
-    const warmGift = (c, home) => Boolean(c) && (placeOf(c) === 'krmitko' || Domovy.luckyEgg(c) || (isTajne(home.place) && home.place === c.w));
+    const warmGift = (c, home) => Boolean(c) && (placeOf(c) === 'krmitko' || Domovy.ownHomeEgg(c) || (isTajne(home.place) && home.place === c.w));
     const deliverEgg = (state, id, today, now) => {
         const c = state.c[id];
         if (!c || c.w !== 'sklad') return { place: c ? c.w : '', moved: '' };
@@ -2912,7 +2918,7 @@
             return { place: c.w, moved: '' };
         }
         const own = placeOf(c);
-        if (own !== 'krmitko' && !Domovy.luckyEgg(c)) return { place: c.w, moved: '' };
+        if (own !== 'krmitko' && !Domovy.ownHomeEgg(c)) return { place: c.w, moved: '' };
         const cur = homeId(state, own);
         if (cur && !isAdult(state.c[cur])) return { place: 'sklad', moved: '' };
         if (cur) { const o = state.c[cur]; o.w = 'forest'; o.at = bump(o.at, now); o.pe = -1; o.peAt = bump(o.peAt, now); o.adult = o.adult || today; }
@@ -3101,7 +3107,7 @@
         builtNests: (...args) => builtNests(...args), cleanDayTopics: (...args) => cleanDayTopics(...args),
         cleanFact: (...args) => cleanFact(...args), cleanLearned: (...args) => cleanLearned(...args), matPick: (...args) => matPick(...args),
         siteBuilt: (...args) => siteBuilt(...args), get TOPIC_IDS() { return TOPIC_IDS; }, get WISDOM_CAP() { return WISDOM_CAP; },
-        canPlace: (...args) => canPlace(...args), hostDomovy: Domovy.hostDomovy, isDomov, homeDrop: (...args) => homeDrop(...args), withDrop: (...args) => withDrop(...args)
+        canPlace: (...args) => canPlace(...args), hostDomovy: Domovy.hostDomovy, isDomov, homeDrop: (...args) => homeDrop(...args), withDrop: (...args) => withDrop(...args), isDivineSp
     });
     // Pořadí přesunů tvora mezi hráči (docs/sovicka/104-kontrola-vymen.md; nest-presuny.js)
     const { cameBack, cleanPresun, isFinal, isGone, leaves, mergePresun, returns, rowTime, sendOnce, stamp, turnOf } = Presuny.create({
@@ -5247,7 +5253,7 @@
         // Oddíl 25: další hnízda ze stavby
         SITES, NESTS, SITE_INFO, MATERIALS, STAGES, STAGE_COUNT, MAT_DAY_CAP, MAT_ODDS, kindOf, stagesDone, siteBuilt, builtNests, buildSite, building, freeHome,
         homeFor, matsOn, matsToday, addMats, careMats, buildInfo, buildStage, devBuild, devBuildHome, devUnbuild, stageNeed, stepKey, MAT_SOURCE_CAP,
-        CROWN: DomovStavba.CROWN, crownEgg: DomovStavba.crownEgg, LUCKY: Domovy.LUCKY, luckyEgg: Domovy.luckyEgg, HOME_MATS: DomovStavba.HOME_MATS, STAVBY: DomovStavba.STAVBY, STAVBY_IDS: DomovStavba.STAVBY_IDS, HOME_STEPS: DomovStavba.HOME_STEPS, HOME_DAY_CAP: DomovStavba.HOME_DAY_CAP,
+        CROWN: DomovStavba.CROWN, crownEgg: DomovStavba.crownEgg, LUCKY: Domovy.LUCKY, luckyEgg: Domovy.luckyEgg, ownHomeEgg: Domovy.ownHomeEgg, HOME_MATS: DomovStavba.HOME_MATS, STAVBY: DomovStavba.STAVBY, STAVBY_IDS: DomovStavba.STAVBY_IDS, HOME_STEPS: DomovStavba.HOME_STEPS, HOME_DAY_CAP: DomovStavba.HOME_DAY_CAP,
         homeBuilt: DomovStavba.homeBuilt, homesFor: DomovStavba.homesFor, whyHome: DomovStavba.whyHome, homeWanted, homesToBuild, homeMatsOn, homeDrop, homeInfo, buildHome,
         COLORS, COLOR_IDS, COLOR_TIERS, COLOR_CHANCE, COMMON_COLORS, EGG_LEAN, TREAT_IDS, TREAT_PHASES, TREAT_CHANCE, TREAT_PULL, TREAT_HALF, EGG_PULL,
         hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatTargets, treatShares, drawColor, TREAT_SURE, treatsFor, treatNote, treatFact, factKey, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, presetCol, presetCard, presetPose, growStep, markGrown, album, albumKeys, maskArt,
