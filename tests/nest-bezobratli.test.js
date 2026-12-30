@@ -9,6 +9,9 @@ const KartaUi = require('../nest-burza-karta-ui.js');
 
 const BUGS = ['beruska', 'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias'];
 const OLD_EGG = { beruska: 'jantarove', vazka: 'vazci', svetluska: 'svetelkujici', tarantule: 'kokon', rohac: 'dubove', snek: 'sneci', rumenice: 'rumenicove', tesarik: 'bukove', golias: 'goliasovo' };
+// Šnek a ruměnice jsou od 1. 1. 2027 běžní (oddíl 184, tests/nest-presun-vzacnosti.test.js)
+const COMMON = ['snek', 'rumenice'];
+const rareAt = (sp) => (COMMON.includes(sp) ? 'bezne' : 'vzacne');
 const FROM = Nest.BUG_FROM;
 const NOW = 1766600000000;
 const DAY = Nest.addDays(FROM, 20);
@@ -29,7 +32,7 @@ test('devět bezobratlých je vzácných: vlastní příznak, fáze a texty tvor
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBugSp).sort(), [...BUGS, 'chobotnice', 'krevetka'].sort());
     for (const sp of BUGS) {
         const info = Nest.SPECIES[sp];
-        assert.equal(info.tier, 'vzacne', sp);
+        assert.equal(info.tier, COMMON.includes(sp) ? 'bezne' : 'vzacne', sp);
         assert.ok(!Nest.isSuperSp(sp) && !Nest.isBirdSp(sp) && !Nest.isReptileSp(sp) && Nest.isCreatureSp(sp), sp);
         assert.deepEqual(Nest.phaseNames(sp).slice(0, 5), Nest.CREATURE_PHASES.slice(0, 5), sp);
         assert.notEqual(Nest.homeOf(sp), 'nest', `${sp} má dál svůj domov`);
@@ -60,12 +63,12 @@ test('starší vejce už nikde nepadá, vzácné losy bezobratlé berou a šance
     assert.equal(picks.size, Nest.LIVE_SUPER.filter(id => !Nest.EGG_SHAPES[id].season).length);
     // Krevetka (28. 12. 2026) je super vzácná od začátku, přesunutí bezobratlí mezi super vzácnými nejsou
     for (const legend of [false, true]) assert.deepEqual(Nest.packPool('super', legend).filter(Nest.isBugSp), legend ? [] : ['krevetka']);
-    for (const sp of BUGS) assert.ok(Nest.packPool('vzacne').includes(sp), sp);
+    for (const sp of BUGS) assert.ok(Nest.packPool(COMMON.includes(sp) ? 'bezne' : 'vzacne').includes(sp), sp);
     // Vzácné vejce: druh se losuje rovnoměrně mezi vzácnými, bezobratlý má podíl jako ostatní
     const n = 12000;
     const rare = Nest.READY_IDS.filter(sp => Nest.SPECIES[sp].tier === 'vzacne');
     const bugs = Array.from({ length: n }, (_, i) => Nest.speciesFor('semeno', `v${i}`, 'vzacne')).filter(Nest.isBugSp).length;
-    assert.ok(Math.abs(bugs / n - 10 / rare.length) < 0.02, `${bugs / n} proti ${10 / rare.length}`);
+    assert.ok(Math.abs(bugs / n - 8 / rare.length) < 0.02, `${bugs / n} proti ${8 / rare.length}`);
     assert.equal(Nest.LEGEND_CHANCE, 0.06);
 });
 
@@ -169,14 +172,14 @@ test('nové vejce s bezobratlým: přírodní podoba druhu a nátěr jako u osta
 test('Atlas vajec: přírodní vejce má každý, starší super vejce jen ten, kdo ho má nebo měl', () => {
     const ids = (s) => Nest.eggAtlas(s).parts[2].list.map(x => x.id);
     const none = Nest.eggAtlas(make());
-    assert.equal(none.parts[1].list.filter(x => Nest.isBugSp(x.id)).length, 10);
+    assert.deepEqual([0, 1].map(k => none.parts[k].list.filter(x => Nest.isBugSp(x.id)).length), [2, 8]);
     assert.ok(!ids(make()).some(id => Nest.EGG_SHAPES[id].old), 'nový hráč starší vejce v atlasu nemá');
     // Kdo ho vylíhl, má odkryté obojí; nový bezobratlý starší vejce neodkryje
     const s = make({ a: veteran('snek'), b: adult('golias') });
     const atlas = Nest.eggAtlas(s);
     assert.ok(atlas.parts[2].list.find(x => x.id === 'sneci').got);
     assert.ok(!ids(s).includes('goliasovo'));
-    for (const sp of ['snek', 'golias']) assert.ok(atlas.parts[1].list.find(x => x.id === sp).got, sp);
+    for (const [sp, k] of [['snek', 0], ['golias', 1]]) assert.ok(atlas.parts[k].list.find(x => x.id === sp).got, sp);
 });
 
 test('dva bezobratlí stejného druhu jsou v Sovím lese pár a mají vzácné vejce svého druhu', () => {
@@ -222,7 +225,7 @@ test('Burza: karta staršího bezobratlého se ukáže a koupí jako vzácná, n
         for (const { src, s: style } of list) {
             const ref = src.sb ? `sb:${src.sb}` : `kr:${src.c}:${style}`;
             // [den vystavení, den koupě, vzácnost, kterou vidí a dostane kupující]
-            for (const [made, day, tier] of [[before(1), before(1), 'super'], [before(1), DAY, 'super'], [DAY, DAY, 'vzacne'], [FROM, FROM, 'vzacne']]) {
+            for (const [made, day, tier] of [[before(1), before(1), 'super'], [before(1), DAY, 'super'], [DAY, DAY, rareAt(sp)], [FROM, FROM, 'vzacne']]) {
                 const where = `${sp} ${ref} ${made} ${day}`;
                 const row = cardOffer(s, src, day, made);
                 const view = Nest.marketView(row.payload, row.kind);
@@ -239,16 +242,16 @@ test('Burza: karta staršího bezobratlého se ukáže a koupí jako vzácná, n
                 assert.equal(tierSeen({ key, card: view.card, day: `${day}T12:00:00Z` }, got.state, DAY), tier, `${where}: historie`);
             }
             // Bez dne nabídky (okno před vystavením) platí dnešek; u majitele zůstane karta super vzácná a dozví se, co prodává
-            assert.equal(tierSeen({ key: 'moje', ref }, s, DAY), 'vzacne', ref);
+            assert.equal(tierSeen({ key: 'moje', ref }, s, DAY), rareAt(sp), ref);
             assert.equal((src.sb ? Nest.sbCardData(s, src.sb) : Nest.cardData(s, src.c, DAY)).tier, 'super', ref);
-            assert.deepEqual([Nest.cardDrops(s, src, before(1)), Nest.cardDrops(s, src, DAY)], [false, true], ref);
+            assert.deepEqual([Nest.cardDrops(s, src, before(1)), Nest.cardDrops(s, src, DAY)], ['', rareAt(sp)], ref);
         }
     }
     // Karta nového bezobratlého je vzácná všude, jiných druhů se nic netýká
     const s = make({ novy: adult('rohac', { kr: { s: { list: DAY, cokolada: DAY } } }), alba: adult('albatros', { kr: { s: { list: before(9), cokolada: DAY } } }) });
     for (const [c, tier] of [['novy', 'vzacne'], ['alba', 'super']]) {
         assert.equal(tierSeen({ key: 'moje', ref: `kr:${c}:list` }, s, DAY), tier);
-        assert.equal(Nest.cardDrops(s, { c, s: 'list' }, DAY), false);
+        assert.equal(Nest.cardDrops(s, { c, s: 'list' }, DAY), '');
         assert.equal(Nest.cardDay(s.c[c].sp, `${before(3)}T10:00:00Z`, DAY), c === 'novy' ? before(3) : DAY);
     }
 });
@@ -299,7 +302,7 @@ test('výměny a dárky od Mudrlanta: karta bezobratlého má u nového majitele
         const p = r.state.bal[r.pack];
         const n = p.c.findIndex(sp => Nest.isBugSp(sp) && !Nest.isSuperSp(sp));
         assert.equal(p.b, p.c.some(Nest.isBugSp) ? 1 : undefined);
-        if (n >= 0) { assert.equal(Nest.packView(r.state, r.pack).cards[n].tier, 'vzacne'); seen++; }
+        if (n >= 0) { assert.equal(Nest.packView(r.state, r.pack).cards[n].tier, rareAt(p.c[n])); seen++; }
     }
     assert.ok(seen > 3, `balíčky s bezobratlým: ${seen}`);
 });

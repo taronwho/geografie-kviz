@@ -12,7 +12,7 @@
         eggName, eggTier, fail, formsOf, GIFT_KEY, realIn, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
         isLegendSp, isPaintSp, isReadySp, isSuperEgg, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, rankOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
         tradeColorOk, waiting, forest, freeHome, placeFor, isDomov, isTajne, DOMOVY, isLegendEgg, mergeCreature, giftRowIn, packMarketIn, packOfferView, boxMarketIn, boxOfferView,
-        isBugSp, sbTier, wasSuper, cameBack, isFinal, isGone, leaves, pragueDayOf, renameLux, returns, rowTime, stamp, turnOf
+        sbTier, tierOn, cameBack, isFinal, isGone, leaves, pragueDayOf, renameLux, returns, rowTime, stamp, turnOf
     } = ctx;
     // --- Výměny mezi hráči (docs/SOVICKA.md oddíl 33): dar vejce nebo dospělého tvora kamarádovi. Za vypínačem TRADE_ON (vypnuto,
     // dokud na serveru nejsou tabulka nest_gifts a funkce nest_gift_*; ve vývojářském režimu jde zapnout na zkoušku). Tady jen čisté
@@ -511,16 +511,17 @@
         return { sp: payload.sp, s: payload.s, c, ...(o && Object.keys(o).length ? { o } : {}) };
     };
     const dayOfStamp = (text) => (typeof text === 'string' && isDay(text.slice(0, 10)) ? text.slice(0, 10) : '');
-    // Den, od kterého má kartu nový majitel (koupě, výměna, dárek od Mudrlanta). Podle něj se pozná vzácnost bezobratlého (oddíl 97,
-    // sbTier): nabídka z doby, kdy byl super vzácný (made = created_at nabídky), se dodrží i po přesunu, jinak platí dnešek, a karta je
+    // Den, od kterého má kartu nový majitel (koupě, výměna, dárek od Mudrlanta). Podle něj se pozná vzácnost druhu, který se přesunul (oddíly 97 a 184,
+    // sbTier): nabídka z doby, kdy byl vzácnější (made = created_at nabídky), se dodrží i po přesunu, jinak platí dnešek, a karta je
     // vzácná. Stejný den bere náhled v okně (nest-burza-karta-ui.js), takže nový majitel dostane přesně to, co viděl.
-    const cardDay = (sp, made, today) => { const d = dayOfStamp(made); return isBugSp(sp) && !wasSuper(sp, today) && wasSuper(sp, d) ? d : today; };
-    // Vlastní karta super vzácného bezobratlého, kterou by nový majitel dostal už jako vzácnou (věta při prodeji)
+    const cardDay = (sp, made, today) => { const d = dayOfStamp(made); return SPECIES[sp] && tierOn(sp, today) !== tierOn(sp, d) && d ? d : today; };
+    // Vlastní karta z doby, kdy byl druh vzácnější: vzácnost, s jakou by ji dostal nový majitel (věta při prodeji), '' = beze změny
     const cardDrops = (state, rawSrc, today) => {
         const src = cleanCardSrc(rawSrc);
         const e = src && (src.sb ? (state.sb || {})[src.sb] : state.c[src.c]);
-        if (!e || !isBugSp(e.sp) || wasSuper(e.sp, today)) return false;
-        return (src.sb ? sbTier(state, src.sb, e) : rankOf(e)) === 'super';
+        if (!e || !SPECIES[e.sp]) return '';
+        const next = tierOn(e.sp, today);
+        return (src.sb ? sbTier(state, src.sb, e) : rankOf(e)) === next ? '' : next;
     };
     // Náhled karty z výměny pro okna: { sp, s, c, t, title, look } nebo null
     const cardTradeView = (payload) => {

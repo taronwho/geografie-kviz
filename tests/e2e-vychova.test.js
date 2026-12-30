@@ -165,7 +165,7 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
             const body = await read(tab, `${DLG} [data-vychova-body]`);
             assert.match(body, /Útok, nebo výdrž rozhodne se za 29 dní Výdrž 4 dny 9 dní Útok rostliny, semínka, sušenky maso, ryby, hmyz výdrž o 2 obojí o 1 útok o 2 Co má aspoň dvě třetiny dnů, bude v duelu o 2 vyšší, jinak obojí o 1\. Teď by tvor získal o 2 vyšší útok ?\./);
             assert.match(await read(tab, `${DLG} [data-vychova-rule]`), /^Získá tu, kterou se učí nejvíc dní(\.|, zatím vede Lov\.)/);
-            assert.match(await read(tab, `${DLG} [data-vychova-line]`), /^Lov učí Peříčko na proutku, Šiška, Papírový drak nebo Schovaný poklad\. Když ho zahraješ po správné odpovědi, .*\.$/);
+            assert.match(await read(tab, `${DLG} [data-vychova-line]`), /^Lov v duelu: Když ho zahraješ po správné odpovědi, .*\. ?Učí ji: Peříčko na proutku, Šiška, Papírový drak nebo Schovaný poklad\.$/);
             const pin = await tab.$eval(`${DLG} .vy-pin`, el => { const a = el.getBoundingClientRect(); const b = el.parentElement.getBoundingClientRect(); return { at: (a.left + a.width / 2 - b.left) / b.width, inside: a.left >= b.left - 1 && a.right <= b.right + 1 }; });
             assert.ok(pin.at > 0.6 && pin.inside, `jezdec je u útoku a v dráze (${JSON.stringify(pin)})`);
             await tab.waitForSelector(`${DLG} [data-duel-tab] .dk-alb`, { timeout: 30000 });
@@ -174,7 +174,7 @@ test('Hnízdo oddíl 135: výchova', { skip: !chromium && 'Playwright není nain
             assert.deepEqual(await tab.$$eval(`${DLG} [data-vychova-skill]`, els => els.map(el => el.dataset.vychovaSkill)), ['r', 'l', 's', 'p', 'b', 'c']);
             for (const k of ['r', 's', 'p', 'b', 'c']) {
                 await tab.click(`${DLG} [data-vychova-skill="${k}"]`);
-                assert.match(await read(tab, `${DLG} [data-vychova-line]`), new RegExp(`^${Nest.SKILL_INFO[k].name} učí ${Nest.SKILL_INFO[k].from}\\. Když ho zahraješ po správné odpovědi, .*\\.$`));
+                assert.match(await read(tab, `${DLG} [data-vychova-line]`), new RegExp(`^${Nest.SKILL_INFO[k].name} v duelu: Když ho zahraješ po správné odpovědi, .*\\. ?Učí ji: ${Nest.SKILL_INFO[k].from}\\.$`));
                 assert.deepEqual(await pressed(tab, '[data-vychova-skill]'), [k]);
                 await assertGood(tab, `${label}: žeton ${k}`);
             }

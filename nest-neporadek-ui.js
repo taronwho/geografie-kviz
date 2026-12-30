@@ -122,6 +122,7 @@
         hvezdnykruh: { y: 1223, name: 'Omést kruh', tool: BROOM, done: 'Kamenný kruh je ometený a mech uprostřed zase čistý.' },
         pahorek: { y: 1236, name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo na pahorku je vymetené a nastlané suchou trávou.' },
         duny: { y: 1213, name: 'Uhrabat písek', tool: RAKE, done: 'Písek v důlku je uhrabaný a hladký.' },
+        ctyrlistky: { y: 1238, name: 'Vymést pelíšek', tool: BROOM, done: 'Pelíšek z jetele je čistý a nastlaný suchou trávou.' },
         bazina: { y: 1192, name: 'Uklidit mech', tool: BROOM, done: 'Rákosový ostrůvek je čistý a mech zase načechraný.' },
         zeland: { y: 1209, name: 'Uhrabat listí', tool: RAKE, done: 'Listí před norou je uhrabané a načechrané.' }
     };

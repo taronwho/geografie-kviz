@@ -259,7 +259,9 @@
     // 130 = Vlha pestrá (ptáci z ČR) v katalogu Hnízda.
     // 131 = Hydra a bazilišek v katalogu Hnízda, domov Bažina u platanu.
     // 132 = pět legendárních tvorů v katalogu Hnízda, domovy Sad, Vodopád a Ostrovní les.
-    const REQUIRED_SCHEMA = 134;
+    // 135 = domov Čtyřlístková louka pro želvičku z Novoročního vejce, dospělá za 22 dní.
+    // 136 = husa, labuť, drozd, ještěrka, šnek a ruměnice jsou běžní, Fénix a Dráček legendární (katalog Hnízda).
+    const REQUIRED_SCHEMA = 136;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -3401,7 +3403,7 @@
             const here = (daily[current.topic] || {})[day] ? done : done + 1;
             return { icon: topic.icon, text: `${topic.title} · ${Math.min(here, TOPICS.length)}/${TOPICS.length}`, topic };
         }
-        if (mode === 'challenge' && challenge) return { icon: challenge.tournament ? 'trophy' : 'swords', text: `${challenge.tournament ? 'Turnaj' : 'Výzva'} · ${challenge.index + 1}/${challenge.count}`, topic };
+        if (mode === 'challenge' && challenge) return { icon: challenge.tournament ? 'trophy' : 'swords', art: challenge.tournament ? 'turnaj' : 'vyzva', text: `${challenge.tournament ? 'Turnaj' : 'Výzva'} · ${challenge.index + 1}/${challenge.count}`, topic };
         // Kvíz dne z archivu: datum dne v záhlaví („Archiv · 3. 12. · 4/10“)
         if (mode === 'quiz') return { icon: topic.icon, text: quiz && quiz.archive ? `Archiv · ${shortDay(quiz.day)} · ${quizIndex + 1}/${DailyQuiz.QUESTIONS}` : `Kvíz dne · ${quizIndex + 1}/${DailyQuiz.QUESTIONS}`, topic };
         if (mode === 'vikend' && weekendCtl) return weekendCtl.place();
@@ -3482,6 +3484,7 @@
         // Režim (Bleskovka, Přežití, Ukaž na mapě) má vlastní ilustraci, téma svou ilustraci, jinak čárová ikona
         iconSlot.innerHTML = place.logo
             ? owlLogo('-my-1 drop-shadow-md', 'h-11 w-auto')
+            : place.img ? `<img src="icons/${place.img}.webp" alt="" class="h-7 w-7 -my-1 shrink-0 object-contain drop-shadow-sm max-[430px]:h-6 max-[430px]:w-6">`
             : place.art ? uiArt(place.art, 'h-7 w-7 -my-1 max-[430px]:h-6 max-[430px]:w-6')
             : place.topic && topicArt(place.topic) && (place.icon === place.topic.icon || place.topicArt) ? topicIcon(place.topic, 'h-7 w-7 -my-1 max-[430px]:h-6 max-[430px]:w-6')
             : `<i data-lucide="${place.icon}" class="w-5 h-5 ${style ? '' : 'text-slate-600 dark:text-slate-300'}"></i>`;
@@ -11506,7 +11509,7 @@
     // Odznak jako medaile: malovaný kov (icons/postup/medaile-<kov>.webp, .medaile-kov v src/input.css) a na něm symbol, nezískaný šedý
     const MEDAL_TONES = new Set(['bronze', 'silver', 'gold', 'brand', 'diamond']);
     // Skupiny odznaků s ilustrovaným symbolem (branding/ikony/odznak-<skupina>.png → scripts/topic-icons.py; stejný seznam má sw.js)
-    const BADGE_ART = new Set(['sberatel', 'odpovedi', 'rada', 'serie', 'dny', 'dokonale', 'dnes', 'bez-napovedy', 'tezke', 'chyby', 'vyzvy', 'vyhry',
+    const BADGE_ART = new Set(['vikend-kviz', 'vikend-perfekt', 'cisty-mesic', 'sberatel', 'odpovedi', 'rada', 'serie', 'dny', 'dokonale', 'dnes', 'bez-napovedy', 'tezke', 'chyby', 'vyzvy', 'vyhry',
         'vyhry-v-rade', 'zalozene', 'perfektni-vyzvy', 'uroven', 'poznane', 'vsestrannost', 'hvezdy', 'vsechna-temata', 'turnaje', 'turnaj-postupy',
         'tydenni-cile', 'kviz-dne', 'kviz-serie', 'kviz-perfekt', 'bleskovka', 'preziti', 'mapa', 'odhad', 'serad', 'detektiv', 'dobyvatel', 'retezovka', 'retezovka-cela',
         'sazky-v-rade']);
@@ -12571,9 +12574,9 @@
             const pref = titlePref(value);
             if (pref === 'none') return '';
             if (pref !== 'level' && BADGE_BY_ID[pref]) return `<p class="flex min-w-0 items-center gap-1.5 text-sm font-bold text-brand-700 dark:text-cream">${medalHtml(BADGE_BY_ID[pref], true, 'h-6 w-6', 'h-3 w-3')}<span class="wrap-anywhere">${escapeHtml(BADGE_BY_ID[pref].title)}</span></p>`;
-            // Vlastní titul (Šampion sezóny ze Sezóny Mudrlanta): zlatá korunka
+            // Vlastní titul (Šampion sezóny ze Sezóny Mudrlanta): koruna s vavřínem
             const ownTitle = pref !== 'level' && Look && Look.titleItem ? Look.titleItem(pref) : null;
-            if (ownTitle) return `<p class="flex min-w-0 items-center gap-1.5 text-sm font-bold text-brand-700 dark:text-cream" data-own-title><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-gold-200 to-gold-500 text-brand-950 ring-2 ring-gold-300 shadow-sm"><i data-lucide="crown" class="h-3.5 w-3.5"></i></span><span class="wrap-anywhere">${escapeHtml(ownTitle.title)}</span></p>`;
+            if (ownTitle) return `<p class="flex min-w-0 items-center gap-1.5 text-sm font-bold text-brand-700 dark:text-cream" data-own-title>${uiArt('sampion-sezony', 'h-6 w-6')}<span class="wrap-anywhere">${escapeHtml(ownTitle.title)}</span></p>`;
             const level = levelProgress(value.xp || 0).level;
             // Prestiž (blok 32): „★1 · úr. 7 · Mudrlant“
             const pv = Prestige && value.prestige ? Prestige.view(value.xp || 0, { n: value.prestige, at: value.prestige_xp }) : null;
@@ -16861,7 +16864,7 @@
     };
     const seasonTrophyArt = (category, item, cls) => category === 'frames' ? framePreview(item.id, `${cls} text-xl`)
         : category === 'avatars' ? avatarArt(item.id, cls) : category === 'accessories' ? `<img src="icons/doplnky/${escapeHtml(item.id)}-ikona.webp" alt="" class="${cls} object-contain">`
-            : `<span class="flex ${cls} items-center justify-center rounded-full bg-gradient-to-br from-gold-200 to-gold-500 text-brand-950"><i data-lucide="crown" class="h-1/2 w-1/2"></i></span>`;
+            : uiArt('sampion-sezony', cls);
     // --- Tipy od Mudrlanta: žárovka s vysvětlením jedné funkce hry (výběr a pravidla v tips.js) ---
     const readTipsState = () => Tips.parse(readJson(KEYS.tips));
     const writeTipsState = (value) => writeJson(KEYS.tips, value);
@@ -17175,10 +17178,11 @@
         if (state.canJoin) return `<button type="button" data-action="tournament-join" data-tid="${escapeHtml(id)}" ${busy ? 'disabled' : ''} class="flex shrink-0 items-center gap-1.5 rounded-2xl btn-3d bg-emerald-600 px-3.5 py-2.5 text-[14px] font-black text-white disabled:opacity-50"><span class="hidden min-[380px]:flex"><i data-lucide="trophy" class="h-4 w-4"></i></span>Přihlásit se</button>`;
         return state.full && !state.closed ? '<span class="shrink-0 rounded-xl bg-white/70 px-3 py-2 text-[12px] font-black text-slate-600 dark:bg-slate-900/40 dark:text-slate-300">Plno</span>' : '';
     };
-    // Speciální turnaj na téma (schéma 31): ikona tématu ve zlatém kroužku místo obrázku turnaje (stejná velikost řádku)
+    // Speciální turnaj na téma (schéma 31): malovaný obrázek okruhu, ze kterého jsou otázky, místo obrázku turnaje
     const specialArt = (tournament) => {
         const theme = Tournament.themeOf(tournament.theme);
-        return `<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-gold-300 to-gold-500 text-brand-950 shadow-sm ring-2 ring-white/70 dark:ring-slate-700"><i data-lucide="${theme ? theme.icon : 'trophy'}" class="h-5 w-5"></i></span>`;
+        const topic = theme && Object.keys(theme.from || {})[0];
+        return uiArt(TOPIC_ART.has(topic) ? topic : 'turnaj', 'h-10 w-10');
     };
     const tournamentRow = (view) => {
         const { tournament, state, entries } = view;

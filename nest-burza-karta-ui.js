@@ -36,7 +36,7 @@
     // nebo { key, creature, card } (tvor od Mudrlanta s kartou: karta tvora jako u hráče). state = stav hráče (semeno).
     // Starší karta bezobratlého (oddíl 97) je po přesunu super vzácná jen u toho, kdo ji má: v prodeji a ve výměně se ukáže tak, jak ji
     // dostane nový majitel, ať obě strany vidí totéž
-    const given = (Nest, d, day, today) => (d && Nest.isBugSp(d.sp) && !Nest.wasSuper(d.sp, Nest.cardDay(d.sp, day, today)) ? { ...d, tier: Nest.SPECIES[d.sp].tier } : d);
+    const given = (Nest, d, day, today) => (d && Nest.SPECIES[d.sp] ? { ...d, tier: Nest.tierOn(d.sp, Nest.cardDay(d.sp, day, today)) } : d);
     const dataOf = (Nest, spec, state, today) => {
         if (!Nest || !spec) return null;
         try {

@@ -231,6 +231,13 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         assert.deepEqual([state.daily[day].q, state.daily[day].points, state.daily[day].won], [secret.q, 4, true], 'body = otázky a špatné tipy');
         await assertFits(tab, 'výsledek hádanky dne');
         await shot(tab, 'co-vysledek-svetly-360');
+        assert.equal(await tab.$('[data-hadej="done"] [data-hadej-clues]'), null, 'zápis není proužek na výsledku');
+        await tab.click('[data-action="hadej-co-zapis"]');
+        await tab.waitForSelector('#dialog-overlay [data-hadej-clues] .hadej-clue');
+        await tab.waitForTimeout(400);
+        await shot(tab, 'co-zapis-svetly-360');
+        await tab.keyboard.press('Escape');
+        await tab.waitForFunction(() => !document.getElementById('dialog-overlay'));
         // Hotové: otevření ukáže výsledek bez dalších XP
         await tab.click('#btn-home');
         await nav.waitForHome(tab);
@@ -713,7 +720,6 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         assert.match(doneText, /Nalezeno/);
         assert.match(doneText, /Pozdrav/);
         assert.equal((await tab.textContent('[data-hadej-answer]')).trim(), secret.n);
-        assert.equal(await tab.$$eval('[data-hadej="done"] [data-hadej-hints] .hadej-hint', list => list.length), Kde.hintsTotal(round), 've výsledku odhalené i zbylé smysluplné nápovědy');
         const state = await storage(tab, 'mudrlant.hadej-kde');
         assert.deepEqual([state.daily[day].q, state.daily[day].points, state.daily[day].won], [secret.q, 5, true]);
         await tab.waitForFunction(() => !document.querySelector('[data-hadej-photo]') || document.querySelector('.hadej-no-photo'), null, { timeout: 5000 });
@@ -723,6 +729,15 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         await tab.waitForFunction(() => !document.querySelector('[data-hadej-badge]'), null, { timeout: 5000 });
         await assertFits(tab, 'pohlednice');
         await shot(tab, 'kde-vysledek-svetly-360');
+        // Nápovědy jsou v okně, na výsledku není žádný proužek, který by se posouval sám (hráč 30. 12. 2026)
+        assert.equal(await tab.$('[data-hadej="done"] [data-hadej-hints]'), null);
+        await tab.click('[data-action="hadej-kde-napovedy"]');
+        await tab.waitForSelector('#dialog-overlay [data-hadej-hints]');
+        assert.equal(await tab.$$eval('#dialog-overlay [data-hadej-hints] .hadej-hint', list => list.length), Kde.hintsTotal(round), 've výsledku odhalené i zbylé smysluplné nápovědy');
+        await tab.waitForTimeout(400);
+        await shot(tab, 'kde-napovedy-svetly-360');
+        await tab.keyboard.press('Escape');
+        await tab.waitForFunction(() => !document.getElementById('dialog-overlay'));
 
         // Hrát: úvod Kde jsem a volná hra Lehká s Vzdát
         await tab.click('#btn-home');

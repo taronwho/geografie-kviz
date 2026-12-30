@@ -1,4 +1,4 @@
-// Váhy (logika vahy.js): obrazovky úvod, hra a výsledek. Scéna: tržní stánek s Mudrlantem jako obchodníkem (icons/vahy/trh.webp),
+// Váhy (logika vahy.js): obrazovky úvod, hra a výsledek. Scéna: tržní stánek s Mudrlantem jako obchodníkem (vahy-stanek-ui.js),
 // na pultu váha složená z dílů (stojan, vahadlo, dvě misky, icons/vahy/*.webp, docs/obrazky/81-vahy.md), aby se vahadlo mohlo
 // naklánět a misky houpat. Na levé misce stojí královské závaží s názvem cíle, karty jsou závaží různých vzhledů se štítkem (název)
 // na dvou policích pod váhou. Hráč je přetahuje prstem na pravou misku a zpátky (klepnutí a klávesnice fungují taky): závaží
@@ -11,10 +11,10 @@
 // ovladač s přetahováním dole. Vzhled: src/input.css (oddíl Váhy).
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
-    const api = factory(isNode ? require('./vahy.js') : root.MudrlantVahy);
+    const api = factory(isNode ? require('./vahy.js') : root.MudrlantVahy, isNode ? require('./vahy-stanek-ui.js') : root.VahyStanekUi);
     if (isNode) module.exports = api;
     else root.MudrlantVahyUi = api;
-})(typeof self !== 'undefined' ? self : this, (V) => {
+})(typeof self !== 'undefined' ? self : this, (V, Stanek) => {
     'use strict';
     const esc = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const ICONS = 'icons/vahy/';
@@ -95,6 +95,12 @@
         const wd = OMEGA * Math.sqrt(1 - DAMP * DAMP);
         return to + (from - to) * Math.exp(-DAMP * OMEGA * t) * (Math.cos(wd * t) + (DAMP / Math.sqrt(1 - DAMP * DAMP)) * Math.sin(wd * t));
     };
+    // Napětí před výsledkem vážení: vahadlo se z náklonu from srovná a dvakrát se zakolébá na obě strany, stejně při každém vážení
+    const TEASE = 0.9;
+    const teaseAt = (from, t) => {
+        const u = Math.max(0, Math.min(1, t / TEASE));
+        return (Number(from) || 0) * (1 - u) ** 3 + 5.5 * Math.sin(u * 4 * Math.PI) * Math.sin(u * Math.PI);
+    };
     // Zhoupnutí misky (stupně) podle rychlosti vahadla (stupně za sekundu): miska zůstává pozadu, nejvýš ±SWING_MAX
     const SWING_MAX = 9;
     const swingOf = (velocity) => Math.max(-SWING_MAX, Math.min(SWING_MAX, -0.045 * (Number(velocity) || 0)));
@@ -145,7 +151,7 @@
         const sum = done ? `<span class="vahy-sum vahy-flip vahy-d1">${esc(round.result.picks.length ? round.result.label : 'Prázdná miska')}</span>` : '';
         return `
             <div data-vahy-scene class="vahy-scene" aria-hidden="true">
-                <img class="vahy-bg" data-vahy-bg src="${ICONS}trh.webp" alt="" draggable="false">
+                ${Stanek.stallHtml(done ? Stanek.afterResult(round.result.grade) : 'klid')}
                 <img class="vahy-part" data-vahy-stand src="${ICONS}stojan.webp" alt="" draggable="false">
                 <div class="vahy-pan" data-vahy-pan="0"><span class="vahy-pan-in"><img class="vahy-bowl" src="${ICONS}miska.webp" alt="" draggable="false"><span class="vahy-load" data-vahy-load="0"><span class="vahy-target vahy-w-${TARGET_LOOK}">${weightImg(TARGET_LOOK)}${plaqueHtml(round.target.name, done ? round.target.label : '', 0)}</span></span>${LIP}</span></div>
                 <div class="vahy-pan" data-vahy-pan="1"><span class="vahy-pan-in"><img class="vahy-bowl" src="${ICONS}miska.webp" alt="" draggable="false"><span class="vahy-load" data-vahy-load="1">${panWeightsHtml(round, looks, arriving)}${sum}</span>${LIP}</span></div>
@@ -167,14 +173,30 @@
             return `<button type="button" data-action="vahy-recall" data-index="${index}" aria-label="${esc(`${index + 1}. zvážení: ${what}, závaží ${entry.pan.length}. Vrátit je na misku`)}" class="vahy-token flex h-8 w-8 items-center justify-center rounded-full ring-1 text-[17px] font-black leading-none ${tone}"><span aria-hidden="true">${glyph}</span></button>`;
         }).join('')}
     </div>`;
+    // Otázka ve hře je nahoře a velká, to, co leží na levé misce, je v ní zvýrazněné (hráč 30. 12. 2026: „trvá dlouho, než si všimnu, co vlastně vážím“)
+    const questionHtml = (round) => {
+        const name = round.target.name;
+        const at = round.question.lastIndexOf(name);
+        if (at < 0) return esc(round.question);
+        return `${esc(round.question.slice(0, at))}<span data-vahy-co class="text-brand-700 dark:text-gold-300">${esc(name)}</span>${esc(round.question.slice(at + name.length))}`;
+    };
+    const HELP = '<button type="button" data-action="vahy-pravidla" aria-label="Jak se hraje" title="Jak se hraje" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-600 ring-1 ring-slate-300 dark:text-slate-300 dark:ring-slate-600"><i data-lucide="circle-help" class="h-5 w-5"></i></button>';
+    const taskHtml = (round) => {
+        const note = round.archive ? `archiv ${Number(round.day.slice(8, 10))}. ${Number(round.day.slice(5, 7))}.` : round.mode === 'practice' ? V.LEVELS[round.level].title : '';
+        return `
+        <div class="flex items-center gap-2">
+            <p class="min-w-0 flex-1 wrap-anywhere text-[12.5px] font-bold leading-tight text-slate-500 dark:text-slate-400">${esc(round.title)}${note ? ` · <span${round.archive ? ' data-archiv-day' : ' data-vahy-uroven'} class="whitespace-nowrap">${esc(note)}</span>` : ''}</p>
+            ${weightsHtml(round)}
+            ${HELP}
+        </div>
+        <h2 data-vahy-question class="wrap-anywhere text-balance text-center text-[19px] font-black leading-tight tracking-tight text-slate-800 short:text-[17px] dark:text-slate-50">${questionHtml(round)}</h2>`;
+    };
     const headHtml = (round) => `
         <div class="flex items-center gap-2">
             <div class="min-w-0 flex-1">
                 <h2 class="text-lg font-black leading-tight tracking-tight text-slate-800 dark:text-slate-50">${round.mode === 'daily' ? 'Váhy dne' : 'Váhy'}${round.archive ? ` <span data-archiv-day class="text-[12px] font-bold text-sky-700 dark:text-sky-300">archiv ${Number(round.day.slice(8, 10))}. ${Number(round.day.slice(5, 7))}.</span>` : ''}${round.mode === 'practice' ? ` <span class="text-[12px] font-bold text-slate-500 dark:text-slate-400">${esc(V.LEVELS[round.level].title)}</span>` : ''}</h2>
                 <p class="wrap-anywhere text-[12.5px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${esc(round.title)}</p>
             </div>
-            ${round.done ? '' : `${weightsHtml(round)}
-            <button type="button" data-action="vahy-pravidla" aria-label="Jak se hraje" title="Jak se hraje" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-600 ring-1 ring-slate-300 dark:text-slate-300 dark:ring-slate-600"><i data-lucide="circle-help" class="h-5 w-5"></i></button>`}
         </div>`;
     // Police se závažími: dvě řady (6 → 3 + 3, 10 → 5 + 5), každá stojí na prkně. Závaží na misce zůstane na polici jako stín.
     const rowsOf = (count) => { const first = Math.ceil(count / 2); return [Array.from({ length: first }, (_, i) => i), Array.from({ length: count - first }, (_, i) => first + i)]; };
@@ -204,11 +226,11 @@
     const hintText = (round) => {
         if (V.sameAsLastWeighing(round) && V.weighingsLeft(round) > 0 && round.weighings.length) return 'Tohle už je zvážené. Vyměň závaží, nebo klepni na Hotovo.';
         if (round.weighings.length && !V.weighingsLeft(round)) return 'Zvážení došla. Dolaď misku a klepni na Hotovo.';
-        return round.question;
+        return 'Dej na pravou misku závaží, která váhu vyrovnají.';
     };
     const playHtml = (round, looks, ui) => `
         <div data-vahy="play" class="fade-in flex h-full min-h-full w-full flex-col gap-2 bg-slate-50 p-3 short:gap-1.5 short:py-2 dark:bg-slate-900">
-            ${headHtml(round)}
+            ${taskHtml(round)}
             <div data-vahy-stage class="relative flex min-h-[150px] flex-1 flex-col">${sceneHtml(round, looks, { speech: ui.speech })}</div>
             <p data-vahy-hint class="min-h-[2.1rem] text-center text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(ui.hint || hintText(round))}</p>
             ${shelfHtml(round, looks, { deal: ui.deal })}
@@ -434,6 +456,7 @@
             scene.style.setProperty('height', `${geo.H}px`);
             scene.style.setProperty('--pan', `${geo.pan.w}px`);
             setBox(q('[data-vahy-bg]'), geo.bg);
+            stall.place(((geo.W - geo.bg.left) / geo.bg.w) * 100);
             setBox(q('[data-vahy-stand]'), geo.stand);
             setBox(q('[data-vahy-beam]'), geo.beam);
             deps.appContent.querySelectorAll('[data-vahy-pan]').forEach(pan => {
@@ -451,8 +474,10 @@
             drawBeam();
             placeBubble();
         };
+        const stall = Stanek.createController({ q, calm });
         const stopMotion = () => { if (motion.raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(motion.raf); motion.raf = 0; };
-        const moveBeam = (to, { tremble = false, done = null } = {}) => {
+        // tease = před výsledkem se vahadlo chvíli kolébá na obě strany (Zvážit a Hotovo), pak teprve klesne
+        const moveBeam = (to, { tremble = false, done = null, tease = false } = {}) => {
             stopMotion();
             motion.from = motion.angle;
             motion.to = to;
@@ -468,8 +493,8 @@
             motion.start = 0;
             const frame = (now) => {
                 if (!motion.start) { motion.start = now; motion.prev = now; }
-                const t = (now - motion.start) / 1000;
-                const angle = angleAt(motion, t);
+                const t = (now - motion.start) / 1000 - (tease ? TEASE : 0);
+                const angle = t < 0 ? teaseAt(motion.from, t + TEASE) : angleAt(tease ? { ...motion, from: 0 } : motion, t);
                 const dt = Math.max(0.001, (now - motion.prev) / 1000);
                 motion.swing += (swingOf((angle - motion.angle) / dt) - motion.swing) * 0.25;
                 motion.prev = now;
@@ -635,9 +660,10 @@
             round = V.addCard(round, index);
             keep();
             afterChange(index, true);
+            stall.set('zira', 1300);
             const card = round.cards[index];
             live = `${card.name} na misce. Na misce ${round.pan.length}.`;
-            if (calm() || !source) { if (ghost) ghost.el.remove(); refresh(); bump(); sound('vahy-zavazi'); return; }
+            if (calm() || !source) { if (ghost) ghost.el.remove(); refresh(); bump(); stall.thud(); sound('vahy-zavazi'); return; }
             refresh({ arriving: index });
             const target = rectOf(q(`[data-vahy-pw="${index}"]`));
             const g = ghost || ghostOf(index);
@@ -646,6 +672,7 @@
                 const pw = q(`[data-vahy-pw="${index}"]`);
                 if (pw) { pw.classList.remove('vahy-arriving'); pw.classList.add('vahy-land'); }
                 bump();
+                stall.thud();
                 sound('vahy-zavazi');
             });
         };
@@ -915,11 +942,16 @@
             if (token3 && !calm()) token3.classList.add('vahy-pop');
             // Nakloněné misky vrznou hned, rovnováha zazní, až se vahadlo ustálí
             if (!weighed.tilt.tremble) sound('vahy-naklon');
+            stall.set('zira');
             moveBeam(weighed.tilt.angle, {
-                tremble: weighed.tilt.tremble,
+                tremble: weighed.tilt.tremble, tease: true,
                 done: () => { if (mine === weighToken) { say(text); if (weighed.tilt.tremble) sound('vahy-rovnovaha'); } }
             });
-            setTimeout(() => { if (mine === weighToken && view === 'play' && round && !round.done) say(text); }, calm() ? 0 : 700);
+            setTimeout(() => {
+                if (mine !== weighToken || view !== 'play' || !round || round.done) return;
+                say(text);
+                stall.set(round.pan.length ? Stanek.afterWeighing(weighed.tilt) : 'klid', Stanek.HOLD);
+            }, calm() ? 0 : 700 + TEASE * 1000);
         };
         const confirmNow = () => {
             if (!round || round.done || busy || flying) return;
@@ -930,8 +962,9 @@
             say('Tak se podíváme!');
             const final = V.tilt(round.result.sum, round.target.value);
             if (!final.tremble) sound('vahy-naklon');
+            stall.set('zira');
             moveBeam(final.angle, {
-                tremble: final.tremble,
+                tremble: final.tremble, tease: true,
                 done: () => {
                     busy = false;
                     // Archiv: XP a záznam jen do archivu (dnes-archiv.js), statistiky Vah a Váhy dne zůstanou
@@ -992,7 +1025,7 @@
 
     return {
         LOOKS, TARGET_LOOK, BG, STAND, BEAM, PAN, FOOT, MAX_ZOOM, SETTLE, SWING_MAX, GRADE_SPEECH, START_SPEECH,
-        looksFor, plaqueSize, rowsOf, maxSceneHeight, sceneGeometry, panPlaces, angleAt, swingOf, tiltSpeech,
+        looksFor, plaqueSize, rowsOf, maxSceneHeight, sceneGeometry, panPlaces, angleAt, TEASE, teaseAt, swingOf, tiltSpeech,
         RULES_KEY, RULES, rulesHtml, sceneHtml, shelfHtml, playHtml, doneHtml, introHtml, createController
     };
 });

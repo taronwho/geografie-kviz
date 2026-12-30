@@ -190,7 +190,7 @@ test('Šance v balíčku se shodují se simulací opravdových balíčků', () =
             const cards = Nest.packCards({ c: {} }, seed, key);
             const x = {};
             for (let k = 0; k < Nest.PACK_SIZE; k++) { const style = Nest.Cards.packLux(seed, key, k); if (style) x[k] = style; }
-            const coll = Nest.packCollection(seed, key, { o: DAY, c: cards, x });
+            const coll = Nest.packCollection(seed, key, { d: Nest.addDays(Nest.COMMON_FROM, 1), b: 1, o: DAY, c: cards, x });
             assert.equal(coll.length, Nest.PACK_SIZE);
             const tiers = cards.map(sp => Nest.packTier(sp));
             for (const tier of tiers) card[tier]++;

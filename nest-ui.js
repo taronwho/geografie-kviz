@@ -1621,7 +1621,7 @@
             // skupiny a hosté. Z hnízda na stromě jde vložit i vejce do Tajemného hnízda (oddíl 72): po klepnutí se ukáže tam
             const domov = Nest.isDomov(place);
             const tajne = !krm && !domov;
-            const ids = [...Nest.waiting(state), ...Nest.stored(state)].filter(id => Nest.canPlace(state, state.c[id], place) || (tajne && !state.c[id].hatched && Nest.placeFor(state, state.c[id]) === Nest.CROWN) || (tajne && Nest.kindFor(state.c[id]) === 'tajne' && Nest.freeTajne(state, state.c[id])));
+            const ids = [...Nest.waiting(state), ...Nest.stored(state)].filter(id => Nest.canPlace(state, state.c[id], place) || (tajne && !state.c[id].hatched && Nest.placeFor(state, state.c[id]) === Nest.CROWN) || (tajne && (Nest.luckyEgg(state.c[id]) ? Nest.placeFor(state, state.c[id]) : Nest.kindFor(state.c[id]) === 'tajne' && Nest.freeTajne(state, state.c[id]))));
             const rows = ids.map(id => {
                 const c = state.c[id];
                 const left = c.w === 'sklad' ? Nest.storeLeft(state, c, t) : null;
@@ -1830,7 +1830,7 @@
         const leave = () => { bublina.clear(); praniDne.finish(); pruvodce.finish(); ohlaseni.finish(); prani.finish(); vychova.finish(); realvejce.finish(); finishTrip(); finishSlide(); preDrop(); prechody.preBack = null; finishPage(); stopLife(); view = null; stopMorph(); busy = false; forestMove = ''; deps.renderHome(); };
         // Zpět (šipka v hlavičce, Zpět v telefonu): o jeden krok; v lese nejdřív zruší stěhování, pak výběr tvora (kartička dole)
         const back = () => { if (morph) { stopMorph(); return; } if (busy) return; if (view === 'forest' && forestMove) { forestMove = ''; render(); return; } if (view === 'forest' && forestPick && deps.appContent.querySelector('[data-forest-card]')) { forestPick = ''; render(); return; } if (view === 'forest') { finishPage(); travel('nest'); } else if (view === 'market') { view = lastHome; render(); } else if (isHome(view) && view !== 'nest') switchTo('nest', -1); else leave(); };
-        const place = () => ({ icon: 'bird', art: null, text: view === 'forest' ? 'Soví les' : view === 'market' ? 'Tržnice' : view === 'krmitko' ? 'Vánoční krmítko' : isHome(view) && view !== 'nest' ? Nest.SITE_INFO[view].name : 'Hnízdo' });
+        const place = () => ({ icon: 'bird', img: view === 'market' ? 'hnizdo/ikona-trznice' : 'hnizdo/ikona-hnizdo', text: view === 'forest' ? 'Soví les' : view === 'market' ? 'Tržnice' : view === 'krmitko' ? 'Vánoční krmítko' : isHome(view) && view !== 'nest' ? Nest.SITE_INFO[view].name : 'Hnízdo' });
         // Kam vede řádek na Dnes: tam, kde dnes něco čeká (krmítko, další hnízdo), jinak do hnízda v dubu
         const rowPlace = () => { const row = home(); return row && isHome(row.place) ? row.place : 'nest'; };
 
@@ -1944,7 +1944,7 @@
             const home = Nest.kindFor(state.c[egg.id]);
             const text = egg.place === 'krmitko'
                 ? `${shape.name} je ve Vánočním krmítku v Hnízdě, hned vedle hnízda. Mudrlant k němu přidal 2 dečky na zahřátí.${moved ? ` ${moved.name || 'Hýlek'} teď bydlí v Sovím lese.` : ''} ${Nest.eggHint(state.c[egg.id])}`
-                : Nest.isTajne(egg.place)
+                : Nest.isTajne(egg.place) || Nest.isDomov(egg.place)
                     ? `${shape.name} je rovnou ${domovy.homeAt(egg.place)}. Mudrlant k němu přidal 2 dečky na zahřátí. ${shape.hint}`
                     : home === 'krmitko'
                         ? `${shape.name} čeká ve skladu v Hnízdě, dokud krmítko nebude volné. Nikdy nevychladne. ${Nest.eggHint(state.c[egg.id])}`

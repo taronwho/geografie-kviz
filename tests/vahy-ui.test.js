@@ -160,3 +160,27 @@ test('HTML: hra, výsledek a úvod bez inline stylů, se štítky a čísly až 
     assert.ok(intro.includes('data-action="vahy-daily"') && intro.includes('id="vahy-topic"'));
     for (const html of [play, doneHtml, intro]) assert.ok(!/…|\.\.\.</.test(html), 'žádné trojtečky');
 });
+
+test('živý stánek: Mudrlant se raduje jen z dobrého výsledku, u špatného se drbe na hlavě, a místo má celý v záběru', () => {
+    const Stanek = require('../vahy-stanek-ui.js');
+    assert.equal(Stanek.afterResult('trefa'), 'radost');
+    assert.equal(Stanek.afterResult('priste'), 'drbe');
+    assert.notEqual(Stanek.afterResult('odhad'), 'radost');
+    for (const grade of Vahy.GRADES) assert.ok(Stanek.POSES.includes(Stanek.afterResult(grade.id)), grade.id);
+    assert.equal(Stanek.afterWeighing({ tremble: true, angle: 0 }), 'radost');
+    assert.equal(Stanek.afterWeighing({ tremble: false, angle: -14 }), 'drbe');
+    assert.equal(Stanek.placeLeft(100), 62.5);
+    assert.equal(Stanek.placeLeft(70), 57);
+    const html = Stanek.stallHtml('drbe');
+    assert.match(html, /data-poza="drbe"/);
+    assert.doesNotMatch(html, /style=/);
+    for (const [, file] of html.matchAll(/src="([^"]+)"/g)) assert.ok(fs.existsSync(path.join(ROOT, file)), file);
+    assert.ok(fs.existsSync(path.join(ROOT, 'icons/vahy/lem.webp')));
+});
+
+test('napětí před výsledkem vážení: vahadlo se rozkývá na obě strany, začne v náklonu a skončí vodorovně', () => {
+    assert.equal(Ui.teaseAt(-12, 0), -12);
+    assert.ok(Math.abs(Ui.teaseAt(-12, Ui.TEASE)) < 1e-9);
+    const path01 = Array.from({ length: 40 }, (_, i) => Ui.teaseAt(0, (Ui.TEASE * i) / 40));
+    assert.ok(Math.max(...path01) > 3 && Math.min(...path01) < -3);
+});

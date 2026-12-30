@@ -11,9 +11,9 @@ const jes = (over = {}) => ({
     w: 'nest', at: 1, adult: '2026-12-19', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, col: 'puvodni', ...over
 });
 
-test('ještěrka: vzácný plaz ženského rodu ze vzácného vejce, bez křídel, s pohádkovými barvami', () => {
+test('ještěrka: běžný plaz ženského rodu z běžného vejce, bez křídel, s pohádkovými barvami', () => {
     const sp = 'jesterka';
-    assert.equal(Nest.SPECIES[sp].tier, 'vzacne');
+    assert.equal(Nest.SPECIES[sp].tier, 'bezne');
     assert.equal(Nest.SPECIES[sp].g, 'f');
     assert.ok(Nest.isReadySp(sp));
     assert.ok(Nest.isReptileSp(sp) && Nest.isCreatureSp(sp) && !Nest.isMoodColSp(sp));
@@ -33,6 +33,6 @@ test('ještěrka: vzácný plaz ženského rodu ze vzácného vejce, bez kříde
     assert.deepEqual(Promena.sayOf(jes({ pe: 0, col: 'rubinova' }), 5), { title: 'Je z ní Rubínová ještěrka!', sub: 'Vzácná pohádková barva' });
 
     const seen = new Set();
-    for (let i = 0; i < 600; i++) seen.add(Nest.speciesFor('semeno', `j-${i}`, 'vzacne'));
-    assert.ok(seen.has(sp), 'ještěrka padá ze vzácného vejce');
+    for (let i = 0; i < 600; i++) seen.add(Nest.speciesFor('semeno', `j-${i}`, 'bezne'));
+    assert.ok(seen.has(sp), 'ještěrka padá z běžného vejce');
 });

@@ -303,3 +303,7 @@ Přání uživatele: „přijde mi že ty denní otázky jsou moc těžký... M�
 - **Cedulky ve výsledku** ukazují krátké číslo (`shortValue`: bez „asi“ a bez slova, které říká otázka, od milionu „1,7 mil.“), celé znění zůstává v popisku pro čtečku, na cíli a na součtu. Bublina Mudrlanta uhne nad součet na pravé misce (`placeBubble`), a když nahoře není místo, schová se. Hlídá `tests/e2e-vahy.test.js` (osm dní, 360×640 a 390×780).
 
 - Pořadí dne a XP se do výsledku doplní až po vykreslení a scéně uberou místo. `ResizeObserver` na `data-vahy-stage` pak znovu spočítá rozměry, ať obrázek stánku nezasahuje do panelu výsledku (hlášení 29. 12. 2026).
+
+### Otázka nahoře (30. 12. 2026)
+
+Hráč: „Trvá vždycky celkem dlouho, než si všimnu, co vlastně vážím.“ Ve hře je proto místo nadpisu „Váhy dne“ (ten je i v horní liště) velká otázka nad váhou a to, co leží na levé misce, je v ní barevně zvýrazněné. Pod váhou zůstává jen rada, co dělat. Téma je malé vlevo nahoře vedle zkušebních zvážení.

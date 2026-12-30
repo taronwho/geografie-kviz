@@ -113,6 +113,8 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ## 4. Co je hotové
 
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
+- **Čtyřlístková louka a přesun vzácnosti** (schémata 135 a 136, 30. 12. 2026, `docs/sovicka/183-*` a `184-*`, obrázky `docs/obrazky/142-*`): želvička z Novoročního vejce má vlastní domov a dospěje za 22 dní. Husa, labuť, drozd, ještěrka, hlemýžď a ruměnice jsou běžní, Fénix a Dráček legendární. Co hráči mají z dřívějška, má dál dřívější vzácnost.
+- **Živé Váhy** (30. 12. 2026, bez schématu, `docs/sovicka/182-zive-vahy.md`): stánek s pohyblivými miskami a Mudrlant za pultem.
 - **Zvuky v Karetním duelu ze souborů** (29. 12. 2026, `zvuky.js`, složka `zvuky/`, oddíl 96): prvních osm zvuků z ElevenLabs, výběr uživatele v 96.1. Další části čekají v tabulkách oddílu 96 (pořadí: zbytek duelu, Hnízdo, hlasy tvorů, kvíz).
 - **Nový vzhled záložky Postup** (`docs/sovicka/161-postup-novy-vzhled.md`, obrázky `docs/obrazky/128-postup.md`): Odznaky po šesti skupinách s medailemi a cíli na dosah (`odznaky-ui.js`), Vitrína jako skříň, do které se trofej postaví klepnutím (`vitrina-ui.js`), zlatý medailon ze střípků (`gold-ui.js`). Cestovní pas vypadá jako pas a tlačítko Vyrazit na cestu se ptá jen na chybějící státy (`passport-*.js`, `docs/sovicka/163-cestovni-pas.md`). Bez změny schématu.
 - **Pohádky před spaním jen skutečné a podle autorů** (28. a 29. 12. 2026, `docs/sovicka/162-autori-pohadek.md`, pravidla v `137`): přes 750 starých příběhů od asi 360 autorů a sbírek v dílech `nest-pohadky*.js`. Hráč si vždycky vybere autora z dnešní šestice nebo z okna Všichni autoři po oblastech a nic se neopakuje, dokud je co nečteného. Pohádky se nikdy nevymýšlejí.

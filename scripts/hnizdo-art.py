@@ -178,7 +178,7 @@ FRONT_SNAP = (440, 565)   # úsek hrany (x v pixelech pozadí), který se dolad�
 # Výřezy u devíti domovů posouvají a mírně přibližují obraz, aby pelíšek seděl pod nohama a byl asi v polovině šířky.
 DOMOVY = ['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'sopka', 'sluj', 'oaza', 'laguna', 'kra', 'utes',
           'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka',
-          'svatyne', 'tun', 'tundra', 'zeland', 'koruna', 'bazina', 'sad', 'vodopad', 'mauricius', 'hvezdnykruh', 'pahorek', 'duny', 'tajne', 'tunka']   # tajne = Tajemné hnízdo, kde se zahřívají vejce s předem daným druhem (docs/OBRAZKY.md oddíl 109), scéna jako domov; tunka = Tajemná tůňka pro vodní vejce (oddíl 130)
+          'svatyne', 'tun', 'tundra', 'zeland', 'koruna', 'bazina', 'sad', 'vodopad', 'mauricius', 'hvezdnykruh', 'pahorek', 'duny', 'ctyrlistky', 'tajne', 'tunka']   # tajne = Tajemné hnízdo, kde se zahřívají vejce s předem daným druhem (docs/OBRAZKY.md oddíl 109), scéna jako domov; tunka = Tajemná tůňka pro vodní vejce (oddíl 130)
 DOMOV_TODS = ['den', 'soumrak', 'noc']
 DOMOV_SRC = os.path.join(SRC, 'domovy')
 DOMOV_CROP = (0, 8, 768, 1360)
@@ -203,6 +203,8 @@ DOMOV_CROPS = {'utes': (13.8, 0.3, 710.5, 1257.8), 'oaza': (12.0, 136.3, 700.1, 
                'hvezdnykruh': (53, 38, 1080, 1912),
                # Domovy Velkého Kejhala a Cheprera (oddíl 139): pahorek v pravodách a důlek mezi dunami, střed pelíšku uprostřed šířky
                'pahorek': (40, 126, 1080, 1912), 'duny': (80, 98, 1080, 1912),
+               # Čtyřlístková louka (oddíl 142): věnec z jetele, střed pelíšku uprostřed šířky, sloupky s lampiony zůstanou
+               'ctyrlistky': (12, 17, 1156, 2046),
                'tunka': (1, 0, 1166, 2064)}
 # Domov s pelíškem moc nízko, nahoře s něčím, co má být vidět (podvodní zahrada: lekníny na hladině). Místo většího výřezu se obraz
 # svisle plynule přeskládá: dvojice (řádek zdroje, nový řádek), mezi nimi hladká křivka. Volná voda se o šestinu stáhne, pelíšek se
@@ -325,6 +327,7 @@ DOMOV_EDGE = {
     'hvezdnykruh': (2, [(133, 1350), (138, 1190), (150, 1171), (170, 1166), (190, 1172), (210, 1184), (232, 1198), (245, 1201), (290, 1213), (320, 1223), (345, 1229), (380, 1232), (420, 1240), (440, 1249), (448, 1254), (458, 1251), (475, 1247), (510, 1244), (560, 1243), (615, 1244), (635, 1248), (645, 1253), (655, 1250), (690, 1238), (740, 1227), (780, 1221), (797, 1221), (815, 1212), (840, 1200), (870, 1189), (900, 1183), (918, 1184), (930, 1196), (938, 1350)]),
     'duny': (8, [(140, 1350), (148, 1160), (165, 1158), (200, 1172), (250, 1192), (300, 1212), (350, 1225), (400, 1233), (450, 1238), (500, 1241), (560, 1242), (620, 1240), (680, 1233), (740, 1222), (780, 1212), (820, 1200), (850, 1188), (880, 1172), (905, 1160), (915, 1350)]),
     'pahorek': (8, [(168, 1350), (174, 1215), (190, 1190), (215, 1198), (250, 1212), (300, 1228), (350, 1240), (400, 1250), (450, 1257), (500, 1261), (550, 1262), (600, 1260), (650, 1254), (700, 1245), (750, 1232), (800, 1214), (840, 1194), (870, 1176), (892, 1170), (904, 1190), (910, 1350)]),
+    'ctyrlistky': (8, [(195, 1350), (208, 1180), (225, 1160), (255, 1162), (290, 1178), (330, 1203), (370, 1228), (420, 1247), (500, 1255), (600, 1256), (660, 1250), (710, 1236), (760, 1216), (800, 1196), (840, 1178), (870, 1168), (890, 1182), (905, 1350)]),
     'tajne': (8, [(160, 1350), (172, 1205), (205, 1153), (250, 1152), (290, 1168), (308, 1184), (350, 1188), (385, 1200), (415, 1213), (450, 1221),
                (490, 1215), (540, 1212), (600, 1216), (650, 1219), (680, 1206), (720, 1194), (748, 1189), (766, 1169), (800, 1159), (850, 1151), (890, 1190), (905, 1350)]),
     # Tajemná tůňka: přední vodní tráva kolem důlku s oblázky kryje spodek vejce, nad ní průsvitná hladina (DOMOV_WATER)
@@ -336,9 +339,9 @@ DOMOV_WATER = {'tunka': (1125, 12, 0.35, 0.62, 60, 40)}
 # Zvlnění hrany u vláknitých a sypkých pelíšků (seno, větvičky, mech, tráva, vřes, mince, písek, sníh): amplituda v px, ať tvor
 # nemá nohy useknuté rovnou čarou (součet tří sinusovek s pevnou fází podle názvu domova)
 DOMOV_WOBBLE = {'pravek': 3, 'prales': 3, 'dvorek': 3, 'hrad': 2, 'sopka': 2, 'sluj': 3, 'oaza': 2, 'laguna': 2, 'kra': 2, 'utes': 3, 'nora': 3,
-                'ohen': 3, 'stit': 3, 'savana': 3, 'potok': 3, 'haj': 3, 'tajne': 3, 'usvit': 3, 'vcelin': 3, 'jezero': 3, 'svatyne': 3, 'tundra': 3, 'zeland': 2, 'koruna': 4, 'bazina': 3, 'sad': 3, 'vodopad': 2, 'mauricius': 3}
+                'ohen': 3, 'stit': 3, 'savana': 3, 'potok': 3, 'haj': 3, 'tajne': 3, 'usvit': 3, 'vcelin': 3, 'jezero': 3, 'svatyne': 3, 'tundra': 3, 'zeland': 2, 'koruna': 4, 'bazina': 3, 'sad': 3, 'vodopad': 2, 'mauricius': 3, 'ctyrlistky': 4}
 DOMOV_BOTTOM = {'pravek': 1330, 'dvorek': 1295, 'sopka': 1300, 'sluj': 1280, 'oaza': 1350, 'laguna': 1350, 'utes': 1270, 'ohen': 1330, 'savana': 1290,
-                'potok': 1280, 'haj': 1350, 'tajne': 1350, 'usvit': 1350, 'vcelin': 1330, 'jezero': 1350, 'paseka': 1350, 'svatyne': 1350, 'tun': 1350, 'tundra': 1350, 'zeland': 1350, 'koruna': 1350, 'bazina': 1350, 'sad': 1350, 'vodopad': 1350, 'mauricius': 1350, 'hvezdnykruh': 1350, 'pahorek': 1350, 'duny': 1350, 'tunka': 1300}   # spodní kraj vrstvy (px pozadí), jinak 1260 nebo nejnižší bod hrany
+                'potok': 1280, 'haj': 1350, 'tajne': 1350, 'usvit': 1350, 'vcelin': 1330, 'jezero': 1350, 'paseka': 1350, 'svatyne': 1350, 'tun': 1350, 'tundra': 1350, 'zeland': 1350, 'koruna': 1350, 'bazina': 1350, 'sad': 1350, 'vodopad': 1350, 'mauricius': 1350, 'hvezdnykruh': 1350, 'pahorek': 1350, 'duny': 1350, 'ctyrlistky': 1350, 'tunka': 1300}   # spodní kraj vrstvy (px pozadí), jinak 1260 nebo nejnižší bod hrany
 PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc']
 # Okolí voliéry Sovího lesa (dokreslené do stran, nahoru i dolů): původní obrázek na EXT_AT, zakrytý prostředek EXT_HOLE (x0, y0, x1, y1)
 EXTENDED = ['sovi-les-siroky', 'sovi-les-siroky-den', 'sovi-les-siroky-noc']
@@ -1898,7 +1901,7 @@ def domov_front(domov, tod):
     out = np.dstack([rgb, np.round(alpha * 255).astype(np.uint8)])
     path = os.path.join(OUT, name + '-predek.webp')
     # Bažina má v okraji hodně jemného rákosu, s kvalitou 90 by vrstva měla přes 60 kB
-    Image.fromarray(out, 'RGBA').save(path, 'WEBP', quality=80 if domov in ('bazina', 'sad', 'vodopad', 'mauricius', 'hvezdnykruh', 'pahorek', 'duny') else 90, alpha_quality=100, method=6)
+    Image.fromarray(out, 'RGBA').save(path, 'WEBP', quality=80 if domov in ('bazina', 'sad', 'vodopad', 'mauricius', 'hvezdnykruh', 'pahorek', 'duny', 'ctyrlistky') else 90, alpha_quality=100, method=6)
     return path
 
 

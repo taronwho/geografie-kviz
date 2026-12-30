@@ -748,7 +748,7 @@ test('zkušební režim: snímek obsahuje Hnízdo, vrácení ho obnoví, ve zkou
     assert.match(app, /devBegin: \(\) => devApply\('nest'\)/);
 });
 
-test('druhy: 19 sov (11 běžných), 36 dalších ptáků (15 běžných), 5 vzácných plazů (chameleon, ještěrka, užovka, varan, kareta), kapr koi, 10 vzácných bezobratlých a 40 super vzácných tvorů (i 21 legendárních), z běžného vejce běžný druh, ze vzácného vzácný', () => {
+test('druhy: 19 sov (11 běžných), 36 dalších ptáků (18 běžných), 5 plazů (ještěrka běžná), kapr koi, 10 bezobratlých (šnek a ruměnice běžní) a 40 super vzácných tvorů (i 23 legendárních), z běžného vejce běžný druh, ze vzácného vzácný', () => {
     // Oddíl 29: výr Blakistonův a kulíšek trpasličí (sovy), ledňáček, tukan a plameňák (ptáci, tukan a plameňák s obrázky od 20. 12. 2026)
     // Oddíl 56: vzácný chameleon pardálí; oddíl 57: vzácná ještěrka obecná; oddíl 59: super vzácná beruška; oddíl 60: legendární Nága
     // Oddíl 61: běžní ptáci sýkora, kos, vrabec, čáp, vlaštovka a kachna z běžných vajec (schéma 83)
@@ -924,8 +924,8 @@ test('super vzácní tvorové: 40 tvorů s českým jménem a faktem, každé su
         let s = Nest.devEgg(fresh(), D0, { s: shape }, 100).state;
         assert.equal(home(s, egg.sp).sp, egg.sp, 'druh je daný už ve vejci');
         assert.equal(Nest.eggName(home(s, egg.sp).eg), egg.name);
-        // Vejce v Tajemném hnízdě (Vánoční v krmítku), mládě po vylíhnutí ve svém domově (docs/sovicka/72-specialni-domovy.md)
-        const place = shape === 'vanocni' ? 'krmitko' : Nest.tajneSlots({ eg: { s: shape } })[0];
+        // Vejce v Tajemném hnízdě (Vánoční v krmítku, Novoroční na louce), mládě po vylíhnutí ve svém domově (docs/sovicka/72-specialni-domovy.md)
+        const place = shape === 'vanocni' ? 'krmitko' : shape === 'novorocni' ? 'ctyrlistky' : Nest.tajneSlots({ eg: { s: shape } })[0];
         s = Nest.devPhase(s, D0, 'ready', 101, place).state;
         const h = Nest.hatch(s, D0, 'Jiskra', 102, place);
         assert.ok(h.ok, shape);
@@ -1017,9 +1017,9 @@ test('super vzácná vejce: série Kvízu dne 100 a 365 dní, jednou za život; 
 
 // Legendární vejce (docs/SOVICKA.md oddíl 28): pták Noh, hipogryf, krtník a Nága jsou super vejce jako ostatní,
 // ale padají dohromady jen v LEGEND_CHANCE (6 % celkem, bez ohledu na počet legendárních vajec; se čtyřmi každé asi 1,5 %)
-test('legendární vejce: všech 20 legendárních vajec padá dohromady v 6 % super vajec, každý mnohem vzácněji než ostatní super vejce', () => {
+test('legendární vejce: všech 23 legendárních vajec padá dohromady v 6 % super vajec, každý mnohem vzácněji než ostatní super vejce', () => {
     assert.deepEqual(Nest.SUPER_SHAPES.filter(id => Nest.EGG_SHAPES[id].legend).map(id => [id, Nest.EGG_SHAPES[id].sp]),
-        [['balvanove', 'noh'], ['perite', 'hipogryf'], ['hrbolate', 'krtnik'], ['nefritove', 'naga'],
+        [['supinate', 'dracek'], ['ohnive', 'fenix'], ['halloweenske', 'dracek'], ['balvanove', 'noh'], ['perite', 'hipogryf'], ['hrbolate', 'krtnik'], ['nefritove', 'naga'],
          ['magmaticke', 'salamandra'], ['erbovni', 'kokatrice'], ['safirove', 'wyverna'], ['dvojhlave', 'amfisbaena'],
          ['veku', 'garuda'], ['uhlove', 'cikavac'], ['hlubinne', 'lochneska'], ['opalove', 'jednorozec'], ['slunecni', 'yatagarasu'], ['bismutove', 'hydra'], ['rozetove', 'bazilisek'],
          ['filigranove', 'ohnivak'], ['celadonove', 'cinskydrak'], ['fajansove', 'bennu'], ['ebenove', 'dodo'], ['lakove', 'origami']]);
@@ -1407,7 +1407,8 @@ test('Vánoční krmítko: uložení a sloučení zařízení (nic se neztratí 
 // Vánoční hýlek roste rychleji (docs/SOVICKA.md oddíl 17): vejce 3 dny, fáze 4/5/5/5, dospělý za 22 dní péče; ostatní druhy beze změny
 test('hýlek: vejce se vylíhne za 3 dny, každá fáze 4–5 dní (dospělý za 22 dní); ostatní druhy beze změny', () => {
     assert.deepEqual(Nest.growOf('hyl'), [0, 3, 7, 12, 17, 22]);
-    for (const sp of Nest.SPECIES_IDS.filter(id => id !== 'hyl' && !Nest.isDivineSp(id))) assert.deepEqual(Nest.growOf(sp), Nest.GROW, sp);
+    for (const sp of Nest.SPECIES_IDS.filter(id => !['hyl', 'zelvicka'].includes(id) && !Nest.isDivineSp(id))) assert.deepEqual(Nest.growOf(sp), Nest.GROW, sp);
+    assert.deepEqual(Nest.growOf('zelvicka'), Nest.growOf('hyl'), 'želvička z Novoročního vejce stejně');
     assert.deepEqual(Nest.growOf(''), Nest.GROW, 'běžné vejce (druh je překvapení) podle GROW');
     const spans = Nest.growOf('hyl').slice(2).map((g, i) => g - Nest.growOf('hyl')[i + 1]);
     assert.deepEqual(spans, [4, 5, 5, 5], 'fáze po 4–5 dnech');

@@ -165,6 +165,7 @@ Body obnovy:
 - `bb68f06d` (29. 12. 2026): nasazená vlha pestrá, obrázky otázek hned a zkouška převodu na mudrlant.eu, stav před schématem 131 (Hydra, bazilišek a domov Bažina; schéma 130, PR #579, živě `mudrlant-4649294`).
 - `49993fcd` (29. 12. 2026): nasazená Hydra a bazilišek s domovem Bažina, stav před schématem 132 (pět legendárních tvorů a tři domovy; schéma 131, PR #580).
 - `2d10cde8` (30. 12. 2026): nasazený stav před schématem 134 (Dobývání: krátké hry v Lobby první; schéma 133, PR #584, živě `mudrlant-85f2457`).
+- `5bc52429` (30. 12. 2026): nasazené živé Váhy a přehledný text schopnosti do duelu, stav před schématy 135 a 136 (Čtyřlístková louka pro želvičku, přesun vzácnosti osmi druhů; schéma 134, PR #588, živě `mudrlant-bac5249`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.
