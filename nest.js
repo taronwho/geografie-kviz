@@ -197,7 +197,7 @@
         // Fáze CREATURE_PHASES, texty a hlášky jako tvor, bez křídel. Pohádkové barvy jako vzácní ptáci (paint) a pro původní barvu navíc
         // mění odstín a sytost podle nálady (moodCol, stejně jako skutečný chameleon díky drobným krystalkům v kůži).
         chameleon: { paint: true, moodCol: true, name: 'Chameleon pardálí', short: 'Chameleon', tier: 'vzacne', reptile: true, g: 'm', wings: false, fact: 'Pestrobarevný chameleon ze severu a východu Madagaskaru. Barvu mění během pár minut hlavně podle nálady, tepla a stresu, ne jen jako maskování: dělají to drobné krystalky v buňkách kůže, které odrážejí různé barvy světla. Očima umí hýbat každým zvlášť a hmyz chytá dlouhým lepkavým jazykem.' },
-        // Vzácná ještěrka obecná (docs/SOVICKA.md oddíl 57, docs/OBRAZKY.md oddíl 75): plaz ze vzácného vejce, ženský rod, bez křídel, pohádkové barvy.
+        // Ještěrka obecná (docs/SOVICKA.md oddíl 57, docs/OBRAZKY.md oddíl 75, běžná od 1. 1. 2027, oddíl 184): plaz, ženský rod, bez křídel, pohádkové barvy.
         jesterka: { paint: true, name: 'Ještěrka obecná', short: 'Ještěrka', tier: 'bezne', reptile: true, g: 'f', wings: false, dx: [0, 0, 0, -0.04, -0.04, -0.04], fact: 'Naše nejběžnější ještěrka: žije na slunných loukách, mezích a stráních. Sameček bývá na jaře jasně zelený, samička spíš hnědá. V nebezpečí umí pustit ocas, který jí pak znovu doroste.' },
         // Dva další vzácní plazi (22. 12. 2026, schéma 97, docs/obrazky/97-uzovka-varan-jezura.md): užovka stromová (had, na zídce vedle
         // ještěrky) a varan krajkový (Austrálie, od schématu 98 v blahovičníkovém háji). Bez křídel, pohádkové barvy jako ještěrka.
