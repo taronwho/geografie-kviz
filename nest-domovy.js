@@ -40,7 +40,7 @@
                     lednacek: { label: 'Zalovit z větve', icon: 'fish', text: 'Ledňáček číhá na větvi nad vodou. Pro rybku se vrhne střemhlav a hned se s ní vrací zpátky.' },
                     cetie: { label: 'Zazpívat z rákosí', icon: 'bird', text: 'Z hustého rákosí u břehu se ozve hlasitý výbušný popěvek. Cetie je skvěle slyšet, ale málokdy vidět.' },
                     vlhovec: { label: 'Hlídat z orobince', icon: 'eye', text: 'Sameček vlhovce se usadí vysoko na stéble orobince a červenými křídly dává najevo, že tahle rákosina je jeho.' },
-                    mandarinka: { label: 'Plavat k vrbě', icon: 'waves', text: 'Mandarinka se nejraději drží u břehu pod větvemi. Mláďata k vodě skáčou z dutiny vysoko ve stromě a nic se jim nestane.' }
+                    mandarinka: { text: 'Mandarinka se nejraději drží u břehu pod větvemi. Mláďata k vodě skáčou z dutiny vysoko ve stromě a nic se jim nestane.' }
                 } }
         },
         prales: {
@@ -55,7 +55,7 @@
                     kolibrik: { label: 'Napít se nektaru', icon: 'flower-2', text: 'Kolibřík se u květu zastaví ve vzduchu a sladký nektar nabírá dlouhým jazykem.' },
                     brylaty: { label: 'Zdřímnout si v listí', icon: 'moon', text: 'Přes den puštík brýlatý odpočívá schovaný v hustém listí. Na lov se vydává až po setmění.' },
                     tinama: { label: 'Sbírat plody pod listím', icon: 'leaf', text: 'Tinama větší tiše našlapuje po zemi v šeru pralesa a zobá spadané plody i semena.' },
-                    kvesal: { label: 'Utrhnout si avokádko', icon: 'leaf', text: 'Kvesal se u plodu na okamžik zastaví ve vzduchu a utrhne si ho. Žije v horských pralesích, kde se mezi stromy převaluje mlha.' }
+                    kvesal: { text: 'Kvesal žije v horských pralesích, kde se mezi stromy převaluje mlha. Drobný déšť mu na zeleném peří dělá třpytivé kapky.' }
                 } }
         },
         zidka: {
@@ -171,7 +171,7 @@
                 guest: {
                     papuchalk: { label: 'Vyhrabat si noru', icon: 'pickaxe', text: 'Papuchalk si zobákem a nohama hrabe noru v trávě nad mořem. Bezpečně v ní hnízdí.' },
                     alkoun: { label: 'Ponořit se do vln', icon: 'waves', text: 'Alkoun úzkozobý se ze strmého útesu vrhá rovnou do moře a pod vodou kormidluje křídly za malými rybkami.' },
-                    tlustozoby: { label: 'Skočit z útesu', icon: 'waves', text: 'Mládě alkouna tlustozobého skočí z útesu dřív, než umí létat. Tatínek na něj volá zdola z vody.' }
+                    tlustozoby: { label: 'Ponořit se do vln', icon: 'waves', art: 'zazitek-alkoun', text: 'Mládě alkouna tlustozobého skočí z útesu dřív, než umí létat. Tatínek na něj volá zdola z vody.' }
                 } }
         },
         nebesa: {

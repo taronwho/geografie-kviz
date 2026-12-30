@@ -45,7 +45,9 @@
         // Ohnivák volá jako páv, čínský drak hluboce jako wyverna, Bennu jako plameňák, dodo jako holub (jeho příbuzný), papírový ptáček tence jako stehlík
         ohnivak: 'pav', cinskydrak: 'wyverna', bennu: 'plamenak', dodo: 'holub', origami: 'stehlik', modrinka: 'sykora',
         // Pchan-ku bručí hluboce jako triceratops, Velký Kejhal kejhá jako husa
-        pchanku: 'triceratops', kejhal: 'husa', penkava: 'stehlik', parukarka: 'sykora' };
+        pchanku: 'triceratops', kejhal: 'husa', penkava: 'stehlik', parukarka: 'sykora',
+        // Alkoun tlustozobý má hlas svého nejbližšího příbuzného, mandarinka tichý hlas kachny, kvesal měkce houká, mandelík drsně volá jako sojka
+        tlustozoby: 'alkoun', mandarinka: 'kachna', kvesal: 'belavy', mandelik: 'sojka' };
     // Zvuky dějů: tone = tón ze sound.js, než se soubor stáhne (null = ticho), gain, rank a takes jako v zvuky.js, s = délka,
     // kanal = zvuky, které se navzájem nehromadí (tentýž zazní znovu, až dozní)
     const DEJE = {

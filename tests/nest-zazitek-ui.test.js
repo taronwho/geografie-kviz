@@ -23,15 +23,15 @@ test('Animaci má voda, vítr ve větvích, květy, déšť a vyhřívání, ost
     for (const [sp, w, , care] of all) (who[`${w}: ${care.label}`] = who[`${w}: ${care.label}`] || []).push(sp);
     for (const key of Object.keys(who)) who[key].sort();
     assert.deepEqual(who, {
-        'jezirko: Zaplavat si': ['axolotl', 'kachna', 'labut', 'mlok', 'vazka'],
+        'jezirko: Zaplavat si': ['axolotl', 'kachna', 'labut', 'mandarinka', 'mlok', 'vazka'],
         'laguna: Zabrouzdat si v mělčině': ['chobotnice', 'kareta', 'konik', 'plamenak'],
         'potok: Zalovit v potoce': ['ptakopysk'],
-        'utes: Ponořit se do vln': ['alkoun'],
+        'utes: Ponořit se do vln': ['alkoun', 'tlustozoby'],
         'tun: Prohledat oblázky': ['koi', 'krevetka'],
         'koruna: Houpat se ve větru': ['cetie', 'drozd', 'havran', 'holub', 'kolibrik', 'kos', 'krkavec', 'penkava', 'sojka', 'stehlik', 'straka'],
         'louka: Poletovat mezi květy': ['stehlik'],
         'louka: Prolézt se po květech': ['beruska', 'rumenice', 'snek', 'svetluska'],
-        'prales: Osvěžit se v dešti': ['barvirska', 'chameleon', 'dvoubarva', 'golias', 'kakadu', 'rohatka', 'strasna', 'tarantule', 'trojbarva'],
+        'prales: Osvěžit se v dešti': ['barvirska', 'chameleon', 'dvoubarva', 'golias', 'kakadu', 'kvesal', 'rohatka', 'strasna', 'tarantule', 'trojbarva'],
         'zidka: Vyhřát se na kameni': ['cervenka', 'jesterka', 'uzovka']
     });
     assert.equal(Z.zazitekOf('zazitek-savana', 'pstros'), null);
