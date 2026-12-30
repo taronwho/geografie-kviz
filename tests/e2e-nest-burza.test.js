@@ -364,7 +364,7 @@ test('Hnízdo oddíl 34: burza', { skip: !chromium && 'Playwright není nainstal
             await tab.waitForSelector('#dialog-overlay [data-mkt="price"][data-mkt-id="drak"]');
             assert.equal(await tab.getAttribute('#dialog-overlay [data-mkt-feathers]', 'data-mkt-feathers'), '250');
             await tab.click('#dialog-overlay [data-mkt-next]');
-            await tab.waitForSelector('#dialog-overlay [data-mkt-confirm="drak"][data-mkt-special="super"]');
+            await tab.waitForSelector('#dialog-overlay [data-mkt-confirm="drak"][data-mkt-special="legend"]');
             assert.equal(await tab.isDisabled('#dialog-overlay [data-mkt-yes]'), true, 'bez zaškrtnutí nejde vystavit');
             await tab.click('#dialog-overlay [data-mkt-sure]');
             await assertFits(tab, `${label}: potvrzení super vejce`);
