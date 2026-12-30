@@ -61,6 +61,7 @@
     const Obaly = typeof module === 'object' && module.exports ? require('./nest-obaly.js') : root.MudrlantNestObaly;
     const Stavba = typeof module === 'object' && module.exports ? require('./nest-stavba.js') : root.MudrlantNestStavba;
     // Speciální domovy tvorů (docs/sovicka/72-specialni-domovy.md): statická tabulka hned pro HOMES, homeOf a kindOf, logika create(ctx)
+    const Zima = typeof module === 'object' && module.exports ? require('./nest-zima.js') : root.MudrlantNestZima;
     const Domovy = typeof module === 'object' && module.exports ? require('./nest-domovy.js') : root.MudrlantNestDomovy;
     // Rychlá stavba domova pro ptáky, kteří nehnízdí na stromě (docs/sovicka/164-stavba-domova.md)
     const DomovStavba = typeof module === 'object' && module.exports ? require('./nest-domov-stavba.js') : root.MudrlantNestDomovStavba;
@@ -5255,7 +5256,7 @@
     // a Tajemné hnízdo má jednu scénu pro všechna svá místa
     const domovArtReady = (place) => (isDomov(place) || isTajne(place)) && Domovy.artReady(place);
     const sceneArt = (place, tod) => (domovArtReady(place) ? Domovy.domovArt(place, tod)
-        : `${ART}/${place === 'krmitko' ? 'krmitko' : SITES.includes(place) ? place : isDomov(place) ? 'skala' : 'hnizdo'}-${tod}.webp`);
+        : `${ART}/${Zima.zasnezeno(SITES.includes(place) || isDomov(place) ? place : place === 'krmitko' ? '' : 'nest') ? 'zima-' : ''}${place === 'krmitko' ? 'krmitko' : SITES.includes(place) ? place : isDomov(place) ? 'skala' : 'hnizdo'}-${tod}.webp`);
     // Okno Stavba hnízda (oddíl 25, obrázky docs/OBRAZKY.md oddíl 71): prázdné místo bez hnízda (jen den) a hnízdo po n-tém kroku
     // stavby (průhledné, všech šest kroků místa ve stejném rámečku)
     const emptyArt = (site) => `${ART}/${site}-prazdna.webp`;

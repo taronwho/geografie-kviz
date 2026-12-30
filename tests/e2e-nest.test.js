@@ -1260,12 +1260,16 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
                 const layer = document.querySelector('[data-nest-stage] [data-nest-scene]');
                 const names = new Set(document.getAnimations().map(a => a.animationName).filter(n => /^hn(Sway|Ray|Mote|Firefly|Firefly2|Twinkle|Flicker|Moon)$/.test(n)));
                 const leaf = layer.querySelector('.hn-leaf');
-                return { kind: layer.dataset.nestScene, wide: layer.getBoundingClientRect().width >= layer.parentElement.getBoundingClientRect().width - 1, leafBg: getComputedStyle(leaf).backgroundImage, names: [...names] };
+                return { kind: layer.dataset.nestScene, zima: window.MudrlantNestZima.zasnezeno('nest'), wide: layer.getBoundingClientRect().width >= layer.parentElement.getBoundingClientRect().width - 1, leafBg: leaf && getComputedStyle(leaf).backgroundImage, names: [...names] };
             });
             assert.ok(['den', 'soumrak', 'noc'].includes(scene.kind));
             assert.ok(scene.wide, 'vrstva kryje celou scénu');
-            assert.match(scene.leafBg, /hnizdo-(den|soumrak|noc)\.webp/);
-            assert.ok(scene.names.includes('hnSway'), `animace prostředí běží: ${scene.names}`);
+            // Pod sněhem dub nemá listy (nest-zima.js), jinak jsou výřezem z pozadí a houpou se
+            if (scene.zima) assert.equal(scene.leafBg, null, 'zasněžený dub nemá listy');
+            else {
+                assert.match(scene.leafBg, /hnizdo-(den|soumrak|noc)\.webp/);
+                assert.ok(scene.names.includes('hnSway'), `animace prostředí běží: ${scene.names}`);
+            }
             await tab.click('[data-action="nest-forest"]');
             await tab.waitForSelector('[data-nest-screen="forest"]');
             await tapOwl(tab, '[data-action="nest-owl"]');
@@ -1519,8 +1523,11 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
             await tab.click('#nest-row');
             await tab.waitForSelector('[data-nest-stage] [data-nest-creature]');
             const spot = await creatureAt(tab);
-            // Klepání: po mnoha klepnutích tvor řekne „Hmpf!“ (bublina s textem)
-            for (let i = 0; i < 14; i++) await tab.mouse.click(spot.x, spot.y);
+            // Klepání: po mnoha klepnutích tvor řekne „Hmpf!“ (bublina s textem). Dál se neklepe, po šestém „Hmpf!“ by se místo toho svěřil (nest-hovor.js)
+            for (let i = 0; i < 14; i++) {
+                await tab.mouse.click(spot.x, spot.y);
+                if (await tab.$('[data-nest-creature][data-pet="otravena"]')) break;
+            }
             await tab.waitForFunction(() => [...document.querySelectorAll('[data-nest-fx] .hn-speech > span')].some(el => Number(getComputedStyle(el.parentElement).opacity) > 0.95), null, { timeout: 4000 });
             const boxes = await tab.evaluate(() => {
                 const stage = document.querySelector('[data-nest-stage]').getBoundingClientRect();

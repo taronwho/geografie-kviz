@@ -2018,6 +2018,8 @@ SPECIES = {
                    4: [[(335, 235), (348, 231), (380, 254), (380, 260), (347, 268), (333, 256)], [(200, 412), (321, 412), (321, 456), (200, 456)]],
                    5: [[(343, 221), (357, 217), (391, 241), (391, 247), (356, 255), (341, 243)], [(200, 412), (330, 412), (330, 456), (200, 456)]],
                },
+               # měsíční: práh obrysu padal přesně na jas tmavého křídla a dělal z něj kostičky
+               'byc': {'mesicni': {'rim': (0.24, 0.30, 24), 'lmin': 0.22}},
                'over': {'mesicni': {'lset': 0.80}}},
     # Brkoslav severní (30. 12. 2026): peří se přebarvuje, oko, zobák a nohy chrání eyes/balls/cut
     'brkoslav': {**BIRD, 'lmin': 0.28, 'rim': (0.30, 0.38, 22), 'even': 0.55, 'spread': 0.26, 'oko_tma': 0.60,

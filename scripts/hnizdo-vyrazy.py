@@ -610,10 +610,11 @@ for _n, _base, _eyes in (
     ('krivka-4', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (618.0, 469.5, 20.5, 18.5)}]),
     ('krivka-5', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (624.5, 438.0, 21.5, 19.5)}]),
     ('brkoslav-1', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (551.0, 636.5, 19.0, 17.5)}]),
-    ('brkoslav-2', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [{'ell': (587.0, 566.5, 16.5, 15.0), 'kuze': (580, 588)}]),
-    ('brkoslav-3', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [{'ell': (617.0, 516.5, 16.5, 15.0), 'kuze': (610, 540)}]),
-    ('brkoslav-4', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [{'ell': (618.0, 481.5, 16.5, 15.0), 'kuze': (610, 505)}]),
-    ('brkoslav-5', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [{'ell': (570.5, 443.0, 17.0, 15.5), 'kuze': (564, 466)}]),
+    # brkoslav: oko leží v černé masce, víčko je proto tmavé jako maska, jen o kousek světlejší, a čára řas černá
+    ('brkoslav-2', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (14, 6, 12), 'vicko': ((168, 146, 150), 0.12)}, [{'ell': (587.0, 566.5, 16.5, 15.0), 'kuze': (612, 560)}]),
+    ('brkoslav-3', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (14, 6, 12), 'vicko': ((168, 146, 150), 0.12)}, [{'ell': (617.0, 516.5, 16.5, 15.0), 'kuze': (642, 508)}]),
+    ('brkoslav-4', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (14, 6, 12), 'vicko': ((168, 146, 150), 0.12)}, [{'ell': (618.0, 481.5, 16.5, 15.0), 'kuze': (643, 474)}]),
+    ('brkoslav-5', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (14, 6, 12), 'vicko': ((168, 146, 150), 0.12)}, [{'ell': (570.5, 443.0, 17.0, 15.5), 'kuze': (596, 436)}]),
     ('kralicek-1', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (572.5, 632.5, 16.5, 15.5)}]),
     ('kralicek-2', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (570.5, 581.5, 19.5, 18.0)}]),
     ('kralicek-3', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (574.0, 528.5, 22.0, 20.0)}]),
@@ -629,6 +630,8 @@ for _n, _p in (('1', (532, 495)), ('2', (580, 425)), ('3', (605, 309)), ('4', (5
 # kotouč. Místo ke srovnání je šedé peří mezi okem a pruhem
 for _n, _p in (('2', (512, 497)), ('3', (513, 444)), ('4', (513, 406)), ('5', (524, 399))):
     EYES[f'hnizdo-parukarka-{_n}']['kuze_z'] = [(_p, 'šedý okraj tmavého pruhu u oka, víčko je jeho pokračování')]
+for _n, _p in ((2, (612, 560)), (3, (642, 508)), (4, (643, 474)), (5, (596, 436))):
+    EYES[f'hnizdo-brkoslav-{_n}']['kuze_z'] = [(_p, 'černá maska přes oko, víčko je její pokračování')]
 for _n, _p in ((4, (585, 468)), (5, (588, 426))):
     EYES[f'hnizdo-cizek-{_n}']['kuze_z'] = [(_p, 'olivové peří tváře u oka, víčko je jeho pokračování')]
 # Hydra a bazilišek (29. 12. 2026, docs/obrazky/136-hydra-bazilisek.md): všechny výrazy z vlastního těla. Mnohoúhelník je změřený obrys
@@ -1553,7 +1556,9 @@ MASK_BITE = 13      # nejmenší plocha (bodů 512) tmavého obrysu, který mask
 # Tmavá místa, která maska schová správně: (obrázek, x, y, poloměr, důvod)
 MASK_KEEP = [('hnizdo-plamenak-1', 237, 428, 12, 'stín mezi nohama mláděte, patří k mezeře'),
              ('hnizdo-drozd-1', 237, 434, 12, 'zbytek pozadí v mezeře mezi nohama mláděte'),
-             ('hnizdo-archaeopteryx-2', 242, 254, 12, 'cíp mezi chmýřím a krkem, ve scéně je obrys souvislý')]
+             ('hnizdo-archaeopteryx-2', 242, 254, 12, 'cíp mezi chmýřím a krkem, ve scéně je obrys souvislý'),
+             ('hnizdo-krivka-4', 304, 384, 12, 'břicho bez tmavé linky, chybí nejvýš jeden bod červeného peří a hrana je souvislá'),
+             ('hnizdo-krivka-5', 237, 244, 12, 'týl bez tmavé linky, chybí nejvýš jeden bod červeného peří a hrana je souvislá')]
 
 
 def kontrola_masky(species=()):

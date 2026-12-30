@@ -13,6 +13,7 @@
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
     const Nater = typeof module === 'object' && module.exports ? require('./nest-nater.js') : root.MudrlantNestNater;
+    const OzdobyMista = typeof module === 'object' && module.exports ? require('./nest-ozdoby-mista.js') : root.MudrlantOzdobyMista;
     const W = 1080;
     const H = 1350;
     const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
@@ -20,23 +21,7 @@
     const BG = { w: 1080, h: 1912 };
     // Pozice výzdoby v obrázku pozadí (x, y, šířka, výška; podíl 0–1) pro hnízdo v dubu a Vánoční krmítko. Okraje dutiny (krmítka)
     // mimo tvora (box tvora je uprostřed, nohy v 60 %) a mimo ovládání scény (rohy obrazovky); nest-ui.js je bere odsud.
-    const DECO_AT = {
-        nest: {
-            nahore: [0.25, 0.335, 0.5, 0.08],
-            vlevo: [0.075, 0.43, 0.15, 0.085],
-            // Kousek níž než vlevo (21. 12. 2026): s cedulkou dalšího místa (domovy, oddíl 72) vpravo nahoře by se jí věneček dotkl
-            vpravo: [0.775, 0.445, 0.15, 0.085],
-            'mech-l': [0.2, 0.57, 0.11, 0.05],
-            'mech-r': [0.69, 0.57, 0.11, 0.05]
-        },
-        krmitko: {
-            nahore: [0.25, 0.425, 0.5, 0.08],
-            vlevo: [0.04, 0.5, 0.15, 0.085],
-            vpravo: [0.81, 0.5, 0.15, 0.085],
-            'mech-l': [0.2, 0.655, 0.11, 0.05],
-            'mech-r': [0.69, 0.655, 0.11, 0.05]
-        }
-    };
+    const DECO_AT = { nest: OzdobyMista.boxes('nest'), skala: OzdobyMista.boxes('skala'), krmitko: OzdobyMista.boxes('krmitko') };
     // Přední okraj ptačího hnízda v krmítku (stejně jako nest-ui.js KRM_FRONT, pixely pozadí)
     const KRM_FRONT = [330, 1029, 776, 1223];
     const COLORS = { wood: '#5a3a1f', woodDark: '#3a2716', woodLight: '#8a5f36', paper: '#f6ead2', ink: '#3a2716', ink2: '#6b4f35', gold: '#e2b236' };
@@ -64,7 +49,7 @@
         const dx = Math.max(-0.2, Math.min(0.2, Number(model.dx) || 0)) * size;
         const creature = { x: scene.x + scene.w / 2 - size / 2 + dx, y: feet - size * 0.88 + sink, w: size, h: size };
         // Speciální domov s vlastními obrázky (oddíl 72): pozice výzdoby a přední okraj podle domova (model.decoAt, model.frontBox)
-        const spots = model.decoAt || DECO_AT[place];
+        const spots = model.decoAt || (DECO_AT[place] || DECO_AT.nest);
         const decos = (model.decos || []).filter(d => spots[d.slot]).map(d => ({ ...d, ...map(spots[d.slot]) }));
         const front = Array.isArray(model.frontBox) && model.frontBox.length === 4 ? { ...map(model.frontBox), layer: true }
             : place === 'krmitko'
@@ -307,7 +292,13 @@
             const r = rectOf(el);
             if (r.w < 0.5 || r.h < 0.5) return;
             const base = { rect: r, opacity, blend: BLENDS[cs.mixBlendMode] || 'source-over', mask: maskOf(cs) };
-            if (el.tagName === 'IMG') { items.push({ ...base, kind: 'img', src: el.getAttribute('src'), fit: cs.objectFit, pos: cs.objectPosition }); return; }
+            if (el.tagName === 'IMG') {
+                // Ozdoba ve vánku je zrovna pootočená: nakreslí se rovně kolem svého středu
+                if (el.classList.contains('hn-deco') && el.offsetWidth) base.rect = { x: r.x + (r.w - el.offsetWidth) / 2, y: r.y + (r.h - el.offsetHeight) / 2, w: el.offsetWidth, h: el.offsetHeight };
+                if (el.classList.contains('hn-deco-zrcadlo')) base.mirror = true;
+                items.push({ ...base, kind: 'img', src: el.getAttribute('src'), fit: cs.objectFit, pos: cs.objectPosition });
+                return;
+            }
             if (el.tagName === 'CANVAS') { items.push({ ...base, kind: 'canvas', el }); return; }
             if (el.dataset.bg) {
                 // Výřez z pozadí (list, přední okraj mechu): nepootočený box kolem středu, velikost a poloha obrázku z background-*
@@ -329,7 +320,7 @@
         const bg = stage.querySelector(':scope > img');
         if (bg) add(bg);
         stage.querySelectorAll(':scope > .hn-amb[data-nest-scene] *').forEach(add);
-        stage.querySelectorAll(':scope > [data-nest-layer] img').forEach(el => { add(el); const last = items[items.length - 1]; if (last && last.src === el.getAttribute('src') && el.closest('[data-nest-layer="vyzdoba"]')) last.layer = 'deco'; });
+        stage.querySelectorAll(':scope > [data-nest-layer] img').forEach(el => { add(el); const last = items[items.length - 1]; if (last && last.src === el.getAttribute('src') && el.dataset.deco) last.layer = 'deco'; });
         const spot = stage.querySelector('[data-nest-creature]');
         const cut = spot && spot.querySelector('.hn-cut');
         if (spot) spot.querySelectorAll('.hn-egg-aura, .hn-egg-halo, .hn-shadow').forEach(add);
@@ -417,6 +408,7 @@
                     ctx.beginPath();
                     ctx.rect(b.x, b.y, b.w, b.h);
                     ctx.clip();
+                    if (it.mirror) { ctx.translate(2 * b.x + b.w, 0); ctx.scale(-1, 1); }
                     ctx.drawImage(image, f.x, f.y, f.w, f.h);
                     ctx.restore();
                     continue;

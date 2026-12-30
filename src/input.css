@@ -2676,6 +2676,19 @@ button.pas-odkaz { text-decoration: underline; text-decoration-color: rgb(110 76
 .hn-super-tag { color: #fff; background: linear-gradient(100deg, rgb(126 70 190 / 0.92), rgb(196 92 150 / 0.92) 55%, rgb(214 140 40 / 0.92)); box-shadow: 0 0 10px -2px rgb(220 170 255 / 0.7); }
 /* Tržnice: nabídka dne nad zbožím (oddíl 138) */
 .hn-offer { background: linear-gradient(170deg, rgb(255 244 214 / 0.9), rgb(245 224 180 / 0.75)); box-shadow: inset 0 0 0 1px var(--hn-line), inset 0 1px 0 rgb(255 255 255 / 0.7); }
+/* Druh zboží, cena na štítku a počet v zásobě (docs/sovicka/207-prehledna-trznice.md): cena je na dlaždici nejvýraznější; na co peříčka
+   nestačí, má šedý štítek a vybledlý obrázek, text zůstává čitelný */
+.hn-shop-cats { box-shadow: inset 0 -1.5px 0 rgb(118 82 44 / 0.22); }
+.hn-shop-cat { position: relative; color: #6f5232; }
+.hn-shop-cat img { opacity: 0.72; filter: saturate(0.7); transition: scale 0.2s ease, opacity 0.2s ease; }
+.hn-shop-cat[aria-selected="true"] { color: var(--hn-ink); }
+.hn-shop-cat[aria-selected="true"] img { opacity: 1; filter: none; scale: 1.12; transform-origin: bottom; }
+.hn-shop-cat[aria-selected="true"]::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: 0; height: 3px; border-radius: 3px; background-color: #8f1d3f; }
+.hn-shop-price { color: #4a2f0d; background: linear-gradient(180deg, #ffe39a, #f3c65c); box-shadow: inset 0 0 0 1px rgb(168 112 24 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.65); }
+.hn-shop-have { color: #6f5232; }
+.hn-shop-poor .hn-shop-price { color: #5f5140; background: #e2d6bf; box-shadow: inset 0 0 0 1px rgb(120 96 62 / 0.3); }
+.hn-shop-poor .hn-shop-price > :first-child, .hn-shop-poor .hn-shop-art { filter: saturate(0.35); opacity: 0.65; }
+@media (prefers-reduced-motion: reduce) { .hn-shop-cat img { transition: none; } }
 /* Posouvaný seznam věcí (Tržnice › Zboží a Prodat, Zásoba; nest-zasoba-ui.js watchList, oddíl 138): stránka ani okno pod ním se nehnou. Dolní
    okraj se prolíná do pozadí, dokud pod ním něco je (--hn-fade nastavuje skript, na konci 0). Odsazení se záporným okrajem nechává místo
    stínům dlaždic a obrysu zaměření, scroll-padding drží věc zaměřenou z klávesnice nad prolnutím. Řady mají výšku
@@ -2763,6 +2776,11 @@ button.pas-odkaz { text-decoration: underline; text-decoration-color: rgb(110 76
     .hn-super-row { box-shadow: inset 0 0 0 1.5px rgb(200 150 255 / 0.6), inset 0 1px 0 rgb(255 236 200 / 0.1), 0 0 18px -6px rgb(200 140 255 / 0.55), 0 10px 18px -12px rgb(0 0 0 / 0.9); }
     .hn-super-text { color: #d7b8ff; }
     .hn-offer { background: linear-gradient(170deg, rgb(82 62 36 / 0.85), rgb(56 42 26 / 0.85)); box-shadow: inset 0 0 0 1px var(--hn-line), inset 0 1px 0 rgb(255 236 200 / 0.1); }
+    .hn-shop-cats { box-shadow: inset 0 -1.5px 0 rgb(255 226 178 / 0.18); }
+    .hn-shop-cat, .hn-shop-have { color: #d3bb94; }
+    .hn-shop-cat[aria-selected="true"]::after { background-color: #f0c35c; }
+    .hn-shop-price { color: #ffe7ad; background: linear-gradient(180deg, #7a5718, #5f4210); box-shadow: inset 0 0 0 1px rgb(255 214 130 / 0.4); }
+    .hn-shop-poor .hn-shop-price { color: #cbbda6; background: #463a2b; box-shadow: inset 0 0 0 1px rgb(255 236 200 / 0.14); }
     .hn-vitrina { background: linear-gradient(175deg, rgb(86 58 34), rgb(56 37 21)); box-shadow: inset 0 0 0 1px rgb(20 12 5 / 0.8), inset 0 2px 0 rgb(255 226 180 / 0.14), 0 10px 18px -12px rgb(0 0 0 / 0.9); }
     .hn-vitrina-cell { background: linear-gradient(180deg, rgb(64 50 36), rgb(46 36 26)); box-shadow: inset 0 0 0 1px rgb(255 226 180 / 0.12), inset 0 3px 6px -3px rgb(0 0 0 / 0.7); }
     .hn-vitrina-pad { background: linear-gradient(180deg, rgb(120 96 68 / 0.55), rgb(92 72 50 / 0.55)); }
@@ -3701,7 +3719,75 @@ button.pas-odkaz { text-decoration: underline; text-decoration-color: rgb(110 76
    neukážou a bublina se jen prolne. */
 .hn-card-fav { color: #fff; background: radial-gradient(circle at 35% 30%, #ff9ab8, #d4245c 75%); box-shadow: 0 0 0 1.5px #fbf3e0, 0 1px 2px rgb(120 20 50 / 0.4); }
 .hn-card-fav svg { fill: currentColor; stroke-width: 2.5; }
-.hn-deco { filter: drop-shadow(0 3px 2px rgb(30 15 5 / 0.45)); }
+.hn-deco { --hn-light: brightness(1); filter: var(--hn-light); }
+[data-light="noc"] .hn-deco { --hn-light: brightness(0.6) saturate(0.75); }
+[data-light="soumrak"] .hn-deco { --hn-light: brightness(0.86) sepia(0.18); }
+[data-light="noc"] .hn-deco:is([data-deco="lucernicka"], [data-deco="lampion"]) { --hn-light: brightness(0.92); }
+.hn-deco[data-action] { pointer-events: auto; cursor: pointer; }
+.hn-deco-stoji { transform-origin: 50% 90%; }
+.hn-deco-zrcadlo { scale: -1 1; }
+.hn-deco-klati { clip-path: inset(44% 0 0 0); }
+.hn-deco-klati-kvet { clip-path: inset(0 0 55.5% 0); }
+.hn-deco-svetlo { opacity: 0.18; background: radial-gradient(circle, rgb(255 196 92 / 0.62) 0%, rgb(255 170 60 / 0.26) 34%, rgb(255 160 50 / 0) 68%); mix-blend-mode: screen; }
+[data-light="soumrak"] .hn-deco-svetlo { opacity: 0.55; }
+[data-light="noc"] .hn-deco-svetlo { opacity: 0.9; }
+/* Ozdoby ve vánku (docs/sovicka/204-ozdoby-ve-scene.md): chvíli klid, pak poryv a dozvuk. Visící věci se kývou kolem hřebíku, řetěz se
+   vlní pod svými konci, levandule se kloní nad květináčem, větrník se roztočí a zpomalí, svíčka v lucerně slabě mihotá. */
+.hn-deco-houpe { transform-origin: 50% 5%; }
+.hn-deco-vlni { transform-origin: 50% 0; object-position: 50% 0; }
+.hn-deco-klati-kvet { transform-origin: 50% 44.5%; }
+@media (prefers-reduced-motion: no-preference) {
+    .hn-deco-houpe { animation: hn-deco-houpe 13s ease-in-out infinite; }
+    .hn-deco-vlni { animation: hn-deco-vlni 13s ease-in-out infinite; }
+    .hn-deco-klati-kvet { animation: hn-deco-klati 13s ease-in-out infinite; }
+    .hn-deco-toci { animation: hn-deco-toci 13s linear infinite; }
+    .hn-deco-svetlo { animation: hn-deco-svetlo 3.7s ease-in-out infinite; }
+    .hn-deco-pozdeji { animation-delay: 0.7s; }
+}
+@keyframes hn-deco-houpe {
+    0%, 100% { transform: rotate(0.5deg); }
+    12% { transform: rotate(-0.6deg); }
+    24% { transform: rotate(0.6deg); }
+    34% { transform: rotate(-0.4deg); }
+    42% { transform: rotate(5.5deg); }
+    50% { transform: rotate(-3.6deg); }
+    58% { transform: rotate(4deg); }
+    66% { transform: rotate(-2.4deg); }
+    74% { transform: rotate(1.8deg); }
+    82% { transform: rotate(-1.1deg); }
+    91% { transform: rotate(0.8deg); }
+}
+@keyframes hn-deco-vlni {
+    0%, 34%, 100% { transform: skewX(0) scaleY(1); }
+    42% { transform: skewX(4deg) scaleY(0.93); }
+    50% { transform: skewX(-2.4deg) scaleY(1.03); }
+    58% { transform: skewX(2.6deg) scaleY(0.96); }
+    68% { transform: skewX(-1.4deg) scaleY(1.01); }
+    80% { transform: skewX(0.7deg) scaleY(1); }
+}
+@keyframes hn-deco-klati {
+    0%, 100% { transform: skewX(0); }
+    20% { transform: skewX(-0.8deg); }
+    42% { transform: skewX(-6deg); }
+    50% { transform: skewX(-1.5deg); }
+    57% { transform: skewX(-5deg); }
+    68% { transform: skewX(1.2deg); }
+    82% { transform: skewX(-0.8deg); }
+}
+@keyframes hn-deco-toci {
+    0% { transform: rotate(0); }
+    34% { transform: rotate(60deg); animation-timing-function: ease-in; }
+    46% { transform: rotate(460deg); }
+    60% { transform: rotate(1120deg); animation-timing-function: ease-out; }
+    88%, 100% { transform: rotate(1440deg); }
+}
+@keyframes hn-deco-svetlo {
+    0%, 100% { transform: scale(1); }
+    22% { transform: scale(1.05); }
+    41% { transform: scale(0.97); }
+    63% { transform: scale(1.03); }
+    82% { transform: scale(0.98); }
+}
 /* Nepořádek podle tvora a místa (nest-neporadek-ui.js): pásy sedí spodkem na čáře pelíšku */
 .hn-mess { --hn-light: brightness(1); display: block; object-position: 50% 100%; filter: drop-shadow(0 2px 1px rgb(30 15 5 / 0.45)) var(--hn-light); }
 /* Světlo podle denní doby jako u tvora (.hn-shade), ať krémové okraje v noci nesvítí */

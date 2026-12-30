@@ -27,3 +27,11 @@ Odhadovaná cena celkem: **~11,5 Kč**.
 - `scripts/vejce-obrys.py`: 187 vajec do `nest-lihnuti-ui.js`.
 - `scripts/vejce-nater.py krivka brkoslav kralicek`: 96 druhů, 56 vzorů do `nest-nater.js` (`brkoslav` 10,14 %, `kralicek` 3,96 %, `krivka` 3,76 %).
 - `scripts/hnizdo-mezery.py`: 25 seedů v `MEZERY`, kontrola **0 nevyříznutých mezer**.
+
+## Opravy po kontrole (30. 12. 2026)
+
+- **Křivka** dostala zkřížený zobák (fáze 2–5, tělo i křídla), podle kterého se v přírodě pozná. Domalovaný ve zdrojích, bez generování.
+- **Křídla křivky 4 a brkoslava 2–4** měla uříznutý a posunutý ocas, chybějící část je domalovaná. Z hrudi křivky 4 zmizel zbytek složeného křídla.
+- **Brkoslav** má zavřené oko tmavé jako černá maska, dřív na něm byl béžový kotouč.
+- **Nohy:** vyříznuté světlé mezery mezi nohama křivky a mladého brkoslava, souvislý dlouhý prst brkoslava 2–5 a králíčka 2.
+- **Dlask 5 s křídly** (starší dávka) neměl ocas, je domalovaný podle těla.

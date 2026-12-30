@@ -95,7 +95,7 @@ test('Zásoba: tlačítka věcí a okno věci v nest-zasoba-ui.js, Tržnice má 
     assert.match(ui, /data-zasoba-item="\$\{id\}"/);
     assert.match(ui, /data-zasoba-detail=/);
     assert.match(ui, /ZasobaUi\.create\(/);
-    assert.match(ui, /\{ id: 'leky', label: 'Lékárna', has: \(item\) => Boolean\(item\.cure \|\| item\.boost \|\| item\.forget\) \}/);
+    assert.match(ui, /\{ id: 'leky', label: 'Lékárna', art: 'zalozka-leky', has: \(item\) => Boolean\(item\.cure \|\| item\.boost \|\| item\.forget\) \}/);
     assert.match(ui, /item\.tier === 'better' \? ' hn-rare' : item\.cure \? ' hn-cure-ring'/);
     assert.doesNotMatch(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'nest-zasoba-ui.js'), 'utf8'), /style="/, 'CSP');
 });
