@@ -150,6 +150,11 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     // Nic navíc (staré názvy po přejmenování)
     const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...COATS, ...LAYERS, ...SCENES, ...WING_SCENES, ...LEGS, ...WINKS, ...MOUTHS, ...FRONTS, ...DOMOV_BGS, ...DOMOV_FRONTS, 'kad-les-predek', ...PLAYER, ...Object.keys(BOOK), ...Object.keys(ATLAS), ...Object.keys(BURZA), ...ZALOZKY, ...OBALY]);
     // Nic navíc (staré názvy po přejmenování); barevné varianty tvorů jsou ve složce barvy (scripts/hnizdo-barvy.py, tests/nest-barvy.test.js)
+    // Ozdoby zasazené do scény (scripts/ozdoby-scena.py) vznikají z ikon, každá patří k předmětu z Tržnice
+    const scena = fs.readdirSync(OUT).filter(f => /^scena-/.test(f)).map(f => f.slice(6, -5));
+    assert.ok(scena.length >= 15, `ozdoby ve scéně: ${scena.length}`);
+    const DILY = ['hul', 'pata', 'vetrnik-vrtulka']; // hůl, trs trávy a vrtulka jsou díly ozdob, ne předměty
+    for (const id of scena) { assert.ok(Nest.ITEMS[id] || DILY.includes(id), `ozdoba ve scéně bez předmětu: ${id}`); known.add(`scena-${id}`); }
     for (const file of fs.readdirSync(OUT)) if (file !== 'barvy') assert.ok(known.has(file.replace(/\.webp$/, '')), `nečekaný soubor icons/hnizdo/${file}`);
 });
 

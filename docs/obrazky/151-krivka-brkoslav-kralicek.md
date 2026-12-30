@@ -35,3 +35,7 @@ Odhadovaná cena celkem: **~11,5 Kč**.
 - **Brkoslav** má zavřené oko tmavé jako černá maska, dřív na něm byl béžový kotouč.
 - **Nohy:** vyříznuté světlé mezery mezi nohama křivky a mladého brkoslava, souvislý dlouhý prst brkoslava 2–5 a králíčka 2.
 - **Dlask 5 s křídly** (starší dávka) neměl ocas, je domalovaný podle těla.
+- **Mladší dlask a zvonek s křídly** (starší dávka, opraveno z hotového těla bez generování): dlask 2 a zvonek 2 mají celý ocas, zvonek 2 jen jedno oko a celou hlavu, z hrudi dlaska 4 zmizel zbytek složeného křídla, vzdálené křídlo dlaska 3 a zvonka 4 navazuje na hruď.
+- **Zadní prst čížka a zvonka 2–5** maska scény ukrajovala a nechávala jen tečku vedle nohy. `scripts/hnizdo-mezery.py` má nově tabulku `PRSTY` (mnohoúhelník, ve kterém se tenké kresbě bez obrysu vrátí krytí), stejně drží ocas čížka 2 s křídly.
+- **Barvy šesti pěvců (dlask, zvonek, čížek, křivka, brkoslav, králíček)** jsou celé přegenerované. Místa očí a zobáků v pravidlech i v `scripts/hnizdo-ochrana.json` byla zapsaná ze zdroje děleného dvěma, jenže hotový obrázek je o 2 až 6 bodů níž (`hnizdo-art.py` tvora usazuje). Nad okem proto zůstával flek původní barvy, spodek zobáku se přebarvil a kontrola to neviděla, protože měřila stejně posunutá místa. **Souřadnice pro barvy a kontrolu se vždy odečítají z hotového `icons/hnizdo/hnizdo-<druh>-<fáze>.webp`.**
+- Smutné oko chrání mnohoúhelník pod šikmým víčkem, víčko se přebarví s peřím. Dlask 5 má na tmavém křídle nižší práh, takže v barvách nemá kostičky, a černé hrdlo chrání vlastní mnohoúhelník.
