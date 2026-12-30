@@ -1,6 +1,6 @@
--- Aktualizace databáze ze schématu 135 na 136 (přesun vzácnosti osmi druhů; docs/sovicka/184-presun-vzacnosti.md).
+-- Aktualizace databáze ze schématu 135 na 136 (Čtyřlístková louka pro želvičku; docs/sovicka/186-ctyrlistkova-louka.md).
 -- Celý supabase/schema.sql je přes 1 MB a SQL Editor v Supabase ho odmítne („Query is too large“). Tenhle soubor obsahuje jen změny
--- oproti schématu 135: katalog Hnízda (nest_admin_catalog) a verze schématu (136).
+-- oproti schématu 135: katalog Hnízda (nest_admin_catalog), domovy tvorů (nest_domov_of, nest_domov_ids) a verze schématu (136).
 -- Stávající data se nemění. Po spuštění: select schema_version(); musí vrátit 136.
 
 create or replace function public.nest_admin_catalog() returns jsonb
@@ -32,17 +32,19 @@ language sql immutable set search_path = public as $$
                 ('tukan', 'vzacne', 70, 'malba', '[]', false, false), ('plamenak', 'vzacne', 70, 'malba', '[]', false, false),
                 ('papuchalk', 'vzacne', 70, 'malba', '[]', false, false), ('kivi', 'vzacne', 70, 'malba', '[]', false, false),
                 ('pav', 'vzacne', 70, 'malba', '[]', false, false), ('kolibrik', 'vzacne', 70, 'malba', '[]', false, false),
-                ('husa', 'bezne', 70, 'malba', '[]', false, false), ('labut', 'bezne', 70, 'malba', '[]', false, false),
+                ('husa', 'vzacne', 70, 'malba', '[]', false, false), ('labut', 'vzacne', 70, 'malba', '[]', false, false),
                 ('pelikan', 'vzacne', 70, 'malba', '[]', false, false), ('kakadu', 'vzacne', 70, 'malba', '[]', false, false),
                 ('ara', 'vzacne', 70, 'malba', '[]', false, false),
                 ('krkavec', 'vzacne', 70, 'malba', '[]', false, false),
-                ('alkoun', 'vzacne', 70, 'malba', '[]', false, false), ('drozd', 'bezne', 70, 'malba', '[]', false, false),
+                ('alkoun', 'vzacne', 70, 'malba', '[]', false, false), ('drozd', 'vzacne', 70, 'malba', '[]', false, false),
                 ('cetie', 'vzacne', 70, 'malba', '[]', false, false), ('emu', 'vzacne', 70, 'malba', '[]', false, false),
                 ('tinama', 'vzacne', 70, 'malba', '[]', false, false), ('sokol', 'vzacne', 70, 'malba', '[]', false, false),
                 ('kulik', 'vzacne', 70, 'malba', '[]', false, false), ('vlhovec', 'vzacne', 70, 'malba', '[]', false, false),
                 ('dudek', 'vzacne', 70, 'malba', '[]', false, false), ('vlha', 'vzacne', 70, 'malba', '[]', false, false),
                 ('modrinka', 'bezne', 70, 'malba', '[]', false, false),
-                ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'bezne', 70, 'malba', '[]', false, false),
+                ('penkava', 'bezne', 70, 'malba', '[]', false, false),
+                ('parukarka', 'bezne', 70, 'malba', '[]', false, false),
+                ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'vzacne', 70, 'malba', '[]', false, false),
                 ('uzovka', 'vzacne', 70, 'malba', '[]', false, false), ('varan', 'vzacne', 70, 'malba', '[]', false, false),
                 ('kareta', 'vzacne', 70, 'malba', '[]', false, false),
                 ('konik', 'vzacne', 70, 'malba', '[]', false, false), ('mlok', 'vzacne', 70, 'malba', '[]', false, false),
@@ -52,10 +54,10 @@ language sql immutable set search_path = public as $$
                 ('beruska', 'vzacne', 70, 'malba', '["zlatotecka", "vitrazova"]', false, false),
                 ('vazka', 'vzacne', 70, 'malba', '[]', false, false), ('svetluska', 'vzacne', 70, 'malba', '[]', false, false),
                 ('tarantule', 'vzacne', 70, 'malba', '[]', false, false), ('rohac', 'vzacne', 70, 'malba', '[]', false, false),
-                ('snek', 'bezne', 70, 'malba', '[]', false, false), ('rumenice', 'bezne', 70, 'malba', '[]', false, false),
+                ('snek', 'vzacne', 70, 'malba', '[]', false, false), ('rumenice', 'vzacne', 70, 'malba', '[]', false, false),
                 ('tesarik', 'vzacne', 70, 'malba', '[]', false, false), ('golias', 'vzacne', 70, 'malba', '[]', false, false),
                 ('chobotnice', 'vzacne', 70, 'malba', '[]', false, false),
-                ('dracek', 'super', 70, 'super', '["kostliva"]', false, true), ('fenix', 'super', 70, 'super', '["duhova"]', false, true),
+                ('dracek', 'super', 70, 'super', '["kostliva"]', false, false), ('fenix', 'super', 70, 'super', '["duhova"]', false, false),
                 ('axolotl', 'super', 70, 'super', '["hvezdna"]', false, false), ('tucnak', 'super', 70, 'super', '["polarni"]', false, false),
                 ('robot', 'super', 70, 'super', '["plechova"]', false, false), ('raptor', 'super', 70, 'super', '["bazanti"]', false, false),
                 ('pterodaktyl', 'super', 70, 'super', '["sopecna"]', false, false), ('albatros', 'super', 70, 'super', '["pribojova"]', false, false),
@@ -98,12 +100,12 @@ language sql immutable set search_path = public as $$
             "ovalne-krajkove": {"tier": "vzacne"}, "ovalne-vitrazove": {"tier": "vzacne"}, "kulate-hvezdne": {"tier": "vzacne"},
             "ovalne-pavi": {"tier": "vzacne"}, "velke-mandalove": {"tier": "vzacne"}, "ovalne-girlandove": {"tier": "vzacne"},
             "ovalne-vejirove": {"tier": "vzacne"}, "protahle-plamenove": {"tier": "vzacne"}, "kulate-mesicni": {"tier": "vzacne"},
-            "supinate": {"tier": "super", "sp": "dracek", "legend": true}, "ohnive": {"tier": "super", "sp": "fenix", "legend": true}, "vodni": {"tier": "super", "sp": "axolotl"},
+            "supinate": {"tier": "super", "sp": "dracek"}, "ohnive": {"tier": "super", "sp": "fenix"}, "vodni": {"tier": "super", "sp": "axolotl"},
             "ledove": {"tier": "super", "sp": "tucnak"}, "kovove": {"tier": "super", "sp": "robot"}, "otisky": {"tier": "super", "sp": "raptor"},
             "zkamenele": {"tier": "super", "sp": "pterodaktyl"}, "nebeske": {"tier": "super", "sp": "albatros"}, "zlate": {"tier": "super", "sp": "slepice"},
             "obri": {"tier": "super", "sp": "pstros"}, "ricni": {"tier": "super", "sp": "ptakopysk"},
             "vanocni": {"tier": "super", "sp": "hyl", "season": true}, "velikonocni": {"tier": "super", "sp": "slepice", "season": true},
-            "halloweenske": {"tier": "super", "sp": "dracek", "season": true, "legend": true}, "novorocni": {"tier": "super", "sp": "zelvicka", "season": true},
+            "halloweenske": {"tier": "super", "sp": "dracek", "season": true}, "novorocni": {"tier": "super", "sp": "zelvicka", "season": true},
             "balvanove": {"tier": "super", "sp": "noh", "legend": true}, "perite": {"tier": "super", "sp": "hipogryf", "legend": true},
             "hrbolate": {"tier": "super", "sp": "krtnik", "legend": true}, "jantarove": {"tier": "super", "sp": "beruska"},
             "nefritove": {"tier": "super", "sp": "naga", "legend": true},
@@ -157,11 +159,38 @@ language sql immutable set search_path = public as $$
             "americky", "sykora", "kos", "vrabec", "cap", "vlastovka", "kachna", "cervenka", "stehlik", "sojka", "straka",
             "strakapoud", "holub", "brhlik", "postolka", "havran", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
             "blakiston", "trpaslici", "lednacek", "tukan", "plamenak", "papuchalk", "kivi", "pav", "kolibrik", "husa", "labut",
-            "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec", "dudek", "vlha", "modrinka",
+            "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec", "dudek", "vlha", "modrinka", "penkava", "parukarka",
             "chameleon", "jesterka", "uzovka", "varan", "kareta", "konik", "mlok", "strasna", "dvoubarva", "barvirska", "trojbarva", "rohatka", "koi",
             "beruska", "vazka", "svetluska", "tarantule",
             "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice"]'::jsonb)
 $$;
+
+create or replace function public.nest_domov_of(p_sp text) returns text
+language sql immutable set search_path = public as $$
+    select d.domov from (values
+        ('raptor', 'pravek'), ('pterodaktyl', 'pravek'), ('axolotl', 'jezirko'), ('chameleon', 'prales'), ('jesterka', 'zidka'),
+        ('slepice', 'dvorek'), ('beruska', 'louka'), ('robot', 'dilna'), ('kokatrice', 'hrad'), ('fenix', 'ohen'), ('salamandra', 'sopka'),
+        ('dracek', 'sluj'), ('wyverna', 'stit'), ('hipogryf', 'horska'), ('amfisbaena', 'oaza'), ('pstros', 'savana'), ('ptakopysk', 'potok'),
+        ('zelvicka', 'ctyrlistky'), ('kareta', 'laguna'), ('chobotnice', 'laguna'), ('konik', 'laguna'), ('tucnak', 'kra'), ('albatros', 'utes'), ('noh', 'nebesa'), ('naga', 'lotos'), ('krtnik', 'nora'),
+        ('vazka', 'jezirko'), ('mlok', 'jezirko'), ('svetluska', 'louka'), ('tarantule', 'prales'), ('rohac', 'kmen'),
+        ('snek', 'louka'), ('rumenice', 'louka'), ('tesarik', 'kmen'), ('golias', 'prales'),
+        ('strasna', 'prales'), ('dvoubarva', 'prales'), ('barvirska', 'prales'), ('trojbarva', 'prales'), ('rohatka', 'prales'),
+        ('uzovka', 'zidka'), ('varan', 'haj'), ('jezura', 'haj'),
+        ('garuda', 'usvit'), ('aruna', 'usvit'), ('cikavac', 'vcelin'),
+        ('lochneska', 'jezero'), ('jednorozec', 'paseka'), ('yatagarasu', 'svatyne'), ('hydra', 'bazina'), ('bazilisek', 'hrad'),
+        ('ohnivak', 'sad'), ('cinskydrak', 'vodopad'), ('bennu', 'oaza'), ('dodo', 'mauricius'), ('origami', 'dilna'),
+        ('triceratops', 'pravek'), ('stegosaurus', 'pravek'), ('brachiosaurus', 'pravek'), ('archaeopteryx', 'pravek'),
+        ('koi', 'tun'), ('krevetka', 'tun')
+    ) as d (sp, domov) where d.sp = p_sp
+$$;
+revoke all on function public.nest_domov_of(text) from public, anon, authenticated;
+
+create or replace function public.nest_domov_ids() returns text[]
+language sql immutable set search_path = public as $$
+    select array['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'ohen', 'sopka', 'sluj', 'stit', 'horska', 'oaza',
+        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland', 'koruna', 'bazina', 'sad', 'vodopad', 'mauricius', 'ctyrlistky']::text[]
+$$;
+revoke all on function public.nest_domov_ids() from public, anon, authenticated;
 
 create or replace function public.schema_version() returns integer
 language sql immutable as $$ select 136 $$;

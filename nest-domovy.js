@@ -273,7 +273,7 @@
         koruna: {
             name: 'Hnízdo ve větvích', short: 'Větve', where: 'v hnízdě ve větvích', to: 'do hnízda ve větvích',
             text: 'Hnízdo z proutků v koruně stromu, s listím kolem a výhledem do krajiny.',
-            sp: [], hosts: ['kos', 'stehlik', 'sojka', 'straka', 'holub', 'havran', 'krkavec', 'drozd', 'kolibrik', 'cetie'], plan: [],
+            sp: [], hosts: ['kos', 'stehlik', 'sojka', 'straka', 'holub', 'havran', 'krkavec', 'drozd', 'kolibrik', 'cetie', 'penkava'], plan: [],
             care: { label: 'Houpat se ve větru', icon: 'leaf', text: 'Větve se pomalu houpou a listí šumí.',
                 guest: {
                     kos: { text: 'Větve se houpou a kos k tomu zpívá. Nejradši ráno a večer, z nejvyššího místa v okolí.' },
@@ -285,7 +285,8 @@
                     krkavec: { text: 'Krkavec si rád hraje ve větru. Umí letět i chvíli břichem nahoru.' },
                     drozd: { text: 'Drozd zpívá na větvi ještě před východem slunce.' },
                     kolibrik: { text: 'Kolibřík si sedne na nejtenčí větvičku. Váží jen asi tři gramy.' },
-                    cetie: { text: 'Cetie se schová v listí a hlasitě zazpívá. Vidět není.' }
+                    cetie: { text: 'Cetie se schová v listí a hlasitě zazpívá. Vidět není.' },
+                    penkava: { text: 'Pěnkava si splétá úhledné miskovité hnízdo z mechu a lišejníků přímo v rozsoše větví.' }
                 } }
         },
         // Bažina (29. 12. 2026, oddíl 177): podle Pausania vyrostla lernská Hydra pod platanem u pramene
@@ -333,7 +334,7 @@
             sp: ['cheprer'], hosts: [], plan: [],
             care: { label: 'Vyhřívat se v písku', icon: 'sun', text: 'Písek je teplý od slunce a vítr v něm kreslí vlnky.' }
         },
-        // Domov tvora z Novoročního vejce (30. 12. 2026, oddíl 183): vejce sem jde rovnou, zadarmo a jen ono (LUCKY)
+        // Domov tvora z Novoročního vejce (30. 12. 2026, oddíl 186): vejce sem jde rovnou, zadarmo a jen ono (LUCKY)
         ctyrlistky: {
             name: 'Čtyřlístková louka', short: 'Čtyřlístky', where: 'na čtyřlístkové louce', to: 'na čtyřlístkovou louku',
             text: 'Louka plná jetele s lampiony na provázku. V noci nad ní září ohňostroj.',
@@ -362,7 +363,7 @@
     }
     const domovOf = (sp) => SP_DOMOV[sp] || '';
     const hostDomovy = (sp) => HOST_DOMOVY[sp] || [];
-    // Domov, do kterého jde rovnou i vejce: Novoroční vejce na Čtyřlístkovou louku (oddíl 183, jako Vánoční do krmítka). Pozná se podle
+    // Domov, do kterého jde rovnou i vejce: Novoroční vejce na Čtyřlístkovou louku (oddíl 186, jako Vánoční do krmítka). Pozná se podle
     // vzhledu vejce, takže místo neprozradí víc než vejce samo. Všechna ostatní vejce s daným druhem jdou do Tajemného hnízda.
     const LUCKY = 'ctyrlistky';
     const luckyEgg = (c) => Boolean(c) && !c.hatched && Boolean(c.eg) && c.eg.s === 'novorocni' && domovOf(c.sp) === LUCKY;

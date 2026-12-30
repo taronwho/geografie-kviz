@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Čtyřlístková louka (docs/obrazky/142-ctyrlistkova-louka.md): co se na obrázcích udělalo bez generování.
+# Čtyřlístková louka (docs/obrazky/143-ctyrlistkova-louka.md): co se na obrázcích udělalo bez generování.
 #   girlanda      spojí dvě girlandy lampionů, které na obrázku končily ve vzduchu (hráč 30. 12. 2026): provázek je dokreslený obloukem
 #                 přes oblohu a osm lampionů v mezeře je kopie dvou krajních. Jen s --girlanda=<složka s louka-<doba>.png>
 #   nepořádek     neporadek-misto-ctyrlistky.png: pás čtyř kousků složený z hotových pásů jiných domovů

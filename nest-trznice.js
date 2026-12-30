@@ -121,7 +121,7 @@
     };
     // Vejce ze skladu do hnízda (v hnízdě může být jen nevylíhnuté vejce, to se vymění do skladu) a čekající sovička zpět do hnízda.
     // Vánoční tvor (vejce i mládě) jde do Vánočního krmítka, speciální mládě do svého domova se stejnými pravidly; vrací i place, kam šel.
-    // Novoroční vejce jde na Čtyřlístkovou louku (oddíl 183).
+    // Novoroční vejce jde na Čtyřlístkovou louku (oddíl 186).
     // Vejce, u kterého je předem dané, kdo se vylíhne, jde do volného Tajemného hnízda (nest-domovy.js secretEgg): hlášky u vejce nikdy
     // neříkají, kdo to bude ani kde bude bydlet.
     // target (oddíl 25): do kterého hnízda; bez něj placeFor (mládě přednostně do volného domova, docs/sovicka/72-specialni-domovy.md),

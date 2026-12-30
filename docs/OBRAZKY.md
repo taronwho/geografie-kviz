@@ -148,4 +148,5 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [139. Hnízdo – tři božská vejce: Pchan-ku, Velký Kejhal, Cheprer, tři domovy a tři karty do duelu, prompty](obrazky/139-bozska-vejce.md)
 - [140. Chybějící obrázky odznaků: Šampion sezóny, Víkendový kvíz, Víkendový kvíz bez chyby a Čistý měsíc: Muse Image 2, 4 obrázky (244 kreditů), prompty](obrazky/140-chybejici-odznaky.md)
 - [141. Živý stánek ve Vahách: Mudrlant za pultem ve čtyřech pózách, Muse Image 2, 4 obrázky (244 kreditů), prompty](obrazky/141-zive-vahy.md)
-- [142. Hnízdo – Čtyřlístková louka: domov ve třech denních dobách a zážitek, Muse Image 2, 4 obrázky (244 kreditů), prompty](obrazky/142-ctyrlistkova-louka.md)
+- [142. Hnízdo – pěnkava obecná a sýkora parukářka (ptáci z ČR): fáze 1–5, roztažená křídla a přírodní vejce přes Antigravity `generate_image` (č. 5135–5154)](obrazky/142-penkava-a-parukarka.md)
+- [143. Hnízdo – Čtyřlístková louka: domov ve třech denních dobách a zážitek, Muse Image 2, 4 obrázky (244 kreditů), prompty](obrazky/143-ctyrlistkova-louka.md)
