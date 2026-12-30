@@ -56,7 +56,8 @@ const NATURAL_EGGS = Object.keys(Nest.REAL_EGGS).map(sp => `prirodni-${sp}`);
 const COATS = [...NATURAL_EGGS.map(id => `vejce-${id}-skorapka`), ...Object.keys(Nest.REAL_EGGS).filter(sp => Nest.Nater.EGGS[sp][8]).map(sp => `vejce-prirodni-${sp}-podklad`),
     ...new Set(Object.keys(Nest.EGG_SHAPES).filter(id => !Nest.EGG_SHAPES[id].sp).map(Nest.Nater.patternOf).filter(p => p !== 'hladke').map(p => `nater-${p}`))];
 const THEMED = [...OWN_EGGS, ...NATURAL_EGGS].map(id => `vejce-${id}`);
-const THEMED_SHELLS = [...OWN_EGGS, ...NATURAL_EGGS].flatMap(id => [`skorapka-${id}-spodni`, `skorapka-${id}-vicko`]);
+// Prasklá skořápka každého vejce (scripts/vejce-nater.py a hnizdo-art.py): božská, realistická i malovaná
+const THEMED_SHELLS = [...OWN_EGGS, ...NATURAL_EGGS, ...EGGS.map(name => name.slice('vejce-'.length))].flatMap(id => [`skorapka-${id}-spodni`, `skorapka-${id}-vicko`]);
 const CRACKS = [1, 2, 3].map(n => `vejce-praskliny-${n}`);
 const PATTERNED = EGGS.filter(name => !name.endsWith('-hladke'));
 const MASKS = [...EGGS, ...SHELLS].map(name => `${name}-skorapka`).concat(PATTERNED.map(name => `${name}-vzor`));
@@ -68,7 +69,7 @@ const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-ba
     // Ikony profilu tvora a okna Víc (docs/OBRAZKY.md oddíl 62, č. 1980–1993): vlastnosti a talent, dlaždice Víc, akce profilu
     ...['moudrost', 'odvaha', 'hravost', 'pouto', 'talent', 'sklad', 'album', 'vyzdoba', 'partak-strazce', 'za-partaka', 'za-strazce', 'prestehovat', 'do-lesa', 'do-hnizda'].map(id => `ikona-${id}`),
     // Zážitky v záložce Užít si (docs/obrazky/131-ikony-zazitku.md)
-    ...['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'ohen', 'sopka', 'sluj', 'stit', 'horska', 'oaza', 'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland', 'koruna', 'bazina', 'sad', 'vodopad', 'mauricius', 'ctyrlistky', 'obsidian', 'skaly', 'lednacek', 'cetie', 'vlhovec', 'tukan', 'ara', 'kolibrik', 'brylaty', 'tinama', 'husa', 'postolka', 'pav', 'sokol', 'kulik', 'pelikan', 'papuchalk', 'alkoun', 'strakapoud', 'brhlik', 'emu', 'pustovka', 'pohladit', 'pomazlit', 'hvezdnykruh', 'pahorek', 'duny'].map(id => `zazitek-${id}`)];
+    ...['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'ohen', 'sopka', 'sluj', 'stit', 'horska', 'oaza', 'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland', 'koruna', 'bazina', 'sad', 'vodopad', 'mauricius', 'ctyrlistky', 'obsidian', 'mandelik', 'skaly', 'lednacek', 'cetie', 'vlhovec', 'tukan', 'ara', 'kolibrik', 'brylaty', 'tinama', 'husa', 'postolka', 'pav', 'sokol', 'kulik', 'pelikan', 'papuchalk', 'alkoun', 'strakapoud', 'brhlik', 'emu', 'pustovka', 'pohladit', 'pomazlit', 'hvezdnykruh', 'pahorek', 'duny'].map(id => `zazitek-${id}`)];
 // Široké obrázky do scény: vlaječky přes celou dutinu (oddíl 52) a pásy nepořádku podle místa a skupiny tvora (oddíl 94, tabulky
 // v nest-neporadek-ui.js), oříznuté na obsah, bez čtvercového rámu
 // Girlandy (hvězdičky, listí) visí obloukem, jsou o něco vyšší než vlaječky
@@ -131,7 +132,7 @@ const webp = (name) => {
 };
 
 test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
-    const sources = fs.readdirSync(path.join(ROOT, 'branding', 'hnizdo')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4));
+    const sources = fs.readdirSync(path.join(ROOT, 'branding', 'hnizdo')).filter(f => f.endsWith('.png') && !f.startsWith('vzory-vajec-')).map(f => f.slice(0, -4)); // archy vzorů nátěru zpracuje scripts/vejce-nater.py
     const items = sources.filter(name => name.startsWith('predmet-') && !WIDE.includes(name));
     assert.ok(items.length >= 40, `předměty: ${items.length}`);
     const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...WIDE, ...BACKGROUNDS, ...STAGE_NAMES, ...PANORAMAS, ...EXTENDED, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR, 'kad-les'];

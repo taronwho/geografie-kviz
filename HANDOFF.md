@@ -113,7 +113,7 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ## 4. Co je hotové
 
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
-- **Šest vzácných tvorů, vzory na vejce a skutečná vejce** (schéma 140, 30. 12. 2026, `docs/sovicka/193-*` až `195-*`, obrázky `docs/obrazky/145-*` až `148-*`): gekon, agama a Vyhřáté skály, alkoun tlustozobý, kvesal, mandelík a mandarinka. Vzory nátěru se kupují jednou napořád (`nest-vzory.js`), Tržnice ukazuje přesně to vejce, které si hráč odnese. Mlynaříkovi chybí vínový obrys hry.
+- **Šest vzácných tvorů, vzory na vejce a skutečná vejce** (schéma 140, 30. 12. 2026, `docs/sovicka/193-*` až `195-*`, obrázky `docs/obrazky/145-*` až `148-*`): gekon, agama a Vyhřáté skály, alkoun tlustozobý, kvesal, mandelík a mandarinka. Vzory nátěru se kupují jednou napořád (`nest-vzory.js`), Tržnice ukazuje přesně to vejce, které si hráč odnese.
 - **Božská vejce** (30. 12. 2026, `docs/sovicka/180-*`, obrázky `docs/obrazky/139-*`, bez změny schématu): první tři vejce za splněný cíl (`nest-bozske.js`, `nest-bozske-ui.js`), nikdy nepadají náhodně. Prahy jsou v `docs/sovicka/180-*` a smí se jen snížit. Další božské tvory kreslit až po svolení uživatele.
 - **Čtyřlístková louka a přesun vzácnosti** (schémata 136 a 137, 30. 12. 2026, `docs/sovicka/186-*` a `184-*`, obrázky `docs/obrazky/143-*`): želvička z Novoročního vejce má vlastní domov a dospěje za 22 dní. Husa, labuť, drozd, ještěrka, hlemýžď a ruměnice jsou běžní, Fénix a Dráček legendární. Co hráči mají z dřívějška, má dál dřívější vzácnost.
 - **Živé Váhy** (30. 12. 2026, bez schématu, `docs/sovicka/182-zive-vahy.md`): stánek s pohyblivými miskami a Mudrlant za pultem.

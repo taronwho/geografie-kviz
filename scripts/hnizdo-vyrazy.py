@@ -578,17 +578,17 @@ for _n, _base, _eyes in (
     ('parukarka-5', {**_KOI, 'w': 5.0, 'grow': 6, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [{'ell': (588.5, 402.0, 22.0, 20.5), 'peri': (0, 53, 0.7)}]),
     ('mlynarik-1', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [
         {'ell': (541.5, 631.0, 17.0, 14.0), 'in': 1},
-        {'ell': (609.5, 626.5, 5.5, 12.0), 'in': -1, 'tear': None, 'sparks': []}]),
+        {'ell': (609.5, 626.5, 5.5, 12.0), 'in': -1, 'skin_tol': 45, 'tear': None, 'sparks': []}]),
     ('mlynarik-2', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [
         {'ell': (543.5, 576.0, 17.5, 14.5), 'in': 1},
-        {'ell': (619.5, 570.5, 6.5, 13.0), 'in': -1, 'tear': None, 'sparks': []}]),
+        {'ell': (619.5, 570.5, 6.5, 13.0), 'in': -1, 'skin_tol': 45, 'tear': None, 'sparks': []}]),
     ('mlynarik-3', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [
         {'ell': (569.0, 514.5, 17.5, 14.5)}]),
     ('mlynarik-4', {**_KOI, 'w': 5.0, 'grow': 6, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [
         {'ell': (568.5, 488.5, 20.5, 18.0)}]),
     ('mlynarik-5', {**_KOI, 'w': 5.0, 'grow': 6, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [
         {'ell': (550.5, 487.0, 22.0, 18.5), 'in': 1},
-        {'ell': (647.5, 480.0, 7.5, 16.5), 'in': -1, 'tear': None, 'sparks': []}]),
+        {'ell': (647.5, 480.0, 7.5, 16.5), 'in': -1, 'skin_tol': 45, 'tear': None, 'sparks': []}]),
 ):
     EYES[f'hnizdo-{_n}'] = {'make': VSE, 'base': _base, 'eyes': _eyes}
 # Modřinka: víčko pokračuje v tmavém pruhu přes oko, prstenec kolem oka je ale hlavně obrys oka a světlé tváře. Místo je kousek pruhu
