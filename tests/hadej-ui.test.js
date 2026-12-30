@@ -305,7 +305,7 @@ test('Hádej, co jsem: spis s razítkem a připíchnutou fotkou (jen když ji v�
     assert.match(html, />Vyřešeno</);
     assert.match(html, new RegExp(`data-hadej-answer[^>]*>${U.esc(round.item.n).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}<`));
     assert.match(html, /data-mg-strip/, 'pořadí dne u hádanky dne');
-    assert.match(html, /1 min 4 s/);
+    assert.match(html, /1\u00a0min 4\u00a0s/);
     assert.match(html, /data-action="hadej-co-start"[^>]*>.*Hrát volně/s);
     if (round.item.im) {
         assert.match(html, /<img data-hadej-photo src="https:\/\/upload\.wikimedia\.org\/[^"]+" data-alt-src="https:\/\/upload\.wikimedia\.org\//);
@@ -386,7 +386,7 @@ test('Částečný tip (přání hráče 22. 12. 2026): medvěd u Medvěda ušat
         clean(html, 'Co jsem po blízkém druhu');
         assert.match(CoUi.lastCardHtml(round, list), /hadej-tone-miss[\s\S]*Tip: Medvěd hnědý<\/p><p data-hadej-verdict="kin"[^>]*text-rose-700[^>]*>Blízko, ale jiný druh\./);
         assert.match(html, /<small>Tip, blízko, jiný druh<\/small><b>Medvěd hnědý<\/b>/);
-        const done = CoUi.doneHtml(Co.guess(round, bear.q), CoUi.historyOf(Co.guess(round, bear.q), coData), ui({ day }));
+        const done = CoUi.doneHtml(Co.guess(round, bear.q), CoUi.historyOf(Co.guess(round, bear.q), coData), ui({ day })) + CoUi.cluesHtml(CoUi.historyOf(Co.guess(round, bear.q), coData)); // zápis je v okně
         clean(done, 'Co jsem výsledek s částečným tipem');
         assert.match(done, /<small>Tip, část názvu sedí<\/small><b>medvěd<\/b>/);
     }
@@ -405,7 +405,7 @@ test('Rodové jméno v hádance dne (od 23. 12. 2026): karta tipu Tip: Volavka a
     const list = CoUi.historyOf(won, coData);
     assert.equal(list.at(-1).genus, true);
     assert.match(CoUi.lastCardHtml(won, list), /hadej-tone-yes[\s\S]*Tip: Volavka<\/p><p data-hadej-verdict="genus"[^>]*text-emerald-800[^>]*>Ano, je to Volavka rusohlavá!/);
-    const done = CoUi.doneHtml(won, list, ui({ day: '2026-12-23' }));
+    const done = CoUi.doneHtml(won, list, ui({ day: '2026-12-23' })) + CoUi.cluesHtml(list);
     clean(done, 'Co jsem výsledek s rodovým jménem');
     assert.match(done, /<li class="hadej-clue hadej-tone-yes" data-hadej-genus><i data-lucide="check"[^>]*><\/i><span class="min-w-0 flex-1"><small>Tip: Volavka<\/small><b>Ano, je to Volavka rusohlavá!<\/b>/);
     assert.match(done, /data-hadej-answer[^>]*>Volavka rusohlavá</);
@@ -413,8 +413,8 @@ test('Rodové jméno v hádance dne (od 23. 12. 2026): karta tipu Tip: Volavka a
     const full = Co.guess(start, heron.q);
     const fullList = CoUi.historyOf(full, coData);
     assert.match(CoUi.lastCardHtml(full, fullList), /Tip: Volavka rusohlavá<\/p><p data-hadej-verdict="right"[^>]*>Ano, to jsem já!/);
-    assert.match(CoUi.doneHtml(full, fullList, ui({ day: '2026-12-23' })), /<small>Tip<\/small><b>Volavka rusohlavá<\/b>/);
-    assert.doesNotMatch(CoUi.doneHtml(full, fullList, ui({ day: '2026-12-23' })), /data-hadej-genus/);
+    assert.match(CoUi.doneHtml(full, fullList, ui({ day: '2026-12-23' })) + CoUi.cluesHtml(fullList), /<small>Tip<\/small><b>Volavka rusohlavá<\/b>/);
+    assert.doesNotMatch(CoUi.doneHtml(full, fullList, ui({ day: '2026-12-23' })) + CoUi.cluesHtml(fullList), /data-hadej-genus/);
 });
 
 test('Otázky na druh (od 23. 12. 2026): štítky Město?, Ostrov?, po odhalení Jsem ostrov a otázky druhu, výjimka se žlutou značkou', () => {
@@ -470,7 +470,7 @@ test('Napsaný tip mimo data hry: Co jsem jako špatný tip (Ne, to nejsem), Kde
     assert.match(coHtml, new RegExp(`data-hadej-points>${co.points}<`));
     assert.equal(co.points, 2);
     co = Co.setTime(Co.guess(co, co.item.q), 20000);
-    const coDone = CoUi.doneHtml(co, Co.history(co, coData), ui());
+    const coDone = CoUi.doneHtml(co, Co.history(co, coData), ui()) + CoUi.cluesHtml(Co.history(co, coData));
     clean(coDone, 'Co jsem výsledek s napsaným tipem');
     assert.match(coDone, /<small>Tip<\/small><b>Eduard &lt;Bass&gt;<\/b>/);
     assert.match(coDone, /špatné tipy: 1/);
@@ -494,7 +494,7 @@ test('Napsaný tip mimo data hry: Co jsem jako špatný tip (Ne, to nejsem), Kde
     assert.match(kdeHtml, /data-hadej-km data-km="\d+"/);
     assert.equal((kdeHtml.match(/class="hadej-pill/g) || []).length, 2);
     kde = Kde.giveUp(kde);
-    const kdeDone = KdeUi.doneHtml(kde, Kde.guesses(kde, kdeData), ui({ data: kdeData }));
+    const kdeDone = KdeUi.doneHtml(kde, Kde.guesses(kde, kdeData), ui({ data: kdeData })) + KdeUi.guessesHtml(Kde.guesses(kde, kdeData)); // tipy jsou v okně Mapa tipů
     clean(kdeDone, 'Kde jsem výsledek s napsaným tipem');
     assert.match(kdeDone, /<b>Eduard &lt;Bass&gt;<\/b><\/li>/);
     for (const html of [coHtml, coDone, kdeHtml, kdeDone]) assert.doesNotMatch(html, /neznám/i);
@@ -511,8 +511,12 @@ test('Hádej, kde jsem: pohlednice s fotkou, razítko, všechny nápovědy, arch
     assert.match(html, />Nalezeno</);
     assert.match(html, />Pozdrav</);
     assert.match(html, /hadej-stamp-in/);
-    assert.equal((html.match(/<li class="hadej-hint/g) || []).length, round.hints.length, 've výsledku všechny nápovědy');
-    assert.doesNotMatch(html, /hadej-hint-locked/);
+    // Nápovědy jsou od 30. 12. 2026 v okně pod tlačítkem, ne jako proužek na výsledku
+    assert.doesNotMatch(html, /data-hadej-hints/);
+    assert.match(html, /data-action="hadej-kde-napovedy"/);
+    const hints = KdeUi.hintsHtml(round, { all: true });
+    assert.equal((hints.match(/<li class="hadej-hint/g) || []).length, round.hints.length, 'v okně všechny nápovědy');
+    assert.doesNotMatch(hints, /hadej-hint-locked/);
     assert.match(html, /Trefa na první pokus/);
     assert.match(html, /1\stip/);
     const label = KdeUi.labelOf(round.item, kdeData);

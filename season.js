@@ -281,7 +281,7 @@
         if (part.pomucka) return pomuckaArt(part.pomucka, h, size);
         if (part.freeze) return Rewards.freezeArt(`${size} drop-shadow-lg`);
         if (part.xp) return `<span class="flex ${size} flex-col items-center justify-center rounded-full bg-gradient-to-br from-gold-200 to-gold-500 text-brand-950 shadow-lg ring-4 ring-white/70"><i data-lucide="star" class="h-1/3 w-1/3"></i><span class="text-[0.8rem] font-black leading-none">+${part.xp}</span></span>`;
-        if (part.category === 'titles') return `<span class="season-title-orb flex ${size} items-center justify-center rounded-full bg-gradient-to-br from-gold-200 via-gold-400 to-gold-600 text-brand-950 shadow-lg ring-4 ring-white/70"><i data-lucide="crown" class="h-1/2 w-1/2"></i></span>`;
+        if (part.category === 'titles') return `<img src="icons/topics/sampion-sezony.webp" alt="" class="${size} object-contain drop-shadow-lg">`;
         if (part.category === 'avatars') return `<img src="icons/avatars/${esc(part.item.id)}.webp" alt="" class="${size} object-contain drop-shadow-lg">`;
         // Barevné téma jako vějíř vzorníku, barva doplňků jako kousek látky (dřív plné kolečko)
         if (part.category === 'themes') return SeasonLook.themeSwatchHtml(esc(part.item.id), size);

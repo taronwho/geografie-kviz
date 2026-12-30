@@ -70,3 +70,4 @@ s kartami, aby to mělo správné takové papírové kartové zvuky. Samozřejm�
 - `--ven <složka>` uloží obě možnosti pro stránku k poslechu, `--seznam` vypíše pořadí.
 - Hlasitost se srovnává podle toho, jak zvuk slyší ucho z malého reproduktoru, ne podle špiček. Delší šumy mají dozvuk 0,4 až 0,6 s.
 - Všechny soubory dohromady smí mít nejvýš 700 kB, jeden 40 kB (hlídá test). Stahují se na pozadí s otevřením duelu, do precache nepatří.
+- Zvednutí karty (zvuk 3) hraje náhodně obě možnosti A i B (hráč 30. 12. 2026), `duel-zvedni-1` až `-6`, ve výběru zapsané jako `3 AB`.

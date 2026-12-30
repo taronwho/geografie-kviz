@@ -1028,7 +1028,7 @@
             leave();
             return true;
         };
-        const place = () => ({ icon: 'swords', text: 'Karetní duel', topic: null });
+        const place = () => ({ icon: 'swords', img: 'dnes/souperi-duel', text: 'Karetní duel', topic: null });
         const isPlaying = () => Boolean(G && G.st.phase !== 'over' && !(G.net && G.net.over()));
         const withHuman = () => isPlaying() && Boolean(G.net);
 

@@ -167,14 +167,30 @@
             return `<button type="button" data-action="vahy-recall" data-index="${index}" aria-label="${esc(`${index + 1}. zvážení: ${what}, závaží ${entry.pan.length}. Vrátit je na misku`)}" class="vahy-token flex h-8 w-8 items-center justify-center rounded-full ring-1 text-[17px] font-black leading-none ${tone}"><span aria-hidden="true">${glyph}</span></button>`;
         }).join('')}
     </div>`;
+    // Otázka ve hře je nahoře a velká, to, co leží na levé misce, je v ní zvýrazněné (hráč 30. 12. 2026: „trvá dlouho, než si všimnu, co vlastně vážím“)
+    const questionHtml = (round) => {
+        const name = round.target.name;
+        const at = round.question.lastIndexOf(name);
+        if (at < 0) return esc(round.question);
+        return `${esc(round.question.slice(0, at))}<span data-vahy-co class="text-brand-700 dark:text-gold-300">${esc(name)}</span>${esc(round.question.slice(at + name.length))}`;
+    };
+    const HELP = '<button type="button" data-action="vahy-pravidla" aria-label="Jak se hraje" title="Jak se hraje" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-600 ring-1 ring-slate-300 dark:text-slate-300 dark:ring-slate-600"><i data-lucide="circle-help" class="h-5 w-5"></i></button>';
+    const taskHtml = (round) => {
+        const note = round.archive ? `archiv ${Number(round.day.slice(8, 10))}. ${Number(round.day.slice(5, 7))}.` : round.mode === 'practice' ? V.LEVELS[round.level].title : '';
+        return `
+        <div class="flex items-center gap-2">
+            <p class="min-w-0 flex-1 wrap-anywhere text-[12.5px] font-bold leading-tight text-slate-500 dark:text-slate-400">${esc(round.title)}${note ? ` · <span${round.archive ? ' data-archiv-day' : ' data-vahy-uroven'} class="whitespace-nowrap">${esc(note)}</span>` : ''}</p>
+            ${weightsHtml(round)}
+            ${HELP}
+        </div>
+        <h2 data-vahy-question class="wrap-anywhere text-balance text-center text-[19px] font-black leading-tight tracking-tight text-slate-800 short:text-[17px] dark:text-slate-50">${questionHtml(round)}</h2>`;
+    };
     const headHtml = (round) => `
         <div class="flex items-center gap-2">
             <div class="min-w-0 flex-1">
                 <h2 class="text-lg font-black leading-tight tracking-tight text-slate-800 dark:text-slate-50">${round.mode === 'daily' ? 'Váhy dne' : 'Váhy'}${round.archive ? ` <span data-archiv-day class="text-[12px] font-bold text-sky-700 dark:text-sky-300">archiv ${Number(round.day.slice(8, 10))}. ${Number(round.day.slice(5, 7))}.</span>` : ''}${round.mode === 'practice' ? ` <span class="text-[12px] font-bold text-slate-500 dark:text-slate-400">${esc(V.LEVELS[round.level].title)}</span>` : ''}</h2>
                 <p class="wrap-anywhere text-[12.5px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${esc(round.title)}</p>
             </div>
-            ${round.done ? '' : `${weightsHtml(round)}
-            <button type="button" data-action="vahy-pravidla" aria-label="Jak se hraje" title="Jak se hraje" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-600 ring-1 ring-slate-300 dark:text-slate-300 dark:ring-slate-600"><i data-lucide="circle-help" class="h-5 w-5"></i></button>`}
         </div>`;
     // Police se závažími: dvě řady (6 → 3 + 3, 10 → 5 + 5), každá stojí na prkně. Závaží na misce zůstane na polici jako stín.
     const rowsOf = (count) => { const first = Math.ceil(count / 2); return [Array.from({ length: first }, (_, i) => i), Array.from({ length: count - first }, (_, i) => first + i)]; };
@@ -204,11 +220,11 @@
     const hintText = (round) => {
         if (V.sameAsLastWeighing(round) && V.weighingsLeft(round) > 0 && round.weighings.length) return 'Tohle už je zvážené. Vyměň závaží, nebo klepni na Hotovo.';
         if (round.weighings.length && !V.weighingsLeft(round)) return 'Zvážení došla. Dolaď misku a klepni na Hotovo.';
-        return round.question;
+        return 'Dej na pravou misku závaží, která váhu vyrovnají.';
     };
     const playHtml = (round, looks, ui) => `
         <div data-vahy="play" class="fade-in flex h-full min-h-full w-full flex-col gap-2 bg-slate-50 p-3 short:gap-1.5 short:py-2 dark:bg-slate-900">
-            ${headHtml(round)}
+            ${taskHtml(round)}
             <div data-vahy-stage class="relative flex min-h-[150px] flex-1 flex-col">${sceneHtml(round, looks, { speech: ui.speech })}</div>
             <p data-vahy-hint class="min-h-[2.1rem] text-center text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(ui.hint || hintText(round))}</p>
             ${shelfHtml(round, looks, { deal: ui.deal })}

@@ -83,6 +83,10 @@ nápověda jmenuje všechny („Ležím na hranici států Nepál a Čína.“),
 
 ### Mapa tipů (`hadej-kde-vysledek-ui.js`)
 
+Od 30. 12. 2026 jsou na výsledku dvě tlačítka vedle sebe, **Mapa tipů** a **Nápovědy**. Seznam nápověd dřív vyplňoval zbylé místo, na telefonu z něj
+zůstal úzký proužek, který se posouval sám. Teď se celý otevře v okně (`hadej-kde-napovedy`). Hádej, co jsem má stejně tlačítko **Zápis hádanky**
+(`hadej-co-zapis`). Řádek tipů je na výsledku jen tehdy, když hra nemá mapu.
+
 - Tlačítko **Mapa tipů** ve výsledku vedle štítků tipů otevře okno. Na výsledku samotném by se mapa na 360×640 nevešla. Je u výhry
   i prohry, u hádanky dne, v archivu, ve volné hře i u her uložených dřív. Bez špatného tipu tlačítko není.
 - **Podklad** je svět z otázky Ukaž na mapě (`data/mapa.json`), nic se nestahuje odjinud. Tipy mají čísla v pořadí, jak padly, hledané

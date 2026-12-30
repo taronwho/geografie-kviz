@@ -15,7 +15,7 @@
     const FILES = {
         // Karty na stole
         'duel-lizni': card(2, 3), 'duel-dopad': card(3, 3, 'stamp'), 'duel-otoc': card(3, 2, 'snap'), 'duel-utok': card(3, 3), 'duel-zasah': card(4, 3, 'snap'), 'duel-porazeny': card(4, 2, 'nestHmpf'),
-        'duel-zvedni': card(2, 3, 'snap'), 'duel-zpet': card(2, 2), 'duel-prejeti': card(1, 3), 'duel-lest': card(3, 1, 'snap'), 'duel-vymena': one(3), 'duel-michani': one(2), 'duel-vyber': card(2, 2, 'snap'),
+        'duel-zvedni': card(2, 6, 'snap'), 'duel-zpet': card(2, 2), 'duel-prejeti': card(1, 3), 'duel-lest': card(3, 1, 'snap'), 'duel-vymena': one(3), 'duel-michani': one(2), 'duel-vyber': card(2, 2, 'snap'),
         // Tahy, zásahy a efekty
         'duel-muj-tah': one(3, 'nestMhm'), 'duel-souper-tah': one(3, 'nestHoot'), 'duel-zasah-velky': card(4, 1, 'snap'), 'duel-hrdina': card(4, 1, 'snap'), 'duel-stit': one(3, 'gold'), 'duel-odraz': card(4, 1, 'gold'),
         'duel-lucerna': one(1), 'duel-lucerna-pryc': one(1), 'duel-leceni': one(2, 'nestPet'), 'duel-posila': one(2, 'gold'), 'duel-jed': one(2, 'gold'), 'duel-spanek': one(2, 'gold'), 'duel-pomucka': one(2), 'duel-vichrice': one(2),

@@ -164,7 +164,11 @@ test('Váhy: dlaždice, úvod, Váhy dne se závažími, přetahování, zváže
     await tab.keyboard.press('Escape');
     await tab.waitForSelector(RULES, { state: 'detached' });
     assert.deepEqual(await shelfNames(tab), daily.cards.map(card => card.name), 'závaží dne jako v Node (pro všechny stejná)');
-    assert.match(await tab.textContent('[data-vahy="play"] h2'), /Váhy dne/);
+    // Otázka je velká nahoře nad váhou a to, co se váží, je v ní zvýrazněné (hráč 30. 12. 2026)
+    assert.equal(await tab.textContent('[data-vahy="play"] h2'), daily.question);
+    assert.equal((await tab.textContent('[data-vahy-co]')).toLowerCase(), daily.target.name.toLowerCase());
+    assert.ok(await tab.evaluate(() => { const h = document.querySelector('[data-vahy-question]'); return parseFloat(getComputedStyle(h).fontSize) >= 17 && h.getBoundingClientRect().bottom <= document.querySelector('[data-vahy-stage]').getBoundingClientRect().top; }), 'otázka nad váhou');
+    assert.match(await tab.textContent('[data-vahy-hint]'), /Dej na pravou misku závaží, která váhu vyrovnají/);
     assert.equal(await tab.textContent('[data-vahy-load="0"] .vahy-plaque > b'), daily.target.name, 'cíl na levé misce');
     const playText = await tab.textContent('[data-vahy="play"]');
     for (const card of [daily.target, ...daily.cards]) assert.ok(!playText.includes(card.label) && !playText.includes(card.short), `číslo ${card.label} je skryté`);
@@ -284,7 +288,7 @@ test('Váhy: dlaždice, úvod, Váhy dne se závažími, přetahování, zváže
     await tab.click('[data-vahy="intro"] [data-action="vahy-start"]');
     await tab.waitForSelector('[data-vahy="play"]');
     assert.equal((await shelfNames(tab)).length, 10);
-    assert.match(await tab.textContent('[data-vahy="play"] h2'), /Váhy Těžká/);
+    assert.equal((await tab.textContent('[data-vahy-uroven]')).trim(), 'Těžká');
     await assertFits(tab, 'volná hra s 10 závažími');
     await tab.click('[data-vahy-weight="0"]');
     await settled(tab);
