@@ -32,20 +32,21 @@
         jezirko: {
             name: 'Lesní jezírko', short: 'Jezírko', where: 'v lesním jezírku', to: 'do lesního jezírka',
             text: 'Klidné lesní jezírko s lekníny, orobincem a vrbou nad vodou.',
-            sp: ['axolotl', 'vazka', 'mlok'], hosts: ['kachna', 'labut', 'lednacek', 'cetie', 'vlhovec'], plan: ['rosnička'],
+            sp: ['axolotl', 'vazka', 'mlok'], hosts: ['kachna', 'labut', 'lednacek', 'cetie', 'vlhovec', 'mandarinka'], plan: ['rosnička'],
             care: { label: 'Zaplavat si', icon: 'waves', text: 'Voda v jezírku je čistá a chladivá. Mezi lekníny se plave nejlíp.',
                 guest: {
                     kachna: { text: 'Hlava pod vodou, ocásek nahoře. Kachna divoká tak sbírá potravu z mělkého dna.' },
                     labut: { text: 'Dlouhým krkem labuť dosáhne na vodní rostliny hluboko pod hladinou. Potápět se kvůli tomu nemusí.' },
                     lednacek: { label: 'Zalovit z větve', icon: 'fish', text: 'Ledňáček číhá na větvi nad vodou. Pro rybku se vrhne střemhlav a hned se s ní vrací zpátky.' },
                     cetie: { label: 'Zazpívat z rákosí', icon: 'bird', text: 'Z hustého rákosí u břehu se ozve hlasitý výbušný popěvek. Cetie je skvěle slyšet, ale málokdy vidět.' },
-                    vlhovec: { label: 'Hlídat z orobince', icon: 'eye', text: 'Sameček vlhovce se usadí vysoko na stéble orobince a červenými křídly dává najevo, že tahle rákosina je jeho.' }
+                    vlhovec: { label: 'Hlídat z orobince', icon: 'eye', text: 'Sameček vlhovce se usadí vysoko na stéble orobince a červenými křídly dává najevo, že tahle rákosina je jeho.' },
+                    mandarinka: { label: 'Plavat k vrbě', icon: 'waves', text: 'Mandarinka se nejraději drží u břehu pod větvemi. Mláďata k vodě skáčou z dutiny vysoko ve stromě a nic se jim nestane.' }
                 } }
         },
         prales: {
             name: 'Deštný prales', short: 'Prales', where: 'v deštném pralese', to: 'do deštného pralesa',
             text: 'Mechem obrostlá větev v pralese plném lian, orchidejí a listů velkých jako deštník.',
-            sp: ['chameleon', 'tarantule', 'golias', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka'], hosts: ['tukan', 'ara', 'kakadu', 'kolibrik', 'brylaty', 'tinama'], plan: ['leguán', 'bazilišek zelený'],
+            sp: ['chameleon', 'tarantule', 'golias', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka'], hosts: ['tukan', 'ara', 'kakadu', 'kolibrik', 'brylaty', 'tinama', 'kvesal'], plan: ['leguán', 'bazilišek zelený'],
             care: { label: 'Osvěžit se v dešti', icon: 'droplets', text: 'Teplé kapky z listů osvěží. V deštném pralese prší skoro každý den.',
                 guest: {
                     tukan: { label: 'Utrhnout si plod', icon: 'leaf', text: 'Dlouhým zobákem tukan dosáhne i na plody na tenkých větvičkách, které by ho neunesly.' },
@@ -53,7 +54,8 @@
                     kakadu: { text: 'Kakadu v dešti načechrá peří a roztáhne křídla. Taková sprcha peří pěkně umyje.' },
                     kolibrik: { label: 'Napít se nektaru', icon: 'flower-2', text: 'Kolibřík se u květu zastaví ve vzduchu a sladký nektar nabírá dlouhým jazykem.' },
                     brylaty: { label: 'Zdřímnout si v listí', icon: 'moon', text: 'Přes den puštík brýlatý odpočívá schovaný v hustém listí. Na lov se vydává až po setmění.' },
-                    tinama: { label: 'Sbírat plody pod listím', icon: 'leaf', text: 'Tinama větší tiše našlapuje po zemi v šeru pralesa a zobá spadané plody i semena.' }
+                    tinama: { label: 'Sbírat plody pod listím', icon: 'leaf', text: 'Tinama větší tiše našlapuje po zemi v šeru pralesa a zobá spadané plody i semena.' },
+                    kvesal: { label: 'Utrhnout si avokádko', icon: 'leaf', text: 'Kvesal se u plodu na okamžik zastaví ve vzduchu a utrhne si ho. Žije v horských pralesích, kde se mezi stromy převaluje mlha.' }
                 } }
         },
         zidka: {
@@ -132,9 +134,10 @@
         savana: {
             name: 'Savana s akácií', short: 'Savana', where: 'na savaně', to: 'na savanu',
             text: 'Široká travnatá savana s deštníkovitou akácií.',
-            sp: ['pstros'], hosts: ['kralici'], plan: [],
+            sp: ['pstros'], hosts: ['kralici', 'mandelik'], plan: [],
             care: { label: 'Proběhnout se savanou', icon: 'footprints', text: 'Po savaně se běží daleko. Dospělý pštros uběhne až 70 kilometrů za hodinu.',
-                guest: { kralici: { text: 'Po savaně se běží daleko. Sýček králičí má dlouhé nohy a běhá po zemi i ve dne.' } } }
+                guest: { kralici: { text: 'Po savaně se běží daleko. Sýček králičí má dlouhé nohy a běhá po zemi i ve dne.' },
+                    mandelik: { label: 'Předvést let', icon: 'bird', text: 'Mandelík vyletí nad akácii, složí křídla a padá dolů. Přitom se převaluje ze strany na stranu.' } } }
         },
         potok: {
             name: 'Australský potok s norou', short: 'Potok', where: 'u australského potoka', to: 'k australskému potoku',

@@ -12569,6 +12569,8 @@ language sql immutable set search_path = public as $$
                 ('parukarka', 'bezne', 70, 'malba', '[]', false, false),
                 ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'bezne', 70, 'malba', '[]', false, false),
                 ('uzovka', 'vzacne', 70, 'malba', '[]', false, false), ('varan', 'vzacne', 70, 'malba', '[]', false, false),
+                ('tlustozoby', 'vzacne', 70, 'malba', '[]', false, false), ('kvesal', 'vzacne', 70, 'malba', '[]', false, false),
+                ('mandelik', 'vzacne', 70, 'malba', '[]', false, false), ('mandarinka', 'vzacne', 70, 'malba', '[]', false, false),
                 ('gekon', 'vzacne', 70, 'malba', '[]', false, false), ('agama', 'vzacne', 70, 'malba', '[]', false, false),
                 ('kareta', 'vzacne', 70, 'malba', '[]', false, false),
                 ('konik', 'vzacne', 70, 'malba', '[]', false, false), ('mlok', 'vzacne', 70, 'malba', '[]', false, false),
@@ -12694,7 +12696,7 @@ language sql immutable set search_path = public as $$
             "strakapoud", "holub", "brhlik", "postolka", "havran", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
             "blakiston", "trpaslici", "lednacek", "tukan", "plamenak", "papuchalk", "kivi", "pav", "kolibrik", "husa", "labut",
             "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec", "dudek", "vlha", "modrinka", "penkava", "parukarka",
-            "chameleon", "jesterka", "uzovka", "varan", "gekon", "agama", "kareta", "konik", "mlok", "strasna", "dvoubarva", "barvirska", "trojbarva", "rohatka", "koi",
+            "chameleon", "jesterka", "uzovka", "varan", "gekon", "agama", "tlustozoby", "kvesal", "mandelik", "mandarinka", "kareta", "konik", "mlok", "strasna", "dvoubarva", "barvirska", "trojbarva", "rohatka", "koi",
             "beruska", "vazka", "svetluska", "tarantule",
             "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice"]'::jsonb)
 $$;

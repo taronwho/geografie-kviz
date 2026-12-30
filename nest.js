@@ -187,6 +187,10 @@
         // 8 vzácných ptáků s pestrými přírodními vejci (25. 12. 2026, schéma 119, docs/obrazky/117-osm-ptaku-pestra-vejce.md)
         alkoun: { paint: true, name: 'Alkoun úzkozobý', short: 'Alkoun', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Mořský pták severních útesů, který pod vodou doslova létá křídly a potopí se i hlouběji než sto metrů. Nestaví žádné hnízdo: samice klade jediné hruškovité vejce přímo na holou skalní římsu.' },
         tlustozoby: { paint: true, name: 'Alkoun tlustozobý', short: 'Tlustozobý', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Pták arktických útesů s krátkým silným zobákem, podél kterého vede bílá linka. Hnízdí v obrovských koloniích. Mládě asi ve třech týdnech skočí z útesu do moře a tatínek se o ně na vodě ještě několik týdnů stará.' },
+        // Tři vzácní ptáci (30. 12. 2026, schéma 140, docs/sovicka/193-gekon-a-agama.md): kvesal i mandarinka jsou nakreslení jako sameček
+        kvesal: { paint: true, name: 'Kvesal chocholatý', short: 'Kvesal', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Pták z horských mlžných lesů Střední Ameriky a státní symbol Guatemaly, kde se po něm jmenují i peníze. Samečkovi rostou nad ocasem závojová pera dlouhá i přes půl metru. Dorůstají mu celé tři roky.' },
+        mandelik: { paint: true, name: 'Mandelík fialovoprsý', short: 'Mandelík', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Pestrý pták afrických savan. Když se předvádí, vyletí vysoko nad stromy, složí křídla a padá dolů. Přitom se převaluje ze strany na stranu a hlasitě křičí. Sameček i samička vypadají stejně.' },
+        mandarinka: { paint: true, name: 'Kachnička mandarinská', short: 'Mandarinka', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Kachnička z východní Asie, která hnízdí v dutinách stromů. Sameček má na zádech dvě oranžová pera zdvižená jako plachty. V Číně je pár mandarinek symbolem věrné lásky.' },
         drozd: { paint: true, name: 'Drozd stěhovavý', short: 'Drozd', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Nejznámější severoamerický pěvec s cihlově oranžovou hrudí a žlutým zobákem. Často poskakuje po trávnících a poslouchá žížaly pod zemí. Proslavil se čistě tyrkysovými vejci bez jediné tečky.' },
         cetie: { paint: true, name: 'Cetie jižní', short: 'Cetie', tier: 'vzacne', bird: true, g: 'f', wings: true, fact: 'Nenápadný hnědý rákosní pěvec s širokým vztyčeným ocasem, kterého mnohem spíš uslyšíš než uvidíš: z hustého křoví u vody se ozývá pronikavým výbušným zpěvem. Snáší sytě cihlově červená vejce.' },
         emu: { paint: true, name: 'Emu hnědý', short: 'Emu', tier: 'vzacne', bird: true, g: 'm', wings: false, fact: 'Po pštrosovi druhý největší pták na světě. Pochází z Austrálie. Neumí létat, ale dokáže běžet rychlostí až padesát kilometrů za hodinu. Na jeho obrovských tmavozelených vejcích sedí výhradně samec.' },
@@ -840,6 +844,9 @@
         krkavec: 'Skutečný krkavec velký je celý uhlově černý s jemným modrým až fialovým leskem.',
         alkoun: 'Skutečný alkoun úzkozobý má tmavě hnědočerná záda i hlavu a čistě bílé břicho.',
         tlustozoby: 'Skutečný alkoun tlustozobý má černou hlavu a záda, bílé břicho a bílou linku na krátkém silném zobáku.',
+        kvesal: 'Skutečný sameček kvesala je smaragdově zelený s červeným břichem a dlouhými závojovými pery. Samička je méně výrazná a dlouhá pera nemá.',
+        mandelik: 'Skutečný mandelík fialovoprsý má fialovou hruď, tyrkysové břicho, zelené temeno a křídla ve dvou odstínech modré.',
+        mandarinka: 'Skutečný sameček mandarinky má červený zobák, oranžové licousy, fialovou hruď a na zádech dvě oranžové plachty. Samička je šedohnědá.',
         drozd: 'Skutečný drozd stěhovavý má tmavě šedá záda a hlavu, bílý kroužek kolem oka, žlutý zobák a cihlově oranžovou hruď.',
         cetie: 'Skutečná cetie jižní má teplé kaštanově hnědé peří na hřbetě a širokém ocasu a světlé krémové bříško.',
         emu: 'Skutečný emu hnědý má huňaté šedohnědé splývavé peří a jemně modrošedou kůži po stranách krku.',
@@ -886,6 +893,9 @@
         krkavec: 'Skutečnému krkavci barvu peří určují geny, jídlo ji nezmění. Pohádkové barvy jsou jen ve hře.',
         alkoun: 'Skutečnému alkounovi barvu peří určují geny a roční období, jídlo ji nezmění. Pohádkové barvy jsou jen ve hře.',
         tlustozoby: 'Skutečnému alkounovi tlustozobému barvu peří určují geny a roční období, jídlo ji nezmění. Pohádkové barvy jsou jen ve hře.',
+        kvesal: 'Skutečné peří kvesala samo zelené barvivo nemá. Září díky drobné stavbě pírek a jídlo ho nezmění. Pohádkové barvy jsou jen ve hře.',
+        mandelik: 'Skutečnému mandelíkovi určují barvu peří geny a věk, jídlo ji nezmění. Pohádkové barvy jsou jen ve hře.',
+        mandarinka: 'Skutečný sameček mandarinky po hnízdění přepelichá a skoro se nedá poznat od samičky. Jídlo mu barvu nezmění. Pohádkové barvy jsou jen ve hře.',
         drozd: 'Skutečnému drozdovi barvu peří určují geny a barviva z potravy, pamlsky ve hře jsou jen pohádkové kouzlo.',
         cetie: 'Skutečná cetie má nenápadné hnědé peří, které ji v rákosí ukryje. Pohádkové barvy jsou jen ve hře.',
         emu: 'Skutečnému emu barvu peří určují geny a věk, mláďata jsou pruhovaná. Pohádkové barvy jsou jen ve hře.',
@@ -1612,7 +1622,7 @@
     // i pro rod textů o tvorovi (isMasc). Slepice je vždy samička a hýl sameček (podle obrázků), ostatní podle sériového čísla c.no
     // (vzniká při vylíhnutí, ensureSkills, a cestuje s tvorem i při daru). Tvor bez c.no (jen před prvním settle) se dopočítá ze
     // semínka a id jako v ensureSkills; bez id nejde určit ('').
-    const FIXED_SEX = { slepice: 'f', hyl: 'm', pchanku: 'm', kejhal: 'm', cheprer: 'm' };
+    const FIXED_SEX = { slepice: 'f', hyl: 'm', pchanku: 'm', kejhal: 'm', cheprer: 'm', kvesal: 'm', mandarinka: 'm' };
     const creatureSex = (c, seed, id) => {
         if (!c || !c.hatched || !c.sp) return '';
         if (has(FIXED_SEX, c.sp)) return FIXED_SEX[c.sp];
@@ -2554,6 +2564,9 @@
         krkavec: ['Krók!', 'Krá-krá!', 'Nad skály!', 'Všechno vidím!'],
         alkoun: ['Árr-árr!', 'Šup do hlubin!', 'Rybka čeká!', 'Na útes!'],
         tlustozoby: ['Orr-orr!', 'Voda je akorát!', 'Skočím první!', 'Na římsu!'],
+        kvesal: ['Kíu, kíu!', 'Pozor na ocas!', 'Nad mraky!', 'Avokádko!'],
+        mandelik: ['Rak-rak-rak!', 'Kááá!', 'Sleduj tenhle pád!', 'Výš na větev!'],
+        mandarinka: ['Víb-víb!', 'Čvacht!', 'Plachty nahoru!', 'Všechno ladí!'],
         drozd: ['Čír-líp!', 'Čír-li!', 'Jaro je tu!', 'Kde je žížalka?'],
         cetie: ['Čit! Či-či-čit!', 'Kví-kví!', 'Jsem v rákosí!', 'Z rákosí zním!'],
         emu: ['Bum-bum!', 'Dup-dup!', 'Závodíme!', 'Běžíme!'],
@@ -3856,7 +3869,10 @@
         havran: { hlad: 'brouci', nalada: 'siska', fact: 'Havran polní vytahuje silným zobákem z půdy larvy hmyzu a žížaly, na podzim rád jí i ořechy a obilí.' },
         krkavec: { hlad: 'maso', nalada: 'zrcatko', fact: 'Krkavec je všežravec a velmi hravý pták: v zimě se umí klouzat po zasněženém svahu na zádech jen tak pro radost.' },
         alkoun: { hlad: 'rybicka', nalada: 'bubliny', fact: 'Alkoun úzkozobý se potápí za malými rybkami, hlavně smáčky a sledi, a pod vodou kormidluje křídly.' },
-        tlustozoby: { hlad: 'krevety', nalada: 'bubliny', fact: 'Alkoun tlustozobý se potápí i přes sto metrů hluboko. Loví tam ryby, korýše a chobotnice.' },
+        tlustozoby: { hlad: 'krevetky', nalada: 'bubliny', fact: 'Alkoun tlustozobý se potápí i přes sto metrů hluboko. Loví tam ryby, korýše a chobotnice.' },
+        kvesal: { hlad: 'boruvky', nalada: 'zrcatko', fact: 'Kvesal jí hlavně plody vavřínovitých stromů, třeba planá avokáda velká jako olivy. Utrhne je v letu, když se na okamžik zastaví ve vzduchu.' },
+        mandelik: { hlad: 'brouci', nalada: 'micek-z-peri', fact: 'Mandelík fialovoprsý loví na zemi brouky, štíry, stonožky i malé ještěrky. Vyhlíží je z větve a větší kořist o ni nejdřív otluče.' },
+        mandarinka: { hlad: 'orisky', nalada: 'zvonecek', fact: 'Mandarinka má ráda bukvice a žaludy. Na jaře k nim přidá hmyz, plže a malé rybky.' },
         drozd: { hlad: 'zizalky', nalada: 'zvonecek', fact: 'Drozd stěhovavý rád hledá po ránu žížaly na trávnících a odpoledne zobá bobule a ovoce.' },
         cetie: { hlad: 'brouci', nalada: 'pericko-na-proutku', fact: 'Cetie jižní sbírá drobné broučky, mušky a pavoučky v hustém křoví podél potoků a rákosin.' },
         emu: { hlad: 'pampeliska', nalada: 'klubicko', fact: 'Emu je všežravec: spásá výhonky, květy, semena a plody a zobne i hmyz. Pro lepší trávení polyká drobné kamínky.' },
@@ -3882,7 +3898,7 @@
         jesterka: { hlad: 'brouci', nalada: 'siska', fact: 'Ještěrka obecná je studenokrevný plaz: ráno se nejdřív vyhřívá na sluníčku, aby se zahřála a mohla rychle lovit hmyz.' },
         uzovka: { hlad: 'mysi-susenka', nalada: 'siska', fact: 'Užovka stromová loví hlavně myši a hraboše. Není jedovatá: kořist stiskne závity a spolkne ji celou.' },
         varan: { hlad: 'maso', nalada: 'micek-z-peri', fact: 'Varan krajkový jí skoro všechno, co najde: hmyz, ještěrky, vejce, ptáky i mrtvá zvířata. Potravu čichá rozeklaným jazykem.' },
-        gekon: { hlad: 'cvrcek', nalada: 'siska', fact: 'Gekon leopardí loví po setmění cvrčky, brouky a pavouky. Přes den spí schovaný pod kamenem.' },
+        gekon: { hlad: 'brouci', nalada: 'siska', fact: 'Gekon leopardí loví po setmění cvrčky, brouky a pavouky. Přes den spí schovaný pod kamenem.' },
         agama: { hlad: 'brouci', nalada: 'zrcatko', fact: 'Agama vousatá jí hmyz, listy, květy i plody. Mladá loví hlavně hmyz, dospělá jí víc rostlin.' },
         kareta: { hlad: 'pampeliska', nalada: 'bubliny', fact: 'Zatímco mladá kareta loví i drobné mořské živočichy, dospělá kareta obrovská je téměř čistý býložravec a spásá mořskou trávu.' },
         dracek: { hlad: 'papricka', nalada: 'zvonecek', fact: 'Pálivost papriček dělá látka kapsaicin. Savce pálí, ale ptáci ji necítí, a tak semínka papriček roznášejí dál.' },
@@ -4431,7 +4447,10 @@
         havran: { name: 'Chytrý sběrač', text: 'Vyorá zobákem ze země misku s brouky pro mládě.', brings: 'misku s brouky', gift: { i: { brouci: 1 } } },
         krkavec: { name: 'Bystrá hlava', text: 'Přinese ze skal masíčko a 2 peříčka.', brings: 'masíčko a 2 peříčka', gift: { f: 2, i: { maso: 1 } } },
         alkoun: { name: 'Hlubinný potápěč', text: 'Ponoří se křídly pod vlny a přinese rybičku.', brings: 'rybičku', gift: { i: { rybicka: 1 } } },
-        tlustozoby: { name: 'Skok z útesu', text: 'Skočí z útesu do vln a přinese mláděti krevety a 2 peříčka.', brings: 'krevety a 2 peříčka', gift: { f: 2, i: { krevety: 1 } } },
+        tlustozoby: { name: 'Skok z útesu', text: 'Skočí z útesu do vln a přinese mláděti krevetkovou kuličku a 2 peříčka.', brings: 'krevetkovou kuličku a 2 peříčka', gift: { f: 2, i: { krevetky: 1 } } },
+        kvesal: { name: 'Poklad z mlhy', text: 'Vyletí do korun mlžného lesa a přinese mláděti borůvkovou kuličku a 2 peříčka.', brings: 'borůvkovou kuličku a 2 peříčka', gift: { f: 2, i: { boruvky: 1 } } },
+        mandelik: { name: 'Vzdušný tanec', text: 'Předvede let plný převalů a přinese mláděti misku s brouky a 2 peříčka.', brings: 'misku s brouky a 2 peříčka', gift: { f: 2, i: { brouci: 1 } } },
+        mandarinka: { name: 'Plachty na vodě', text: 'Přepluje jezírko a z druhého břehu přinese mláděti oříškovou kuličku a 2 peříčka.', brings: 'oříškovou kuličku a 2 peříčka', gift: { f: 2, i: { orisky: 1 } } },
         drozd: { name: 'Ranní posluchač', text: 'Vyslechne žížalky v trávě a přinese je mláděti.', brings: 'žížalky', gift: { i: { zizalky: 1 } } },
         cetie: { name: 'Hlas z rákosí', text: 'Prozkoumá křoví u vody a přinese misku s brouky.', brings: 'misku s brouky', gift: { i: { brouci: 1 } } },
         emu: { name: 'Australský běžec', text: 'Proběhne rozlehlou step a přinese pampelišku a 2 peříčka.', brings: 'pampelišku a 2 peříčka', gift: { f: 2, i: { pampeliska: 1 } } },
@@ -4457,7 +4476,7 @@
         jesterka: { name: 'Sluneční vyhřívání', text: 'Na prosluněné mezi pochytá brouky pro mládě.', brings: 'misku s brouky', gift: { i: { brouci: 1 } } },
         uzovka: { name: 'Lezkyně bez rukou', text: 'Vyšplhá i po holém kmeni a přinese mláděti myší sušenku.', brings: 'myší sušenku', gift: { i: { 'mysi-susenka': 1 } } },
         varan: { name: 'Pán stromů', text: 'Z koruny blahovičníku sleze s masíčkem pro mládě.', brings: 'masíčko', gift: { i: { maso: 1 } } },
-        gekon: { name: 'Noční lovec', text: 'Po setmění uloví mezi kameny cvrčka pro mládě a přinese 2 peříčka.', brings: 'cvrčka a 2 peříčka', gift: { f: 2, i: { cvrcek: 1 } } },
+        gekon: { name: 'Noční lovec', text: 'Po setmění uloví mezi kameny brouky pro mládě a přinese 2 peříčka.', brings: 'misku s brouky a 2 peříčka', gift: { f: 2, i: { brouci: 1 } } },
         agama: { name: 'Mávání na pozdrav', text: 'Zamává přední nohou a přinese mláděti misku s brouky.', brings: 'misku s brouky', gift: { i: { brouci: 1 } } },
         kareta: { name: 'Mořský proud', text: 'Z trávy nad pláží přinese pampelišku a 2 peříčka.', brings: 'pampelišku a 2 peříčka', gift: { f: 2, i: { pampeliska: 1 } } },
         dracek: { name: 'Teplý dech', text: 'Dýchne do hnízda a přidá pletenou dečku na zahřátí.', brings: 'pletenou dečku', gift: { i: { decka: 1 } } },
@@ -4685,7 +4704,7 @@
         vazka: 'VAZ', svetluska: 'SVE', tarantule: 'TAR', rohac: 'ROH', snek: 'HLE', rumenice: 'RUM', tesarik: 'TES', golias: 'GOL', jezura: 'JEZ',
         havran: 'HAV', krkavec: 'KRK', kareta: 'KAR', chobotnice: 'CHO',
         triceratops: 'TRI', stegosaurus: 'STG', brachiosaurus: 'BCH', archaeopteryx: 'ARC', koi: 'KOI', krevetka: 'KRV',
-        alkoun: 'ALK', tlustozoby: 'TLU', drozd: 'DRZ', cetie: 'CET', emu: 'EMU', tinama: 'TIN', sokol: 'SOK', kulik: 'KLK', vlhovec: 'VLH', dudek: 'DUD', vlha: 'VLP', modrinka: 'MOD', penkava: 'PEN', parukarka: 'PAR',
+        alkoun: 'ALK', tlustozoby: 'TLU', kvesal: 'KVE', mandelik: 'MDL', mandarinka: 'MDR', drozd: 'DRZ', cetie: 'CET', emu: 'EMU', tinama: 'TIN', sokol: 'SOK', kulik: 'KLK', vlhovec: 'VLH', dudek: 'DUD', vlha: 'VLP', modrinka: 'MOD', penkava: 'PEN', parukarka: 'PAR',
         konik: 'KON', mlok: 'MLK', strasna: 'PRS', dvoubarva: 'DVO', barvirska: 'BAR', trojbarva: 'TRO', rohatka: 'RHT', yatagarasu: 'YAT', hydra: 'HYD', bazilisek: 'BAZ',
         ohnivak: 'OHN', cinskydrak: 'CIN', bennu: 'BNU', dodo: 'DOD', origami: 'ORI', pchanku: 'PCH', kejhal: 'KEJ', cheprer: 'CHE', motyl: 'MOT'
     };
@@ -4882,7 +4901,7 @@
         vazka: 'Anax imperator', svetluska: 'Lampyris noctiluca', tarantule: 'Caribena versicolor', rohac: 'Lucanus cervus',
         snek: 'Helix pomatia', rumenice: 'Pyrrhocoris apterus', tesarik: 'Rosalia alpina', golias: 'Goliathus goliatus', jezura: 'Tachyglossus aculeatus',
         havran: 'Corvus frugilegus', krkavec: 'Corvus corax', kareta: 'Chelonia mydas', chobotnice: 'Octopus briareus',
-        alkoun: 'Uria aalge', tlustozoby: 'Uria lomvia', drozd: 'Turdus migratorius', cetie: 'Cettia cetti', emu: 'Dromaius novaehollandiae',
+        alkoun: 'Uria aalge', tlustozoby: 'Uria lomvia', kvesal: 'Pharomachrus mocinno', mandelik: 'Coracias caudatus', mandarinka: 'Aix galericulata', drozd: 'Turdus migratorius', cetie: 'Cettia cetti', emu: 'Dromaius novaehollandiae',
         tinama: 'Tinamus major', sokol: 'Falco peregrinus', kulik: 'Pluvialis apricaria', vlhovec: 'Agelaius phoeniceus', dudek: 'Upupa epops', vlha: 'Merops apiaster', modrinka: 'Cyanistes caeruleus', penkava: 'Fringilla coelebs', parukarka: 'Lophophanes cristatus',
         konik: 'Hippocampus guttulatus', mlok: 'Salamandra salamandra', strasna: 'Phyllobates terribilis',
         dvoubarva: 'Phyllobates bicolor', barvirska: 'Dendrobates tinctorius', trojbarva: 'Epipedobates tricolor', rohatka: 'Proceratophrys boiei',

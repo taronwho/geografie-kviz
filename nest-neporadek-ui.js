@@ -20,7 +20,7 @@
         sova: ['sycek', 'pustik', 'palena', 'kalous', 'pustovka', 'vyrecek', 'kulisek', 'rousny', 'belavy', 'krahujova', 'snezna', 'bradaty', 'vyr',
             'blakiston', 'trpaslici', 'kralici', 'virginsky', 'brylaty', 'americky'],
         // pírka a slupky slunečnicových semínek
-        ptak: ['sykora', 'kos', 'vrabec', 'vlastovka', 'kachna', 'husa', 'labut', 'kivi', 'pav', 'kolibrik', 'kakadu', 'ara', 'tukan', 'slepice',
+        ptak: ['sykora', 'kos', 'vrabec', 'vlastovka', 'kachna', 'mandarinka', 'kvesal', 'mandelik', 'husa', 'labut', 'kivi', 'pav', 'kolibrik', 'kakadu', 'ara', 'tukan', 'slepice',
             'pstros', 'dodo', 'hyl', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka', 'havran', 'krkavec', 'cikavac',
             'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec', 'dudek', 'vlha', 'modrinka', 'kejhal', 'penkava', 'parukarka'],
         // pírko, rybí kostra, krunýř krevety a rybí šupina
