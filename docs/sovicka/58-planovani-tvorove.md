@@ -136,9 +136,9 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 - [x] **Zvonek zelený** (*Chloris chloris*) — olivově zelený se žlutým lemem křídel *(přidáno 30. 12. 2026, schéma 141, oddíl 196)*
 - [x] **Čížek lesní** (*Spinus spinus*) — drobný žlutozelený pěvec s černou čepičkou *(přidáno 30. 12. 2026, schéma 141, oddíl 196)*
 - [x] **Dlask tlustozobý** (*Coccothraustes coccothraustes*) — mohutný zobák na louskání pecek třešní *(přidáno 30. 12. 2026, schéma 141, oddíl 196)*
-- [ ] **Křivka obecná** (*Loxia curvirostra*) — zkřížené špičky zobáku na vybírání semen ze šišek
-- [ ] **Brkoslav severní** (*Bombycilla garrulus*) — elegantní chocholka a červené špičky letek, zimní host
-- [ ] **Králíček obecný** (*Regulus regulus*) — nejmenší pták Evropy se zlatožlutým proužkem na temeni
+- [x] **Křivka obecná** (*Loxia curvirostra*) — zkřížené špičky zobáku na vybírání semen ze šišek *(přidáno 30. 12. 2026, schéma 142, oddíl 197)*
+- [x] **Brkoslav severní** (*Bombycilla garrulus*) — elegantní chocholka a červené špičky letek, zimní host *(přidáno 30. 12. 2026, schéma 142, oddíl 197)*
+- [x] **Králíček obecný** (*Regulus regulus*) — nejmenší pták Evropy se zlatožlutým proužkem na temeni *(přidáno 30. 12. 2026, schéma 142, oddíl 197)*
 - [ ] **Střízlík obecný** (*Troglodytes troglodytes*) — drobný hnědý ptáček s kolmo vztyčeným ocáskem
 - [ ] **Rehek domácí** (*Phoenicurus ochruros*) — tmavě šedý s rezavým ocáskem, hnízdí u domů
 - [ ] **Konipas bílý** (*Motacilla alba*) — černobílý štíhlý ptáček, neustále pohupuje dlouhým ocasem

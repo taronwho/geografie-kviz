@@ -203,3 +203,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [194. Přírodní vejce podle skutečnosti, Tržnice s opravdovými vejci a hezčí skořápka (30. 12. 2026)](sovicka/194-revize-vajec.md)
 - [195. Vzory na vejce: základní zdarma, další za peříčka nebo za hraní (30. 12. 2026, schéma 140)](sovicka/195-vzory-na-vejce.md)
 - [196. Zvonek zelený, čížek lesní a dlask tlustozobý (30. 12. 2026, schéma 141)](sovicka/196-zvonek-cizek-dlask.md)
+- [197. Křivka obecná, brkoslav severní a králíček obecný (30. 12. 2026, schéma 142)](sovicka/197-krivka-brkoslav-kralicek.md)

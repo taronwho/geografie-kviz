@@ -380,7 +380,8 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // 83 MiB: od 29. 12. 2026 pět legendárních tvorů, pět vajec, domovy Sad, Vodopád a Ostrovní les (docs/obrazky/137), celkem asi 80,4 MiB.
     // 88 MiB: od 30. 12. 2026 tři božští tvorové, tři vejce a domovy Hvězdný kruh, První pahorek a Zlaté duny (docs/obrazky/139), celkem asi 83,7 MiB.
     // 95 MiB: od 30. 12. 2026 mlynařík dlouhoocasý a další čeští ptáci (docs/obrazky/144).
-    assert.ok(total < 95 * 1024 * 1024, `celkem ${total} B`);
+    // 105 MiB: od 30. 12. 2026 křivka obecná, brkoslav severní a králíček obecný (docs/obrazky/151).
+    assert.ok(total < 105 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
 });
