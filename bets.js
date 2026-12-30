@@ -347,7 +347,7 @@
         const toneF = s.balanceF > 0 ? 'bg-emerald-700 text-white' : 'bg-rose-700 text-white';
         const xpChip = s.balance || !s.balanceF ? chip(formatDelta(s.balance), tone) : '';
         const fChip = s.balanceF ? `<span data-bet-balance-f class="flex items-center gap-0.5 rounded-lg py-0.5 pl-1 pr-2 text-[12px] font-black ${toneF}">${coinHtml('h-3.5 w-3.5', 'f')}${h.esc(formatDelta(s.balanceF, 'f'))}</span>` : '';
-        return `<div data-bet-balance class="flex flex-wrap items-center justify-center gap-1.5"><p class="flex items-center gap-1 text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">${coinHtml('h-3.5 w-3.5')}${h.esc(label)}</p>${xpChip}${fChip}${chip(winsWord(s.wins), 'bg-gold-100 text-gold-900 dark:bg-gold-900/50 dark:text-gold-100')}${chip(lossesWord(s.losses), 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200')}</div>`;
+        return `<div data-bet-balance class="flex flex-wrap items-center justify-center gap-1.5 short:gap-1"><p class="flex items-center gap-1 text-[11px] font-black uppercase tracking-wider short:tracking-normal text-slate-500 dark:text-slate-400">${coinHtml('h-3.5 w-3.5')}${h.esc(label)}</p>${xpChip}${fChip}${chip(`${winsWord(s.wins)}, ${lossesWord(s.losses)}`, 'bg-gold-100 text-gold-900 dark:bg-gold-900/50 dark:text-gold-100')}</div>`;
     };
 
     // Okno Kamarádské sázky (pravidla, moje bilance a limit)

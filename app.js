@@ -12612,7 +12612,7 @@
             if (failed) body = '<p class="text-sm font-semibold text-rose-700 dark:text-rose-400">Profil se nepodařilo načíst. Zkontroluj připojení.</p>';
             else if (!stats) body = '<p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám</p>';
             else {
-                // S otevřenou nabídkou ⋯ nebo potvrzením blokování se na nízkém displeji zápasy a sázky skryjí, ať se okno vejde
+                // S otevřenou nabídkou ⋯ nebo potvrzením blokování se na nízkém displeji zápasy a sázky skryjí, ať se okno vejde; při blokování se nenabízí výzva
                 const hidden = menuOpen || view === 'block';
                 const league = theirRating ? leagueChip(theirRating.rating) : '';
                 const leagues = theirDuel ? `<span id="player-league" class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">${DuelLiga.profileChips(league, theirDuel)}</span>` : league ? `<span id="player-league">${league}</span>` : '';
@@ -12622,13 +12622,13 @@
                 body = `
                     ${ProfilHraceUI.stats(stats, { leagues, bets: theirBets && theirBets.bets ? Bets.balanceHtml(theirBets, betHelpers()) : '', hideBets: hidden })}
                     ${ProfilHraceUI.versus(playerName(player), rows, { reaction, hidden })}
-                    <div>
+                    ${view === 'block' ? '' : `<div>
                         <button type="button" data-rematch ${busy ? 'disabled' : ''} class="${PRIMARY_BUTTON}">${uiArt('vyzva', 'h-7 w-7')} ${busy ? 'Zakládám' : stats.last ? 'Vyzvat k odvetě' : 'Vyzvat'}</button>
                         <div class="mt-1 flex items-center gap-2">
                             <p class="min-w-0 flex-1 text-xs leading-snug text-slate-500 dark:text-slate-400">${stats.last ? 'Stejné nastavení jako naposledy' : 'První výzva'}: ${escapeHtml(same)}</p>
                             <button type="button" data-edit-challenge ${busy ? 'disabled' : ''} class="flex min-h-[2.5rem] shrink-0 items-center gap-1 rounded-xl px-2 text-[13px] font-black text-brand-700 hover:bg-slate-200 disabled:opacity-50 dark:text-cream dark:hover:bg-slate-800"><i data-lucide="settings-2" class="h-4 w-4"></i> Upravit<span class="sr-only"> nastavení výzvy</span></button>
                         </div>
-                    </div>`;
+                    </div>`}`;
             }
             if (view === 'report' && Friends) {
                 body = Friends.reportBody(Social.REPORT_REASONS, reportReason, reportNote, { busy: reportBusy }) + `<button type="button" data-report-back data-x-back class="mt-2 flex min-h-[2.5rem] w-full items-center justify-center gap-1.5 rounded-2xl px-3 py-2 text-[13px] font-black text-slate-600 dark:text-slate-300"><i data-lucide="chevron-left" class="h-4 w-4"></i> Zpět na profil</button>`;

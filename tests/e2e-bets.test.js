@@ -596,7 +596,7 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
         await tab.waitForSelector('[data-action="challenge-open"][data-code="RED234"] [data-player-id="u-2"]');
         await tab.click('[data-action="challenge-open"][data-code="RED234"] [data-player-id="u-2"]');
         await tab.waitForSelector('[data-bet-balance]');
-        assert.match(await compact(tab, '[data-bet-balance]'), /Vklady\s*−25 XP\s*0 výher\s*1 prohra/);
+        assert.match(await compact(tab, '[data-bet-balance]'), /Vklady\s*−25 XP\s*0 výher, 1 prohra/);
         await shot(tab, 'profil-390-light');
         assert.ok(await overflow(tab) <= 0, 'profil s bilancí se vejde');
         await context.close();
@@ -638,7 +638,7 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             await tab.waitForSelector('[data-code="PRF234"] [data-stake-badge="lost"]');
             await tab.click('[data-action="challenge-open"][data-code="PRF234"] [data-player-id="u-2"]');
             await tab.waitForSelector('[data-bet-balance]');
-            assert.match(await compact(tab, '[data-bet-balance]'), /Vklady\s*\+15 XP\s*1 výhra\s*1 prohra/);
+            assert.match(await compact(tab, '[data-bet-balance]'), /Vklady\s*\+15 XP\s*1 výhra, 1 prohra/);
             await shot(tab, `profil-${viewport.width}-${colorScheme}`);
             assert.ok(await overflow(tab) <= (viewport.height < 700 ? 24 : 0), `profil se vejde: ${await overflow(tab)} px`);
             assert.deepEqual(log.errors, []);
