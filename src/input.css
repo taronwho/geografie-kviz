@@ -3255,7 +3255,11 @@ button.pas-odkaz { text-decoration: underline; text-decoration-color: rgb(110 76
 .hn-dm-pollen { width: 3px; height: 3px; background: rgb(255 244 180 / 0.95); box-shadow: 0 0 3px 1px rgb(255 240 160 / 0.5); }
 .hn-dm-snow { width: 5px; height: 5px; background: #fff; box-shadow: 0 0 3px 1px rgb(255 255 255 / 0.6); }
 .hn-dm-drop { width: 2px; height: 10px; margin-left: -1px; border-radius: 9999px; background: linear-gradient(rgb(220 240 255 / 0), rgb(220 240 255 / 0.85)); opacity: 0; }
-.hn-dm-ripple { border-radius: 9999px; border: 1.5px solid rgb(255 255 255 / 0.6); opacity: 0; }
+/* Kruh na hladině: měkká elipsa (na šikmé hladině je kruh zploštělý), světlý hřbet vlny s tmavším dolíkem a druhá menší vlna uvnitř.
+   Ne rámeček s border-radius 9999px: na nízkém širokém boxu z něj byl ovál s rovnými stranami (hráč 30. 12. 2026) */
+.hn-dm-ripple { opacity: 0; background:
+    radial-gradient(ellipse closest-side, transparent 76%, rgb(12 32 48 / 0.28) 83%, rgb(235 248 255 / 0.62) 91%, transparent 100%),
+    radial-gradient(ellipse closest-side, transparent 40%, rgb(12 32 48 / 0.18) 46%, rgb(235 248 255 / 0.4) 53%, transparent 62%); }
 .hn-dm-mist { border-radius: 9999px; background: radial-gradient(closest-side, rgb(255 255 255 / 0.3), transparent); opacity: 0.4; }
 /* Podvodní zahrada: bublinky stoupají ode dna a po cestě se zvětší */
 .hn-dm-bubble { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 9999px; border: 1px solid rgb(255 255 255 / 0.75); background: radial-gradient(circle at 32% 30%, rgb(255 255 255 / 0.85), rgb(200 240 255 / 0.18) 45%, transparent 70%); opacity: 0; }
