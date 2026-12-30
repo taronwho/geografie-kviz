@@ -32,7 +32,7 @@
         // šupiny a prachová pírka
         pravek: ['raptor', 'pterodaktyl', 'triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx'],
         // ohryzané lístky a drobečky
-        hmyz: ['beruska', 'svetluska', 'rohac', 'rumenice', 'tesarik', 'golias', 'vazka', 'jednorozec', 'koi', 'origami', 'cheprer'],
+        hmyz: ['beruska', 'svetluska', 'rohac', 'rumenice', 'tesarik', 'golias', 'vazka', 'jednorozec', 'koi', 'origami', 'cheprer', 'motyl'],
         // ohryzané lístky a stříbrné stopy slizu
         snek: ['snek'],
         // kousky pavučiny
@@ -123,6 +123,7 @@
         pahorek: { y: 1236, name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo na pahorku je vymetené a nastlané suchou trávou.' },
         duny: { y: 1213, name: 'Uhrabat písek', tool: RAKE, done: 'Písek v důlku je uhrabaný a hladký.' },
         ctyrlistky: { y: 1238, name: 'Vymést pelíšek', tool: BROOM, done: 'Pelíšek z jetele je čistý a nastlaný suchou trávou.' },
+        obsidian: { y: 1183, name: 'Vymést pelíšek', tool: BROOM, done: 'Mechový pelíšek je čistý a kamínky kolem se lesknou.' },
         bazina: { y: 1192, name: 'Uklidit mech', tool: BROOM, done: 'Rákosový ostrůvek je čistý a mech zase načechraný.' },
         zeland: { y: 1209, name: 'Uhrabat listí', tool: RAKE, done: 'Listí před norou je uhrabané a načechrané.' }
     };

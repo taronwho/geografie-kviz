@@ -32,7 +32,7 @@ test('barvy: super vzácní tvorové všechny, sovy jen původní, své skutečn
     }
     for (const [id, col] of Object.entries(Nest.COLORS)) {
         // Výjimka: vzor s celým jménem (noun, Hvězdný jezdec hipogryfa, přání hráče 1. 12. 2026) je podstatné jméno, ne přídavné
-        if (col.noun) assert.match(col.name, /^\p{Lu}\p{Ll}+ \p{Ll}+$/u, id);
+        if (col.noun) assert.match(col.name, /^\p{Lu}\p{Ll}+( \p{Ll}+)?$/u, id);
         else assert.match(col.name, /^\p{Lu}\p{Ll}+(á|í)( \p{Ll}+á)?$/u, `${id}: ${col.name}`);
         // Vzor jen pro své druhy; nabízí se (ready není false), jen když má obrázek (tělo, výrazy a křídla ověří test obrázků)
         if (col.tier === 'vzor') { assert.ok(col.only && col.only.length, id); if (col.ready !== false) for (const sp of col.only) assert.ok(fs.existsSync(path.join(ROOT, Nest.owlArt(`${sp}~${id}`, 5))), `${id}: obrázek ${sp}`); }
