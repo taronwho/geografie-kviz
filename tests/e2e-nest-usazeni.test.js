@@ -145,7 +145,7 @@ test('Hnízdo se usadí až nad stavem z účtu', { skip: !chromium && 'Playwrig
         await context.close();
     });
 
-    // Vejce prodané na burze a tvor vyměněný s kamarádem: tablet má obojí ještě v úschově, server hlásí hotovo
+    // Vejce prodané na Burze a tvor vyměněný s kamarádem: tablet má obojí ještě v úschově, server hlásí hotovo
     const trades = () => {
         const more = (id, extra) => ({ ...JSON.parse(JSON.stringify(phone.c['e-prvni'])), sp: 'kalous', w: 'forest', hatched: ago(90), adult: ago(60), grown: [ago(80), ago(70), ago(60)], gn: 999, name: id, ...extra });
         const base = JSON.parse(JSON.stringify(phone));

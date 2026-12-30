@@ -12,7 +12,7 @@
     // Stav modulu (mezipaměť malých karet) je jeden pro všechny podoby z create, ať se karta nekreslí pro každou znovu
     const shared = { cache: new Map(), pruned: false };
     const api = factory(root, null, shared);
-    // create({ BTN, BTN_SOFT }): totéž API s tlačítky Hnízda (zvětšená karta: Do alba, Karta); jediná kopie jejich tříd je v nest-ui.js.
+    // create({ BTN, BTN_SOFT }): totéž API s tlačítky Hnízda (zvětšená karta: Zpět do alba, Karta); jediná kopie jejich tříd je v nest-ui.js.
     // Album, karty z balíčku a karta v Burze berou tuto podobu z nest-ui.js (withButtons), bez create jsou tlačítka bez tříd
     api.create = (ctx) => factory(root, ctx, shared);
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -107,7 +107,7 @@
     // Tlačítko zpět nese data-x-back: Zpět v telefonu, Escape i křížek okna zavřou nejdřív zvětšenou kartu
     // back = text a ikona tlačítka zpět (balíček karet: Zpět ke kartám); extra = další řádek tlačítek (Přidat do alba, Vyjmout z alba; data-zoom-act);
     // openIcon = ikona tlačítka openText (u karty ze Sbírky karet Vyměnit kartu, oddíl 33b)
-    const zoomHtml = (item, openText, back = { text: 'Do alba', icon: 'book-open' }, extra = '', openIcon = 'layers') => `<div data-binder-zoom class="hn-zoom" role="group" aria-label="${esc(item.label)}">
+    const zoomHtml = (item, openText, back = { text: 'Zpět do alba', icon: 'book-open' }, extra = '', openIcon = 'layers') => `<div data-binder-zoom class="hn-zoom" role="group" aria-label="${esc(item.label)}">
         <div class="hn-zoom-dim" data-zoom-close></div>
         <div class="hn-zoom-stage">
             <div data-zoom-card data-tier="${esc(item.tier || '')}" class="hn-zoom-card${RARE.includes(item.tier) ? ' hn-pocket-rare' : ''}">

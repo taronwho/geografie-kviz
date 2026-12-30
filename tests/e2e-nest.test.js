@@ -173,7 +173,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         await assertFits(tab, 'Dnes s nabídkou vejce');
         await tab.click('#nest-row');
         await tab.waitForSelector('#dialog-overlay [data-offer="no"]');
-        assert.match(await tab.textContent('#dialog-overlay'), /Našel jsem v lese vejce… postaráš se o něj\?/);
+        assert.match(await tab.textContent('#dialog-overlay'), /Našel jsem v lese vejce\. Postaráš se o něj\?/);
         await tab.click('#dialog-overlay [data-offer="no"]');
         await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
         await nav.waitForHome(tab);
@@ -1750,7 +1750,7 @@ test('Hnízdo: Vánoční hýlek a Vánoční krmítko', { skip: !chromium && 'P
         await tab.waitForSelector('[data-nest-screen="nest"]');
         await tab.click('[data-action="nest-switch"]');
         await tab.waitForSelector('#nest-krmitko [data-nest-adult]');
-        assert.match(await tab.textContent('#nest-krmitko [data-nest-adult]'), /krmítko volné pro další Vánoční vejce/);
+        assert.match(await tab.textContent('#nest-krmitko [data-nest-adult]'), /krmítko volné pro další vánoční vejce/);
         await tab.waitForSelector('[data-nest-switch]', { state: 'detached', timeout: 4000 });
         await tab.click('#nest-krmitko [data-action="nest-send"]');
         assert.match(await tab.textContent('#dialog-overlay'), /Krmítko bude volné/);

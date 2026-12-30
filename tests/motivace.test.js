@@ -202,7 +202,7 @@ test('vitrína: titul a věci ze Sezóny (tvar shodný s databází a social.js,
     }
     assert.deepEqual(Showcase.parse('s:avatars:caj'), { kind: 'seasonItem', category: 'avatars', id: 'caj' });
     const h = { titleItem: (id) => Look.titleItem(id), titleArt: (cls) => `<i class="${cls}"></i>`, seasonItem: (category, id) => Look.find(category, id), seasonArt: (c, item, cls) => `<i class="${cls}"></i>`, monthName: (m) => Look.SEASON_MONTHS[m - 1] };
-    assert.deepEqual(Showcase.describe('t:sampion-sezony', h, 'x'), { kind: 'title', title: 'Šampion sezóny', caption: 'Titul sezóny', label: 'Titul Šampion sezóny', art: '<i class="x"></i>' });
+    assert.deepEqual(Showcase.describe('t:sampion-sezony', h, 'x'), { kind: 'title', title: 'Hvězda sezóny', caption: 'Titul sezóny', label: 'Titul Hvězda sezóny', art: '<i class="x"></i>' });
     const frame = Showcase.describe('s:frames:sezona-11', h, 'x');
     assert.deepEqual([frame.title, frame.caption], ['Listopadový', 'Listopad']);
     assert.equal(Showcase.describe('t:sampion-sezony', {}, 'x'), null, 'bez pomocníků se přeskočí');

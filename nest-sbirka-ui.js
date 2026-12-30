@@ -311,6 +311,55 @@
             prof = { id, tab: Profile.tabOf(c, 'o'), pick: '', style: '', menu: false, ro: { state, back: opts.back } };
             drawProfile();
         };
+        // Okno profilu je na všech záložkách stejně vysoké a hlavička, záložky i tlačítka dole stojí na místě (hlášení hráče 30. 12. 2026).
+        // Při otevření se každá záložka na okamžik vloží a změří: portrét je na všech stejně velký, a to největší, se kterým se všechny
+        // vejdou bez posouvání, a okno má výšku té nejdelší. Výsledek platí, dokud je profil otevřený a displej stejně velký.
+        const PORTRAITS = [5.75, 4.5, 3.4, 2.6, 2.05];
+        const evenTabs = (overlay, view, htmlOf) => {
+            const panel = overlay && overlay.firstElementChild;
+            const box = panel && panel.querySelector('[data-nest-profile]');
+            if (!box || !deps.fitOverlay || !panel.clientHeight) return;
+            const tabs = [...box.querySelectorAll('[data-profile-tab]:not([aria-disabled])')].map(el => el.dataset.profileTab);
+            const screenKey = `${window.innerWidth}x${window.innerHeight}:${tabs.join('')}`; // záložka Duel se může doplnit později
+            const apply = (el, e) => {
+                el.classList.toggle('hn-pf-dense', Boolean(e.dense));
+                el.classList.toggle('hn-pf-plain', Boolean(e.plain));
+                el.style.setProperty('--pf-portrait', `${e.portrait}rem`);
+                el.style.setProperty('--pf-hero', `${e.hero || 0}px`);
+                el.style.setProperty('--pf-height', `${e.height || 0}px`);
+            };
+            if (!view.even || view.even.screen !== screenKey) {
+                const probes = tabs.map(tab => { const el = document.createElement('div'); el.innerHTML = htmlOf(tab); const node = el.firstElementChild; deps.renderIcons(node); return node; });
+                const measure = (e) => {
+                    let shown = box;
+                    const rows = probes.map(node => {
+                        shown.replaceWith(node); shown = node; apply(node, e); deps.fitOverlay(overlay);
+                        return { fits: panel.scrollHeight <= panel.clientHeight + 1, dense: overlay.classList.contains('fit-short'), height: node.offsetHeight, hero: node.querySelector('[data-profile-hero]').offsetHeight };
+                    });
+                    shown.replaceWith(box);
+                    return { ...e, rows, fits: rows.filter(row => row.fits).length };
+                };
+                let best = null;
+                for (const portrait of PORTRAITS) {
+                    const tried = measure({ portrait });
+                    if (!best || tried.fits > best.fits) best = tried;
+                    if (best.fits === probes.length) break;
+                }
+                const dense = best.rows.some(row => row.dense);
+                const top = (key, rows) => Math.max(...rows.map(row => row[key]));
+                let even = measure({ portrait: best.portrait, dense });
+                // Stejně vysoká hlavička (barva a štítky jsou jen na některých záložkách), jen když se s ní všechny záložky pořád vejdou
+                // (jinak zkusí hlavičku bez štítků Parťák a Strážce)
+                for (const plain of [false, true]) {
+                    const base = plain ? measure({ portrait: best.portrait, dense, plain }) : even;
+                    const tall = measure({ portrait: best.portrait, dense, plain, hero: top('hero', base.rows) });
+                    if (tall.fits >= even.fits) { even = tall; break; }
+                }
+                view.even = { screen: screenKey, portrait: best.portrait, dense, plain: Boolean(even.plain), hero: even.hero || 0, height: top('height', even.rows) };
+            }
+            apply(box, view.even);
+            deps.fitOverlay(overlay);
+        };
         const drawProfile = () => {
             if (!prof) return;
             const ro = prof.ro || null;
@@ -321,18 +370,20 @@
             if (!c || (!ro && c.w === 'memory')) { prof = null; deps.closeDialog(); return; }
             const duelTab = duel.tab(state, id, t, Boolean(ro));
             prof.tab = Profile.tabOf(c, prof.tab, Boolean(duelTab));
-            const data = c.hatched && prof.tab === 'k' ? Nest.cardData(state, id, t) : null;
             const name = Profile.titleOf(state, id, t);
+            const htmlOf = (tab) => { const data = c.hatched && tab === 'k' ? Nest.cardData(state, id, t) : null;
             const raising = Nest.vychovaOf(c, id);
-            const html = Profile.profileHtml(state, id, t, {
-                tab: prof.tab, pick: prof.pick, style: prof.style, menu: prof.menu, scene: profileScene(c),
+            return Profile.profileHtml(state, id, t, {
+                tab, pick: prof.pick, style: prof.style, menu: prof.menu, scene: profileScene(c),
                 portrait: thumb(c, 'absolute inset-0 h-full w-full', 'stastne'), pic: thumb(c, 'absolute inset-0 h-full w-full', 'stastne'),
-                styles: Card ? Card.CARD_STYLES : {}, pose: data ? data.pose : null, fem: data ? data.fem : false, leg: Boolean(data) && Nest.hasLeg(data.sp), trade: !ro && Boolean(tradeApi()), readOnly: Boolean(ro), duel: duelTab, vychova: VychovaUi.aboutRow(raising, { ro: Boolean(ro), duel: Boolean(duelTab), masc: Nest.isMasc(c, state, id) }), raise: Boolean(!ro && raising && (raising.tWait || raising.sWait)), hero: prof.tab === 'd' && duel.isHero(state, id)
-            });
+                styles: Card ? Card.CARD_STYLES : {}, pose: data ? data.pose : null, fem: data ? data.fem : false, leg: Boolean(data) && Nest.hasLeg(data.sp), trade: !ro && Boolean(tradeApi()), readOnly: Boolean(ro), duel: duelTab, vychova: VychovaUi.aboutRow(raising, { ro: Boolean(ro), duel: Boolean(duelTab), masc: Nest.isMasc(c, state, id) }), raise: Boolean(!ro && raising && (raising.tWait || raising.sWait)), hero: tab === 'd' && duel.isHero(state, id)
+            }); };
+            const html = htmlOf(prof.tab);
             // Oddíl 37: Rodokmen (původ, rodiče, mláďata, pár) vedle tužky
             const pedigree = ctl.openPedigree ? `<button type="button" data-profile-pedigree aria-label="Rodokmen" title="Rodokmen" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full"><i data-lucide="network" class="h-4 w-4"></i></button>` : '';
             const aside = ro ? '' : `<span class="flex items-center gap-1.5">${pedigree}${c.hatched ? `<button type="button" data-profile-rename aria-label="${esc(`Přejmenovat: ${name}`)}" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full"><i data-lucide="pencil" class="h-4 w-4"></i></button>` : ''}</span>`;
             const overlay = dialog(name, html, onProfile, aside);
+            evenTabs(overlay, prof, htmlOf);
             // Krok profilu: tvor, záložka a vybraná karta (nabídka Další krokem není); Zpět vrátí předchozí záložku či kartu
             const snap = { ...prof, menu: false };
             step(`profil:${id}:${prof.tab}:${prof.pick}:${prof.style}`, () => { prof = { ...snap }; drawProfile(); });

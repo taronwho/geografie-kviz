@@ -31,7 +31,7 @@ test('odměna z výsledku: se schématem 109 rozhoduje server, se starší datab
 
 test('výsledek hry: důvod, proč odměna není, u posledního místa Bez XP, u odměny i kolik jich dnes zbývá; bez vložených stylů a tří teček', () => {
     const card = (reward, place = 1, players = 4) => Odmena.cardHtml(reward, { seal: '<svg></svg>', place, players });
-    assert.match(card({ badge: true, xp: 150, left: 2 }), /data-cq-reward[^]*Odznak Dobyvatel · \+150 XP[^]*data-cq-reward-left>Dnes ještě 2 hry s odměnou\./);
+    assert.match(card({ badge: true, xp: 150, left: 2 }), /data-cq-reward[^]*Odznak Dobyvatelská duše · \+150 XP[^]*data-cq-reward-left>Dnes ještě 2 hry s odměnou\./);
     assert.match(card({ badge: false, xp: 47, share: 47 }, 2), /\+47 XP[^]*Hra s boty: 47 % XP/);
     const why = { limit: /Dnes už máš odměnu za 3 hry, další zítra\./, kratka: /až od 20 minut/, nic: /aspoň jednou něco dobudeš/, malo: /aspoň tři tahy a na konci máš body/, stara: /aspoň tří hráčů nebo hra aspoň na den/, cokoli: /Za tuhle hru odměna není\./ };
     for (const [reason, text] of Object.entries(why)) {
@@ -48,7 +48,7 @@ test('výsledek hry: důvod, proč odměna není, u posledního místa Bez XP, u
     const view = C.viewOf({ id: GAME, map: 'cesko', status: 'finished', hours: 24, period: 'hour', actions: 3, territories: [], moves: [], ends_at: '2026-12-24T10:00:00Z',
         players: [{ id: 'A', display_name: 'Jana', seat: 0, flag_color: 'cervena', emblem: 'lev', score: 5, place: 1 }, { id: 'B', display_name: 'Petr', seat: 1, flag_color: 'modra', emblem: 'orel', score: 2, place: 2 }] }, cesko, 'A');
     assert.match(C.resultHtml(view, { reward: { badge: false, xp: 0, reason: 'limit' } }), /data-cq-no-reward="limit"/);
-    assert.match(C.resultHtml(view, {}), /Při shodě vyhrává, kdo svých bodů dosáhl dřív, pak víc vyhraných bitev\./);
+    assert.match(C.resultHtml(view, {}), /Při shodě vyhrává ten, kdo bodů dosáhl dřív, a pak kdo má víc vyhraných bitev\./);
 });
 
 test('co říct o odměně předem: hra ve dvou, vyčerpané odměny dne, starší databáze; jinak nic', () => {

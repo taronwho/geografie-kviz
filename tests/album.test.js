@@ -82,7 +82,7 @@ test('sekce v pořadí a počty z katalogu: věci od začátku se nepočítají,
     assert.match(Album.howText(november[0]), /Sezónní truhla na 20\. stupni\)\. Sezónní věc\./);
     assert.match(Album.howText(november[1]), /Truhla v půli sezóny na 10\. stupni\)\. Sezónní věc\./);
     assert.equal(sectionOf(album, 'frames').entries.find(entry => entry.id === 'liga-mistr').state, 'missing');
-    // Tituly u jména (Šampion sezóny) nejsou sekce alba
+    // Tituly u jména (Hvězda sezóny) nejsou sekce alba
     assert.ok(!album.sections.some(section => section.id === 'titles'));
     // Odznaky po skupinách, počítá se každý stupeň; odznaky alba v sekci nejsou
     const badges = sectionOf(album, 'badges');
@@ -320,7 +320,7 @@ test('HTML alba: záložky sekcí, dlaždice všech věcí, podrobnosti s Nasadi
     const vavrin = Album.findEntry(album, 'frames:vavrin');
     const detail = Album.detailHtml(vavrin, { wear: { label: 'Nasadit', on: false } }, h);
     assert.match(detail, /data-album-wear[^>]*>.*Nasadit/s);
-    assert.match(detail, /Odemkne se s odznakem „Vítěz“ \(vyhraj výzvu proti jinému hráči\)\./);
+    assert.match(detail, /Odemkne se s odznakem „Vítězný typ“ \(vyhraj výzvu proti jinému hráči\)\./);
     assert.match(Album.detailHtml(vavrin, { wear: { label: 'Nasadit', on: true, onLabel: 'Nasazeno' } }, h), /data-album-worn[^>]*>.*Nasazeno/s);
     const locked = Album.detailHtml(Album.findEntry(album, 'themes:legenda'), {}, h);
     assert.match(locked, /data-album-status="missing"/);

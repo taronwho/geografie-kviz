@@ -2910,7 +2910,7 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
             await paid.tab.click('#conquest-card');
             await paid.tab.click(`[data-cq-play="${uuid(1)}"]`);
             await paid.tab.waitForSelector('[data-cq-result] [data-cq-reward]');
-            assert.match(await paid.tab.textContent('[data-cq-reward]'), /Odznak Dobyvatel · \+150 XP[^]*Dnes ještě 3 hry s odměnou/);
+            assert.match(await paid.tab.textContent('[data-cq-reward]'), /Odznak Dobyvatelská duše · \+150 XP[^]*Dnes ještě 3 hry s odměnou/);
             await shot(paid.tab, `109-vysledek-odmena-${width}-${colorScheme}`);
             await paid.context.close();
         });

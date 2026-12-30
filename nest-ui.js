@@ -516,6 +516,8 @@
     // Kategorie Tržnice (karta Zboží): ať se seznam vejde bez posouvání, je zboží rozdělené jako inventář
     const MARKET_CATS = [
         { id: 'jidlo', label: 'Jídlo', has: (item) => item.need === 'hlad' && !item.tone },
+        // Barevné pamlsky mají vlastní dlaždice se vzorkem barvy (Album.treatsTab), do 30. 12. 2026 to byla samostatná záložka
+        { id: 'pamlsky', label: 'Pamlsky', has: (item) => Boolean(item.tone) },
         { id: 'pece', label: 'Péče', has: (item) => item.need === 'cistota' },
         { id: 'hracky', label: 'Hračky', has: (item) => item.need === 'nalada' },
         { id: 'spanek', label: 'Spánek', has: (item) => item.need === 'odpocinek' || item.need === 'zima' },

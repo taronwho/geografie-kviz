@@ -345,7 +345,7 @@ test('motivace: tematický víkend, prestiž, pozvi kamarády, reakce a efekty, 
         await context.close();
     });
 
-    await t.test('vitrína: odměny ze Sezóny jdou vystavit (titul Šampion sezóny)', async () => {
+    await t.test('vitrína: odměny ze Sezóny jdou vystavit (titul Hvězda sezóny)', async () => {
         const db = newDb();
         const rewards = { v: 1, gifts: { titles: ['sampion-sezony'], frames: ['sezona-11'], avatars: ['caj'] } };
         const { context, tab, log } = await setup(browser, { ...login(), ...progress(30000), 'mudrlant.rewards': JSON.stringify(rewards) }, { db });

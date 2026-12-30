@@ -356,7 +356,7 @@ test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && '
         await until(() => db.profiles['u-1'].title_pref === 'vitez', 'odznak jako titul v účtu');
         assert.equal(await tab.inputValue('[data-title-select]'), 'vitez');
         // Zvolený titul je vidět i u mého jména v hlavičce Nastavení
-        await tab.waitForFunction(() => /Vítěz/.test(document.querySelector('[data-open-progress]').textContent));
+        await tab.waitForFunction(() => /Vítězný typ/.test(document.querySelector('[data-open-progress]').textContent));
         await tab.selectOption('[data-title-select]', 'level');
         await tab.waitForFunction(() => /Úr\. 20 · /.test(document.querySelector('[data-open-progress]').textContent));
         await until(() => db.profiles['u-1'].title_pref === null, 'úroveň (výchozí) v účtu');
@@ -371,7 +371,7 @@ test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && '
         await tab.waitForSelector('#challenges-section [data-player-id="u-2"]');
         assert.match(await tab.getAttribute('#challenges-section [data-player-id="u-2"]', 'class'), /frame-zlato/);
         await tab.click('#challenges-section [data-player-id="u-2"]');
-        await tab.waitForFunction(() => /Vítěz/.test((document.getElementById('dialog-overlay') || {}).textContent || ''));
+        await tab.waitForFunction(() => /Vítězný typ/.test((document.getElementById('dialog-overlay') || {}).textContent || ''));
         assert.match(await tab.getAttribute('#dialog-overlay span.frame', 'class'), /frame-zlato/);
         assert.doesNotMatch(await tab.textContent('#dialog-overlay'), /Úr\. 30/);
         await tab.click('#dialog-overlay [data-close]');
@@ -381,7 +381,7 @@ test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && '
         await tab.click('#challenges-section [data-player-id="u-2"]');
         await tab.waitForSelector('#dialog-overlay span.frame');
         await tab.waitForTimeout(400);
-        assert.doesNotMatch(await tab.textContent('#dialog-overlay'), /Úr\. 30|Vítěz/);
+        assert.doesNotMatch(await tab.textContent('#dialog-overlay'), /Úr\. 30|Vítězný typ/);
         await tab.click('#dialog-overlay [data-close]');
         db.profiles['u-2'].title_pref = 'neexistuje';
         await tab.click('#challenges-section [data-player-id="u-2"]');
@@ -391,14 +391,14 @@ test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && '
         // Titul je jen vzhled: vybraný odznak se ukáže, i když ho v uloženém postupu hráče ještě není (třeba při zkoušení ve vývojářském režimu)
         db.profiles['u-2'].title_pref = 'gladiator';
         await tab.click('#challenges-section [data-player-id="u-2"]');
-        await tab.waitForFunction(() => /Gladiátor/.test((document.getElementById('dialog-overlay') || {}).textContent || ''));
+        await tab.waitForFunction(() => /Chlouba arény/.test((document.getElementById('dialog-overlay') || {}).textContent || ''));
         await tab.click('#dialog-overlay [data-close]');
-        // Odměny Sezóny Mudrlanta: rámeček měsíce a titul Šampion sezóny (s korunkou) vidí i ostatní
+        // Odměny Sezóny Mudrlanta: rámeček měsíce a titul Hvězda sezóny (s korunkou) vidí i ostatní
         db.profiles['u-2'].title_pref = 'sampion-sezony';
         db.profiles['u-2'].frame = 'sezona-11';
         await tab.click('#challenges-section [data-player-id="u-2"]');
         await tab.waitForSelector('#dialog-overlay [data-own-title]');
-        assert.match(await tab.textContent('#dialog-overlay [data-own-title]'), /Šampion sezóny/);
+        assert.match(await tab.textContent('#dialog-overlay [data-own-title]'), /Hvězda sezóny/);
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
         await context.close();
@@ -446,11 +446,11 @@ test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && '
             assert.equal(await tab.locator(`[data-locked-avatar="${id}"] svg, [data-locked-avatar="${id}"] [data-lucide="${icon}"]`).count(), 1, `${id}: štítek ${icon}`);
         }
         await tab.click('[data-locked-avatar="koala"]', { force: true });
-        await tab.waitForFunction(() => /Koala ninja se odemkne odznakem „Rychlík“ \(v Bleskovce 12 správných odpovědí za 60 sekund\)\./.test(document.getElementById('settings-note').textContent));
+        await tab.waitForFunction(() => /Koala ninja se odemkne odznakem „Rychlá ruka“ \(v Bleskovce 12 správných odpovědí za 60 sekund\)\./.test(document.getElementById('settings-note').textContent));
         // Pavouk pletař: za odznak Řetězovky dne (schéma 36), ne za turnaje
         assert.match(await tab.textContent('[data-picture-name]'), /^Koala ninja se odemkne odznakem/, 'zamčený obrázek má jméno a cestu hned pod mřížkou');
         await tab.click('[data-locked-avatar="pavouk"]', { force: true });
-        await tab.waitForFunction(() => /Pavouk pletař se odemkne odznakem „Kovář řetězů“ \(dohraj 10 Řetězovek dne\)\./.test(document.getElementById('settings-note').textContent));
+        await tab.waitForFunction(() => /Pavouk pletař se odemkne odznakem „Kovářská ruka“ \(dohraj 10 Řetězovek dne\)\./.test(document.getElementById('settings-note').textContent));
         await tab.click('[data-locked-avatar="kosatk"]', { force: true });
         await tab.waitForFunction(() => /Kosatka komorník: Pozvi 3 kamarády/.test(document.getElementById('settings-note').textContent));
         assert.equal(await tab.evaluate(() => { const box = document.querySelector('#settings-overlay > div'); return box.scrollHeight <= box.clientHeight; }), true, 'okno bez posouvání');

@@ -344,7 +344,7 @@ test('napojení: modul v index.html před app.js, v mezipaměti, v nasazení, v 
     assert.ok(sql.indexOf('-- ===== 21: Kamarádské sázky =====') < sql.indexOf('create or replace function public.schema_version()'), 'verze schématu zůstává na konci souboru');
     assert.ok(Number(/language sql immutable as \$\$ select (\d+) \$\$/.exec(sql)[1]) >= 21 && /language sql immutable as \$\$ select (\d+) \$\$/.exec(sql)[1] === /const REQUIRED_SCHEMA = (\d+);/.exec(read('app.js'))[1], 'schéma aspoň 21 a stejná verze v app.js');
     for (const id of ['sazkar', 'sazky-v-rade-5']) assert.ok(core.BADGE_BY_ID[id], id);
-    assert.equal(core.BADGE_BY_ID.sazkar.title, 'Odvážlivec');
+    assert.equal(core.BADGE_BY_ID.sazkar.title, 'Odvážná duše');
     assert.equal(core.BADGE_BY_ID.sazkar.goal, 5);
     assert.equal(core.BADGE_BY_ID['sazky-v-rade-5'].goal, 5);
     assert.ok(require('../sound.js').SOUNDS.coins, 'zvuk cinkajících mincí');

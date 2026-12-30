@@ -1,5 +1,5 @@
 // Hnízdo: Karetní duel (docs/sovicka/85-karetni-duel.md, oddíl 85.33), část ovladače nest-ui.js. Kde se v Hnízdě ukáže, jak je tvor
-// silný v duelu: záložka Duel v profilu tvora (i s výchovou, oddíl 135), tlačítko Do duelu u zvětšené karty v albu, řádek síly u karty
+// silný v duelu: záložka Duel v profilu tvora (i s výchovou, oddíl 135), tlačítko Karta v duelu u zvětšené karty v albu, řádek síly u karty
 // na Burze, řádek V duelu v okně Moudrost a tlačítko Karetní duel v okně Víc. Obsah skládá duel-profil-ui.js.
 // Od 23. 12. 2026 pro všechny. Dokud se karty nenačtou (deps.duel.lib() vrací null, třeba bez sítě), nebo kdyby se vypínač OPEN
 // v duel-nacteni.js vrátil, vrátí odsud všechno prázdno a Hnízdo vypadá jako bez duelu.
@@ -64,7 +64,7 @@
         // --- Album: zvětšená karta se tlačítkem otočí na duelovou stranu ---
         const cardOf = (item, state, today) => { const L = lib(); return !L || item.ck ? null : item.sb ? L.ofCollection(state, item.sb, today) : L.ofCreature(state, item.id, today); };
         const zoomHtml = (item, state, today) => (cardOf(item, state, today)
-            ? `<button type="button" data-zoom-act="duel" aria-pressed="false" class="${BTN_SOFT} w-full"><span data-duel-ico="front"><i data-lucide="swords" class="h-4 w-4"></i></span><span data-duel-ico="back" class="hidden"><i data-lucide="undo-2" class="h-4 w-4"></i></span><span data-duel-turn>Do duelu</span></button>` : '');
+            ? `<button type="button" data-zoom-act="duel" aria-pressed="false" class="${BTN_SOFT} w-full"><span data-duel-ico="front"><i data-lucide="swords" class="h-4 w-4"></i></span><span data-duel-ico="back" class="hidden"><i data-lucide="undo-2" class="h-4 w-4"></i></span><span data-duel-turn>Karta v duelu</span></button>` : '');
         const onZoom = (item, state, today, zoomEl, tilt) => {
             const card = cardOf(item, state, today);
             const back = zoomEl.querySelector('.hn-spin-back');
@@ -76,7 +76,7 @@
                 tilt.onSide(side => {
                     const duel = side === 'back';
                     button.setAttribute('aria-pressed', String(duel));
-                    button.querySelector('[data-duel-turn]').textContent = duel ? 'Otočit zpět' : 'Do duelu';
+                    button.querySelector('[data-duel-turn]').textContent = duel ? 'Otočit zpět' : 'Karta v duelu';
                     button.querySelectorAll('[data-duel-ico]').forEach(ico => ico.classList.toggle('hidden', ico.dataset.duelIco !== side));
                     if (duel) back.removeAttribute('aria-hidden'); else back.setAttribute('aria-hidden', 'true');
                 });

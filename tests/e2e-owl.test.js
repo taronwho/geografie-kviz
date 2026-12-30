@@ -165,7 +165,7 @@ test('doplňky sovy v Nastavení', { skip: !chromium && 'Playwright není nainst
         await tab.waitForSelector('[data-owl-pick]');
         // Bez odznaku (Mytologie) je helma zamčená a říká, co pro ni udělat
         assert.equal(await tab.getAttribute('[data-owl-pick="head:helma"]', 'aria-disabled'), 'true');
-        assert.match(await tab.getAttribute('[data-owl-pick="head:helma"]', 'title'), /Odznak: Posel bohů/);
+        assert.match(await tab.getAttribute('[data-owl-pick="head:helma"]', 'title'), /Odznak: Spojka s Olympem/);
         for (const pick of ['head:prilba', 'face:lab-bryle', 'hand:sitka']) {
             await tab.click(`[data-owl-slot="${pick.split(':')[0]}"]`);
             assert.equal(await tab.getAttribute(`[data-owl-pick="${pick}"]`, 'aria-disabled'), null, `${pick} je odemčený`);

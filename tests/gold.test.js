@@ -261,7 +261,7 @@ test('napojení: modul, service worker, nasazení, Tailwind, odznaky Zlatokop (a
     assert.match(read('tailwind.config.js'), /'\.\/gold\.js'/);
     // Odznaky Zlatokop I–III za 10, 50 a 100 správně zodpovězených zlatých otázek, v katalogu databáze
     const group = core.BADGE_GROUPS.find(entry => entry.id === G.BADGE_GROUP);
-    assert.deepEqual(group.badges.map(badge => [badge.id, badge.title, badge.goal]), [['zlatokop-10', 'Zlatokop I', 10], ['zlatokop-50', 'Zlatokop II', 50], ['zlatokop-100', 'Zlatokop III', 100]]);
+    assert.deepEqual(group.badges.map(badge => [badge.id, badge.title, badge.goal]), [['zlatokop-10', 'Zlatá žíla I', 10], ['zlatokop-50', 'Zlatá žíla II', 50], ['zlatokop-100', 'Zlatá žíla III', 100]]);
     assert.deepEqual(group.badges.map(badge => badge.goal), G.BADGE_GOALS);
     assert.equal(core.EMPTY_COUNTERS.goldCorrect, 0);
     assert.deepEqual(core.earnedBadgeIds({ goldCorrect: 50 }, { level: 1 }).filter(id => id.startsWith('zlatokop')), ['zlatokop-10', 'zlatokop-50']);

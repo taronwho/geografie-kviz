@@ -301,7 +301,7 @@ test('Moje data, smazání účtu a právní stránky', { skip: !chromium && 'Pl
             await page.tab.waitForSelector('.licence-topic[data-topic="vlajky"] table tbody tr');
             assert.ok(await page.tab.locator('.licence-topic[data-topic="vlajky"] table tbody tr').count() > 5);
             await page.tab.fill('#licence-search', 'flag of');
-            await page.tab.waitForFunction(() => /Nalezeno \d+ souborů/.test(document.getElementById('licence-summary').textContent));
+            await page.tab.waitForFunction(() => /Nalezené soubory pro „flag of“: \d+/.test(document.getElementById('licence-summary').textContent));
             assert.equal(await page.tab.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'licence.html: vodorovný posun');
             await shot(page.tab, `licence-${scheme}.png`);
             await page.context.close();

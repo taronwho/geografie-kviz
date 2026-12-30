@@ -58,7 +58,7 @@ const seeded = ({ count = 30, reveal = '' } = {}) => {
     c.pryc = adult(5, { name: 'Vzpomínka', w: 'memory', end: 'wild', endDay: ago(2), hatched: ago(140) });
     c.tvor = { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: ago(57), hatched: ago(50), grown: Array.from({ length: 20 }, (_, i) => ago(20 - i)), gn: 29, boost: [], done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, sick: {}, cured: {}, name: 'Mládě', nameAt: 1, pet: '', w: 'nest', at: 1, end: '', endDay: '', endCare: '', pe: -1, peAt: 0, skd: ago(30), ke: { f1: { d: ago(45), s: 'les', t: 'zakladni', v: 1 } } };
     if (reveal) c.nov = adult(29, { name: 'Hvězdička', card: reveal, kr: { r: [{ k: 'd', d: DAY, s: reveal, t: Cards.tierOf(reveal) }], s: { [reveal]: DAY } } });
-    return { v: Nest.VERSION, seed: 'testseed', start: ago(150), offer: { n: 0, next: '' }, c, x: {}, g: { 'test|start': { d: ago(2), f: 500, i: {} } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 } };
+    return { v: Nest.VERSION, seed: 'testseed', start: ago(150), offer: { n: 0, next: '' }, c, x: {}, g: { 'test|start': { d: ago(2), f: 500, i: {} }, 'bozske|bozske1': { d: ago(2), f: 0, i: {} } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 } };
 };
 
 const opener = (browser, origin) => async ({ state = seeded(), viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'reduce' } = {}) => {
@@ -393,7 +393,7 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
             await before.tab.click('#dialog-overlay [data-card-album-open]');
             await before.tab.waitForSelector('#dialog-overlay [data-binder="styly"] [data-binder-page]');
             assert.equal(await before.tab.$eval('#dialog-overlay [data-card-album-lux]', el => el.dataset.cardAlbumLux), '30');
-            assert.equal((await before.tab.textContent('#dialog-overlay [data-card-album-lux]')).trim(), 'Objeveno 30 z 50: pak luxusní karta');
+            assert.equal((await before.tab.textContent('#dialog-overlay [data-card-album-lux]')).trim(), 'Objeveno 30 z 50, pak dostaneš luxusní kartu');
             assert.ok(await before.tab.$eval('#dialog-overlay [data-card-album-lux] [data-progress]', el => el.style.width === '60%'));
             await assertFits(before.tab, `${label}: album stylů s postupem`);
             await shot(before.tab, `album-luxus-postup-${viewport.width}-${colorScheme}`);

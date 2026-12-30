@@ -1,4 +1,4 @@
-// Hnízdo, oddíl 34 (docs/sovicka/34-burza.md) v prohlížeči: skutečná karta v Burze (nest-burza-karta-ui.js, přání hráče 7. 12. 2026).
+// Hnízdo, oddíl 34 (docs/sovicka/34-burza.md) v prohlížeči: skutečná karta na Burze (nest-burza-karta-ui.js, přání hráče 7. 12. 2026).
 // Karta na prodej má v Nabídkách i v kroku Koupit? zmenšenou hotovou kartu s vodoznakem Na prodej; klepnutí ji zvětší (okno jako
 // vyjmutá karta v albu) a jde s ní otáčet, vodoznak je i ve zvětšení, Escape a Zavřít vrátí Burzu. Po koupi je karta ve Sbírce
 // karet bez vodoznaku. Dárek s kartou od Mudrlanta (v okně rozbalení po přijetí) a výměna karty u Kamarádů mají stejnou kartu bez vodoznaku. Telefon 360×640
@@ -47,7 +47,7 @@ const M_AUC = id(2);
 const M_OWL = id(3);
 const G_CARD = id(4);
 const T_CARD = id(5);
-// Karta na burze: sova pálená ve stylu Zlato, mrknutí (payload jako od serveru: { v, k: { sp, s, c, o } })
+// Karta na Burze: sova pálená ve stylu Zlato, mrknutí (payload jako od serveru: { v, k: { sp, s, c, o } })
 const cardPayload = (sp, card, extra = {}) => Nest.mudrlantBuild({ kind: 'karta', sp, card, col: 'puvodni', ...extra }, ago(2)).payload;
 const mrow = (rowId, extra) => ({ id: rowId, kind: 'tvor', cls: 'bezne', status: 'open', mode: 'fixed', seller: 'Petr Svoboda', created_at: `${ago(1)}T10:00:00Z`, ...extra });
 const newDb = () => ({
@@ -195,7 +195,7 @@ const zoomIn = async (tab, sel, key, host = '#dialog-overlay') => {
     return tab.$eval(`${host} [data-kn-zoom="${key}"] [data-zoom-card]`, el => ({ spin: el.dataset.spin || '', deg: Number(el.dataset.spinDeg || 0) }));
 };
 
-test('Hnízdo oddíl 34: skutečná karta v Burze, zvětšení s otáčením a vodoznak', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
+test('Hnízdo oddíl 34: skutečná karta na Burze, zvětšení s otáčením a vodoznak', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
     t.after(() => browser.close());
     const open = opener(browser);

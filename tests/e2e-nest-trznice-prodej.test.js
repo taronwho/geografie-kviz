@@ -244,8 +244,8 @@ test('Hnízdo oddíl 36: prodej v Tržnici', { skip: !chromium && 'Playwright ne
             s = await nestState(tab);
             assert.equal(have(s, 'bylinkovy-caj'), 1, 'lék koupený i s plnou zásobou');
             // Pamlsky: krevetková kulička je běžná věc, Prodat věci přepne na záložku Prodat
-            await tab.click('[data-action="nest-market-tab"][data-tab="pamlsky"]');
-            await tab.waitForSelector('[data-nest-screen="market"][data-market-tab="pamlsky"] [data-treats]');
+            await tab.click('[data-action="nest-market-cat"][data-cat="pamlsky"]');
+            await tab.waitForSelector('[data-nest-screen="market"][data-market-tab="zbozi"] [data-treats-info]');
             await tab.click('[data-treat="krevetky"]');
             await tab.waitForSelector('#dialog-overlay [data-stock-full]');
             await assertFits(tab, `${label}: Zásoba je plná z Pamlsků`);

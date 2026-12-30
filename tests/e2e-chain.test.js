@@ -1026,7 +1026,7 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         assert.deepEqual(host.log.errors, []);
         await host.context.close();
 
-        // Přihlášený: počítadla se dorovnají podle serveru (12 dní, 1 celý řetěz bez Záchrany) jednou za spuštění; Kovář řetězů dá Pavouka pletaře
+        // Přihlášený: počítadla se dorovnají podle serveru (12 dní, 1 celý řetěz bez Záchrany) jednou za spuštění; Kovářská ruka dá Pavouka pletaře
         const db = newDb();
         db.counts = { days: 12, clean: 1 };
         const signed = await open(browser, { ...login, 'mudrlant.chain': JSON.stringify({ intro: true }) }, { db });
@@ -1044,9 +1044,9 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         await nav.openBadge(signed.tab, 'retezovka-10');
         assert.equal(await signed.tab.locator('[data-badge="retezovka-10"] img[data-badge-art][src="icons/topics/odznak-retezovka.webp"]:not(.grayscale)').count(), 1, 'získaný: barevný symbol');
         assert.equal(await signed.tab.locator('[data-badge="retezovka-30"] img[data-badge-art][src="icons/topics/odznak-retezovka.webp"].grayscale').count(), 1, 'zamčený: zašedlý symbol');
-        assert.match(await compact(signed.tab, '#dialog-overlay'), /Kovář řetězů Dohraj 10 Řetězovek dne\. Odměna: Pavouk pletař \(profilový obrázek\)/);
+        assert.match(await compact(signed.tab, '#dialog-overlay'), /Kovářská ruka Dohraj 10 Řetězovek dne\. Odměna: Pavouk pletař \(profilový obrázek\)/);
         await nav.openBadge(signed.tab, 'retezovka-30');
-        assert.match(await compact(signed.tab, '#dialog-overlay'), /Mistr řetězů Dohraj 30 Řetězovek dne\.(?: Odměna: [^/]*\))? 12 \/ 30/);
+        assert.match(await compact(signed.tab, '#dialog-overlay'), /Eso řetězů Dohraj 30 Řetězovek dne\.(?: Odměna: [^/]*\))? 12 \/ 30/);
         await nav.openBadge(signed.tab, 'retezovka-cela-5');
         assert.match(await compact(signed.tab, '#dialog-overlay'), /Ocelový řetěz 5× celá Řetězovka dne \(všech 7 článků\) bez Záchrany\.(?: Odměna: [^/]*\))? 1 \/ 5/);
         assert.deepEqual(signed.log.errors, []);

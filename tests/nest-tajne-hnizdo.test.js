@@ -68,7 +68,7 @@ const tour = (state, id, places) => {
     ctl.open(places[0]);
     for (const action of ['nest-menu', 'nest-places', 'nest-pick-egg', 'nest-burza', 'nest-gifts', 'nest-photo', 'nest-memories']) step(action, () => ctl.actions[action]({ dataset: {} }));
     for (const action of ['nest-profile', 'nest-sell']) step(action, () => ctl.actions[action]({ dataset: { id } }));
-    // Z profilu: rodokmen, dar, výměna a nabídka na burze (první okno každého kroku)
+    // Z profilu: rodokmen, dar, výměna a nabídka na Burze (první okno každého kroku)
     for (const menu of ['gift', 'trade', 'market']) step(`profil › ${menu}`, () => { ctl.actions['nest-profile']({ dataset: { id } }); out.dialogs.at(-1).click('[data-profile-menu]', { profileMenu: menu }); });
     step('okno Zásoba', () => { ctl.actions['nest-menu'](); out.dialogs.at(-1).click('[data-menu]', { menu: 'items' }); });
     // Výběr ve skladu a přesun do hnízda (hláška i scéna po přesunu)

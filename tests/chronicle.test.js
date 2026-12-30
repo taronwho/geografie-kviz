@@ -151,7 +151,7 @@ test('titul týdne podle pravidel: noc, ráno, výhry, sedm dní, přesnost, té
     assert.equal(K.verdict(base({ accuracy: 92 })).id, 'ostrostrelec');
     assert.equal(K.verdict(base({ accuracy: 92, answered: 20, hours: [0, 20, 0, 0], top: null, topics: [] })).id, 'zvedavy', 'přesnost až od 30 odpovědí');
     const geo = K.verdict(base({ top: { id: 'zemepis', answered: 25, correct: 20 } }), TITLES);
-    assert.deepEqual([geo.id, geo.title, geo.topic, geo.owl], ['tema-zemepis', 'Zeměpisný cestovatel týdne', 'zemepis', 'dalekohled']);
+    assert.deepEqual([geo.id, geo.title, geo.topic, geo.owl], ['tema-zemepis', 'Cestovatelská duše týdne', 'zemepis', 'dalekohled']);
     assert.equal(geo.text, 'Téma Zeměpis vedlo s 25 otázkami.');
     assert.equal(K.verdict(base({ top: { id: 'novetema', answered: 25, correct: 20 } }), { novetema: 'Nové' }).title, 'Nové: hvězda týdne');
     const many = base({ topics: Array.from({ length: 6 }, (_, i) => ({ id: `t${i}`, answered: 6, correct: 4 })), top: { id: 't0', answered: 6, correct: 4 } });

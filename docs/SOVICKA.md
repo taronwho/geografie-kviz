@@ -196,3 +196,6 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [186. Čtyřlístková louka: vlastní domov želvičky z Novoročního vejce a rychlý růst (30. 12. 2026, schéma 136)](sovicka/186-ctyrlistkova-louka.md)
 - [187. Profil hráče: jméno obrázku, vlastní výsledky a vzájemné výhry (30. 12. 2026)](sovicka/187-profil-hrace.md)
 - [188. Obsidiánový motýl a Obsidiánová jeskyně (30. 12. 2026, schéma 138)](sovicka/188-obsidianovy-motyl.md)
+- [190. Kratší texty otázek, víc fotek u slohů a korektura češtiny (30. 12. 2026)](sovicka/190-kratsi-texty-a-cestina.md)
+- [191. Neutrální tituly a názvy odznaků (30. 12. 2026)](sovicka/191-neutralni-tituly.md)
+- [192. Připomínka neodehraného zápasu ve hře a stejně velké okno profilu tvora (30. 12. 2026)](sovicka/192-pripominka-turnaje.md)

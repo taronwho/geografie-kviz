@@ -293,7 +293,7 @@ test('SQL: motivace (pozvánky, reakce, kontrola odemčení, prestiž, vitrína)
         assert.equal(tryAvatar(D, 'duch21'), 'duch21', 'vyšší stupeň Řetězovky stačí');
         assert.equal(tryAvatar(D, 'kocka'), 'duch21', 'Černá kočka jen za Alchymistu');
         q(`update profiles set badges = array['boss-alchymista'] where id = '${D}'`);
-        assert.equal(tryAvatar(D, 'kocka7'), 'kocka7', 'Přemožitel Alchymisty');
+        assert.equal(tryAvatar(D, 'kocka7'), 'kocka7', 'Postrach Alchymisty');
         assert.equal(tryAvatar(D, 'priser'), 'kocka7', 'Příšerka až od úrovně 14');
         q(`update profiles set xp = 100000 where id = '${D}'`);
         assert.equal(tryAvatar(D, 'priser'), 'priser', 'úroveň 14');

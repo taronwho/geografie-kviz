@@ -85,7 +85,7 @@ Když hráč dobude území, místo rozlití inkoustu (výchozí) se přehraje j
 | Efekt | Jak ho získat |
 |---|---|
 | Zlatý déšť | Vyhraj hru (první výhra) |
-| Ohňostroj | Šampion sezóny (20. stupeň Sezóny Mudrlanta) |
+| Ohňostroj | Hvězda sezóny (20. stupeň Sezóny Mudrlanta) |
 | Plamenná vlna | 30 dobytých domovských hradů soupeřů |
 | Sněhová vánice | Zimní sezóna, 10. stupeň |
 | Okvětní lístky | Jarní sezóna (březen–květen), 10. stupeň |
