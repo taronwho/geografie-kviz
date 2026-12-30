@@ -103,7 +103,7 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 
 - [x] **Sýkora modřinka** (*Cyanistes caeruleus*) — modrá čepička a žluté bříško, častý návštěvník krmítek *(přidáno 30. 12. 2026, schéma 133, oddíl 179)*
 - [x] **Sýkora parukářka** (*Lophophanes cristatus*) — výrazná černobílá chocholka, žije v jehličnatých lesích *(přidáno 30. 12. 2026, schéma 135, oddíl 183)*
-- [ ] **Mlynařík dlouhoocasý** (*Aegithalos caudatus*) — kulatá bílo-růžová kulička s dlouhým ocáskem
+- [x] **Mlynařík dlouhoocasý** (*Aegithalos caudatus*) — kulatá bílo-růžová kulička s dlouhým ocáskem *(přidáno 30. 12. 2026, schéma 138, oddíl 187)*
 - [x] **Pěnkava obecná** (*Fringilla coelebs*) — nejpočetnější pták v ČR, samec s růžovou hrudí a modrošedou hlavou *(přidáno 30. 12. 2026, schéma 135, oddíl 183)*
 - [ ] **Zvonek zelený** (*Chloris chloris*) — olivově zelený se žlutým lemem křídel
 - [ ] **Čížek lesní** (*Spinus spinus*) — drobný žlutozelený pěvec s černou čepičkou

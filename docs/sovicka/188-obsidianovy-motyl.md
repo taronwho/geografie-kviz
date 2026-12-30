@@ -1,4 +1,4 @@
-## 188. Obsidiánový motýl a Obsidiánová jeskyně (30. 12. 2026, schéma 138)
+## 188. Obsidiánový motýl a Obsidiánová jeskyně (30. 12. 2026, schéma 139)
 
 Legendární tvor s úplně černým vejcem jako ze sopečného skla (přání uživatele). Druh `motyl`, `tier: 'super'`, `kind: 'pohadka'`, `bug: true`. `LEGEND_CHANCE` ani jiné šance se nemění, legendárních vajec je 24 a o 6 % se dělí rovným dílem.
 
@@ -17,7 +17,7 @@ Legendární tvor s úplně černým vejcem jako ze sopečného skla (přání u
 
 - **Duel** (`node scripts/duel-sim.js 60000`): 50,2 % (s výdrží 4 to bylo 47,8 %). Všechny druhy 46,9 až 52,2 %, legendární dohromady 50,1 %.
 - **Počítání bezobratlých:** motýl je bezobratlý, takže se počítá i do cíle Vejce Nilu (oddíl 180).
-- **Server** (schéma 138, `supabase/aktualizace-137-na-138.sql`): `nest_admin_catalog`, `nest_domov_of`, `nest_domov_ids`.
+- **Server** (schéma 139, `supabase/aktualizace-138-na-139.sql`): `nest_admin_catalog`, `nest_domov_of`, `nest_domov_ids`.
 - **Zážitek s animací** zatím nemá, péče domova ukazuje obrázek.
 - Zároveň opravená rozpjatá křídla vzorů Bennu (Papyrusová) a Ohniváka (Chochlomská), která při mávnutí hnědla (`scripts/vzor-kridla.py`).
 
@@ -27,4 +27,4 @@ Legendární tvor s úplně černým vejcem jako ze sopečného skla (přání u
 - Obsidián a zrcadla: World History Encyclopedia (Obsidian in Mesoamerica), Metropolitní muzeum v New Yorku, Britské muzeum.
 - Alebrije: Lam Museum of Anthropology, University of Kentucky (Alebrijes of Oaxaca), heslo Alebrije na Wikipedii.
 
-Obrázky a prompty: `docs/obrazky/144-obsidianovy-motyl.md`.
+Obrázky a prompty: `docs/obrazky/149-obsidianovy-motyl.md`.

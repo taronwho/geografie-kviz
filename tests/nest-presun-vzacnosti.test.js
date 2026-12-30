@@ -15,11 +15,11 @@ const count = (tier) => Nest.READY_IDS.filter(sp => Nest.SPECIES[sp].tier === ti
 test('šest druhů je běžných a Fénix s Dráčkem legendární', () => {
     assert.deepEqual([...Nest.NOW_COMMON].sort(), [...MOVED].sort());
     for (const sp of MOVED) assert.equal(Nest.SPECIES[sp].tier, 'bezne', sp);
-    assert.deepEqual([count('bezne'), count('vzacne')], [35, 48]);
+    assert.deepEqual([count('bezne'), count('vzacne')], [36, 48]);   // 36. běžný je mlynařík (30. 12. 2026)
     for (const sp of ['fenix', 'dracek']) assert.ok(Nest.isLegendSp(sp), sp);
     for (const s of ['ohnive', 'supinate', 'halloweenske']) assert.ok(Nest.isLegendEgg({ s }), s);
     const legends = Nest.READY_IDS.filter(Nest.isLegendSp);
-    assert.equal(legends.length, 23);
+    assert.equal(legends.length, 24);
     // V balíčku padnou jen mezi legendárními, jednou
     assert.equal(Nest.packPool('super', true).filter(sp => sp === 'dracek').length, 1);
     for (const sp of ['fenix', 'dracek']) assert.ok(!Nest.packPool('super').includes(sp), sp);

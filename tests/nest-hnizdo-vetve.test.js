@@ -30,7 +30,7 @@ const build = (state) => {
 const SPS = Object.keys(Nest.STAVBY.koruna.for);
 
 test('jedenáct druhů: vejce si žádá hnízdo ve větvích, jiná vejce domov nežádají', () => {
-    assert.equal(SPS.length, 11);
+    assert.equal(SPS.length, 12);
     assert.deepEqual([...SPS].sort(), [...Nest.DOMOVY.koruna.hosts].sort());
     for (const sp of SPS) {
         const s = make([['v', 'nest', egg(sp)]]);

@@ -168,6 +168,7 @@ Body obnovy:
 - `5bc52429` (30. 12. 2026): nasazené živé Váhy a přehledný text schopnosti do duelu, stav před pěnkavou a parukářkou (schéma 134, PR #588, živě `mudrlant-bac5249`).
 - `8484babe` (30. 12. 2026): nasazená pěnkava a parukářka, stav před schématy 136 a 137 (Čtyřlístková louka pro želvičku, přesun vzácnosti osmi druhů; schéma 135, PR #590, živě `mudrlant-1bc6fa2`).
 - `5e88523e` (30. 12. 2026): nasazená Čtyřlístková louka a přesun vzácnosti, stav před božskými vejci (schéma 137, PR #591, živě `mudrlant-2570af6`).
+- `580c5c52` (30. 12. 2026): nasazená první božská vejce, mlynařík a korektura textů, stav před schématem 139 (legendární Obsidiánový motýl; schéma 138, PR #594, živě `mudrlant-fdd3832`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.
