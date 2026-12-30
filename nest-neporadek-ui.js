@@ -20,13 +20,13 @@
         sova: ['sycek', 'pustik', 'palena', 'kalous', 'pustovka', 'vyrecek', 'kulisek', 'rousny', 'belavy', 'krahujova', 'snezna', 'bradaty', 'vyr',
             'blakiston', 'trpaslici', 'kralici', 'virginsky', 'brylaty', 'americky'],
         // pírka a slupky slunečnicových semínek
-        ptak: ['sykora', 'kos', 'vrabec', 'vlastovka', 'kachna', 'husa', 'labut', 'kivi', 'pav', 'kolibrik', 'kakadu', 'ara', 'tukan', 'slepice',
+        ptak: ['sykora', 'kos', 'vrabec', 'vlastovka', 'kachna', 'mandarinka', 'kvesal', 'mandelik', 'husa', 'labut', 'kivi', 'pav', 'kolibrik', 'kakadu', 'ara', 'tukan', 'slepice',
             'pstros', 'dodo', 'hyl', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka', 'havran', 'krkavec', 'cikavac',
             'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec', 'dudek', 'vlha', 'modrinka', 'kejhal', 'penkava', 'parukarka', 'mlynarik'],
         // pírko, rybí kostra, krunýř krevety a rybí šupina
-        rybar: ['cap', 'lednacek', 'papuchalk', 'pelikan', 'plamenak', 'albatros', 'tucnak', 'chobotnice', 'alkoun', 'konik', 'bennu'],
+        rybar: ['cap', 'lednacek', 'papuchalk', 'pelikan', 'plamenak', 'albatros', 'tucnak', 'chobotnice', 'alkoun', 'tlustozoby', 'konik', 'bennu'],
         // svlečená kůže a šupiny
-        plaz: ['chameleon', 'jesterka', 'zelvicka', 'naga', 'amfisbaena', 'uzovka', 'varan', 'kareta', 'lochneska', 'hydra', 'bazilisek', 'cinskydrak'],
+        plaz: ['chameleon', 'jesterka', 'zelvicka', 'naga', 'amfisbaena', 'uzovka', 'varan', 'gekon', 'agama', 'kareta', 'lochneska', 'hydra', 'bazilisek', 'cinskydrak'],
         // průsvitné kousky svlečené kůže
         mlok: ['axolotl', 'salamandra', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'krevetka'],
         // šupiny a prachová pírka
@@ -123,6 +123,7 @@
         pahorek: { y: 1236, name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo na pahorku je vymetené a nastlané suchou trávou.' },
         duny: { y: 1213, name: 'Uhrabat písek', tool: RAKE, done: 'Písek v důlku je uhrabaný a hladký.' },
         ctyrlistky: { y: 1238, name: 'Vymést pelíšek', tool: BROOM, done: 'Pelíšek z jetele je čistý a nastlaný suchou trávou.' },
+        skaly: { y: 1183, name: 'Omést skálu', tool: BROOM, done: 'Skála je ometená a kameny zase hřejí.' },
         obsidian: { y: 1183, name: 'Vymést pelíšek', tool: BROOM, done: 'Mechový pelíšek je čistý a kamínky kolem se lesknou.' },
         bazina: { y: 1192, name: 'Uklidit mech', tool: BROOM, done: 'Rákosový ostrůvek je čistý a mech zase načechraný.' },
         zeland: { y: 1209, name: 'Uhrabat listí', tool: RAKE, done: 'Listí před norou je uhrabané a načechrané.' }

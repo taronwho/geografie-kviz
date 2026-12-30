@@ -26,7 +26,7 @@ test('vzácné vejce se losuje ze všech vzácných tvarů (výběr podle stupn�
     const byTier = (tier) => Object.keys(Nest.EGG_SHAPES).filter(id => Nest.EGG_SHAPES[id].tier === tier);
     assert.ok(byTier('vzacne').length >= 21);
     assert.deepEqual(byTier('bezne').sort(), ['kulate-hladke', 'ovalne-hladke', 'protahle-hladke', 'velke-hladke']);
-    assert.match(fs.readFileSync(path.join(ROOT, 'nest.js'), 'utf8'), /const shapes = Object\.keys\(EGG_SHAPES\)\.filter\(id => EGG_SHAPES\[id\]\.tier === tier\);/);
+    assert.match(fs.readFileSync(path.join(ROOT, 'nest.js'), 'utf8'), /const shapes = Object\.keys\(EGG_SHAPES\)\.filter\(id => EGG_SHAPES\[id\]\.tier === tier && !EGG_SHAPES\[id\]\.vzor\);/);
 });
 
 test('popisek vzoru je v nest.js pro každý nový vzor a jméno vejce se skládá z tvaru', () => {

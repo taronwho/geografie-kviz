@@ -24,7 +24,7 @@ test('každý druh s přírodním vejcem má podklad pro nátěr a řádek v tab
     assert.deepEqual(Object.keys(Nater.EGGS).sort(), natural, 'tabulka EGGS = všechna přírodní vejce');
     for (const sp of Nest.REAL_IDS) {
         const row = Nater.EGGS[sp];
-        assert.ok(row && row.length === 9, sp);
+        assert.ok(row && row.length === 10, sp);
         assert.ok(has(`icons/hnizdo/vejce-prirodni-${sp}-skorapka.webp`), `${sp}: skořápka`);
         assert.equal(has(`icons/hnizdo/vejce-prirodni-${sp}-podklad.webp`), row[8] === 1, `${sp}: podklad pod vzor mají jen vejce s vlastní kresbou`);
         const [x0, y0, x1, y1, X0, Y0, X1, Y1] = row;
@@ -34,6 +34,8 @@ test('každý druh s přírodním vejcem má podklad pro nátěr a řádek v tab
     assert.deepEqual(layers, PATTERNS.filter(p => p !== 'hladke').sort(), 'jedna vrstva na vzor');
 });
 
+// Vzory v plných barvách (nest-vzory.js) si nechávají barvy malby, ostatní mají barvu nátěru
+const tone = (pattern) => (Nest.Vzory.COLORED.includes(pattern) ? '#808080' : Nest.EGG_TINTS.modra[1]);
 test('tvar se nátěrem nemění: obrázek, obrys, skořápky, měřítko i místo prasklin jsou stejné jako u přírodního vejce', () => {
     for (const sp of Nest.REAL_IDS) {
         const natural = Nest.eggLook(egg(sp, 'ovalne-hladke', 0));
@@ -55,7 +57,7 @@ test('tvar se nátěrem nemění: obrázek, obrys, skořápky, měřítko i mís
             assert.equal(layers[0].color, Nest.EGG_TINTS.modra[0]);
             assert.match(layers[0].mask, new RegExp(`/vejce-prirodni-${sp}-${pattern !== 'hladke' && Nater.EGGS[sp][8] ? 'podklad' : 'skorapka'}\\.webp$`));
             if (layers[1]) {
-                assert.equal(layers[1].color, Nest.EGG_TINTS.modra[1]);
+                assert.equal(layers[1].color, tone(pattern));
                 assert.equal(layers[1].mask, `icons/hnizdo/nater-${pattern}.webp`);
                 assert.equal(layers[1].shade, layers[0].mask, `${sp}: vzor ořízne a vystínuje skořápka druhu`);
             }
@@ -103,7 +105,7 @@ test('nabídka v Tržnici: všechna vejce na stejném oválném vejci, liší se
         assert.deepEqual(base, { mask: shell, color: Nest.EGG_TINTS.modra[0] }, s);
         assert.equal(rest.length, 0);
         const name = Nater.patternOf(s);
-        assert.deepEqual(pattern, name === 'hladke' ? undefined : { mask: `icons/hnizdo/nater-${name}.webp`, color: Nest.EGG_TINTS.modra[1], shade: shell, at: [x, y, w, h] }, s);
+        assert.deepEqual(pattern, name === 'hladke' ? undefined : { mask: `icons/hnizdo/nater-${name}.webp`, color: tone(name), shade: shell, at: [x, y, w, h] }, s);
         assert.equal(Nest.realOf(look), '', 'nabídka druh neprozradí');
     }
     // Super vzácné vejce v nabídce být nemá, ale kdyby bylo, nakreslí se svým obrázkem
@@ -111,7 +113,8 @@ test('nabídka v Tržnici: všechna vejce na stejném oválném vejci, liší se
     assert.equal(Nest.offerLook(rare), rare);
     const shop = readSource('nest-trznice-ui.js');
     assert.doesNotMatch(shop, /eggImg\(offer\.eg/);
-    assert.equal((shop.match(/eggImg\(Nest\.offerLook\(offer\.eg\)/g) || []).length, 2, 'nabídka i okno koupě');
+    // Od 30. 12. 2026 ukazuje nabídka přesně to vejce, které si hráč odnese (nest-realvejce.test.js)
+    assert.equal((shop.match(/eggImg\(Nest\.eggLook\(offer\.look\)/g) || []).length, 2, 'nabídka i okno koupě');
 });
 
 test('skořápky po líhnutí: nátěr jen na vnější straně podle zubaté hrany zlomu', () => {
@@ -120,7 +123,7 @@ test('skořápky po líhnutí: nátěr jen na vnější straně podle zubaté hr
         const up = Nater.lomOf(sp, 'vicko');
         for (const list of [down, up]) for (const [x, y] of list) assert.ok(x >= 0 && x <= 100 && y >= 0 && y <= 100, `${sp}: ${x} ${y}`);
         // Spodní skořápka leží pod hranou, vršek nad ní, mezi nimi zůstane obrys hrany
-        for (let i = 0; i < down.length - 2; i++) assert.ok(down[i][1] - up[i][1] > 0.8 && down[i][1] - up[i][1] < 1, `${sp}: mezera ${down[i][1] - up[i][1]}`);
+        for (let i = 0; i < down.length - 2; i++) assert.ok(Math.abs(down[i][1] - up[i][1] - (200 * Nater.LOM.gap) / 512) < 0.02, `${sp}: mezera ${down[i][1] - up[i][1]}`);
     }
     const esc = (t) => String(t);
     const cut = (mask, inner, light, cls) => `<cut ${cls} ${mask}>${inner}</cut>`;

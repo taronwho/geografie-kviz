@@ -261,7 +261,7 @@
     // 132 = pět legendárních tvorů v katalogu Hnízda, domovy Sad, Vodopád a Ostrovní les.
     // 136 = domov Čtyřlístková louka pro želvičku z Novoročního vejce, dospělá za 22 dní.
     // 137 = husa, labuť, drozd, ještěrka, šnek a ruměnice jsou běžní, Fénix a Dráček legendární (katalog Hnízda).
-    const REQUIRED_SCHEMA = 139;
+    const REQUIRED_SCHEMA = 140;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -6783,8 +6783,19 @@
     const topicStarsNow = () => { const learned = loadLearned(); return Object.fromEntries(TOPICS.map(topic => [topic.id, masteryStars((learned[topic.id] || []).length)])); };
     // Diplomy za plné mistrovství tématu: zapíší se s dnešním dnem a oslaví se jednou (volá grantBadges, úvod a Můj postup – hráč,
     // který plné mistrovství měl už před touto verzí, dostane diplom hned)
+    // Vzor na vejce do Hnízda za 4. hvězdičku tématu (nest-vzory.js, docs/sovicka/195-vzory-na-vejce.md): i zpětně, každý jednou
+    let patternsNoted = '';
+    const notePatterns = (topicStars) => {
+        if (!Nest || !nestCtl || !nestCtl.topicPatterns) return;
+        const key = Object.keys(topicStars).filter(id => topicStars[id] >= Nest.Vzory.TOPIC_STARS).join();
+        if (!key || key === patternsNoted) return;
+        const fresh = nestCtl.topicPatterns(topicStars);
+        if (fresh.length) patternsNoted = key;
+        fresh.forEach(({ topic, name, art }) => showCelebration('vitez', 'Nový vzor na vejce', `${name} vzor za 4. hvězdičku tématu ${TOPIC_BY_ID[topic].title}. Najdeš ho v Hnízdě při přemalování vejce.`, null, art));
+    };
     const noteDiplomas = (topicStars) => {
         if (!Rewards || devActive()) return;
+        notePatterns(topicStars);
         const result = Rewards.noteDiplomas(loadRewards(), topicStars, getDayKey(), MASTERY_STEPS.length);
         if (!result.fresh.length) return;
         saveRewards(result.state);
@@ -6962,6 +6973,7 @@
                 const egg = nestCtl && nestCtl.chest ? nestCtl.chest({ id: gold ? result.nestId : week, gold }) : null;
                 if (egg && egg.e) { const later = (run, waited = 0) => (document.getElementById('chest-overlay') && waited < 600000 ? setTimeout(() => later(run, waited + 400), 400) : run()); later(() => showCelebration('vitez', gold ? 'Vejce ze Zlaté truhly' : 'Vejce z Truhly Mudrlanta', `${egg.name} ${egg.at || 'čeká ve skladu v Hnízdě'}.`, null, egg.art)); }
                 else if (egg && egg.f) showToast(`Z truhly ${egg.f} peříček do Hnízda`);
+                else if (egg && egg.pattern) { const later = (run, waited = 0) => (document.getElementById('chest-overlay') && waited < 600000 ? setTimeout(() => later(run, waited + 400), 400) : run()); later(() => showCelebration('vitez', 'Nový vzor na vejce', `${egg.name} vzor z truhly. Najdeš ho v Hnízdě při přemalování vejce.`, null, egg.art)); }
                 else if (egg && egg.deco) showToast(`Z truhly ozdoba do Hnízda: ${egg.decoName}`);
                 // Zlatá truhla občas místo ničeho balíček karet (oddíl 32); oslava po zavření truhly, otevře se v Hnízdě
                 else if (egg && egg.pack) { const later = (run, waited = 0) => (document.getElementById('chest-overlay') && waited < 600000 ? setTimeout(() => later(run, waited + 400), 400) : run()); later(() => showCelebration('vitez', packName('zlata'), 'Ze Zlaté truhly. Otevřeš ho v Hnízdě a vybereš si z něj jednoho tvora.', null, egg.art)); }
@@ -16215,6 +16227,7 @@
             tipSeen: (id) => { if (Tips) writeTipsState(Tips.markSeen(readTipsState(), id)); },
             // Balíček karet za mistrovství tématu (oddíl 32): název tématu v okně balíčku
             topicName: (id) => (TOPIC_BY_ID[id] ? TOPIC_BY_ID[id].title : ''),
+            topicKnown: (id) => (loadLearned()[id] || []).length, // vzory na vejce za Mistrovství tématu
             // Vývojářský režim: panel Vývojář v Hnízdě; před prvním nástrojem se založí zkouška se zálohou (vrátí ji Vrátit můj postup)
             dev: () => devOn(), devBegin: () => devApply('nest'), devTrial: () => devActive(),
             // Karetní duel v Hnízdě (nest-duel-ui.js): všem, kdo mají dlaždici duelu. play = záložka Soupeři a rovnou duel

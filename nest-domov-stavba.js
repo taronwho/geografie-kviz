@@ -65,7 +65,7 @@
             ]
         },
         utes: {
-            for: { papuchalk: 'Papuchalk severní si zobákem hrabe noru v hlíně nad mořem.', alkoun: 'Alkoun úzkozobý hnízdí na skalních římsách nad mořem.' },
+            for: { papuchalk: 'Papuchalk severní si zobákem hrabe noru v hlíně nad mořem.', alkoun: 'Alkoun úzkozobý hnízdí na skalních římsách nad mořem.', tlustozoby: 'Alkoun tlustozobý sedí na úzkých římsách v nejstrmější části útesu.' },
             kroky: [
                 { name: 'Rovná římsa', text: 'Oblázky vyplní díry ve skále, aby se nic neskutálelo dolů.', need: { oblazky: 4 } },
                 { name: 'Hlína na útesu', text: 'Silná vrstva hlíny, ve které jde vyhrabat nora.', need: { hlina: 4 } },

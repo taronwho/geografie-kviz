@@ -46,6 +46,17 @@ SOFT = 1.1            # vyhlazení kraje jako v hnizdo-art.py
 
 # --- data ---
 MEZERY = {
+    # Kvesal a mandarinka (30. 12. 2026): mezi nohama
+    'kvesal-2': [(249, 432)],
+    'kvesal-2-kridla': [(249, 432)],
+    'kvesal-3': [(275, 425), (268, 418), (282, 432)],
+    'kvesal-3-kridla': [(275, 425), (268, 418), (282, 432)],
+    'mandarinka-1': [(244, 428)],
+    # Alkoun tlustozobý (30. 12. 2026): mezi nohama, i se šmouhou uprostřed
+    'tlustozoby-2': [(234, 410), (228, 400)],
+    'tlustozoby-2-kridla': [(234, 410), (228, 400)],
+    'tlustozoby-3': [(206, 419)],
+    'tlustozoby-3-kridla': [(206, 419)],
     # Mlynařík dlouhoocasý (30. 12. 2026): uzavřené krémové mezery mezi nohama, drápy a u zobáku v křídlech
     'mlynarik-1': [(245, 429), (269, 422)],
     'mlynarik-2': [(251, 425), (229, 433)],

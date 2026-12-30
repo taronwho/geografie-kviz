@@ -29,7 +29,7 @@ const legacy = (day, phase = 2) => {
 };
 
 test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptáci ne; hosté jen běžní a vzácní, texty bez tří teček', () => {
-    assert.equal(Nest.DOMOV_IDS.length, 42);
+    assert.equal(Nest.DOMOV_IDS.length, 43);
     // Speciální = super vzácní a legendární (i ptáci) a všichni, kdo nejsou sova ani pták (plazi, ryby, bezobratlí); hýl má Vánoční krmítko
     for (const sp of Nest.SPECIES_IDS) {
         const special = Nest.isSuperSp(sp) || Nest.isReptileSp(sp) || Nest.isFishSp(sp) || Nest.isBugSp(sp);
@@ -63,13 +63,13 @@ test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptác
         assert.equal(Nest.kindOf(id), id);
     }
     // Hosté podle zadání (přání hráče 21. 12. 2026)
-    assert.deepEqual(Nest.DOMOVY.jezirko.hosts, ['kachna', 'labut', 'lednacek', 'cetie', 'vlhovec']);
+    assert.deepEqual(Nest.DOMOVY.jezirko.hosts, ['kachna', 'labut', 'lednacek', 'cetie', 'vlhovec', 'mandarinka']);
     assert.deepEqual(Nest.DOMOVY.dvorek.hosts, ['husa']);
-    assert.deepEqual(Nest.DOMOVY.utes.hosts, ['papuchalk', 'alkoun']);
+    assert.deepEqual(Nest.DOMOVY.utes.hosts, ['papuchalk', 'alkoun', 'tlustozoby']);
     assert.deepEqual(Nest.DOMOVY.laguna.hosts, ['pelikan', 'plamenak']);
-    assert.deepEqual(Nest.DOMOVY.prales.hosts, ['tukan', 'ara', 'kakadu', 'kolibrik', 'brylaty', 'tinama']);
+    assert.deepEqual(Nest.DOMOVY.prales.hosts, ['tukan', 'ara', 'kakadu', 'kolibrik', 'brylaty', 'tinama', 'kvesal']);
     // Dvě nové sovy (rozhodnutí hráče 22. 12. 2026): puštík brýlatý v pralese, sýček králičí na savaně, ostatní sovy jen na stromě
-    assert.deepEqual(Nest.DOMOVY.savana.hosts, ['kralici']);
+    assert.deepEqual(Nest.DOMOVY.savana.hosts, ['kralici', 'mandelik']);
     // Osm běžných ptáků (oddíl 92): červenka na zídce, stehlík na louce, strakapoud a brhlík ve starém kmeni, poštolka na zřícenině
     assert.deepEqual(Nest.DOMOVY.zidka.hosts, ['cervenka']);
     assert.deepEqual(Nest.DOMOVY.louka.hosts, ['stehlik']);
@@ -213,7 +213,7 @@ test('oblíbená péče hosta: každý host má vlastní větu a název podle sv
         for (const sp of hosts) {
             const own = (care.guest || {})[sp];
             assert.ok(own && own.text !== care.text && /\.$/.test(own.text), `${id}: ${sp} má vlastní větu`);
-            assert.ok(Object.keys(own).every(k => ['label', 'icon', 'text'].includes(k)), sp);
+            assert.ok(Object.keys(own).every(k => ['label', 'icon', 'text', 'art'].includes(k)), sp);
             const shown = Nest.careOf(young(sp, id));
             assert.deepEqual([shown.label, shown.icon, shown.text], [own.label || care.label, own.icon || care.icon, own.text], sp);
             assert.ok(shown.label.length <= 25 && !/[.!?]$/.test(shown.label), `${sp}: krátký název ${shown.label}`);
@@ -231,7 +231,8 @@ test('oblíbená péče hosta: každý host má vlastní větu a název podle sv
         husa: 'Popást se na trávě', stehlik: 'Poletovat mezi květy', postolka: 'Vyhlížet hraboše',
         sokol: 'Rozhlédnout se z útesu', kulik: 'Poslouchat v mechu', snezna: 'Rozhlédnout se z kopečku', pustovka: 'Proletět se nízko', kivi: 'Čenichat v listí', pav: 'Vyletět na hradby', kralici: 'Proběhnout se savanou',
         pelikan: 'Nabrat ryby do vaku', plamenak: 'Zabrouzdat si v mělčině', papuchalk: 'Vyhrabat si noru', alkoun: 'Ponořit se do vln',
-        strakapoud: 'Oťukat kůru', brhlik: 'Prohlédnout dutinu', dudek: 'Hledat larvy v trouchu', emu: 'Proběhnout se hájem'
+        strakapoud: 'Oťukat kůru', brhlik: 'Prohlédnout dutinu', dudek: 'Hledat larvy v trouchu', emu: 'Proběhnout se hájem',
+        mandarinka: 'Zaplavat si', kvesal: 'Osvěžit se v dešti', mandelik: 'Předvést let', tlustozoby: 'Ponořit se do vln'
     });
     // Hnízdo ve větvích (oddíl 171): zážitek je pro všechny stejný, liší se jen věta
     assert.deepEqual([...new Set(Object.values(crown))], ['Houpat se ve větru']);

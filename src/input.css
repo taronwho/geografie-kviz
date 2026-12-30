@@ -6969,11 +6969,12 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hn-re-star { font-size: 12px; line-height: 1; color: #c98a12; text-shadow: 0 0 4px rgb(255 214 110 / 0.9); }
 .hn-re-chip { background: var(--hn-color, transparent); color: var(--hn-ink); box-shadow: inset 0 0 0 1px var(--hn-line); }
 .hn-re-chip[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--hn-ink), 0 0 0 2px rgb(255 252 244 / 0.9); }
-.hn-re-strip { scroll-snap-type: x proximity; scrollbar-width: thin; }
-.hn-re-strip > * { scroll-snap-align: center; }
+/* Luxusní vzory ve sbírce vzorů (oddíl 195) */
+.hn-vzor-lux { background: linear-gradient(160deg, rgb(255 244 208), rgb(244 214 140 / 0.75)); box-shadow: inset 0 0 0 1.5px #c9962f; }
 @media (prefers-color-scheme: dark) {
     .hn-re-tile, .hn-re-shape { background-color: rgb(255 240 210 / 0.08); }
     .hn-re-chip[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--hn-ink), 0 0 0 2px rgb(20 14 8 / 0.9); }
+    .hn-vzor-lux { background: linear-gradient(160deg, rgb(120 88 30 / 0.55), rgb(74 52 18 / 0.55)); box-shadow: inset 0 0 0 1.5px #a87c2a; }
     .hn-re-star { color: #f1c56d; }
 }
 @media (prefers-reduced-motion: no-preference) {

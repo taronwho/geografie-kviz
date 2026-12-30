@@ -28,7 +28,7 @@ const FRONTS = ['den', 'soumrak', 'noc'].map(tod => `krmitko-${tod}-predek`);
 // (768 × 1360, rozlišení zdroje v poměru ostatních pozadí) a přední vrstva domov-<domov>-<doba>-predek (výřez scény průhledný nad hranou pelíšku).
 // tajne = Tajemné hnízdo vajec (docs/obrazky/109-tajemne-hnizdo.md), jedna scéna pro všechna jeho místa
 const DOMOVY = ['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'sopka', 'sluj', 'oaza', 'laguna', 'kra', 'utes',
-    'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland', 'koruna', 'bazina', 'sad', 'vodopad', 'mauricius', 'hvezdnykruh', 'pahorek', 'duny', 'ctyrlistky', 'obsidian', 'tajne', 'tunka'];
+    'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland', 'koruna', 'bazina', 'sad', 'vodopad', 'mauricius', 'hvezdnykruh', 'pahorek', 'duny', 'ctyrlistky', 'obsidian', 'skaly', 'tajne', 'tunka'];
 const DOMOV_BGS = DOMOVY.flatMap(d => ['den', 'soumrak', 'noc'].map(tod => `domov-${d}-${tod}`));
 const DOMOV_FRONTS = DOMOV_BGS.map(name => `${name}-predek`);
 // Snímek protřepání křídel od mláděte (holátko má jen chmýří, protřepe se kódem): vrstva křídel a maska scény s křídly.
@@ -44,7 +44,7 @@ const WING_SCENES = WINGS.map(name => `${name}-scena`);
 const LEGS = SPECIES.filter(s => Nest.hasLeg(s)).flatMap(s => [2, 3, 4, 5].flatMap(n => [`hnizdo-${s}-${n}-kridla`, `hnizdo-${s}-${n}-kridla-scena`]));
 const EGGS = ['vejce-ovalne-hladke', 'vejce-ovalne-kropenate', 'vejce-ovalne-pruhovane', 'vejce-ovalne-mramorovane', 'vejce-kulate-hladke',
     'vejce-kulate-kropenate', 'vejce-velke-hladke', 'vejce-velke-kropenate', 'vejce-protahle-hladke',
-    ...Object.keys(Nest.EGG_SHAPES).filter(id => Nest.EGG_SHAPES[id].tier === 'vzacne' && !['ovalne-kropenate', 'kulate-kropenate', 'velke-kropenate', 'ovalne-pruhovane', 'ovalne-mramorovane'].includes(id)).map(id => `vejce-${id}`)];
+    ...Object.keys(Nest.EGG_SHAPES).filter(id => Nest.EGG_SHAPES[id].tier === 'vzacne' && !Nest.EGG_SHAPES[id].vzor && !['ovalne-kropenate', 'kulate-kropenate', 'velke-kropenate', 'ovalne-pruhovane', 'ovalne-mramorovane'].includes(id)).map(id => `vejce-${id}`)];
 const SHELLS = ['skorapka-spodni', 'skorapka-vicko'];
 // Super vzácná vejce (barevná, bez masek přebarvení) a jejich skořápky na líhnutí, vyříznuté z vejce
 // (vejce, které má zatím jen zástupný obrázek jiného vejce, SUPER_EGGS[…].stand, tu chybí: přibude se svým obrázkem, docs/OBRAZKY.md oddíl 51)
@@ -56,7 +56,8 @@ const NATURAL_EGGS = Object.keys(Nest.REAL_EGGS).map(sp => `prirodni-${sp}`);
 const COATS = [...NATURAL_EGGS.map(id => `vejce-${id}-skorapka`), ...Object.keys(Nest.REAL_EGGS).filter(sp => Nest.Nater.EGGS[sp][8]).map(sp => `vejce-prirodni-${sp}-podklad`),
     ...new Set(Object.keys(Nest.EGG_SHAPES).filter(id => !Nest.EGG_SHAPES[id].sp).map(Nest.Nater.patternOf).filter(p => p !== 'hladke').map(p => `nater-${p}`))];
 const THEMED = [...OWN_EGGS, ...NATURAL_EGGS].map(id => `vejce-${id}`);
-const THEMED_SHELLS = [...OWN_EGGS, ...NATURAL_EGGS].flatMap(id => [`skorapka-${id}-spodni`, `skorapka-${id}-vicko`]);
+// Prasklá skořápka každého vejce (scripts/vejce-nater.py a hnizdo-art.py): božská, realistická i malovaná
+const THEMED_SHELLS = [...OWN_EGGS, ...NATURAL_EGGS, ...EGGS.map(name => name.slice('vejce-'.length))].flatMap(id => [`skorapka-${id}-spodni`, `skorapka-${id}-vicko`]);
 const CRACKS = [1, 2, 3].map(n => `vejce-praskliny-${n}`);
 const PATTERNED = EGGS.filter(name => !name.endsWith('-hladke'));
 const MASKS = [...EGGS, ...SHELLS].map(name => `${name}-skorapka`).concat(PATTERNED.map(name => `${name}-vzor`));
@@ -68,7 +69,7 @@ const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-ba
     // Ikony profilu tvora a okna Víc (docs/OBRAZKY.md oddíl 62, č. 1980–1993): vlastnosti a talent, dlaždice Víc, akce profilu
     ...['moudrost', 'odvaha', 'hravost', 'pouto', 'talent', 'sklad', 'album', 'vyzdoba', 'partak-strazce', 'za-partaka', 'za-strazce', 'prestehovat', 'do-lesa', 'do-hnizda'].map(id => `ikona-${id}`),
     // Zážitky v záložce Užít si (docs/obrazky/131-ikony-zazitku.md)
-    ...['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'ohen', 'sopka', 'sluj', 'stit', 'horska', 'oaza', 'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland', 'koruna', 'bazina', 'sad', 'vodopad', 'mauricius', 'ctyrlistky', 'obsidian', 'lednacek', 'cetie', 'vlhovec', 'tukan', 'ara', 'kolibrik', 'brylaty', 'tinama', 'husa', 'postolka', 'pav', 'sokol', 'kulik', 'pelikan', 'papuchalk', 'alkoun', 'strakapoud', 'brhlik', 'emu', 'pustovka', 'pohladit', 'pomazlit', 'hvezdnykruh', 'pahorek', 'duny'].map(id => `zazitek-${id}`)];
+    ...['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'ohen', 'sopka', 'sluj', 'stit', 'horska', 'oaza', 'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland', 'koruna', 'bazina', 'sad', 'vodopad', 'mauricius', 'ctyrlistky', 'obsidian', 'mandelik', 'skaly', 'lednacek', 'cetie', 'vlhovec', 'tukan', 'ara', 'kolibrik', 'brylaty', 'tinama', 'husa', 'postolka', 'pav', 'sokol', 'kulik', 'pelikan', 'papuchalk', 'alkoun', 'strakapoud', 'brhlik', 'emu', 'pustovka', 'pohladit', 'pomazlit', 'hvezdnykruh', 'pahorek', 'duny'].map(id => `zazitek-${id}`)];
 // Široké obrázky do scény: vlaječky přes celou dutinu (oddíl 52) a pásy nepořádku podle místa a skupiny tvora (oddíl 94, tabulky
 // v nest-neporadek-ui.js), oříznuté na obsah, bez čtvercového rámu
 // Girlandy (hvězdičky, listí) visí obloukem, jsou o něco vyšší než vlaječky
@@ -131,7 +132,7 @@ const webp = (name) => {
 };
 
 test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
-    const sources = fs.readdirSync(path.join(ROOT, 'branding', 'hnizdo')).filter(f => f.endsWith('.png')).map(f => f.slice(0, -4));
+    const sources = fs.readdirSync(path.join(ROOT, 'branding', 'hnizdo')).filter(f => f.endsWith('.png') && !f.startsWith('vzory-vajec-')).map(f => f.slice(0, -4)); // archy vzorů nátěru zpracuje scripts/vejce-nater.py
     const items = sources.filter(name => name.startsWith('predmet-') && !WIDE.includes(name));
     assert.ok(items.length >= 40, `předměty: ${items.length}`);
     const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...WIDE, ...BACKGROUNDS, ...STAGE_NAMES, ...PANORAMAS, ...EXTENDED, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR, 'kad-les'];
@@ -144,7 +145,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     assert.deepEqual(SPECIES, Nest.SPECIES_IDS.filter(sp => !Nest.SPECIES[sp].stand && Nest.isReadySp(sp)).sort());
     for (const sp of Nest.SPECIES_IDS.filter(id => Nest.SPECIES[id].stand)) assert.ok(SPECIES.includes(Nest.SPECIES[sp].stand), `${sp}: zástupný druh má obrázky`);
     for (const id of Object.keys(Nest.SUPER_EGGS).filter(egg => Nest.SUPER_EGGS[egg].stand)) assert.ok(OWN_EGGS.includes(Nest.SUPER_EGGS[id].stand), `${id}: zástupné vejce má obrázky`);
-    assert.deepEqual(WINGLESS, ['axolotl', 'barvirska', 'bazilisek', 'beruska', 'brachiosaurus', 'chameleon', 'chobotnice', 'cinskydrak', 'dodo', 'dvoubarva', 'emu', 'golias', 'hydra', 'jednorozec', 'jesterka', 'jezura', 'kareta', 'kivi', 'koi', 'konik', 'krevetka', 'krtnik', 'lochneska', 'mlok', 'naga', 'origami', 'pchanku', 'ptakopysk', 'raptor', 'robot', 'rohac', 'rohatka', 'rumenice', 'salamandra', 'snek', 'stegosaurus', 'strasna', 'svetluska', 'tarantule', 'tesarik', 'triceratops', 'trojbarva', 'uzovka', 'varan', 'zelvicka']);
+    assert.deepEqual(WINGLESS, ['agama', 'axolotl', 'barvirska', 'bazilisek', 'beruska', 'brachiosaurus', 'chameleon', 'chobotnice', 'cinskydrak', 'dodo', 'dvoubarva', 'emu', 'gekon', 'golias', 'hydra', 'jednorozec', 'jesterka', 'jezura', 'kareta', 'kivi', 'koi', 'konik', 'krevetka', 'krtnik', 'lochneska', 'mlok', 'naga', 'origami', 'pchanku', 'ptakopysk', 'raptor', 'robot', 'rohac', 'rohatka', 'rumenice', 'salamandra', 'snek', 'stegosaurus', 'strasna', 'svetluska', 'tarantule', 'tesarik', 'triceratops', 'trojbarva', 'uzovka', 'varan', 'zelvicka']);
     // Nic navíc (staré názvy po přejmenování)
     const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...COATS, ...LAYERS, ...SCENES, ...WING_SCENES, ...LEGS, ...WINKS, ...MOUTHS, ...FRONTS, ...DOMOV_BGS, ...DOMOV_FRONTS, 'kad-les-predek', ...PLAYER, ...Object.keys(BOOK), ...Object.keys(ATLAS), ...Object.keys(BURZA), ...ZALOZKY, ...OBALY]);
     // Nic navíc (staré názvy po přejmenování); barevné varianty tvorů jsou ve složce barvy (scripts/hnizdo-barvy.py, tests/nest-barvy.test.js)
