@@ -191,7 +191,7 @@ test('Váhy: dlaždice, úvod, Váhy dne se závažími, přetahování, zváže
     assert.deepEqual(await onPan(tab), [a, b, c]);
     assert.equal(await tab.evaluate(() => document.activeElement.dataset.vahyWeight), String(c), 'fokus zůstane na závaží');
     assert.match(await tab.textContent('[data-vahy-live]'), new RegExp(`${daily.cards[c].name} na misce\\. Na misce 3\\.`));
-    await tab.click(`[data-vahy-pw="${b}"]`);
+    await tab.click(`[data-vahy-pw="${b}"]`, { force: true }); // miska se pořád jemně kývá
     await settled(tab);
     assert.deepEqual(await onPan(tab), [a, c]);
     await drag(tab, `[data-vahy-pw="${c}"]`, 'shelf');
@@ -235,7 +235,7 @@ test('Váhy: dlaždice, úvod, Váhy dne se závažími, přetahování, zváže
     assert.equal(await tab.$$eval('[data-action="vahy-recall"]', list => list.length), 2);
 
     // Potvrzení: nejlepší kombinace na misce, čísla, hvězdičky, XP a uložený záznam dne
-    await tab.click(`[data-vahy-pw="${a}"]`);
+    await tab.click(`[data-vahy-pw="${a}"]`, { force: true });
     await settled(tab);
     for (const index of daily.best.picks) { await tab.click(`[data-vahy-weight="${index}"]`); await settled(tab); }
     await tab.click('[data-action="vahy-confirm"]');
