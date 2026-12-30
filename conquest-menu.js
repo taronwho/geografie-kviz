@@ -61,8 +61,8 @@
         };
         const seatsText = (game) => `${(game.players || []).length} z ${game.max_players} hráčů`;
         // Řádek hry v seznamu (Moje hry, Lobby): náhled mapy, název, stav, praporce a jedno tlačítko
-        // Tempo hry, kterou zakládá server (Blesk, Rychlovka, Odpoledne, Tažení): stejná jména jako v Založit hru
-        const tempoChip = (game) => { const tempo = game.preset ? tempoOf(game.period, gameMinutes(game)) : null; return tempo ? chip(tempo.name, tempo.icon) : ''; };
+        // Tempo hry v Lobby a hry, kterou zakládá server (Blesk, Rychlovka, Odpoledne, Tažení): stejná jména jako v Založit hru
+        const tempoChip = (game) => { const tempo = game.preset || !game.mine ? tempoOf(game.period, gameMinutes(game)) : null; return tempo ? chip(tempo.name, tempo.icon) : ''; };
         const gameRowHtml = (game, { maps = {}, now = Date.now(), mine = false } = {}) => {
             const me = (game.players || []).find(player => player.me);
             const quit = Boolean(mine && game.status === 'running' && game.can_quit);
@@ -83,16 +83,18 @@
                 line = me && me.place ? `Konec · ${me.place}. místo · ${pointsWord(me.score)}` : 'Konec hry';
                 button = `<button type="button" data-cq-play="${esc(game.id)}" class="${LIGHT_BUTTON} shrink-0"><i data-lucide="trophy" class="h-4 w-4"></i>Výsledky</button>`;
             }
+            // Hra v Lobby, kde už někdo čeká: zlatý rám karty a výrazný počet hráčů
+            const waits = !mine && game.status === 'lobby' && (game.players || []).length > 0;
             const row = `${thumbFrame(game, maps, { owners: game.owners || {} })}
                 <span class="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span class="flex min-w-0 items-center gap-1.5"><span class="cq-row-title wrap-anywhere">${esc(mapTitle(game.map))}</span>${tempoChip(game)}${game.visibility === 'private' ? '<i data-lucide="lock" class="h-3.5 w-3.5 shrink-0 text-slate-500" aria-label="Jen s kódem"></i>' : ''}</span>
                     <span class="wrap-anywhere text-[11.5px] font-semibold leading-tight text-slate-600 dark:text-slate-300">${esc(line)}</span>
-                    <span class="flex min-w-0 items-center gap-1.5">${flagsHtml(game)}${extra ? `<span class="wrap-anywhere text-[11px] font-bold leading-tight text-slate-600 dark:text-slate-300">${esc(extra)}</span>` : ''}</span>
+                    <span class="flex min-w-0 items-center gap-1.5">${flagsHtml(game)}${extra ? `<span data-cq-seats class="${waits ? 'cq-seats-wait inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[12px] font-black leading-tight' : 'wrap-anywhere text-[11px] font-bold leading-tight text-slate-600 dark:text-slate-300'}">${waits ? '<i data-lucide="users" class="h-3.5 w-3.5 shrink-0"></i>' : ''}${esc(extra)}</span>` : ''}</span>
                 </span>${button}`;
             // Vyřazený hráč může hru opustit a uvolnit si místo (schéma 109): druhý řádek karty
             if (quit) return `<li data-cq-game="${esc(game.id)}" class="cq-row-2 flex flex-col justify-between ${CARD} p-1.5"><div class="flex items-center gap-2">${row}</div>
                 <button type="button" data-cq="quit" data-game="${esc(game.id)}" class="${DANGER_BUTTON} w-full" aria-label="Opustit hru ${esc(mapTitle(game.map))}"><i data-lucide="log-out" class="h-4 w-4"></i> Opustit hru a uvolnit si místo</button></li>`;
-            return `<li data-cq-game="${esc(game.id)}" class="cq-row-1${game.status === 'running' && movesLeft(game) ? ' cq-row-go' : ''} flex items-center gap-2 ${CARD} px-1.5">${row}</li>`;
+            return `<li data-cq-game="${esc(game.id)}" class="cq-row-1${(game.status === 'running' && movesLeft(game)) || waits ? ' cq-row-go' : ''} flex items-center gap-2 ${CARD} px-1.5">${row}</li>`;
         };
         // Pozvánka od přítele (Moje hry, nahoře): kdo zve, mapa, délka a obsazenost, náhled mapy; Odmítnout a vpravo hlavní Přidat se (barva a znak, pak do hry)
         const inviteCardHtml = (invite, { maps = {}, avatar = null } = {}) => `<li data-cq-invite="${esc(invite.id)}" class="cq-row-2 flex flex-col justify-between ${CARD} cq-row-go p-1.5">
@@ -130,7 +132,7 @@
             const cards = (invites || []).map(invite => ({ units: 2, html: () => inviteCardHtml(invite, { maps, avatar }) }));
             if (games === null && !cards.length) return `${top}${note(error || 'Načítám tvoje hry', 'sova-ceka')}`;
             if (!cards.length && !games.length) {
-                return `${top}${emptyHtml('sova-dalekohled', 'Zatím nehraješ žádnou hru', 'Přidej se k Rychlé hře v Lobby, nebo založ vlastní a pozvi přátele.', `
+                return `${top}${emptyHtml('sova-dalekohled', 'Zatím nehraješ žádnou hru', 'Přidej se ke hře v Lobby, nebo založ vlastní a pozvi přátele.', `
                     <div class="mt-1 grid w-full max-w-[22rem] grid-cols-2 gap-2"><button type="button" data-cq-tab="lobby" class="${GOLD_BUTTON}"><i data-lucide="users" class="h-4 w-4"></i> Najít hru</button><button type="button" data-cq-tab="create" class="${LIGHT_BUTTON}"><i data-lucide="plus" class="h-4 w-4"></i> Založit hru</button>${codeButton('col-span-2')}</div>`)}`;
             }
             const rows = mineOrder(games || []).map(game => ({ units: game.status === 'running' && game.can_quit ? 2 : 1, html: () => gameRowHtml(game, { maps, now, mine: true }) }));

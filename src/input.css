@@ -9469,6 +9469,7 @@ body:has(#conquest-hub) #app-header { display: none; }
 /* Hra, ve které mám tah: zlatý lem a vínová záložka u levého kraje */
 .cq-row-go { position: relative; box-shadow: 0 0 0 2px #3c121c, inset 0 0 0 3px #e9b949, inset 0 0 0 4px rgb(122 66 14 / 0.5), 0 4px 0 1px rgb(60 18 28 / 0.55); }
 .cq-row-1 { min-height: 76px; }
+.cq-tile .cq-seats-wait { background: #f0c04f; color: #3c1f14; box-shadow: 0 0 0 1px #7a420e; }
 .cq-row-2 { min-height: 158px; }
 [data-cq-list]:not(.cq-list-open) .cq-row-1 { height: 76px; }
 [data-cq-list]:not(.cq-list-open) .cq-row-2 { height: 158px; }

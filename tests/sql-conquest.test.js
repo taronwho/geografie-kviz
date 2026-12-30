@@ -325,13 +325,14 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         const started = json(state(H(), quick.id));
         assert.equal(started.status, 'running', 'plná hra začala bez Chci hrát');
         assert.equal(started.territories.filter(item => item.p).length, 1, 'Česko: jeden poklad');
-        assert.equal(started.budget.left, 3);
+        assert.equal(started.budget.left, 5);
         const fresh = lobby(H()).open.find(g => g.preset === 'cesko-20m');
         assert.ok(fresh && fresh.id !== quick.id, 'nová Rychlá hra');
-        // Hodinová hra: po hodině nové období
-        clock = '2026-11-16T09:00:00Z';
+        // Kola po 5 minutách: po 5 minutách nové období
+        clock = '2026-11-16T08:05:00Z';
         assert.equal(json(state(H(), quick.id)).budget.period, 1);
         // Hra dvou hráčů, ve které nikdo nic nedobyl
+        clock = '2026-11-16T09:00:00Z';
         const short = json(create(id(12), { map: 'cesko', players: 2, hours: 6, per: 'hour', colour: 'cervena' }));
         ok(join(H(), { game: short.id, colour: 'modra' }));
         q(`update conquest_players set score = 3 where game_id = '${short.id}'`);

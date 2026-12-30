@@ -77,11 +77,13 @@
     // Výchozí délka hry pro kolo: jako v předvolbě s tím kolem
     const defaultMinutes = (period) => (TEMPOS.find(tempo => tempo.period === period) || { minutes: LENGTHS[period][0] }).minutes;
     const tempoOf = (period, minutes) => TEMPOS.find(tempo => tempo.period === period && tempo.minutes === minutes) || null;
-    // Hry v Lobby: nejdřív krátké (kola po minutách), pak hodinové a na konci hry na dny. Ve stejném tempu nejdřív ty, kde už někdo čeká
+    // Hry v Lobby: nejdřív hry založené hráči, pak ty od serveru, kde už někdo čeká, a nakonec prázdné. V každé skupině krátké (kola po
+    // minutách), hodinové a hry na dny
     const openOrder = (games) => {
         const wait = (game) => ((game.players || []).length ? 0 : 1);
         const pace = (game) => ({ min5: 0, min10: 0, hour: 1 }[game.period] ?? 2);
-        return games.map((game, i) => ({ game, i })).sort((a, b) => pace(a.game) - pace(b.game) || wait(a.game) - wait(b.game) || gameMinutes(a.game) - gameMinutes(b.game) || a.i - b.i).map(entry => entry.game);
+        const own = (game) => (game.preset ? 1 : 0);
+        return games.map((game, i) => ({ game, i })).sort((a, b) => own(a.game) - own(b.game) || wait(a.game) - wait(b.game) || pace(a.game) - pace(b.game) || gameMinutes(a.game) - gameMinutes(b.game) || a.i - b.i).map(entry => entry.game);
     };
     const MIN_PLAYERS = 2;
     const MAX_PLAYERS = 8;
