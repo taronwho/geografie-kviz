@@ -1275,7 +1275,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await new Promise(resolve => server.close(resolve));
     });
 
-    await t.test('obrázky Hnízda: mezipaměť obrázků přežije nasazení, po něm se obrázek jednou ověří, bez internetu se ukáže', async () => {
+    await t.test('obrázky Hnízda: mezipaměť obrázků přežije nasazení, po něm se obrázek jednou ověří, bez internetu se ukáže', async (st) => {
         // Jako GitHub Pages s novým service workerem při každém nasazení; hits = kolikrát server obrázek poslal (bez mezipaměti prohlížeče)
         let build = 'aaaaaaa';
         const hits = new Map();
@@ -1289,6 +1289,8 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
             response.end(body);
         });
         await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+        // Bez zavření by po pádu zůstal server otevřený a soubor by visel až do časového limitu
+        st.after(() => { server.closeAllConnections(); server.close(); });
         const origin = `http://127.0.0.1:${server.address().port}`;
         const { context, tab, log } = await setup(browser, { origin, serviceWorkers: 'allow' });
         await tab.goto(`${origin}/`);
