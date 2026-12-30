@@ -28,7 +28,7 @@ const FRONTS = ['den', 'soumrak', 'noc'].map(tod => `krmitko-${tod}-predek`);
 // (768 × 1360, rozlišení zdroje v poměru ostatních pozadí) a přední vrstva domov-<domov>-<doba>-predek (výřez scény průhledný nad hranou pelíšku).
 // tajne = Tajemné hnízdo vajec (docs/obrazky/109-tajemne-hnizdo.md), jedna scéna pro všechna jeho místa
 const DOMOVY = ['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'sopka', 'sluj', 'oaza', 'laguna', 'kra', 'utes',
-    'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland', 'koruna', 'bazina', 'sad', 'vodopad', 'mauricius', 'tajne', 'tunka'];
+    'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland', 'koruna', 'bazina', 'sad', 'vodopad', 'mauricius', 'tajne', 'tunka', 'hvezdnykruh'];
 const DOMOV_BGS = DOMOVY.flatMap(d => ['den', 'soumrak', 'noc'].map(tod => `domov-${d}-${tod}`));
 const DOMOV_FRONTS = DOMOV_BGS.map(name => `${name}-predek`);
 // Snímek protřepání křídel od mláděte (holátko má jen chmýří, protřepe se kódem): vrstva křídel a maska scény s křídly.
@@ -143,7 +143,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     assert.deepEqual(SPECIES, Nest.SPECIES_IDS.filter(sp => !Nest.SPECIES[sp].stand && Nest.isReadySp(sp)).sort());
     for (const sp of Nest.SPECIES_IDS.filter(id => Nest.SPECIES[id].stand)) assert.ok(SPECIES.includes(Nest.SPECIES[sp].stand), `${sp}: zástupný druh má obrázky`);
     for (const id of Object.keys(Nest.SUPER_EGGS).filter(egg => Nest.SUPER_EGGS[egg].stand)) assert.ok(OWN_EGGS.includes(Nest.SUPER_EGGS[id].stand), `${id}: zástupné vejce má obrázky`);
-    assert.deepEqual(WINGLESS, ['axolotl', 'barvirska', 'bazilisek', 'beruska', 'brachiosaurus', 'chameleon', 'chobotnice', 'cinskydrak', 'dodo', 'dvoubarva', 'emu', 'golias', 'hydra', 'jednorozec', 'jesterka', 'jezura', 'kareta', 'kivi', 'koi', 'konik', 'krevetka', 'krtnik', 'lochneska', 'mlok', 'naga', 'origami', 'ptakopysk', 'raptor', 'robot', 'rohac', 'rohatka', 'rumenice', 'salamandra', 'snek', 'stegosaurus', 'strasna', 'svetluska', 'tarantule', 'tesarik', 'triceratops', 'trojbarva', 'uzovka', 'varan', 'zelvicka']);
+    assert.deepEqual(WINGLESS, ['axolotl', 'barvirska', 'bazilisek', 'beruska', 'brachiosaurus', 'chameleon', 'chobotnice', 'cinskydrak', 'dodo', 'dvoubarva', 'emu', 'golias', 'hydra', 'jednorozec', 'jesterka', 'jezura', 'kareta', 'kivi', 'koi', 'konik', 'krevetka', 'krtnik', 'lochneska', 'mlok', 'naga', 'origami', 'pchanku', 'ptakopysk', 'raptor', 'robot', 'rohac', 'rohatka', 'rumenice', 'salamandra', 'snek', 'stegosaurus', 'strasna', 'svetluska', 'tarantule', 'tesarik', 'triceratops', 'trojbarva', 'uzovka', 'varan', 'zelvicka']);
     // Nic navíc (staré názvy po přejmenování)
     const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...COATS, ...LAYERS, ...SCENES, ...WING_SCENES, ...LEGS, ...WINKS, ...MOUTHS, ...FRONTS, ...DOMOV_BGS, ...DOMOV_FRONTS, 'kad-les-predek', ...PLAYER, ...Object.keys(BOOK), ...Object.keys(ATLAS), ...Object.keys(BURZA), ...ZALOZKY, ...OBALY]);
     // Nic navíc (staré názvy po přejmenování); barevné varianty tvorů jsou ve složce barvy (scripts/hnizdo-barvy.py, tests/nest-barvy.test.js)

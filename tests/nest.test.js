@@ -768,7 +768,7 @@ test('druhy: 19 sov (11 běžných), 36 dalších ptáků (15 běžných), 5 vz�
     // 29. 12. 2026: legendární Hydra a bazilišek (schéma 131, oddíl 177)
     // 29. 12. 2026: legendární Ohnivák, čínský drak, Bennu, dodo a origami ptáček (schéma 132, oddíl 178)
     // 30. 12. 2026: sýkora modřinka (ptáci z ČR, schéma 133, oddíl 179)
-    assert.equal(Nest.SPECIES_IDS.length, 121);
+    assert.equal(Nest.SPECIES_IDS.length, 124);
     assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 81);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isFishSp), ['koi']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBugSp), ['beruska', 'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias', 'chobotnice', 'krevetka']);
