@@ -1339,6 +1339,21 @@
     // nastavovat vše od začátku při každém přepnutí mezi svým a zkušebním postupem.
     const DEV_TEST_SNAPSHOT = 'mudrlant.dev.testSnapshot';
     const PRESTIGE_KEYS = ['mudrlant.prestige', 'mudrlant.prestige-seen'];
+    // Na ostrých adresách zapne ?vyvojar jen účet správce (dev_admins, ověří server). Místní zkoušky a testy ho zapnou rovnou
+    const DEV_ASKED = 'mudrlant.dev.zada';
+    const devOpen = () => !['stara', 'nova'].some((key) => { try { return new URL(window.MUDRLANT_CONFIG.prenos[key]).hostname === window.location.hostname; } catch (e) { return false; } });
+    const devClaim = async () => {
+        try {
+            if (devOpen() || !Social) return;
+            const asked = sessionStorage.getItem(DEV_ASKED) === '1';
+            if (!asked && !devOn()) return;
+            const admin = await Social.isDevAdmin();
+            sessionStorage.removeItem(DEV_ASKED);
+            if (admin && !devOn()) { localStorage.setItem(DEV_KEY, '1'); showToast('Vývojářský režim je zapnutý'); if (document.getElementById('settings-overlay')) openSettings(); }
+            // Rozehraná zkouška má zálohu skutečné hry, tu nejdřív vrátí hráč sám
+            if (!admin && devOn() && !devActive()) localStorage.removeItem(DEV_KEY);
+        } catch (e) { /* bez spojení se zkusí příště */ }
+    };
     const devOn = () => { try { return localStorage.getItem(DEV_KEY) === '1'; } catch (e) { return false; } };
     const devActive = () => { try { return localStorage.getItem(DEV_BACKUP) !== null; } catch (e) { return false; } };
     const devPlain = () => { try { return devActive() && localStorage.getItem(DEV_PLAIN) === '1'; } catch (e) { return false; } };
@@ -4226,7 +4241,7 @@
         afterBanner: (el) => { if (nestCtl) nestCtl.tint(el); renderIcons(el); },
         soutez: () => DNES_SOUTEZ.map(get => get()).filter(Boolean), hry: () => DNES_HRY.map(get => get()).filter(Boolean),
         // Karta stěhování na mudrlant.eu (prenos-ui.js) nahoře na Dnes
-        notice: () => { const move = prenos && prenos.card(); return move ? actionRow({ ...move, art: uiArt(move.art, ROW_ART) }) : ''; },
+        notice: () => { const move = prenos && prenos.card(); return move ? move.html || actionRow({ ...move, art: uiArt(move.art, ROW_ART) }) : ''; },
         rewards: () => dnesRewards(), nest: () => (nestCtl ? nestCtl.home() : null),
         // Archiv denních her (dnes-archiv-ui.js): dlaždice v okně Všechny hry dne
         get archive() { return Boolean(archiveCtl); }, openChild: (...args) => openChild(...args),
@@ -18756,7 +18771,7 @@
     try {
         const devParam = new URLSearchParams(window.location.search).get('vyvojar');
         if (devParam !== null) {
-            if (devParam === '0') { devApply('restore'); localStorage.removeItem(DEV_KEY); } else localStorage.setItem(DEV_KEY, '1');
+            if (devParam === '0') { devApply('restore'); localStorage.removeItem(DEV_KEY); } else if (devOpen()) localStorage.setItem(DEV_KEY, '1'); else sessionStorage.setItem(DEV_ASKED, '1');
             const params = new URLSearchParams(window.location.search);
             params.delete('vyvojar');
             const query = params.toString();
@@ -18806,6 +18821,7 @@
                 paintChallenges();
             }
             if (!state.user) return;
+            devClaim();
             // Po přihlášení (i návratu z Googlu) se otevře výzva, na kterou hráč klepl v odkazu
             const pending = readJson(KEYS.pendingChallenge);
             if (pending) {

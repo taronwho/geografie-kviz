@@ -493,10 +493,16 @@
         };
         // Převedený hráč se ještě nepřihlásil účtem, kterému hra patří
         const waitsForLogin = () => { const { prijato, uid } = state(); return !old && Boolean(prijato && uid); };
+        // Stará adresa: velká zlatá karta s tlačítkem přes celou šířku (přání uživatele 30. 12. 2026, ať si jí všimne každý hráč)
+        const bigCard = ({ text, cta }) => `
+            <button type="button" id="prenos-karta" data-action="prenos" class="prenos-velka">
+                <span class="flex items-center gap-3">${ctx.uiArt('sova-pozvanka', 'h-16 w-16 shrink-0 short:h-12 short:w-12')}<span class="min-w-0 flex-1 text-left"><span class="block text-[20px] font-black leading-tight short:text-[18px]">Hra se stěhuje</span><span class="sr-only">: </span><span class="block text-[15px] font-semibold leading-snug">${text}</span></span></span>
+                <span class="prenos-velka-tlacitko"><span>${cta}</span><i data-lucide="arrow-right" class="h-5 w-5"></i></span>
+            </button>`;
         // Stálá karta nahoře na Dnes (dnes-ui.js notice), null = nic
         const card = () => {
             const base = { id: 'prenos-karta', attrs: 'data-action="prenos"', art: 'sova-pozvanka', gold: true };
-            if (old) return offers() ? { ...base, title: 'Hra se stěhuje', icon: 'arrow-right', ...(played() ? { text: `Převeď si ji na${NB}${esc(to)}`, cta: 'Převést' } : { text: `Začni rovnou na${NB}${esc(to)}`, cta: 'Otevřít' }) } : null;
+            if (old) return offers() ? { html: bigCard(played() ? { text: `Převeď si ji na${NB}<b>${esc(to)}</b>`, cta: 'Převést hru' } : { text: `Začni rovnou na${NB}<b>${esc(to)}</b>`, cta: 'Otevřít novou adresu' }) } : null;
             const { jmeno, jiny } = state();
             // Kdo si vybral zůstat v jiném účtu, toho karta dál neruší. Po odhlášení se zase ukáže
             if (!waitsForLogin() || (jiny && ctx.user() && ctx.user().id === jiny)) return null;
