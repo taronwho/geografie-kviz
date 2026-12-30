@@ -37,9 +37,7 @@ test('symboly odznaků: skupiny, obrázky, zdroje a mezipaměť', () => {
         assert.match(prompts, new RegExp(`\\. \`odznak-${id}\\.png\` – .+ – ✅ dodáno`), `prompt odznak-${id}.png`);
         assert.ok(art.includes(id) && fs.existsSync(path.join(ROOT, 'icons', 'topics', `odznak-${id}.webp`)), `symbol odznak-${id}.webp`);
     }
-    // Skupiny, jejichž obrázek se teprve kreslí (docs/NOVE-MODY.md): do dodání mají čárovou ikonu
-    const PENDING_ART = new Set(['vikend-kviz', 'vikend-perfekt', 'cisty-mesic']);
-    const missing = core.BADGE_GROUPS.filter(group => !group.topic && !art.includes(group.id) && !PENDING_ART.has(group.id) && !/^(tema|zbehly)-/.test(group.id) && !album(group) && !betArt[group.id] && group.id !== Gold.BADGE_GROUP && !core.isBossBadge(group.id) && !Chain.BADGE_GROUPS.includes(group.id)).map(group => group.id);
+    const missing = core.BADGE_GROUPS.filter(group => !group.topic && !art.includes(group.id) && !/^(tema|zbehly)-/.test(group.id) && !album(group) && !betArt[group.id] && group.id !== Gold.BADGE_GROUP && !core.isBossBadge(group.id) && !Chain.BADGE_GROUPS.includes(group.id)).map(group => group.id);
     assert.deepEqual(missing, [], 'každá skupina (kromě témat, alba a bossů) má symbol');
     // Emblémy bossů týdne: portrét bosse (boss.js ART, do dodání ilustrací zástupná sova) existuje
     const Boss = require('../boss.js');
@@ -60,9 +58,9 @@ test('symboly odznaků: skupiny, obrázky, zdroje a mezipaměť', () => {
     const swArt = listed(sw, /const BADGE_ART = \[([^\]]+)\]/);
     assert.match(sw, /\.\.\.BADGE_ART\.map\(id => `icons\/topics\/odznak-\$\{id\}\.webp`\)/);
     assert.deepEqual([...swArt].sort(), [...art].sort(), 'sw.js má stejný seznam');
-    for (const name of [...art.map(id => `odznak-${id}`), 'truhla', 'truhla-otevrena', 'ochrana-serie', 'diplom']) {
+    for (const name of [...art.map(id => `odznak-${id}`), 'truhla', 'truhla-otevrena', 'ochrana-serie', 'diplom', 'sampion-sezony']) {
         assert.ok(fs.existsSync(path.join(ROOT, 'icons', 'topics', `${name}.webp`)), `${name}.webp`);
         assert.ok(fs.existsSync(path.join(ROOT, 'branding', 'ikony', `${name}.png`)), `${name}.png`);
     }
-    assert.match(sw, /'truhla', 'ochrana-serie', 'diplom', 'truhla-otevrena'/);
+    assert.match(sw, /'truhla', 'ochrana-serie', 'diplom', 'truhla-otevrena', 'sampion-sezony'/);
 });
