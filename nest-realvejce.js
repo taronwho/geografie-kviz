@@ -50,6 +50,7 @@
         brhlik: { z: 'S', g: 'B', d: 'asi 2 cm', n: '6 až 8 vajec', i: 'asi 16 dní', t: 'Bílé s rezavými skvrnkami. Leží na podložce ze šupinek kůry.' },
         postolka: { z: 'M', g: 'B', d: 'asi 3,9 cm', n: '4 až 5 vajec', i: 'asi 28 dní', t: 'Žlutavě bílé, skoro celé překryté červenohnědými skvrnami.' },
         havran: { z: 'M', g: 'C', d: 'asi 4 cm', n: '3 až 5 vajec', i: 'asi 18 dní', t: 'Bledě modrozelené až šedozelené s olivově hnědými tečkami a skvrnami.' },
+        modrinka: { z: 'S', g: 'C', d: 'asi 1,5 × 1,2 cm', n: '8 až 12 vajec', i: '13 až 15 dní', t: 'Drobné matně bílé až krémové vejce s jemnými rezavě hnědými tečkami hlavně u širšího konce.' },
         rousny: { z: 'M', g: 'A1', d: 'asi 3,2 cm', n: '3 až 7 vajec', i: 'asi 28 dní', t: 'Bílé, skoro kulaté.' },
         belavy: { z: 'L', g: 'A1', d: 'asi 5 cm', n: '2 až 4 vejce', i: 'asi 28 dní', t: 'Bílé, skoro kulaté.' },
         krahujova: { z: 'M', g: 'A1', d: 'asi 4 cm', n: '3 až 10 vajec', i: 'asi 27 dní', t: 'Bílé, oválné.' },

@@ -186,3 +186,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [176. Obrázky otázek se ukážou hned s otázkou (29. 12. 2026)](sovicka/176-obrazky-otazek-hned.md)
 - [177. Hydra a bazilišek: dva legendární tvorové a domov Bažina u platanu (29. 12. 2026, schéma 131)](sovicka/177-hydra-bazilisek.md)
 - [178. Pět legendárních tvorů: Ohnivák, čínský drak, Bennu, dodo a origami ptáček, tři nové domovy (29. 12. 2026, schéma 132)](sovicka/178-pet-legendarnich.md)
+- [179. Sýkora modřinka: třetí pták z rozšíření českých ptáků (30. 12. 2026, schéma 133)](sovicka/179-sykora-modrinka.md)
