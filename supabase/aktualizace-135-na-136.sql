@@ -1,7 +1,7 @@
--- Aktualizace databáze ze schématu 134 na 135 (Čtyřlístková louka pro želvičku; docs/sovicka/183-ctyrlistkova-louka.md).
+-- Aktualizace databáze ze schématu 135 na 136 (Čtyřlístková louka pro želvičku; docs/sovicka/186-ctyrlistkova-louka.md).
 -- Celý supabase/schema.sql je přes 1 MB a SQL Editor v Supabase ho odmítne („Query is too large“). Tenhle soubor obsahuje jen změny
--- oproti schématu 134: katalog Hnízda (nest_admin_catalog), domovy tvorů (nest_domov_of, nest_domov_ids) a verze schématu (135).
--- Stávající data se nemění. Po spuštění: select schema_version(); musí vrátit 135.
+-- oproti schématu 135: katalog Hnízda (nest_admin_catalog), domovy tvorů (nest_domov_of, nest_domov_ids) a verze schématu (136).
+-- Stávající data se nemění. Po spuštění: select schema_version(); musí vrátit 136.
 
 create or replace function public.nest_admin_catalog() returns jsonb
 language sql immutable set search_path = public as $$
@@ -42,6 +42,8 @@ language sql immutable set search_path = public as $$
                 ('kulik', 'vzacne', 70, 'malba', '[]', false, false), ('vlhovec', 'vzacne', 70, 'malba', '[]', false, false),
                 ('dudek', 'vzacne', 70, 'malba', '[]', false, false), ('vlha', 'vzacne', 70, 'malba', '[]', false, false),
                 ('modrinka', 'bezne', 70, 'malba', '[]', false, false),
+                ('penkava', 'bezne', 70, 'malba', '[]', false, false),
+                ('parukarka', 'bezne', 70, 'malba', '[]', false, false),
                 ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'vzacne', 70, 'malba', '[]', false, false),
                 ('uzovka', 'vzacne', 70, 'malba', '[]', false, false), ('varan', 'vzacne', 70, 'malba', '[]', false, false),
                 ('kareta', 'vzacne', 70, 'malba', '[]', false, false),
@@ -157,7 +159,7 @@ language sql immutable set search_path = public as $$
             "americky", "sykora", "kos", "vrabec", "cap", "vlastovka", "kachna", "cervenka", "stehlik", "sojka", "straka",
             "strakapoud", "holub", "brhlik", "postolka", "havran", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
             "blakiston", "trpaslici", "lednacek", "tukan", "plamenak", "papuchalk", "kivi", "pav", "kolibrik", "husa", "labut",
-            "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec", "dudek", "vlha", "modrinka",
+            "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec", "dudek", "vlha", "modrinka", "penkava", "parukarka",
             "chameleon", "jesterka", "uzovka", "varan", "kareta", "konik", "mlok", "strasna", "dvoubarva", "barvirska", "trojbarva", "rohatka", "koi",
             "beruska", "vazka", "svetluska", "tarantule",
             "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice"]'::jsonb)
@@ -191,6 +193,6 @@ $$;
 revoke all on function public.nest_domov_ids() from public, anon, authenticated;
 
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 135 $$;
+language sql immutable as $$ select 136 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

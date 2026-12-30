@@ -157,7 +157,7 @@ const DAY = '2026-12-31';
 const creature = (over = {}) => ({ eg: { s: 'ovalne-hladke', c: 'modra' }, sp: '', got: '2026-12-20', hatched: '', st: '', grown: [], gn: 0, boost: [], done: { teplo: '2026-12-30' }, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w: 'nest', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ...over });
 const eggsOf = (state) => Object.entries(state.c).filter(([, c]) => c.eg.s === 'novorocni');
 
-// Novoroční vejce má vlastní místo, které s ním hráč dostane zadarmo (docs/sovicka/183-ctyrlistkova-louka.md)
+// Novoroční vejce má vlastní místo, které s ním hráč dostane zadarmo (docs/sovicka/186-ctyrlistkova-louka.md)
 test('Novoroční vejce: rovnou na Čtyřlístkovou louku s 2 dečkami, jednou za Silvestr; nový Silvestr znovu', () => {
     const empty = Nest.parse({ seed: 'hrac1' });
     const r = Nest.midnightReward(empty, { today: DAY, season: 2026, now: 5 });

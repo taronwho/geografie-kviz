@@ -103,7 +103,7 @@ const same = (seen, first, label) => seen.forEach(([where, html], i) => {
 });
 
 test('neprozradí: super vzácné a legendární vejce každého tvaru na žádné obrazovce neřekne druh ani domov', () => {
-    // Vánoční vejce patří dál do Vánočního krmítka a Novoroční na Čtyřlístkovou louku (místo je u nich vidět záměrně, oddíl 183), ale kdo se z něj vylíhne, neřekne taky
+    // Vánoční vejce patří dál do Vánočního krmítka a Novoroční na Čtyřlístkovou louku (místo je u nich vidět záměrně, oddíl 186), ale kdo se z něj vylíhne, neřekne taky
     for (const shape of Nest.SUPER_SHAPES) {
         const { sp, name, hint } = Nest.EGG_SHAPES[shape];
         const now = 11;

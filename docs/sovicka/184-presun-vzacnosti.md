@@ -1,4 +1,4 @@
-## 184. Přesun vzácnosti osmi druhů (30. 12. 2026, schéma 136)
+## 184. Přesun vzácnosti osmi druhů (30. 12. 2026, schéma 137)
 
 Hráč chtěl prověřit, jestli by někteří vzácní a obyčejní tvorové nepatřili jinam. Vybral obě navržené změny: obyčejné druhy ze vzácných mezi běžné a dva nejslavnější bájné tvory mezi legendární.
 
@@ -7,7 +7,7 @@ Hráč chtěl prověřit, jestli by někteří vzácní a obyčejní tvorové ne
 | Husa landeská, Labuť velká, Drozd stěhovavý, Ještěrka obecná, Hlemýžď zahradní, Ruměnice pospolná | vzácní | běžní |
 | Fénix, Dráček | super vzácní | legendární |
 
-Hra má teď 33 běžných, 48 vzácných, 17 super vzácných a 23 legendárních tvorů. Šance celých skupin (`LEGEND_CHANCE`, `SUPER_FROM_RARE`, `SUPER_DAILY`, `SURPRISE_*`) jsou stejné, jen se dělí mezi jiný počet druhů.
+Hra má teď 35 běžných, 48 vzácných, 17 super vzácných a 23 legendárních tvorů. Šance celých skupin (`LEGEND_CHANCE`, `SUPER_FROM_RARE`, `SUPER_DAILY`, `SURPRISE_*`) jsou stejné, jen se dělí mezi jiný počet druhů.
 
 ### Co hráči zůstane
 
@@ -20,5 +20,5 @@ Hra má teď 33 běžných, 48 vzácných, 17 super vzácných a 23 legendární
 
 - `NOW_COMMON`, `COMMON_FROM` a `tierOn(sp, day)` v `nest.js`. Stejný způsob jako u bezobratlých v oddílu [97](97-bezobratli-vzacni.md), který zůstává v platnosti (`BUG_FROM`). **Nový kód nesmí u konkrétního tvora číst `SPECIES[c.sp].tier`**, platí `rankOf(c)`.
 - Karetní duel: v `duel-katalog.js` se změnilo jen písmeno vzácnosti, čísla a schopnosti karet jsou stejné.
-- Server: `supabase/aktualizace-135-na-136.sql` mění jen katalog Hnízda (`nest_admin_catalog`).
+- Server: `supabase/aktualizace-136-na-137.sql` mění jen katalog Hnízda (`nest_admin_catalog`).
 - Test `tests/nest-presun-vzacnosti.test.js`.

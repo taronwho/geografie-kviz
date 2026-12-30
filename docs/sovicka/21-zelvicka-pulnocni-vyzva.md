@@ -1,6 +1,6 @@
 ## 21. Novoroční želvička a Půlnoční výzva (30. 11. 2026)
 
-**Od 30. 12. 2026** má želvička vlastní domov, vejce se tam zahřívá hned a dospělá je za 22 dní: oddíl [183](183-ctyrlistkova-louka.md) platí před zmínkami o 70 dnech a prázdném hnízdě níž.
+**Od 30. 12. 2026** má želvička vlastní domov, vejce se tam zahřívá hned a dospělá je za 22 dní: oddíl [186](186-ctyrlistkova-louka.md) platí před zmínkami o 70 dnech a prázdném hnízdě níž.
 
 Rozhodnutí hráče: novoroční super vzácné vejce a tvor, které se nedají koupit ani vylosovat, jen vyhrát v silvestrovském kvízu.
 
