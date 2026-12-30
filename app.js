@@ -2162,7 +2162,7 @@
         worker: { ok: false, tone: 'error', short: 'Nespustila se část aplikace pro upozornění (service worker)', advice: 'Obnov stránku (aplikaci na ploše zavři a znovu otevři) a zkus to znovu.' },
         network: { ok: false, tone: 'error', short: 'Bez spojení se serverem', advice: 'Zkontroluj internet a zkus to znovu. Odběr v prohlížeči se zrušil, nic nezůstalo napůl.' },
         auth: { ok: false, tone: 'error', short: 'Přihlášení vypršelo', advice: 'Odhlas se a znovu se přihlas, pak upozornění zapni.' },
-        missing: { ok: false, tone: 'error', short: 'Databáze nemá funkce upozornění', advice: 'Správce musí v Supabase znovu spustit supabase/schema.sql. Odběr v prohlížeči se zrušil.' },
+        missing: { ok: false, tone: 'error', short: 'Databáze nemá funkce upozornění', advice: 'Upozornění teď nefungují. Napiš nám na podpora@mudrlant.eu.' },
         incomplete: { ok: false, tone: 'error', short: 'Prohlížeč vrátil neúplné předplatné', advice: 'Zkus to znovu, případně v jiném prohlížeči (Chrome, Firefox, Edge).' },
         unsupported: { ok: false, tone: 'error', short: 'Tenhle prohlížeč upozornění neumí', advice: '' }
     };
@@ -2750,7 +2750,7 @@
                     <span id="app-version" class="px-1">${escapeHtml(versionLabel())}</span>
                     <button type="button" data-update-app class="-my-2 inline-flex min-h-[2.5rem] items-center rounded-lg px-1.5 font-bold text-slate-600 underline underline-offset-2 hover:bg-slate-200 disabled:no-underline dark:text-slate-300 dark:hover:bg-slate-800">Aktualizovat</button>
                     <button type="button" data-tutorial-restart class="-my-2 inline-flex min-h-[2.5rem] items-center rounded-lg px-1.5 font-bold underline underline-offset-2 hover:bg-slate-200 dark:hover:bg-slate-800">Tutoriál</button>
-                    <a href="soukromi.html" class="-my-2 inline-flex min-h-[2.5rem] items-center rounded-lg px-1.5 font-bold underline underline-offset-2">Osobní údaje</a>
+                    <a href="soukromi.html" class="-my-2 inline-flex min-h-[2.5rem] items-center rounded-lg px-1.5 font-bold underline underline-offset-2">Ochrana osobních údajů</a>
                     <a href="licence.html" class="-my-2 inline-flex min-h-[2.5rem] items-center rounded-lg px-1.5 font-bold underline underline-offset-2">Zdroje a licence</a>
                     ${user && Social ? '<button type="button" data-open-privacy class="-my-2 inline-flex min-h-[2.5rem] items-center rounded-lg px-1.5 font-bold underline underline-offset-2">Moje data</button>' : ''}
                 </div>` : ''}
@@ -2869,18 +2869,18 @@
         if (!Social || !signedUser()) return;
         const busy = privacyState === 'busy';
         const body = `
-            <p class="text-sm text-slate-600 dark:text-slate-300">Co o tobě aplikace ukládá, najdeš v <a href="soukromi.html" class="font-bold underline">Zásadách ochrany osobních údajů</a>.</p>
+            <p class="text-sm text-slate-600 dark:text-slate-300">Co o tobě aplikace ukládá, najdeš na stránce <a href="soukromi.html" class="font-bold underline">Ochrana osobních údajů a podmínky použití</a>.</p>
             ${privacyState ? `
             <div class="mt-3 rounded-xl border-2 border-rose-300 bg-rose-50 p-3 dark:border-rose-800 dark:bg-rose-950/40" role="alertdialog" aria-labelledby="del-title" aria-describedby="del-text">
                 <p id="del-title" class="text-sm font-black text-rose-800 dark:text-rose-200">Opravdu smazat účet?</p>
-                <p id="del-text" class="mt-1 text-xs leading-snug text-rose-900 dark:text-rose-100">Smaže se profil, úroveň, odznaky, rating, výzvy, výsledky a účast v turnajích. Zmizí i postup uložený v tomto zařízení a aplikace tě odhlásí.${postup && postup.bundles().some(id => id !== 'host') ? ' Ostatní účty, které tu hrají, zůstanou.' : postup && postup.bundles().length ? ' Hra bez účtu, která tu čeká, zůstane.' : ''} Nejde to vrátit. Chceš si předtím data stáhnout, použij „Stáhnout moje data“.</p>
+                <p id="del-text" class="mt-1 text-xs leading-snug text-rose-900 dark:text-rose-100">Smaže se profil, postup, odznaky, Hnízdo s tvory a kartami, přátelé, výzvy, výsledky a turnaje. Zmizí i postup v tomto zařízení a aplikace tě odhlásí.${postup && postup.bundles().some(id => id !== 'host') ? ' Ostatní účty, které tu hrají, zůstanou.' : postup && postup.bundles().length ? ' Hra bez účtu, která tu čeká, zůstane.' : ''} Nejde to vrátit. Jestli si chceš data nejdřív stáhnout, klepni na Zrušit a pak na Stáhnout moje data.</p>
                 <div class="mt-3 grid grid-cols-2 gap-2">
                     <button type="button" data-delete-cancel ${busy ? 'disabled' : ''} class="${SECONDARY_BUTTON} !py-2 text-sm">Zrušit</button>
                     <button type="button" data-delete-confirm ${busy ? 'disabled' : ''} class="${DANGER_CONFIRM} !px-3 !py-2 !text-sm">${busy ? 'Mažu' : 'Ano, smazat navždy'}</button>
                 </div>
             </div>` : `
             <div class="mt-3 grid gap-2">
-                <button type="button" data-export-data class="${SECONDARY_BUTTON}"><i data-lucide="download" class="h-5 w-5"></i> Stáhnout moje data (JSON)</button>
+                <button type="button" data-export-data class="${SECONDARY_BUTTON}"><i data-lucide="download" class="h-5 w-5"></i> Stáhnout moje data</button>
                 <button type="button" data-delete-account class="${DANGER_BUTTON}"><i data-lucide="trash-2" class="h-5 w-5"></i> Smazat účet a data</button>
             </div>`}
             <p id="privacy-note" class="mt-2 text-xs font-semibold text-slate-600 empty:hidden dark:text-slate-300" role="status">${escapeHtml(note)}</p>
@@ -2940,7 +2940,7 @@
         try { flag = sessionStorage.getItem(DELETED_FLAG); sessionStorage.removeItem(DELETED_FLAG); } catch (e) { return; }
         if (!flag) return;
         showDialog('Účet je smazaný', `
-            <p class="text-sm text-slate-600 dark:text-slate-300">${flag === 'full' ? 'Tvůj účet a všechna data k němu jsou smazaná a data v tomto zařízení vymazaná.' : 'Data tvého účtu jsou smazaná a data v tomto zařízení vymazaná. Přihlašovací záznam u poskytovatele přihlášení je potřeba smazat ručně: napiš na kontakt v Zásadách ochrany osobních údajů.'}</p>
+            <p class="text-sm text-slate-600 dark:text-slate-300">${flag === 'full' ? 'Tvůj účet i jeho data jsme smazali. Postup v tomto zařízení je pryč. V zálohách může účet zůstat nejdéle rok.' : 'Data tvého účtu jsme smazali a postup v tomto zařízení je pryč. Zbývá přihlašovací záznam, který se hned smazat nepodařilo. Napiš nám na podpora@mudrlant.eu a smažeme ho.'}</p>
             <button type="button" data-close class="${PRIMARY_BUTTON} mt-4">Rozumím</button>`, { onClick: (event) => { if (event.target.closest('[data-close]')) closeDialog(); } });
     };
     const createSettingsOverlay = () => {
@@ -10671,7 +10671,7 @@
         try {
             if (accept) await Social.acceptFriend(user.id, otherId); else await Social.removeFriend(user.id, otherId);
             friendRows = (friendRows || []).map(item => item.id === otherId ? (accept ? { ...item, status: 'accepted' } : null) : item).filter(Boolean);
-            showToast(accept ? `${playerName(friendById(otherId) || knownPlayers.get(otherId))} je teď tvůj přítel.` : 'Žádost odmítnuta.');
+            showToast(accept ? `Ty a ${playerName(friendById(otherId) || knownPlayers.get(otherId))} jste teď přátelé.` : 'Žádost odmítnuta.');
         } catch (error) {
             showToast(error && error.message ? error.message : 'Nepodařilo se. Zkus to znovu.');
         }
@@ -11899,7 +11899,7 @@
             <section id="ja-rows" aria-label="Nastavení" class="flex shrink-0 flex-col gap-2 short:gap-1.5 tiny:gap-1">${rows.join('')}</section>
             <div class="mt-auto flex shrink-0 flex-wrap items-center justify-center gap-x-0.5 pt-1 text-xs text-slate-500 dark:text-slate-400">
                 <button type="button" data-ja="tutorial" class="-my-1 inline-flex min-h-[2.5rem] items-center rounded-lg px-1.5 font-bold underline underline-offset-2">Tutoriál</button>
-                <a href="soukromi.html" class="-my-1 inline-flex min-h-[2.5rem] items-center rounded-lg px-1.5 font-bold underline underline-offset-2">Osobní údaje</a>
+                <a href="soukromi.html" class="-my-1 inline-flex min-h-[2.5rem] items-center rounded-lg px-1.5 font-bold underline underline-offset-2">Ochrana osobních údajů</a>
                 <a href="licence.html" class="-my-1 inline-flex min-h-[2.5rem] items-center rounded-lg px-1.5 font-bold underline underline-offset-2">Zdroje a licence</a>
             </div>`;
     };
@@ -12544,7 +12544,7 @@
                 else await Social.removeFriend(user.id, playerId);
                 friendRows = (await Social.friendsList().catch(() => friendRows)) || friendRows;
                 const now = Friends.relation(friendRows, playerId);
-                if (action === 'add' || action === 'accept') note = now === 'friend' ? `${playerName(player)} je teď tvůj přítel.` : 'Žádost odeslána.';
+                if (action === 'add' || action === 'accept') note = now === 'friend' ? `Ty a ${playerName(player)} jste teď přátelé.` : 'Žádost odeslána.';
                 paintChallenges();
             } catch (error) {
                 note = error && error.message ? error.message : 'Nepodařilo se. Zkus to znovu.';
@@ -12566,7 +12566,7 @@
                     await Social.blockPlayer(user.id, playerId);
                     myBlocks = [...(myBlocks || []), { id: playerId, created_at: new Date().toISOString(), player }];
                     friendRows = (friendRows || []).filter(row => row.id !== playerId);
-                    note = `${playerName(player)} je zablokovaný.`;
+                    note = `Hráč ${playerName(player)} je zablokovaný.`;
                     paintChallenges();
                 }
             } catch (error) {
@@ -16715,7 +16715,7 @@
             writeJson(Referral.KEY, null);
             if (!data) return false;
             const name = data.inviter && data.inviter.display_name ? data.inviter.display_name : '';
-            referralNote = name ? `Pozvánka přijata: ${name} je teď tvůj přítel ve hře. Zahraj si a oba dostanete odměnu.` : 'Pozvánka přijata.';
+            referralNote = name ? `Pozvánka přijata. Ty a ${name} jste teď přátelé. Zahraj si a oba dostanete odměnu.` : 'Pozvánka přijata.';
             if (!quiet) showToast(referralNote);
             friendRows = null;
             await refreshReferral(user);

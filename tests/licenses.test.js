@@ -215,9 +215,14 @@ for (const file of ['licence.html', 'soukromi.html']) {
     });
 }
 
-test('soukromi.html: obsahuje označené údaje k doplnění, popis mazání účtu a co se ukládá', () => {
+test('soukromi.html: žádné údaje k doplnění, provozovatel, popis mazání účtu a co se ukládá', () => {
     const html = read('soukromi.html');
-    assert.match(html, /class="doplnit">\[DOPLNIT/);
+    assert.doesNotMatch(html, /DOPLNIT|\[doplnit/i);
+    assert.match(html, /podpora@mudrlant\.eu/);
+    assert.match(html, /aspoň 16 let/);
+    // Doby uložení musí odpovídat úklidu na serveru (schema.sql osobni_uklid) a cesta ke smazání nabídce ve hře
+    assert.match(html, /Hlášení technických chyb:<\/strong> 90 dní/);
+    assert.match(html, /karta <strong>Hra<\/strong> → dole <strong>Moje data/);
     assert.match(html, /Smazat účet a data/);
     assert.match(html, /Stáhnout moje data/);
     assert.match(html, /Google/);

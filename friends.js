@@ -137,14 +137,14 @@
             <p class="text-[13px] font-bold leading-snug text-rose-800 dark:text-rose-100">Zablokovat hráče ${esc(name)}? Nenajde tě v hledání, nevyzve tě a nevybere se ti jako náhodný soupeř. Přátelství skončí.</p>
             <div class="mt-2 grid grid-cols-2 gap-1.5">
                 <button type="button" data-block-cancel class="min-h-[2.5rem] rounded-xl bg-white text-[13px] font-black text-slate-700 dark:bg-slate-800 dark:text-slate-200">Zpět</button>
-                <button type="button" data-block-go ${busy ? 'disabled' : ''} class="min-h-[2.5rem] rounded-xl bg-rose-700 text-[13px] font-black text-white disabled:opacity-50">${busy ? 'Blokuju' : 'Zablokovat'}</button>
+                <button type="button" data-block-go ${busy ? 'disabled' : ''} class="min-h-[2.5rem] rounded-xl bg-rose-700 text-[13px] font-black text-white disabled:opacity-50">${busy ? 'Blokuji' : 'Zablokovat'}</button>
             </div>
         </div>`;
     const blockedNote = (name) => `<p class="flex items-center justify-center gap-1.5 rounded-2xl bg-slate-100 px-3 py-2 text-[12px] font-bold text-slate-600 dark:bg-slate-800/60 dark:text-slate-300"><i data-lucide="ban" class="h-4 w-4"></i> Hráče ${esc(name)} máš zablokovaného.</p>`;
     // Formulář nahlášení: důvody jako čipy, poznámka do 300 znaků
     const reportBody = (reasons, chosen, note = '', { busy = false } = {}) => `
         <form id="report-form" class="flex flex-col gap-3" autocomplete="off">
-            <p class="text-xs leading-snug text-slate-500 dark:text-slate-400">Nahlášení vidí jen správce hry. Vyber důvod, případně připiš, co se stalo.</p>
+            <p class="text-xs leading-snug text-slate-500 dark:text-slate-400">Nahlášení vidí jen provozovatel hry. Vyber důvod, případně připiš, co se stalo.</p>
             <div role="radiogroup" aria-label="Důvod" class="flex flex-wrap gap-1.5">${reasons.map(item => `<button type="button" role="radio" aria-checked="${chosen === item.id}" data-reason="${esc(item.id)}" class="min-h-[2.5rem] rounded-xl border-2 px-2.5 text-[13px] font-bold ${chosen === item.id ? 'border-brand-600 bg-brand-50 text-brand-900 dark:bg-brand-900/40 dark:text-brand-100' : 'border-transparent bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'}">${esc(item.label)}</button>`).join('')}</div>
             <textarea id="report-note" maxlength="300" rows="3" placeholder="Poznámka (nepovinná)" class="w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-brand-600 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">${esc(note)}</textarea>
             <button type="submit" data-report-send ${busy || !chosen ? 'disabled' : ''} class="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-brand-700 px-4 py-3 text-base font-black text-white disabled:opacity-50"><i data-lucide="flag" class="h-5 w-5"></i> ${busy ? 'Odesílám' : 'Odeslat nahlášení'}</button>

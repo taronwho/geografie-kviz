@@ -768,7 +768,7 @@
         try {
             return await request('POST', `rpc/${name}`, { body: {} });
         } catch (error) {
-            if (error instanceof SocialError && error.status === 404) throw new SocialError('Tato funkce na serveru zatím není zapnutá. Napiš provozovateli (kontakt v Zásadách ochrany osobních údajů).', 404);
+            if (error instanceof SocialError && error.status === 404) throw new SocialError('Tato funkce na serveru zatím není zapnutá. Napiš nám na podpora@mudrlant.eu.', 404);
             if (error instanceof SocialError && error.status === 401) throw new SocialError('Chybí přihlášení.', 401);
             if (error instanceof SocialError && error.status < 500 && /hraješ turnaj/.test(error.message)) throw error;
             throw new SocialError(fallback, error && error.status);
