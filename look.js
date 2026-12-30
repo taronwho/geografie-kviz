@@ -479,7 +479,7 @@
     // Rámečky sezóny po měsících: Lednový, Lednové rampouchy, Únorový, …
     FRAMES.push(...STREAK_FRAMES, ...SEASON_FRAMES.flatMap((item, index) => [item, SEASON_MID_FRAMES[index]]));
     // Titul u jména za celou sezónu (Sezónní truhla na 20. stupni); ukládá se jako title_pref stejně jako odznak
-    const TITLES = [{ id: 'sampion-sezony', title: 'Šampion sezóny', exclusive: true, source: 'season' }];
+    const TITLES = [{ id: 'sampion-sezony', title: 'Hvězda sezóny', exclusive: true, source: 'season' }];
     // Sezónní truhla (20. stupeň sezóny): pro každý měsíc doplněk, rámeček a postavička. Do truhly jde jen to, co už v katalogu je
     // (doplněk v ACCESSORIES s obrázky v icons/doplnky, postavička v AVATARS s obrázky v icons/avatars, rámeček ve FRAMES), takže přidat
     // novou věc = jen přidat její položku s exclusive: true a month (a obrázky). Doplňky (SEASON_ACCESSORIES), rámečky a postavičky

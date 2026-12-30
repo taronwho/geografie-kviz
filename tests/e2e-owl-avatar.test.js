@@ -237,7 +237,7 @@ test('sova jako obrázek profilu', { skip: !chromium && 'Playwright není nainst
         assert.equal(await one.tab.getAttribute('[data-pick-owl="titul-4"] img', 'src'), 'icons/topics/sova-titul-4-zelena.webp');
         assert.equal(await one.tab.locator('[data-pick-owl="titul-4"] span.rounded-full.overflow-hidden img[data-keep]').count(), 1);
         assert.equal(await one.tab.locator('[data-pick-owl="titul-4"] img[src*="doplnky"]').count(), 0);
-        assert.equal(await one.tab.getAttribute('[data-pick-owl="titul-2"]', 'aria-label'), 'Sova titulu Učeň (Učeň, Žák)');
+        assert.equal(await one.tab.getAttribute('[data-pick-owl="titul-2"]', 'aria-label'), 'Sova titulu Učenlivá hlava (Učenlivá hlava, Školní naděje)');
         // Zamčená: zašedlá, s úrovní, od které se odemkne, nejde vybrat (klepnutí jen poradí)
         const locked = '[data-locked-owl="titul-5"]';
         assert.equal(await one.tab.getAttribute(locked, 'aria-disabled'), 'true');

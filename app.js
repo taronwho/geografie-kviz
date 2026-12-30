@@ -12587,7 +12587,7 @@
             const pref = titlePref(value);
             if (pref === 'none') return '';
             if (pref !== 'level' && BADGE_BY_ID[pref]) return `<p class="flex min-w-0 items-center gap-1.5 text-sm font-bold text-brand-700 dark:text-cream">${medalHtml(BADGE_BY_ID[pref], true, 'h-6 w-6', 'h-3 w-3')}<span class="wrap-anywhere">${escapeHtml(BADGE_BY_ID[pref].title)}</span></p>`;
-            // Vlastní titul (Šampion sezóny ze Sezóny Mudrlanta): koruna s vavřínem
+            // Vlastní titul (Hvězda sezóny ze Sezóny Mudrlanta): koruna s vavřínem
             const ownTitle = pref !== 'level' && Look && Look.titleItem ? Look.titleItem(pref) : null;
             if (ownTitle) return `<p class="flex min-w-0 items-center gap-1.5 text-sm font-bold text-brand-700 dark:text-cream" data-own-title>${uiArt('sampion-sezony', 'h-6 w-6')}<span class="wrap-anywhere">${escapeHtml(ownTitle.title)}</span></p>`;
             const level = levelProgress(value.xp || 0).level;

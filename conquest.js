@@ -361,7 +361,7 @@
         { id: 'hvezdna-noc', name: 'Hvězdná noc', how: 'Série 30 dní v Kvízu dne', stat: 'daily_streak', need: 30, art: 'vzory/hvezdna-noc', tile: 60, mapTile: 120, pop: 0.9 },
         { id: 'listi', name: 'Listí', how: 'Řetězovka: 15 celých řetězů (7 z 7)', stat: 'chains', need: 15, art: 'vzory/listi', tile: 80, mapTile: 140 },
         { id: 'led', name: 'Ledové krystaly', how: 'Zimní Sezóna Mudrlanta (prosinec–únor): 15. stupeň', stat: 'winter15', need: 1, art: 'vzory/led', tile: 70, mapTile: 130, pop: 0.5 },
-        { id: 'zlato', name: 'Zlatá fólie', how: 'Zlatá otázka: 10 správně zodpovězených (odznak Zlatokop)', stat: 'gold', need: 10, art: 'textury/textura-zlato', tile: 40, mapTile: 110, colored: true },
+        { id: 'zlato', name: 'Zlatá fólie', how: 'Zlatá otázka: 10 správně zodpovězených (odznak Zlatá žíla I)', stat: 'gold', need: 10, art: 'textury/textura-zlato', tile: 40, mapTile: 110, colored: true },
         { id: 'brokat', name: 'Zlatý brokát', how: 'Vyhraj 10 her v Dobývání', stat: 'wins', need: 10, art: 'vzory/brokat', tile: 34, mapTile: 90, colored: true },
         { id: 'duha', name: 'Duha', how: 'Vzácnost z Truhly Mudrlanta', stat: 'chest', need: 1, art: 'vzory/duha', tile: 40, mapTile: 180, colored: true }
     ];

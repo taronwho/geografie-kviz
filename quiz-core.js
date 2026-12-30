@@ -3706,11 +3706,11 @@
     };
     // 31 titulů na 100 úrovní: nový titul zhruba každé 3–4 úrovně
     const LEVEL_TITLES = [
-        [1, 'Zvědavec'], [3, 'Čtenář'], [5, 'Posluchač'], [7, 'Učeň'], [9, 'Žák'], [12, 'Student'], [15, 'Zasvěcenec'], [18, 'Znalec'],
-        [21, 'Badatel'], [24, 'Zkoumatel'], [27, 'Učenec'], [30, 'Vzdělanec'], [33, 'Erudit'], [36, 'Odborník'], [39, 'Specialista'],
-        [42, 'Expert'], [45, 'Mistr'], [48, 'Magistr'], [52, 'Doktor'], [56, 'Docent'], [60, 'Profesor'], [64, 'Akademik'],
-        [68, 'Mudrc'], [72, 'Vševěd'], [76, 'Velemistr'], [80, 'Polyhistor'], [84, 'Legenda'], [88, 'Strážce vědění'], [92, 'Orákulum'],
-        [96, 'Archimudrc'], [100, 'Mudrlant']
+        [1, 'Zvědavý nos'], [3, 'Čtenářská duše'], [5, 'Pozorné ucho'], [7, 'Učenlivá hlava'], [9, 'Školní naděje'], [12, 'Studijní typ'], [15, 'Zasvěcená mysl'], [18, 'Sečtělá hlava'],
+        [21, 'Badatelská duše'], [24, 'Zkoumavé oko'], [27, 'Učená hlava'], [30, 'Pokladnice znalostí'], [33, 'Erudovaná mysl'], [36, 'Odborná autorita'], [39, 'Uznávaná kapacita'],
+        [42, 'Expertní mozek'], [45, 'Mistrovská ruka'], [48, 'Akademická hvězda'], [52, 'Vědecká osobnost'], [56, 'Opora katedry'], [60, 'Pýcha univerzity'], [64, 'Chlouba akademie'],
+        [68, 'Studnice moudrosti'], [72, 'Vševědoucí oko'], [76, 'Velemistrovský um'], [80, 'Chodící encyklopedie'], [84, 'Legenda'], [88, 'Stráž vědění'], [92, 'Orákulum'],
+        [96, 'Arcimoudrá hlava'], [100, 'Mudrlant']
     ].map(([from, title]) => ({ from, title }));
     const titleForLevel = (level) => LEVEL_TITLES.filter(entry => level >= entry.from).pop().title;
     // Sovy titulů: jedenáct ilustrací icons/topics/sova-titul-1 … 11, každá patří k jednomu nebo několika po sobě jdoucím titulům;
@@ -3789,31 +3789,31 @@
         [T(1, 'První krok', 'prvni-krok'), T(10, 'Rozjezd'), T(50, 'Pětapadesátka'), T(100, 'Stovka', 'stovka'), T(250, 'Čtvrt tisíce'), T(500, 'Pětistovka'),
             T(1000, 'Tisícovka', 'tisicovka'), T(2500, 'Dva a půl tisíce'), T(5000, 'Pět tisíc'), T(10000, 'Deset tisíc')]);
     addGroup('rada', 'Správně v řadě', 'zap', (c) => c.bestRun, (g) => `${g} správných odpovědí v řadě.`,
-        [T(5, 'Rozcvička'), T(10, 'Střelec', 'strelec'), T(25, 'Neomylný', 'neomylny'), T(50, 'Bez chyby'), T(100, 'Stroj'), T(200, 'Nekonečná řada')]);
+        [T(5, 'Rozcvička'), T(10, 'Přesná muška', 'strelec'), T(25, 'Neomylné oko', 'neomylny'), T(50, 'Bez chyby'), T(100, 'Stroj'), T(200, 'Nekonečná řada')]);
     addGroup('serie', 'Série dní', 'flame', (c) => c.bestStreak, (g) => `Série ${g} dní dnešních otázek.`,
         [T(3, 'Tři dny'), T(7, 'Týden s Mudrlantem', 'tyden'), T(14, 'Dva týdny'), T(30, 'Věrný měsíc', 'mesic'), T(60, 'Dva měsíce'), T(100, 'Stovka dní'), T(200, 'Dvě stě dní'), T(365, 'Celý rok')]);
     addGroup('dny', 'Dny ve hře', 'calendar-check', (c) => c.days, (g) => `Hraj ${g} různých dní.`,
-        [T(5, 'Stálý host'), T(15, 'Pravidelný'), T(30, 'Měsíc ve hře'), T(60, 'Ostřílený'), T(100, 'Sto her'), T(200, 'Veterán'), T(365, 'Rok s Mudrlantem')]);
+        [T(5, 'Pravidelná návštěva'), T(15, 'Věrná duše'), T(30, 'Měsíc ve hře'), T(60, 'Ostřílená hlava'), T(100, 'Sto her'), T(200, 'Služebně nejstarší'), T(365, 'Rok s Mudrlantem')]);
     addGroup('dokonale', 'Dokonalé dny', 'sun', (c) => c.perfectDays, (g) => g === 1 ? 'Všechny dnešní otázky v jednom dni.' : `${g}× všechny dnešní otázky v jednom dni.`,
-        [T(1, 'Dokonalý den', 'dokonaly-den'), T(3, 'Trojka dokonalých'), T(7, 'Týden dokonalosti'), T(14, 'Dva týdny dokonalosti'), T(30, 'Mistr dne'), T(60, 'Perfekcionista')]);
+        [T(1, 'Dokonalý den', 'dokonaly-den'), T(3, 'Trojka dokonalých'), T(7, 'Týden dokonalosti'), T(14, 'Dva týdny dokonalosti'), T(30, 'Hvězda dne'), T(60, 'Ikona dokonalosti')]);
     addGroup('dnes', 'Dnešní otázky', 'calendar-days', (c) => c.dailyCorrect, (g) => `${g} správných dnešních otázek.`,
         [T(10, 'Denní rutina'), T(50, 'Padesát dnů'), T(100, 'Sto dnešních'), T(250, 'Čtvrt tisíce dnešních'), T(500, 'Pět set dnešních'), T(1000, 'Tisíc dnešních')]);
     addGroup('bez-napovedy', 'Bez nápovědy', 'eye-off', (c) => c.noHint, (g) => `${g} správných odpovědí bez jediné nápovědy.`,
-        [T(10, 'Čistá hlava'), T(25, 'Bez nápovědy', 'bez-napovedy'), T(100, 'Sebejistý'), T(500, 'Neprůstřelný'), T(1000, 'Jasnozřivý'), T(2500, 'Jasnovidec')]);
+        [T(10, 'Čistá hlava'), T(25, 'Bez nápovědy', 'bez-napovedy'), T(100, 'Hlava bez taháku'), T(500, 'Neprůstřelná mysl'), T(1000, 'Šestý smysl'), T(2500, 'Jasnozřivá duše')]);
     addGroup('tezke', 'Těžké otázky', 'pickaxe', (c) => c.hardCorrect, (g) => `${g} správných odpovědí na těžší, méně známé otázky.`,
-        [T(10, 'Do hloubky', 'do-hloubky'), T(50, 'Hlubinný průzkum'), T(200, 'Král hlubin'), T(500, 'Císař hlubin'), T(1000, 'Hlubinný velmistr')]);
+        [T(10, 'Do hloubky', 'do-hloubky'), T(50, 'Hlubinný průzkum'), T(200, 'Hvězda hlubin'), T(500, 'Eso hlubin'), T(1000, 'Legenda hlubin')]);
     addGroup('chyby', 'Opravené chyby', 'repeat', (c) => c.fixed, (g) => `Oprav ${g} dřívějších chyb.`,
-        [T(10, 'Poučený'), T(50, 'Poučení z chyb'), T(200, 'Z chyb se člověk učí'), T(500, 'Věčný student'), T(1000, 'Mistr nápravy')]);
+        [T(10, 'Poučená hlava'), T(50, 'Poučení z chyb'), T(200, 'Z chyb se člověk učí'), T(500, 'Věčně zvídavá duše'), T(1000, 'Postrach chyb')]);
     addGroup('vyzvy', 'Výzvy', 'swords', (c) => c.challenges, (g) => g === 1 ? 'Dohraj první výzvu.' : `Dohraj ${g} výzev.`,
-        [T(1, 'Soupeř', 'soupere'), T(5, 'Pravidelný soupeř'), T(25, 'Zkušený bojovník'), T(100, 'Stovka výzev'), T(250, 'Matador výzev'), T(500, 'Legenda arény')]);
+        [T(1, 'Tvář z arény', 'soupere'), T(5, 'Stálice arény'), T(25, 'Ostřílené eso'), T(100, 'Stovka výzev'), T(250, 'Ikona výzev'), T(500, 'Legenda arény')]);
     addGroup('vyhry', 'Výhry ve výzvách', 'trophy', (c) => c.wins, (g) => g === 1 ? 'Vyhraj výzvu proti jinému hráči.' : `Vyhraj ${g} výzev.`,
-        [T(1, 'Vítěz', 'vitez'), T(5, 'Pětkrát nejlepší'), T(10, 'Gladiátor', 'gladiator'), T(25, 'Šampion'), T(50, 'Dobyvatel'), T(100, 'Nepřemožitelný')]);
+        [T(1, 'Vítězný typ', 'vitez'), T(5, 'Vycházející hvězda'), T(10, 'Chlouba arény', 'gladiator'), T(25, 'Hvězda arény'), T(50, 'Postrach arény'), T(100, 'Legenda vítězství')]);
     addGroup('vyhry-v-rade', 'Výhry v řadě', 'crown', (c) => c.bestWinRun, (g) => `${g} výher ve výzvách v řadě.`,
-        [T(3, 'Hattrick'), T(5, 'Pětka v řadě'), T(10, 'Neporazitelný'), T(15, 'Nezastavitelný'), T(25, 'Nedotknutelný')]);
+        [T(3, 'Hattrick'), T(5, 'Pětka v řadě'), T(10, 'Neporazitelná síla'), T(15, 'Nezastavitelná síla'), T(25, 'Nedotknutelná legenda')]);
     addGroup('zalozene', 'Založené výzvy', 'users', (c) => c.created, (g) => `Založ ${g} ${g === 1 ? 'výzvu' : g < 5 ? 'výzvy' : 'výzev'}.`,
-        [T(1, 'Vyzyvatel'), T(10, 'Organizátor'), T(50, 'Pán turnajů'), T(100, 'Mistr ceremonií'), T(250, 'Velkoorganizátor')]);
+        [T(1, 'Bojovná povaha'), T(10, 'Duše her'), T(50, 'Hybná síla výzev'), T(100, 'Srdce arény'), T(250, 'Legenda výzev')]);
     addGroup('perfektni-vyzvy', 'Dokonalé výzvy', 'star', (c) => c.perfectChallenges, (g) => g === 1 ? 'Všechny otázky ve výzvě správně.' : `${g}× všechny otázky ve výzvě správně.`,
-        [T(1, 'Bezchybný'), T(5, 'Pětkrát bezchybný'), T(25, 'Dokonalost sama'), T(50, 'Bezchybný mistr'), T(100, 'Stovka bez chyby')]);
+        [T(1, 'Pečlivá hlava'), T(5, 'Jistá ruka'), T(25, 'Dokonalost sama'), T(50, 'Bezchybná ikona'), T(100, 'Stovka bez chyby')]);
     addGroup('uroven', 'Úrovně', 'graduation-cap', (c, x) => x.level, (g) => `Dosáhni úrovně ${g}.`,
         [T(5, 'Úroveň 5'), T(10, 'Úroveň 10', 'znalec'), T(20, 'Úroveň 20'), T(35, 'Úroveň 35', 'mudrc'), T(50, 'Úroveň 50'), T(65, 'Úroveň 65'), T(80, 'Úroveň 80'), T(100, 'Úroveň 100')]);
     addGroup('poznane', 'Poznané položky', 'book-open', (c, x) => x.learned, (g) => `Poznej ${g} různých položek.`,
@@ -3821,22 +3821,22 @@
     // Všestrannost: v kolika různých tématech hráč už správně odpověděl; hvězdy mistrovství v nějakém tématu a ve všech tématech
     const starsText = (g) => `${g} ${g === 1 ? 'hvězdu' : g < 5 ? 'hvězdy' : 'hvězd'}`;
     addGroup('vsestrannost', 'Všestrannost', 'globe', (c) => Object.keys(c.topics || {}).length, (g) => `Správná odpověď v ${g} různých tématech.`,
-        [T(3, 'Zvědavá hlava'), T(6, 'Všímavý'), T(9, 'Hlava s rozhledem'), T(12, 'Znalec mnoha oborů'), T(14, 'Všestranný', 'vsestranny')]);
+        [T(3, 'Zvědavá hlava'), T(6, 'Všímavé oko'), T(9, 'Hlava s rozhledem'), T(12, 'Všestranný talent'), T(14, 'Renesanční osobnost', 'vsestranny')]);
     addGroup('hvezdy', 'Hvězdy mistrovství', 'star', (c, x) => Math.max(0, ...Object.values(x.topicStars || {})), (g) => `Získej ${starsText(g)} mistrovství v některém tématu.`,
-        [T(1, 'První hvězda'), T(2, 'Dvě hvězdy'), T(3, 'Hvězdář', 'hvezdar'), T(4, 'Hvězda první velikosti'), T(5, 'Mistr oboru', 'mistr-oboru')]);
+        [T(1, 'První hvězda'), T(2, 'Dvě hvězdy'), T(3, 'Trojnásobná hvězda', 'hvezdar'), T(4, 'Hvězda první velikosti'), T(5, 'Špička oboru', 'mistr-oboru')]);
     addGroup('vsechna-temata', 'Mistr všech témat', 'crown', (c, x) => { const stars = Object.values(x.topicStars || {}); return x.topicCount && stars.length >= x.topicCount ? Math.min(...stars) : 0; }, (g) => `Získej ${starsText(g)} mistrovství ve všech tématech.`,
-        [T(1, 'Všude začátečník'), T(2, 'Všude učeň'), T(3, 'Všude hvězdář'), T(4, 'Všude znalec'), T(5, 'Mistr všeho')]);
+        [T(1, 'Všudypřítomná jiskra'), T(2, 'Všudypřítomný talent'), T(3, 'Hvězda všech oborů'), T(4, 'Autorita všech oborů'), T(5, 'Špička všech oborů')]);
     // Za každé téma pět stupňů podle počtu správných odpovědí v něm (medaile má ilustraci tématu)
     const TOPIC_BADGES = [
-        ['zemepis', 'Zeměpis', ['Poutník', 'Cestovatel', 'Objevitel', 'Světoběžník', 'Pán zeměkoule']], ['vlajky', 'Vlajky a znaky', ['Praporečník', 'Vlajkonoš', 'Heraldik', 'Vexilolog', 'Pán vlajek']],
-        ['historie', 'Historie', ['Kronikář', 'Dějepisec', 'Pán času', 'Historik', 'Pán dějin']], ['mytologie', 'Mytologie', ['Pověrčivý', 'Bájeslovec', 'Zasvěcenec', 'Znalec bohů', 'Pán Olympu']],
-        ['biologie', 'Biologie', ['Přírodovědec', 'Biolog', 'Pán přírody', 'Ekolog', 'Pán života']], ['geologie', 'Geologie', ['Sběratel', 'Geolog', 'Pán kamenů', 'Paleontolog', 'Pán země']],
-        ['chemie', 'Chemie', ['Laborant', 'Chemik', 'Alchymista', 'Profesor chemie', 'Pán prvků']], ['fyzika', 'Fyzika', ['Experimentátor', 'Fyzik', 'Pán energie', 'Astrofyzik', 'Pán vesmíru']],
-        ['umeni', 'Výtvarné umění', ['Divák galerie', 'Znalec umění', 'Mecenáš', 'Kurátor', 'Pán galerií']], ['architektura', 'Architektura', ['Stavitel', 'Architekt', 'Pán katedrál', 'Urbanista', 'Pán měst']],
-        ['hudba', 'Hudba', ['Posluchač', 'Hudebník', 'Mistr tónů', 'Skladatel', 'Pán symfonií']], ['literatura', 'Literatura', ['Čtenář', 'Knihomol', 'Literát', 'Redaktor', 'Pán knihovny']],
-        ['film', 'Film', ['Divák', 'Filmař', 'Režisér', 'Producent', 'Pán Hollywoodu']], ['sport', 'Sport a hry', ['Fanoušek', 'Sportovec', 'Šampion sportu', 'Trenér', 'Pán stadionů']],
-        ['technika', 'Technika a vynálezy', ['Šikula', 'Technik', 'Konstruktér', 'Inženýr', 'Pán strojů']],
-        ['jidlo', 'Jídlo a pití', ['Ochutnávač', 'Labužník', 'Gurmán', 'Sommelier', 'Pán kuchyně']]
+        ['zemepis', 'Zeměpis', ['Toulavá duše', 'Zcestovalá hlava', 'Hvězda výprav', 'Světová osobnost', 'Ikona zeměkoule']], ['vlajky', 'Vlajky a znaky', ['Ruka s vlajkou', 'Srdce pod vlajkou', 'Paměť erbů', 'Hlava plná vlajek', 'Ikona vlajek']],
+        ['historie', 'Historie', ['Paměť dávných dnů', 'Dějepisná hlava', 'Duše starých časů', 'Svědomí dějin', 'Ikona dějin']], ['mytologie', 'Mytologie', ['Duše plná bájí', 'Hlas starých bájí', 'Zasvěcená duše', 'Miláček bohů', 'Ikona Olympu']],
+        ['biologie', 'Biologie', ['Dítě přírody', 'Zelená duše', 'Srdce divočiny', 'Hlas přírody', 'Ikona živé přírody']], ['geologie', 'Geologie', ['Oko na kameny', 'Skalní duše', 'Hvězda drahokamů', 'Paměť pravěku', 'Ikona Země']],
+        ['chemie', 'Chemie', ['Ruka se zkumavkou', 'Chemické eso', 'Hvězda laboratoře', 'Autorita chemie', 'Ikona prvků']], ['fyzika', 'Fyzika', ['Zvídavá mysl', 'Hlava na fyziku', 'Čistá energie', 'Hvězda vesmíru', 'Ikona vesmíru']],
+        ['umeni', 'Výtvarné umění', ['Tvář z vernisáže', 'Znalecké oko', 'Duše umění', 'Hlava galerie', 'Ikona galerií']], ['architektura', 'Architektura', ['Stavitelská duše', 'Oko pro architekturu', 'Hvězda katedrál', 'Hlava velkoměsta', 'Ikona měst']],
+        ['hudba', 'Hudba', ['Jemný sluch', 'Hudební duše', 'Hvězda tónů', 'Hlava plná melodií', 'Ikona symfonií']], ['literatura', 'Literatura', ['Nos v knize', 'Knižní duše', 'Hlava plná příběhů', 'Literární autorita', 'Ikona knihovny']],
+        ['film', 'Film', ['Tvář z první řady', 'Filmová duše', 'Oko kamery', 'Hlava filmu', 'Ikona Hollywoodu']], ['sport', 'Sport a hry', ['Hlas z tribuny', 'Sportovní duše', 'Hvězda sportu', 'Hlava týmu', 'Ikona stadionů']],
+        ['technika', 'Technika a vynálezy', ['Šikovná ruka', 'Technická hlava', 'Mozek z dílny', 'Autorita techniky', 'Ikona strojů']],
+        ['jidlo', 'Jídlo a pití', ['Mlsný jazýček', 'Labužnická duše', 'Hvězda chutí', 'Nos na víno', 'Ikona kuchyně']]
     ];
     TOPIC_BADGES.forEach(([topic, label, names]) => addGroup(`tema-${topic}`, label, 'medal', (c) => (c.topics || {})[topic] || 0,
         (g) => `${g} správných odpovědí v tématu ${label}.`, [T(25, names[0]), T(100, names[1]), T(300, names[2]), T(600, names[3]), T(1000, names[4])], { topic }));
@@ -3845,20 +3845,20 @@
     const SKILL_RUN = 12;
     const SKILL_STARS = 3;
     const SKILL_TITLES = {
-        zemepis: 'Navigátor', vlajky: 'Praporečník', historie: 'Pamětník', mytologie: 'Posel bohů', biologie: 'Lovec motýlů', geologie: 'Havíř',
-        chemie: 'Pyrotechnik', fyzika: 'Geniální šílenec', umeni: 'Malíř', architektura: 'Stavbyvedoucí', hudba: 'Pěvecká hvězda',
-        literatura: 'Básník', film: 'Kinomaniak', sport: 'Olympionik', technika: 'Vynálezce', jidlo: 'Mlsná huba'
+        zemepis: 'Navigační eso', vlajky: 'Stráž u vlajky', historie: 'Živá kronika', mytologie: 'Spojka s Olympem', biologie: 'Motýlí duše', geologie: 'Havířská duše',
+        chemie: 'Výbušná povaha', fyzika: 'Geniální jiskra', umeni: 'Malířská duše', architektura: 'Hlava stavby', hudba: 'Pěvecká hvězda',
+        literatura: 'Básnická duše', film: 'Stálice kinosálu', sport: 'Olympijská naděje', technika: 'Hlava plná nápadů', jidlo: 'Mlsná huba'
     };
     const SKILL_RANKS = {
-        zemepis: ['Mapař', 'Kapitán', 'Admirál', 'Magellan'], vlajky: ['Stožárník', 'Standartonoš', 'Praporní mistr', 'Velitel praporů'],
-        historie: ['Letopisec', 'Archivář', 'Kustod', 'Pán věků'], mytologie: ['Vypravěč', 'Věštec', 'Polobůh', 'Olympan'],
-        biologie: ['Pozorovatel', 'Entomolog', 'Zoolog', 'Pán džungle'], geologie: ['Kutil', 'Zlatokop', 'Mineralog', 'Pán podzemí'],
-        chemie: ['Míchač', 'Destilatér', 'Nobelista', 'Mendělejev'], fyzika: ['Měřič', 'Teoretik', 'Newton', 'Einstein'],
-        umeni: ['Skicář', 'Impresionista', 'Mistr štětce', 'Velikán umění'], architektura: ['Zedník', 'Projektant', 'Hlavní architekt', 'Pán věží'],
-        hudba: ['Zpěvák', 'Kapelník', 'Virtuos', 'Maestro'], literatura: ['Veršotepec', 'Spisovatel', 'Dramatik', 'Laureát'],
-        film: ['Komparzista', 'Herec', 'Scenárista', 'Hvězda Oscarů'], sport: ['Běžec', 'Závodník', 'Medailista', 'Legenda sportu'],
-        technika: ['Mechanik', 'Strojník', 'Patentový expert', 'Génius techniky'],
-        jidlo: ['Kuchtík', 'Kuchař', 'Šéfkuchař', 'Michelinská hvězda']
+        zemepis: ['Živý kompas', 'Ruka na kormidle', 'Hvězda oceánů', 'Legenda výprav'], vlajky: ['Oko na vlajky', 'Vlajkové eso', 'Hlava praporů', 'Legenda praporů'],
+        historie: ['Pero kroniky', 'Stráž archivu', 'Eso dějin', 'Legenda věků'], mytologie: ['Hlas od ohně', 'Třetí oko', 'Božská jiskra', 'Legenda Olympu'],
+        biologie: ['Ostříží zrak', 'Hvězda mikrosvěta', 'Eso zvířecí říše', 'Legenda džungle'], geologie: ['Ruka s kladívkem', 'Nos na zlato', 'Eso minerálů', 'Legenda podzemí'],
+        chemie: ['Ruka od kahanu', 'Duše laboratoře', 'Hlava na Nobelovku', 'Legenda prvků'], fyzika: ['Přesná ruka', 'Mozek plný teorií', 'Hlava pod jabloní', 'Legenda relativity'],
+        umeni: ['Ruka s tužkou', 'Hvězda impresionismu', 'Eso štětce', 'Legenda umění'], architektura: ['Zednická ruka', 'Ruka s pravítkem', 'Eso projektů', 'Legenda věží'],
+        hudba: ['Hlas ze sprchy', 'Srdce kapely', 'Eso pódia', 'Legenda hudby'], literatura: ['Hlava samý rým', 'Zlaté pero', 'Hvězda dramatu', 'Literární legenda'],
+        film: ['Tvář z davu', 'Tvář z plakátu', 'Filmové pero', 'Hvězda Oscarů'], sport: ['Rychlé nohy', 'Tvrdá konkurence', 'Medailová jistota', 'Legenda sportu'],
+        technika: ['Ruce od oleje', 'Srdce stroje', 'Patentovaná genialita', 'Legenda techniky'],
+        jidlo: ['Ruka u plotny', 'Hvězda kuchyně', 'Hlava kuchyně', 'Michelinská hvězda']
     };
     TOPIC_BADGES.forEach(([topic, label]) => addGroup(`zbehly-${topic}`, `Zběhlost: ${label}`, 'medal',
         (c, x) => Math.max(((c.topicBest || {})[topic]) || 0, (((x && x.topicStars) || {})[topic] || 0) >= SKILL_STARS ? SKILL_RUN : 0),
@@ -3866,59 +3866,59 @@
         [T(5, SKILL_RANKS[topic][0]), T(SKILL_RUN, SKILL_TITLES[topic], `zbehly-${topic}`), T(25, SKILL_RANKS[topic][1]), T(50, SKILL_RANKS[topic][2]), T(100, SKILL_RANKS[topic][3])], { topic }));
     // Turnaje: nejlepší umístění (1 = hrál, 2 = čtvrtfinále, 3 = semifinále, 4 = bronz, 5 = stříbro, 6 = vítěz) a vyhrané zápasy; počítadla dosazuje aplikace z databáze
     addGroup('turnaje', 'Turnaje', 'trophy', (c) => c.tourBest, (g) => ({ 1: 'Odehraj týdenní turnaj.', 2: 'Dostaň se v turnaji do čtvrtfinále.', 3: 'Dostaň se v turnaji do semifinále.', 4: 'Získej v turnaji bronz.', 5: 'Získej v turnaji stříbro.', 6: 'Vyhraj týdenní turnaj.' }[g]),
-        [T(1, 'Turnajový hráč', 'turnaj-ucast'), T(2, 'Čtvrtfinalista', 'turnaj-ctvrtfinale'), T(3, 'Semifinalista', 'turnaj-semifinale'), T(4, 'Bronz z turnaje', 'turnaj-bronz'), T(5, 'Stříbro z turnaje', 'turnaj-stribro'), T(6, 'Mistr turnaje', 'turnaj-zlato')]);
+        [T(1, 'Nová tvář turnaje', 'turnaj-ucast'), T(2, 'Čtvrtfinálová naděje', 'turnaj-ctvrtfinale'), T(3, 'Semifinálová hvězda', 'turnaj-semifinale'), T(4, 'Bronz z turnaje', 'turnaj-bronz'), T(5, 'Stříbro z turnaje', 'turnaj-stribro'), T(6, 'Zlato z turnaje', 'turnaj-zlato')]);
     addGroup('turnaj-postupy', 'Vyhrané zápasy v turnajích', 'swords', (c) => c.tourWins, (g) => `${g} ${g === 1 ? 'vyhraný zápas' : 'vyhraných zápasů'} v turnajích.`,
-        [T(1, 'První postup'), T(5, 'Pětkrát dál'), T(15, 'Turnajový matador'), T(30, 'Turnajový stratég'), T(60, 'Pán pavouka')]);
+        [T(1, 'První postup'), T(5, 'Pětkrát dál'), T(15, 'Eso turnajů'), T(30, 'Taktický mozek'), T(60, 'Legenda turnajů')]);
     // Týdenní cíle (goals.js): týdny, ve kterých hráč splnil všechny tři cíle
     addGroup('tydenni-cile', 'Týdenní cíle', 'goal', (c) => c.weeksDone, (g) => g === 1 ? 'Splň všechny tři cíle jednoho týdne.' : `${g} týdnů se všemi třemi splněnými cíli.`,
-        [T(1, 'Cílevědomý', 'tydenni-cile'), T(5, 'Pět týdnů cílů'), T(10, 'Deset týdnů cílů'), T(20, 'Dvacet týdnů cílů'), T(52, 'Rok cílů')]);
+        [T(1, 'Pevná vůle', 'tydenni-cile'), T(5, 'Pět týdnů cílů'), T(10, 'Deset týdnů cílů'), T(20, 'Dvacet týdnů cílů'), T(52, 'Rok cílů')]);
     // Kvíz dne (daily-quiz.js): dohrané dny, nejdelší série a kvízy bez chyby
     addGroup('kviz-dne', 'Kvíz dne', 'timer', (c) => c.quizDone, (g) => g === 1 ? 'Dohraj svůj první Kvíz dne.' : `Dohraj ${g} Kvízů dne.`,
-        [T(1, 'Kvízový nováček', 'kviz-dne'), T(10, 'Deset Kvízů dne'), T(50, 'Padesát Kvízů dne'), T(100, 'Sto Kvízů dne'), T(365, 'Rok Kvízů dne')]);
+        [T(1, 'Nová krev kvízu', 'kviz-dne'), T(10, 'Deset Kvízů dne'), T(50, 'Padesát Kvízů dne'), T(100, 'Sto Kvízů dne'), T(365, 'Rok Kvízů dne')]);
     addGroup('kviz-serie', 'Série Kvízu dne', 'flame', (c) => c.quizBestStreak, (g) => `Hraj Kvíz dne ${g} dní v řadě.`,
         [T(3, 'Kvízová trojka'), T(7, 'Kvízový týden', 'kviz-tyden'), T(14, 'Dva kvízové týdny'), T(30, 'Kvízový měsíc'), T(100, 'Sto kvízových dní')]);
     addGroup('kviz-perfekt', 'Kvíz dne bez chyby', 'sparkles', (c) => c.quizPerfect, (g) => g === 1 ? 'Všech 10 otázek Kvízu dne správně.' : `${g}× všech 10 otázek Kvízu dne správně.`,
-        [T(1, 'Desítka', 'kviz-perfekt'), T(5, 'Pět dokonalých kvízů'), T(20, 'Kvízový mistr'), T(50, 'Kvízová legenda'), T(100, 'Sto desítek')]);
+        [T(1, 'Desítka', 'kviz-perfekt'), T(5, 'Pět dokonalých kvízů'), T(20, 'Kvízové eso'), T(50, 'Kvízová legenda'), T(100, 'Sto desítek')]);
     // Víkendový kvíz (weekend-quiz.js): dohrané víkendy a víkendy bez chyby
     addGroup('vikend-kviz', 'Víkendový kvíz', 'calendar-days', (c) => c.weekendDone, (g) => g === 1 ? 'Dohraj svůj první Víkendový kvíz.' : `Dohraj ${g} Víkendových kvízů.`,
-        [T(1, 'Víkendový kvízař', 'vikend-kviz'), T(5, 'Pět víkendů'), T(10, 'Deset víkendů'), T(25, 'Rok víkendů'), T(50, 'Dva roky víkendů')]);
+        [T(1, 'Víkendová duše', 'vikend-kviz'), T(5, 'Pět víkendů'), T(10, 'Deset víkendů'), T(25, 'Rok víkendů'), T(50, 'Dva roky víkendů')]);
     addGroup('vikend-perfekt', 'Víkendový kvíz bez chyby', 'medal', (c) => c.weekendPerfect, (g) => g === 1 ? 'Všech 10 otázek Víkendového kvízu správně.' : `${g}× všech 10 otázek Víkendového kvízu správně.`,
-        [T(1, 'Víkendový znalec', 'vikend-perfekt'), T(3, 'Tři dokonalé víkendy'), T(5, 'Pět dokonalých víkendů'), T(10, 'Víkendový mistr'), T(25, 'Víkendová legenda')]);
+        [T(1, 'Víkendová hlava', 'vikend-perfekt'), T(3, 'Tři dokonalé víkendy'), T(5, 'Pět dokonalých víkendů'), T(10, 'Víkendové eso'), T(25, 'Víkendová legenda')]);
     // Bleskovka a Přežití (modes.js): nejlepší výsledek jedné hry v kterémkoli tématu nebo v Mixu
     addGroup('bleskovka', 'Bleskovka', 'zap', (c) => c.blitzBest, (g) => `V Bleskovce ${g} správných odpovědí za 60 sekund.`,
-        [T(8, 'Rozběh'), T(12, 'Rychlík'), T(16, 'Blesk'), T(20, 'Hromovládce'), T(25, 'Rychlost světla')]);
+        [T(8, 'Rozběh'), T(12, 'Rychlá ruka'), T(16, 'Blesk'), T(20, 'Síla hromu'), T(25, 'Rychlost světla')]);
     addGroup('preziti', 'Přežití', 'heart', (c) => c.survivalBest, (g) => `V Přežití přežij ${g} otázek v jedné hře.`,
-        [T(10, 'Přeživší'), T(20, 'Houževnatý'), T(35, 'Nezdolný'), T(50, 'Nesmrtelný'), T(75, 'Legenda přežití')]);
+        [T(10, 'Tuhý kořínek'), T(20, 'Houževnatá povaha'), T(35, 'Nezdolná vůle'), T(50, 'Nesmrtelná duše'), T(75, 'Legenda přežití')]);
     // Ukaž na mapě (plné body = tip v kruhu plných bodů), Odhadni číslo (do 10 %, u letopočtů a čísel o pár let či kusů) a Seřaď (celé pořadí)
     addGroup('mapa', 'Ukaž na mapě', 'crosshair', (c) => c.mapExact, (g) => `${g}× plné body v otázce Ukaž na mapě.`,
-        [T(5, 'Kartograf'), T(25, 'Zeměměřič'), T(100, 'Živá mapa'), T(250, 'Živý glóbus'), T(500, 'Mistr map')]);
+        [T(5, 'Hlava na mapy'), T(25, 'Zeměměřičské oko'), T(100, 'Živá mapa'), T(250, 'Živý glóbus'), T(500, 'Legenda map')]);
     addGroup('odhad', 'Přesné odhady', 'gauge', (c) => c.estimateGood, (g) => `${g} přesných odhadů (aspoň 3 body v otázce Odhadni číslo).`,
-        [T(5, 'Odhadce'), T(25, 'Bystré oko'), T(100, 'Živé měřidlo'), T(250, 'Mistr odhadu'), T(500, 'Lidská kalkulačka')]);
+        [T(5, 'Čuch na čísla'), T(25, 'Bystré oko'), T(100, 'Živé měřidlo'), T(250, 'Eso odhadu'), T(500, 'Lidská kalkulačka')]);
     addGroup('serad', 'Seřaď bez chyby', 'list-ordered', (c) => c.orderPerfect, (g) => `${g}× celé pořadí správně v otázce Seřaď.`,
-        [T(5, 'Pořádkumilovný'), T(25, 'Srovnávač'), T(100, 'Mistr pořadí'), T(250, 'Dokonalý pořádek'), T(500, 'Vládce pořadí')]);
+        [T(5, 'Pořádkumilovná duše'), T(25, 'Srovnaná hlava'), T(100, 'Eso pořadí'), T(250, 'Dokonalý pořádek'), T(500, 'Legenda pořadí')]);
     // Tajemná otázka dne (mystery.js): vyřešené tajemné otázky (jednou za den)
-    addGroup('detektiv', 'Detektiv', 'telescope', (c) => c.mysterySolved, (g) => g === 1 ? 'Vyřeš svou první Tajemnou otázku dne.' : `Vyřeš ${g} Tajemných otázek dne.`,
-        [T(1, 'Detektiv', 'detektiv'), T(7, 'Bystrý detektiv'), T(30, 'Mistr detektiv'), T(100, 'Slavný detektiv'), T(365, 'Legenda detektivů')]);
+    addGroup('detektiv', 'Tajemná otázka dne', 'telescope', (c) => c.mysterySolved, (g) => g === 1 ? 'Vyřeš svou první Tajemnou otázku dne.' : `Vyřeš ${g} Tajemných otázek dne.`,
+        [T(1, 'Bystrý čich', 'detektiv'), T(7, 'Oko s lupou'), T(30, 'Postrach záhad'), T(100, 'Eso záhad'), T(365, 'Legenda záhad')]);
     // Řetězovka dne (chain.js): dohrané dny (jedna hra za den, cvičná se nepočítá) a celé řetězy bez Záchrany. Hodnota je větší z počítadla
     // a z historie Řetězovky v zařízení (x.chain = { days, clean }, chain.js badgeCounts), takže se započítají i dny odehrané před odznaky;
     // po přihlášení se počítadla dorovnají podle serveru (všechna zařízení). Symbol do dodání č. 358 a 359 je sova se řetězem (chain.js ART.badge).
     const chainCount = (key) => (c, x) => Math.max(number(c[key === 'days' ? 'chainDone' : 'chainClean']), number(x && x.chain ? x.chain[key] : 0));
     addGroup('retezovka', 'Řetězovka dne', 'network', chainCount('days'), (g) => `Dohraj ${g} ${g < 5 ? 'Řetězovky' : 'Řetězovek'} dne.`,
-        [T(3, 'Řetízek', 'retezovka'), T(10, 'Kovář řetězů'), T(30, 'Mistr řetězů'), T(100, 'Pán řetězů'), T(365, 'Nekonečný řetěz')]);
+        [T(3, 'Řetízek', 'retezovka'), T(10, 'Kovářská ruka'), T(30, 'Eso řetězů'), T(100, 'Legenda řetězů'), T(365, 'Nekonečný řetěz')]);
     addGroup('retezovka-cela', 'Celý řetěz bez Záchrany', 'shield-check', chainCount('clean'),
         (g) => g === 1 ? 'Celá Řetězovka dne (všech 7 článků) bez Záchrany.' : `${g}× celá Řetězovka dne (všech 7 článků) bez Záchrany.`,
         [T(1, 'Pevný řetěz', 'retezovka-cela'), T(5, 'Ocelový řetěz'), T(15, 'Kovaný řetěz'), T(30, 'Zlatý řetěz'), T(60, 'Nezlomný řetěz')]);
     // Zlatá otázka (gold.js): správně zodpovězené zlaté otázky
-    addGroup('zlatokop', 'Zlatokop', 'pickaxe', (c) => c.goldCorrect, (g) => `${g} správně zodpovězených zlatých otázek.`,
-        [T(10, 'Zlatokop I'), T(50, 'Zlatokop II'), T(100, 'Zlatokop III')]);
+    addGroup('zlatokop', 'Zlaté otázky', 'pickaxe', (c) => c.goldCorrect, (g) => `${g} správně zodpovězených zlatých otázek.`,
+        [T(10, 'Zlatá žíla I'), T(50, 'Zlatá žíla II'), T(100, 'Zlatá žíla III')]);
     // Dobývání (conquest.js): vyhrané hry o mapu (1. místo ve hře aspoň 3 hráčů, nebo ve hře na den a déle)
-    addGroup('dobyvatel', 'Dobyvatel', 'swords', (c) => c.conquestWins, (g) => g === 1 ? 'Vyhraj hru Dobývání.' : `Vyhraj ${g} ${g < 5 ? 'hry' : 'her'} Dobývání.`,
-        [T(1, 'Dobyvatel území', 'dobyvatel'), T(3, 'Vojevůdce'), T(10, 'Stratég'), T(25, 'Vládce map'), T(50, 'Císař světa')]);
+    addGroup('dobyvatel', 'Vyhrané hry Dobývání', 'swords', (c) => c.conquestWins, (g) => g === 1 ? 'Vyhraj hru Dobývání.' : `Vyhraj ${g} ${g < 5 ? 'hry' : 'her'} Dobývání.`,
+        [T(1, 'Dobyvatelská duše', 'dobyvatel'), T(3, 'Hlava výpravy'), T(10, 'Mozek tažení'), T(25, 'Postrach hranic'), T(50, 'Korunovaná hlava světa')]);
     // Kamarádské sázky (bets.js): odehrané výzvy se sázkou a vyhrané sázky v řadě („Neomylný“ už je odznak za odpovědi v řadě, proto „sázkař“)
     addGroup('sazky', 'Kamarádské sázky', 'gem', (c) => c.bets, (g) => g === 1 ? 'Odehraj první výzvu se sázkou.' : `Odehraj ${g} výzev se sázkou.`,
-        [T(1, 'První sázka'), T(5, 'Sázkař', 'sazkar'), T(15, 'Cinkající měšec'), T(30, 'Plná pokladnice'), T(60, 'Zlatý důl')]);
+        [T(1, 'První sázka'), T(5, 'Odvážná duše', 'sazkar'), T(15, 'Cinkající měšec'), T(30, 'Plná pokladnice'), T(60, 'Zlatý důl')]);
     addGroup('sazky-v-rade', 'Vyhrané sázky v řadě', 'crown', (c) => c.betBestRun, (g) => `Vyhraj ${g} ${g < 5 ? 'sázky' : 'sázek'} v řadě.`,
-        [T(3, 'Šťastná ruka'), T(5, 'Neomylný sázkař'), T(7, 'Sázková smršť'), T(10, 'Zlatá ruka'), T(15, 'Legenda sázek')]);
+        [T(3, 'Šťastná ruka'), T(5, 'Neomylný čich'), T(7, 'Sázková smršť'), T(10, 'Zlatá ruka'), T(15, 'Legenda sázek')]);
     // Čistý den (cisty-den.js, docs/sovicka/77-cisty-den.md): celý kalendářní měsíc samých čistých dnů (všechny hry dne, péče v Hnízdě
     // a žádné čekající upozornění). Hodnotu dosazuje aplikace: x.clean = { months } (počet celých čistých měsíců, cisty-den.js fullMonths)
     addGroup('cisty-mesic', 'Čistý měsíc', 'calendar-check', (c, x) => (x && x.clean ? number(x.clean.months) : 0),
@@ -3929,7 +3929,7 @@
     // získat. Tituly jsou bez rodu (popisují sbírku, ne hráče; „Sběratel“ už je odznak geologie), jde je mít jako titul u jména.
     // Za 100 % je navíc rámeček Sběratelský (look.js).
     const ALBUM_MILESTONES = [[25, 'Sběratelská vášeň'], [50, 'Velká sbírka'], [75, 'Mistrovská sbírka'], [100, 'Legenda sbírky']];
-    addGroup('sberatel', 'Sběratel', 'library', (c, x) => (x && x.album ? x.album.percent : 0), (g) => g >= 100 ? 'Celé album sbírky: všechno, co jde sbírat.' : `Album sbírky na ${g}\u00a0%.`,
+    addGroup('sberatel', 'Album sbírky', 'library', (c, x) => (x && x.album ? x.album.percent : 0), (g) => g >= 100 ? 'Celé album sbírky: všechno, co jde sbírat.' : `Album sbírky na ${g}\u00a0%.`,
         ALBUM_MILESTONES.map(([goal, title]) => T(goal, title, `sberatel-${goal}`)));
     // Celá sekce alba (krátký seznam: sekce, kde je celá sbírka opravdu úspěch; taláry, rámečky a barvy doplňků titul nemají)
     const ALBUM_SECTION_TITLES = [['avatars', 'Postavičky', 'Celý zvěřinec'], ['accessories', 'Doplňky Mudrlanta', 'Módní ikona'], ['themes', 'Barevná témata', 'Duhová duše'],
@@ -3940,21 +3940,21 @@
     // Barvy medailí alba: 25 % bronz, 50 % zlato, 75 % vínová, 100 % diamant; celá sekce zlatá
     BADGES.filter(badge => isAlbumBadge(badge.id) && (badge.group !== 'sberatel' || badge.goal === 50)).forEach(badge => { badge.tone = 'gold'; });
     // --- Boss týdne (boss.js): emblém za každého poraženého bosse (portrét v kulatém rámu), jeden stupeň na bosse. Hodnotu dosazuje aplikace:
-    // x.bosses = { id bosse: týden první výhry }. Titul „Přemožitel …“ jde mít u jména a emblém vystavit ve Vitríně (b:boss-<id>).
+    // x.bosses = { id bosse: týden první výhry }. Titul „Postrach …“ jde mít u jména a emblém vystavit ve Vitríně (b:boss-<id>).
     // Stejná id a pořadí jako BOSSES v boss.js (hlídá tests/boss.test.js); bossové budou přibývat po tématech, skupiny jen na konec.
     const BOSS_EMBLEMS = [
-        ['kapitan', 'Kapitán Mudrlant', 'Kapitána Mudrlanta', 'Přemožitel Kapitána'], ['rytir', 'Rytíř Mudrlant', 'Rytíře Mudrlanta', 'Přemožitel Rytíře'],
-        ['alchymista', 'Alchymista', 'Alchymistu', 'Přemožitel Alchymisty'], ['amper', 'Profesor Ampér', 'Profesora Ampéra', 'Přemožitel Profesora Ampéra'],
-        ['maestro', 'Maestro', 'Maestra', 'Přemožitel Maestra'], ['druid', 'Druid', 'Druida', 'Přemožitel Druida'],
-        ['olympan', 'Olympan', 'Olympana', 'Přemožitel Olympana'], ['reziser', 'Režisér', 'Režiséra', 'Přemožitel Režiséra'],
-        ['herold', 'Herold', 'Herolda', 'Přemožitel Herolda'],
-        ['permonik', 'Permoník', 'Permoníka', 'Přemožitel Permoníka'],
-        ['stavitel', 'Mistr stavitel', 'Mistra stavitele', 'Přemožitel Mistra stavitele'],
-        ['malir', 'Dokonalý Malíř', 'Dokonalého Malíře', 'Přemožitel Dokonalého Malíře'],
-        ['kronikar', 'Všemocný Kronikář', 'Všemocného Kronikáře', 'Přemožitel Všemocného Kronikáře'],
-        ['trener', 'Nekompromisní Trenér', 'Nekompromisního Trenéra', 'Přemožitel Nekompromisního Trenéra'],
-        ['vynalezce', 'Šílený Vynálezce', 'Šíleného Vynálezce', 'Přemožitel Šíleného Vynálezce'],
-        ['sefkuchar', 'Egocentrický Šéfkuchař', 'Egocentrického Šéfkuchaře', 'Přemožitel Egocentrického Šéfkuchaře']
+        ['kapitan', 'Kapitán Mudrlant', 'Kapitána Mudrlanta', 'Postrach Kapitána'], ['rytir', 'Rytíř Mudrlant', 'Rytíře Mudrlanta', 'Postrach Rytíře'],
+        ['alchymista', 'Alchymista', 'Alchymistu', 'Postrach Alchymisty'], ['amper', 'Profesor Ampér', 'Profesora Ampéra', 'Postrach Profesora Ampéra'],
+        ['maestro', 'Maestro', 'Maestra', 'Postrach Maestra'], ['druid', 'Druid', 'Druida', 'Postrach Druida'],
+        ['olympan', 'Olympan', 'Olympana', 'Postrach Olympana'], ['reziser', 'Režisér', 'Režiséra', 'Postrach Režiséra'],
+        ['herold', 'Herold', 'Herolda', 'Postrach Herolda'],
+        ['permonik', 'Permoník', 'Permoníka', 'Postrach Permoníka'],
+        ['stavitel', 'Mistr stavitel', 'Mistra stavitele', 'Postrach Mistra stavitele'],
+        ['malir', 'Dokonalý Malíř', 'Dokonalého Malíře', 'Postrach Dokonalého Malíře'],
+        ['kronikar', 'Všemocný Kronikář', 'Všemocného Kronikáře', 'Postrach Všemocného Kronikáře'],
+        ['trener', 'Nekompromisní Trenér', 'Nekompromisního Trenéra', 'Postrach Trenéra'],
+        ['vynalezce', 'Šílený Vynálezce', 'Šíleného Vynálezce', 'Postrach Šíleného Vynálezce'],
+        ['sefkuchar', 'Egocentrický Šéfkuchař', 'Egocentrického Šéfkuchaře', 'Postrach Šéfkuchaře']
     ];
     BOSS_EMBLEMS.forEach(([id, name, whom, title]) => addGroup(`boss-${id}`, `Boss týdne: ${name}`, 'swords', (c, x) => (x && x.bosses && x.bosses[id] ? 1 : 0),
         () => `Poraz bosse týdne ${whom}.`, [T(1, title, `boss-${id}`)]));

@@ -299,7 +299,7 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         await tab.click('[data-action="boss-hall"]');
         await tab.waitForSelector('[data-boss-hall-list]');
         // Nahoře karta bosse tohoto týdne, pod ní mřížka všech bossů po čtyřech (krátké jméno, celé jméno a stav pro čtečku)
-        assert.match(await compact(tab, '[data-boss-hall-week="kapitan"]'), /Boss tohoto týdne Kapitán Mudrlant Zeměpis · Mořský vlk Za výhru titul „Přemožitel Kapitána“/);
+        assert.match(await compact(tab, '[data-boss-hall-week="kapitan"]'), /Boss tohoto týdne Kapitán Mudrlant Zeměpis · Mořský vlk Za výhru titul „Postrach Kapitána“/);
         assert.equal(await tab.$$eval('[data-boss-hall]', items => items.length), Boss.BOSSES.length);
         assert.match(await compact(tab, '[data-boss-hall="kapitan"]'), /Kapitán Kapitán Mudrlant · Zeměpis\. Boss tohoto týdne/);
         assert.equal(await tab.$$eval('[data-boss-hall-list] ul > li', items => new Set(items.map(item => Math.round(item.getBoundingClientRect().top))).size), Math.ceil(Boss.BOSSES.length / 4), 'po čtyřech v řadě');
@@ -548,7 +548,7 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         await goNext(tab);
         await tab.waitForSelector('#boss-result[data-boss-outcome="won"]');
         assert.match(await compact(tab, '#boss-result h1'), /Vítězství!/);
-        assert.match(await compact(tab, '[data-boss-reward]'), /Titul „Přemožitel Kapitána“/);
+        assert.match(await compact(tab, '[data-boss-reward]'), /Titul „Postrach Kapitána“/);
         assert.match(await compact(tab, '[data-boss-xp]'), /\+150 XP/);
         assert.ok(await tab.$('[data-boss-reward] [data-badge-art] img'), 'emblém: portrét v kulatém rámu');
         await fitsScreen(tab, 'výhra (360×640)');

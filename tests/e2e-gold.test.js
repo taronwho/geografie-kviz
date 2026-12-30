@@ -1,6 +1,6 @@
 // Zlatá otázka (gold.js, app.js) v prohlížeči: zlatá karta se štítkem „Zlatá otázka · 3× XP“ a třpytem, bublina s vysvětlením při první
 // zlaté otázce, trojnásobek XP, střípek za správnou odpověď bez nápovědy (s nápovědou jen XP), počítadlo mudrlant.gold, pátý střípek otevře
-// Zlatou truhlu (stejné okno jako Truhla Mudrlanta) se vzácnou věcí, odznak Zlatokop I, dnešní otázka zůstane zlatá i po návratu, další
+// Zlatou truhlu (stejné okno jako Truhla Mudrlanta) se vzácnou věcí, odznak Zlatá žíla I, dnešní otázka zůstane zlatá i po návratu, další
 // otázka zlatá není, Bleskovka (čas stojí pod bublinou, střípek přiletí do okénka nad hrou, XP navíc ve výsledku), záložka Postup → Zlaté
 // střípky a okno Zlatá otázka se statistikami. Vše bez posouvání na 360×640 i 390×780, ve světlém i tmavém režimu, CSP bez chyb.
 // Potřebuje Playwright (viz tests/e2e.test.js), jinak se přeskočí. SHOTS_DIR=<složka> uloží snímky obrazovek.
@@ -123,7 +123,7 @@ test('Zlatá otázka', { skip: !chromium && 'Playwright není nainstalovaný' },
         };
     });
 
-    await t.test('první zlatá otázka: zlatá karta, štítek na jejím okraji, bublina s vysvětlením; správně bez nápovědy = 3× XP, střípek a Zlatokop I', async () => {
+    await t.test('první zlatá otázka: zlatá karta, štítek na jejím okraji, bublina s vysvětlením; správně bez nápovědy = 3× XP, střípek a Zlatá žíla I', async () => {
         for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
             const seed = { 'mudrlant.gold': { since: 79 }, 'mudrlant.progress': { xp: 0, counters: { goldCorrect: 9 }, badges: {} } };
             const { context, tab, problems } = await open({ viewport, colorScheme, seed });
@@ -147,20 +147,20 @@ test('Zlatá otázka', { skip: !chromium && 'Playwright není nainstalovaný' },
             await tab.waitForSelector('#gold-bubble', { state: 'detached' });
             assert.deepEqual(await fits(tab), { scroll: 0, wide: 0 });
             await shot(tab, `zlata-otazka-${viewport.width}-${colorScheme}`);
-            // Správně bez nápovědy: 30 XP za odpověď + 60 XP za zlatou otázku, střípek, odznak Zlatokop I (10. správná zlatá)
+            // Správně bez nápovědy: 30 XP za odpověď + 60 XP za zlatou otázku, střípek, odznak Zlatá žíla I (10. správná zlatá)
             await tab.click(`[data-action="choice"][data-index="${await rightChoice(tab)}"]`);
             await tab.waitForSelector('[data-gold-result="shard"]');
             const verdict = (await tab.textContent('[data-verdict]')).replace(/\s+/g, ' ');
             assert.match(verdict, /\+30 XP za správnou odpověď/);
             assert.match(verdict, /\+60 XP za zlatou otázku \(3× XP\)/);
-            assert.match(verdict, /Zlatokop I/);
+            assert.match(verdict, /Zlatá žíla I/);
             const row = (await tab.textContent('[data-gold-result]')).replace(/\s+/g, ' ');
             assert.match(row, /Zlatý střípek je tvůj! Ještě 4 střípky a otevřeš Zlatou truhlu\./);
             assert.equal(await tab.locator('[data-gold-result] .gold-slot-full').count(), 1);
             const progress = await storage(tab, 'mudrlant.progress');
             assert.equal(progress.xp, 90);
             assert.equal(progress.counters.goldCorrect, 10);
-            assert.ok(progress.badges['zlatokop-10'], 'odznak Zlatokop I');
+            assert.ok(progress.badges['zlatokop-10'], 'odznak Zlatá žíla I');
             const after = await storage(tab, 'mudrlant.gold');
             assert.deepEqual([after.total, after.correct, after.found, after.shards, after.ready], [1, 1, 1, 1, 0]);
             // Zlatá otázka nemá v tréninku jiné body než obyčejná

@@ -9,7 +9,7 @@
 //   8. Ankh vzkříšení do Dobývání, blok 39; 12. Záchrana navíc do Řetězovky, blok 37),
 //   když mu ji server dá (player_items_claim, klíč season:<RRRR-MM>:<stupeň>); bez přihlášení nebo s plnou zásobou běžná věc stejným losem;
 // - 20. stupeň „Sezónní truhla“: doplněk, rámeček a postavička toho měsíce (Look.SEASON_BUNDLES, jen co už v katalogu je) a titul
-//   „Šampion sezóny“. Věci ze sezóny má hráč navždy, jinak se získat nedají (exclusive v look.js). Oba rámečky měsíce jsou tedy na cestě:
+//   „Hvězda sezóny“. Věci ze sezóny má hráč navždy, jinak se získat nedají (exclusive v look.js). Oba rámečky měsíce jsou tedy na cestě:
 //   jednodušší v půli, zdobnější na vrcholu; Truhla Mudrlanta ani úrovně je nedají.
 // Výběr věci je losovaný, ale stejný na všech zařízeních: los je určený sezónou, stupněm a hráčem (rngFor).
 // Po konci měsíce jde dosažené a nevyzvednuté stupně minulé sezóny vyzvednout ještě GRACE_DAYS dní, pak propadnou.
@@ -289,7 +289,7 @@
         return Rewards.previewHtml(part, h, size);
     };
     const partName = (part) => (part.pomucka ? POMUCKA_NAMES[part.pomucka] : part.freeze ? 'Ochrana série' : part.xp ? `+${part.xp} XP` : part.item.title);
-    // Jméno v seznamu víc věcí naráz, ať je jasné, co to je („Listopadový rámeček“, „titul Šampion sezóny“, „téma Zlatá“)
+    // Jméno v seznamu víc věcí naráz, ať je jasné, co to je („Listopadový rámeček“, „titul Hvězda sezóny“, „téma Zlatá“)
     const partLabel = (part) => {
         if (!part.item) return partName(part);
         const title = part.item.title;
@@ -328,7 +328,7 @@
         if (kind === 'freeze') return Rewards.freezeArt('h-7 w-7');
         return SeasonLook.giftHtml('h-7 w-7');
     };
-    const TIER_TEXT = { item: 'Věc pro Mudrlanta, kterou ještě nemáš', freeze: 'Ochrana série (s plnou zásobou věc pro Mudrlanta)', double: 'Truhla v půli sezóny: dvě věci naráz', bundle: 'Sezónní truhla: rámeček měsíce a titul Šampion sezóny' };
+    const TIER_TEXT = { item: 'Věc pro Mudrlanta, kterou ještě nemáš', freeze: 'Ochrana série (s plnou zásobou věc pro Mudrlanta)', double: 'Truhla v půli sezóny: dvě věci naráz', bundle: 'Sezónní truhla: rámeček měsíce a titul Hvězda sezóny' };
     // 10. stupeň: druhý rámeček měsíce a k němu další věc; frame = ten rámeček, null = hráč ho už má (pak dvě věci), bez něj podle sezóny
     const doubleText = (id, frame = midFrame(id)) => (frame ? `Truhla v půli sezóny: ${partLabel({ category: 'frames', item: frame })} a k tomu další věc` : TIER_TEXT.double);
     const bundleText = (id) => {
