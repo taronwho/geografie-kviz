@@ -24,7 +24,7 @@
             'pstros', 'dodo', 'hyl', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka', 'havran', 'krkavec', 'cikavac',
             'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec', 'dudek', 'vlha', 'modrinka', 'kejhal', 'penkava', 'parukarka'],
         // pírko, rybí kostra, krunýř krevety a rybí šupina
-        rybar: ['cap', 'lednacek', 'papuchalk', 'pelikan', 'plamenak', 'albatros', 'tucnak', 'chobotnice', 'alkoun', 'konik', 'bennu'],
+        rybar: ['cap', 'lednacek', 'papuchalk', 'pelikan', 'plamenak', 'albatros', 'tucnak', 'chobotnice', 'alkoun', 'tlustozoby', 'konik', 'bennu'],
         // svlečená kůže a šupiny
         plaz: ['chameleon', 'jesterka', 'zelvicka', 'naga', 'amfisbaena', 'uzovka', 'varan', 'gekon', 'agama', 'kareta', 'lochneska', 'hydra', 'bazilisek', 'cinskydrak'],
         // průsvitné kousky svlečené kůže

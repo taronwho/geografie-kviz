@@ -72,6 +72,7 @@
         kareta: ['Vlnka', 'Lagunka', 'Korálka', 'Ploutvička', 'Písečka', 'Mořenka', 'Krunýřka', 'Perla'],
         chobotnice: ['Inkoustka', 'Chápadélka', 'Tyrkyska', 'Úteska', 'Modřenka', 'Přísavka', 'Vlnka', 'Korálka'],
         alkoun: ['Útesák', 'Vlník', 'Potápka', 'Rybáček', 'Brázdík', 'Křídlák', 'Seveřan', 'Pěník'],
+        tlustozoby: ['Tučňáček', 'Odvážlivec', 'Ledník', 'Skokánek', 'Hloubka', 'Kapitán', 'Frak', 'Krevetka'],
         drozd: ['Cihláček', 'Zpěváček', 'Jarník', 'Červánek', 'Sadík', 'Tyrkys', 'Píšťalka', 'Hvízdal'],
         cetie: ['Rákoska', 'Pěnice', 'Skořička', 'Švitořka', 'Vějířka', 'Cihlinka', 'Tůňka', 'Hvízda'],
         emu: ['Běžec', 'Krokoun', 'Stepík', 'Pruháček', 'Smaragd', 'Chlupáč', 'Šlapač', 'Běhoun'],

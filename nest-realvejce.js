@@ -75,6 +75,7 @@
         ara: { z: 'L', g: 'A1', d: 'asi 4,5 cm', n: '2 až 4 vejce', i: 'asi 25 dní', t: 'Bílé, lehce lesklé.' },
         krkavec: { z: 'L', g: 'C', d: 'asi 5 cm', n: '4 až 6 vajec', i: 'asi 20 dní', t: 'Zelenavé až modrozelené s výraznými tmavohnědými a olivovými skvrnami.' },
         alkoun: { z: 'XL', g: 'C', d: 'asi 8 × 5 cm', n: '1 vejce', i: 'asi 32 dní', t: 'Výrazně hruškovité, modrozelené až tyrkysové s tmavohnědými klikyháky a skvrnami. Špičatý tvar mu brání skulit se ze skalní římsy.' },
+        tlustozoby: { z: 'XL', g: 'C', d: 'asi 8 × 5 cm', n: '1 vejce', i: 'asi 32 dní', t: 'Hruškovité, pískové až nazelenalé s tmavými skvrnami a klikyháky. Leží přímo na holé skalní římse a každé vypadá trochu jinak.' },
         drozd: { z: 'M', g: 'C', d: 'asi 2,8 × 2,1 cm', n: '3 až 5 vajec', i: 'asi 13 dní', t: 'Čistě nebesky tyrkysové bez jediné tečky. Přesně tenhle odstín dal jméno barvě „robin’s egg blue“.' },
         cetie: { z: 'S', g: 'B', d: 'asi 1,8 × 1,4 cm', n: '4 až 5 vajec', i: 'asi 16 dní', t: 'Jednobarevné, sytě cihlově až kaštanově červené bez teček.' },
         emu: { z: 'XL', g: 'C', d: 'asi 13 × 9 cm', n: '5 až 15 vajec', i: 'asi 56 dní', t: 'Obrovské, tmavě smaragdově zelené až zelenočerné s hrubě zrnitou skořápkou. Sedí na něm výhradně samec.' },

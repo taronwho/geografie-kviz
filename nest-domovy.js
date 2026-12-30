@@ -163,11 +163,12 @@
         utes: {
             name: 'Mořský útes', short: 'Útes', where: 'na mořském útesu', to: 'na mořský útes',
             text: 'Travnatá římsa na strmém útesu nad mořem, kde hnízdí mořští ptáci.',
-            sp: ['albatros'], hosts: ['papuchalk', 'alkoun'], plan: [],
+            sp: ['albatros'], hosts: ['papuchalk', 'alkoun', 'tlustozoby'], plan: [],
             care: { label: 'Zaplachtit ve větru', icon: 'bird', text: 'Vítr od oceánu nese křídla skoro bez mávnutí.',
                 guest: {
                     papuchalk: { label: 'Vyhrabat si noru', icon: 'pickaxe', text: 'Papuchalk si zobákem a nohama hrabe noru v trávě nad mořem. Bezpečně v ní hnízdí.' },
-                    alkoun: { label: 'Ponořit se do vln', icon: 'waves', text: 'Alkoun úzkozobý se ze strmého útesu vrhá rovnou do moře a pod vodou kormidluje křídly za malými rybkami.' }
+                    alkoun: { label: 'Ponořit se do vln', icon: 'waves', text: 'Alkoun úzkozobý se ze strmého útesu vrhá rovnou do moře a pod vodou kormidluje křídly za malými rybkami.' },
+                    tlustozoby: { label: 'Skočit z útesu', icon: 'waves', text: 'Mládě alkouna tlustozobého skočí z útesu dřív, než umí létat. Tatínek na něj volá zdola z vody.' }
                 } }
         },
         nebesa: {

@@ -411,7 +411,7 @@ SCENE_CREAM_FLOOD = ('krtnik', 'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', '
                      'kralici', 'virginsky', 'brylaty', 'americky',  # krémové mezery mezi nohama a pod ocasem čtyř nových sov (22. 12. 2026)
                      'havran', 'krkavec', 'kareta', 'chobotnice',  # 4 realističtí tvorové (24. 12. 2026)
                      'garuda', 'aruna', 'cikavac',  # bájní ptáci (25. 12. 2026)
-                     'alkoun', 'tlustozoby', 'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec', 'penkava',  # 8 ptáků s pestrými vejci (25. 12. 2026) a pěnkava
+                     'alkoun', 'tlustozoby', 'kvesal', 'mandelik', 'mandarinka', 'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec', 'penkava',  # 8 ptáků s pestrými vejci (25. 12. 2026) a pěnkava
                      'konik', 'mlok', 'yatagarasu', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka',  # 8 nových tvorů (27. 12. 2026)
                      'stegosaurus', 'brachiosaurus', 'archaeopteryx', 'krevetka',  # docs/obrazky/126-ryba-kreveta-dinosauri.md, ověřit na prvních obrázcích
                      'dudek', 'vlha',  # ptáci z ČR (29. 12. 2026)
@@ -682,7 +682,7 @@ WINK_MAIN_EYE = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelik
                  'uzovka-4', 'varan-3', 'varan-4', 'varan-5', 'lednacek-5',
                  'havran', 'krkavec', 'kareta', 'chobotnice-4', 'chobotnice-5',
                  'garuda', 'aruna', 'cikavac', 'lochneska', 'jednorozec',
-                 'alkoun', 'tlustozoby', 'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec',
+                 'alkoun', 'tlustozoby', 'kvesal', 'mandelik', 'mandarinka', 'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec',
                  'konik', 'mlok', 'yatagarasu', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka',
                  'triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx', 'koi', 'krevetka', 'dudek', 'vlha', 'modrinka', 'penkava', 'parukarka',
                  'hydra', 'bazilisek', 'ohnivak', 'cinskydrak', 'bennu', 'dodo', 'origami', 'pchanku', 'kejhal', 'cheprer', 'motyl', 'gekon', 'agama')   # hydra: pootevře oko jedna hlava, ostatní spí
@@ -804,7 +804,7 @@ HEAD_HOLE_FILL = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'peli
                   'cervenka', 'stehlik', 'sojka', 'strakapoud', 'straka', 'holub', 'brhlik', 'postolka',
                   'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias', 'uzovka', 'varan', 'jezura',
                   'havran', 'krkavec', 'kareta', 'chobotnice', 'garuda', 'aruna', 'cikavac', 'lochneska', 'jednorozec',  # oči ve světlých skvrnách se nesmí vyříznout
-                  'alkoun', 'tlustozoby', 'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec',
+                  'alkoun', 'tlustozoby', 'kvesal', 'mandelik', 'mandarinka', 'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec',
                   'konik', 'mlok', 'yatagarasu', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka',
                   'triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx', 'koi', 'krevetka', 'dudek', 'vlha', 'modrinka', 'penkava', 'parukarka',
                   'hydra', 'bazilisek', 'ohnivak', 'cinskydrak', 'bennu', 'dodo', 'origami', 'pchanku', 'kejhal', 'cheprer', 'motyl', 'gekon', 'agama')
@@ -1225,7 +1225,7 @@ WING_BODY_SHOWS = ()
 # Složená křídla těla, která přesahují obrys tvora ve snímku s roztaženými křídly (docs/obrazky/104-wyverna-slozena-kridla.md
 # a 107-kridla-tvoru.md): v masce křídel platí snímek celý, i s krémovým okrajem samolepky a průhledným pozadím. Složené křídlo těla schová
 # ve scéně i na kartě maska -kridla-scena (nest-card.js, wingedBody).
-WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan', 'slepice', 'pterodaktyl', 'albatros', 'hipogryf', 'vazka', 'vlastovka', 'plamenak', 'sykora', 'vrabec', 'kachna', 'lednacek', 'ara', 'pav', 'havran', 'krkavec', 'garuda', 'aruna', 'cikavac', 'alkoun', 'tlustozoby', 'drozd', 'cetie', 'tinama', 'sokol', 'kulik', 'vlhovec', 'yatagarasu', 'archaeopteryx', 'dudek', 'vlha', 'modrinka', 'penkava', 'parukarka', 'ohnivak', 'bennu', 'kejhal', 'cheprer', 'motyl')
+WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan', 'slepice', 'pterodaktyl', 'albatros', 'hipogryf', 'vazka', 'vlastovka', 'plamenak', 'sykora', 'vrabec', 'kachna', 'lednacek', 'ara', 'pav', 'havran', 'krkavec', 'garuda', 'aruna', 'cikavac', 'alkoun', 'tlustozoby', 'kvesal', 'mandelik', 'mandarinka', 'drozd', 'cetie', 'tinama', 'sokol', 'kulik', 'vlhovec', 'yatagarasu', 'archaeopteryx', 'dudek', 'vlha', 'modrinka', 'penkava', 'parukarka', 'ohnivak', 'bennu', 'kejhal', 'cheprer', 'motyl')
 # Zdroje křídel, které jsou už usazené přesně na těle (docs/obrazky/111): dorovnání podle obličeje by je jen posunulo, protože
 # roztažené křídlo za zobákem měření mate (havran a krkavec ve fázi 5 měli dvojí chodidla)
 WING_SEATED = ('havran', 'krkavec', 'garuda', 'aruna', 'cikavac', 'sokol-5', 'drozd-5', 'kulik-4', 'tinama-3', 'cetie-3', 'yatagarasu', 'dudek', 'vlha', 'modrinka', 'penkava', 'parukarka', 'ohnivak', 'bennu', 'kejhal', 'cheprer', 'motyl')
@@ -1233,7 +1233,7 @@ WING_SEATED = ('havran', 'krkavec', 'garuda', 'aruna', 'cikavac', 'sokol-5', 'dr
 WING_EYE = ('hnizdo-vazka-4',)
 # Snímky křídel nakreslené znovu na stejné tělo (docs/obrazky/107-kridla-tvoru.md): do masky křídel patří i malé rozdíly barvy, takže ze
 # složeného křídla těla nic neprosvítá a mnohoúhelník ve WING_FORCE není potřeba. Kreslí se s neutrálním tmavým obrysem (dark_any).
-WING_FINE = ('amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan', 'slepice', 'pterodaktyl', 'albatros', 'hipogryf', 'vazka', 'vlastovka', 'plamenak', 'sykora', 'vrabec', 'kachna', 'lednacek', 'ara', 'pav', 'havran', 'krkavec', 'garuda', 'aruna', 'cikavac', 'alkoun', 'tlustozoby', 'drozd', 'cetie', 'tinama', 'sokol', 'kulik', 'vlhovec', 'yatagarasu', 'archaeopteryx', 'dudek', 'vlha', 'modrinka', 'penkava', 'parukarka', 'ohnivak', 'bennu', 'kejhal', 'cheprer', 'motyl')
+WING_FINE = ('amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan', 'slepice', 'pterodaktyl', 'albatros', 'hipogryf', 'vazka', 'vlastovka', 'plamenak', 'sykora', 'vrabec', 'kachna', 'lednacek', 'ara', 'pav', 'havran', 'krkavec', 'garuda', 'aruna', 'cikavac', 'alkoun', 'tlustozoby', 'kvesal', 'mandelik', 'mandarinka', 'drozd', 'cetie', 'tinama', 'sokol', 'kulik', 'vlhovec', 'yatagarasu', 'archaeopteryx', 'dudek', 'vlha', 'modrinka', 'penkava', 'parukarka', 'ohnivak', 'bennu', 'kejhal', 'cheprer', 'motyl')
 # Wyverna: celé složené křídlo těla (kosti a blána jsou podobně tmavé jako bok pod nimi, jinak by z křídla zůstal dráp a spodní hrana).
 # Holub ve fázi 4: bílý proužek letek složeného křídla nad kořenem ocasu (docs/obrazky/99-novi-bezni-ptaci.md).
 WING_FORCE = {'hnizdo-holub-4-kridla': [(240, 630), (430, 630), (430, 695), (330, 725), (235, 750)],
@@ -1514,13 +1514,14 @@ def recolor_masks(a):
 
 def eggs(wanted):
     paths = []
-    shifts = {}
-    for name in EGGS + SHELLS:
+    # Obecná skořápka (vejce bez vlastní kresby) se vyřízne z hladkého oválného vejce stejně jako ostatní
+    if not wanted or any(n in wanted or f'{n}-scena' in wanted for n in SHELLS):
+        oval = egg_cutout('vejce-ovalne-hladke')
+        paths += themed_shells('vejce-ovalne-hladke', raw('vejce-ovalne-hladke'), oval, line_shift(oval[..., 3]), base='skorapka')
+    for name in EGGS:
         if wanted and name not in wanted and f'{name}-scena' not in wanted: continue
         img = cutout(name)
-        base = 'vejce-ovalne-hladke' if name in SHELLS else name
-        if base not in shifts: shifts[base] = line_shift(img[..., 3] if base == name else cutout(base)[..., 3])
-        dy = shifts[base]
+        dy = line_shift(img[..., 3])
         paths.append(save_scene(raw(name), img[..., 3], name, dy, EGG_RIM))
         if wanted and name not in wanted: continue
         paths.append(save(img, name, dy))
@@ -1677,7 +1678,11 @@ def themed_shells(name, a, egg, dy, base=None):
     paths = []
     for part, img, al, sc, paint in (('spodni', out, a_b, scene_b, on * soft(below_front - thick)), ('vicko', out_t, a_t, scene_t, inside * soft(above - thick))):
         paths += [save(np.dstack([img, al * 255]), f'{base}-{part}', dy), save(white(sc), f'{base}-{part}-scena', dy, quality=80)]
-        if generic: paths.append(save(white(paint), f'{base}-{part}-skorapka', dy, quality=80))
+        if generic:   # maska pro přebarvení (.hn-tint): stínování vejce jako u -skorapka, vlasové praskliny a zlomená hrana zůstanou
+            core, _, shade = recolor_masks(a)
+            shade = np.maximum(shade, 90)
+            hair = lom_cracks((h, w), front, x0, x1, eh, up=part == 'vicko')[0]
+            paths.append(save(np.dstack([shade] * 3 + [np.clip(paint * core * (1 - hair), 0, 1) * 255]), f'{base}-{part}-skorapka', dy, quality=90))
     return paths
 
 

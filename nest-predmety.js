@@ -113,6 +113,7 @@
         kakadu: { id: 'orechovy-kolac', fact: 'Kakadu si jídlo přidržuje nohou jako rukou. Většina z nich přitom dává přednost levé.' },
         krkavec: { id: 'susene-maso', fact: 'Krkavec si zbytky masa schovává na horší časy. Dává pozor, jestli se přitom nedívá jiný krkavec.' },
         alkoun: { id: 'sardinky', fact: 'Alkoun loví malé hejnové ryby, třeba sledě a šproty. Sardinka je jejich blízká příbuzná.' },
+        tlustozoby: { id: 'sardinky', fact: 'Rodiče nosí mláděti na útes vždycky jen jednu rybu. Drží ji v zobáku podélně, ocasem ven.' },
         papuchalk: { id: 'sardinky', fact: 'Papuchalk nosí mláďatům malé tučné rybky, třeba šproty. Sardinka je podobně výživná.' },
         tucnak: { id: 'sardinky', fact: 'Sardinky loví třeba tučňák brýlový, který žije v Africe. V ledové Antarktidě sardinky nejsou, tučňák císařský tam chytá jiné malé ryby.' },
         blakiston: { id: 'losos', fact: 'Výr Blakistonův žije na Hokkaidu a na ruském Dálném východě u řek, kterými táhnou lososi.' },

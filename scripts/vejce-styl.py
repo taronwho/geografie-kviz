@@ -18,6 +18,7 @@ ARCHY = {
     'n8': 'chameleon jesterka varan kareta rohac koi',
     'n9': 'sojka straka stehlik penkava kulik alkoun',
     'n10': 'konik plamenak gekon agama',
+    'n11': 'tlustozoby kvesal mandelik mandarinka',
 }
 # Bílá a krémová vejce beze skvrn: barva skořápky, lesk 0–1 a hrubost (póry a zrno) 0–1 podle skutečného povrchu druhu.
 # Fotografické stínování předlohy se u nich nahradí malovaným, jinak působí šedě a jako fotka.
@@ -31,7 +32,7 @@ BILA = {
     'tukan': ((248, 246, 239), .15, .6), 'kakadu': ((249, 247, 241), .15, .55), 'ara': ((252, 250, 245), .5, .45), 'kolibrik': ((253, 251, 247), .2, .1),
     'husa': ((248, 240, 222), .25, .4), 'pelikan': ((248, 244, 233), .08, .9), 'chameleon': ((247, 238, 218), .1, .1), 'jesterka': ((249, 245, 235), .1, .1), 'varan': ((248, 245, 238), .2, .1),
     'kareta': ((250, 246, 238), .3, .12), 'papuchalk': ((247, 241, 228), .1, .6), 'gekon': ((250, 242, 226), .12, .08), 'agama': ((252, 247, 241), .25, .08),
-    'plamenak': ((247, 247, 243), .08, .9),
+    'plamenak': ((247, 247, 243), .08, .9), 'mandelik': ((255, 253, 248), .95, .06), 'mandarinka': ((246, 230, 198), .6, .12),
     'dudek': ((196, 194, 164), .1, .8), 'kivi': ((236, 240, 226), .35, .15), 'pav': ((234, 208, 164), .5, 1), 'kachna': ((207, 213, 184), .4, .2), 'rohac': ((250, 241, 214), .45, .05),
 }
 N, BG = 1024, (48, 54, 58)
@@ -121,7 +122,7 @@ TVAR = {
     'pav': (1.35, .25), 'cetie': (1.29, .25), 'dudek': (1.45, .25), 'kachna': (1.39, .2), 'labut': (1.51, .15), 'cap': (1.38, .2), 'holub': (1.38, .05),
     'strakapoud': (1.32, .25), 'lednacek': (1.16, .05), 'vlha': (1.23, .06), 'tukan': (1.35, .15), 'kakadu': (1.42, .2), 'ara': (1.28, .15), 'kolibrik': (1.53, .03),
     'husa': (1.48, .2), 'pelikan': (1.58, .25), 'sojka': (1.35, .3), 'straka': (1.42, .35), 'stehlik': (1.31, .3), 'penkava': (1.3, .3), 'kulik': (1.49, .7),
-    'alkoun': (1.64, .95), 'plamenak': (1.64, .2), 'kos': (1.38, .3), 'vrabec': (1.4, .3), 'postolka': (1.24, .15), 'modrinka': (1.29, .28), 'parukarka': (1.27, .28),
+    'alkoun': (1.64, .95), 'tlustozoby': (1.6, .55), 'kvesal': (1.2, .2), 'mandelik': (1.19, .1), 'mandarinka': (1.35, .25), 'plamenak': (1.64, .2), 'kos': (1.38, .3), 'vrabec': (1.4, .3), 'postolka': (1.24, .15), 'modrinka': (1.29, .28), 'parukarka': (1.27, .28),
     'krkavec': (1.47, .35), 'drozd': (1.34, .3), 'emu': (1.47, .06), 'tinama': (1.27, .12), 'sokol': (1.26, .15), 'vlhovec': (1.39, .3), 'mlynarik': (1.28, .25),
     # plazi: oba konce stejné
     'varan': (1.75, 0), 'jesterka': (1.55, 0), 'uzovka': (1.8, 0), 'kareta': (1.02, 0), 'gekon': (1.87, 0), 'agama': (1.48, 0), 'chameleon': (1.5, 0),
@@ -229,7 +230,12 @@ def vejce(cell, sp='', puvodni=None):
     if bile:   # stín bílé skořápky maluje jen skript: teplý přechod do šeříkové, tři měkké stupně
         t = np.clip(.74 * r ** 2.4 + .72 * np.clip(.5 * u + .62 * v + .05, 0, 1) ** 1.3, 0, 1)
         t = .55 * t + .45 * (np.floor(t * 5) + np.clip((t * 5 % 1 - .3) / .4, 0, 1)) / 5
-        img = img * (1 - t[..., None] * np.float32([.27, .29, .215]))
+        img = img * (1 - t[..., None] * np.float32([.24, .25, .205]))
+    # Oblé těleso (30. 12. 2026): matné světlo zleva shora, stín vpravo dole a slabé odražené světlo u kraje, ať vejce nepůsobí ploše
+    rho = np.minimum(np.hypot(u, v), 1) * .985; nz = np.sqrt(1 - rho ** 2)
+    d = np.clip(((u * -.5 + v * -.62) * .985 + nz * .72) / 1.076 * .85 + .15, 0, 1)
+    tma = np.clip((.80 - d) / .80, 0, 1) ** 1.25 - .10 * np.clip((.72 * u + .62 * v) - .72, 0, 1) / .28
+    img = img * (1 - np.clip(tma, 0, 1)[..., None] * (np.float32([.33, .345, .305]) if bile else np.float32([.46, .52, .40])))
     svetlo = np.exp(-(((u + .36) / .30) ** 2 + ((v + .48) / .26) ** 2))[..., None]
     img = img + (np.float32([255, 252, 242]) - img) * (.25 + .4 * bile[1] if bile else .34) * svetlo
     if bile and bile[1] > .4:   # ostrý malovaný odlesk lesklých skořápek
