@@ -45,7 +45,7 @@ const residents = (away) => {
         const now = 100 + i;
         state = give(state, { s: 'ovalne-hladke', sp }, now);
         const c = state.c[idOf(now)];
-        Object.assign(c, { hatched: day(-60), adult: day(-20), gn: Nest.GROW[5], got: day(-80), name: `Obyvatel ${i + 1}`, w: away ? 'forest' : home, st: '' });
+        Object.assign(c, { hatched: day(-60), adult: day(-20), gn: Math.max(Nest.GROW[5], Nest.growOf(sp)[5]), got: day(-80), name: `Obyvatel ${i + 1}`, w: away ? 'forest' : home, st: '' });
     });
     state = Nest.settle(Nest.parse(copy(state)), D, 200).state;
     for (const home of OWNED) assert.equal(Boolean(Nest.homeId(state, home)), !away, home);
