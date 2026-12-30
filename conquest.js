@@ -77,6 +77,12 @@
     // Výchozí délka hry pro kolo: jako v předvolbě s tím kolem
     const defaultMinutes = (period) => (TEMPOS.find(tempo => tempo.period === period) || { minutes: LENGTHS[period][0] }).minutes;
     const tempoOf = (period, minutes) => TEMPOS.find(tempo => tempo.period === period && tempo.minutes === minutes) || null;
+    // Hry v Lobby: nejdřív krátké (kola po minutách), pak hodinové a na konci hry na dny. Ve stejném tempu nejdřív ty, kde už někdo čeká
+    const openOrder = (games) => {
+        const wait = (game) => ((game.players || []).length ? 0 : 1);
+        const pace = (game) => ({ min5: 0, min10: 0, hour: 1 }[game.period] ?? 2);
+        return games.map((game, i) => ({ game, i })).sort((a, b) => pace(a.game) - pace(b.game) || wait(a.game) - wait(b.game) || gameMinutes(a.game) - gameMinutes(b.game) || a.i - b.i).map(entry => entry.game);
+    };
     const MIN_PLAYERS = 2;
     const MAX_PLAYERS = 8;
     const MAX_ACTIONS = 10;
@@ -192,7 +198,6 @@
         if (grant.full) return { kind: 'full', text: grant.kind === 'extra_move' ? 'Tah navíc už máš, víc jich mít nejde.' : '50/50 už máš dvakrát, víc jich mít nejde.' };
         return { kind: null };
     };
-    const PRESET_NAMES = { 'evropa-3d': 'Rychlá hra', 'cesko-12h': 'Rychlá hra', 'afrika-7d': 'Rychlá hra', 'blesk-20m': 'Blesk' };
 
     // --- Barvy hráčů (stejný seznam má server: conquest_colors) ---
     // Jen devět co nejodlišnějších barev (hráčů je nejvýš osm), aby se na mapě nepletly; speciální vzory můžou přibýt jako odměny
@@ -2667,7 +2672,7 @@
         const kind = siege ? 'siege' : info.home ? 'home' : icon || (info.treasure && !owner) ? 'build' : owner ? 'flag' : '';
         const wide = siege ? 2.2 : info.home ? (ICON_SCALE[icon] || 1) * 1.05 : icon ? ICON_SCALE[icon] || 1 : kind === 'build' ? ICON_SCALE.treasure : 0.95;
         const tall = siege ? 2 : info.home ? (ICON_SCALE[icon] || 1) * 0.62 + 1.15 : icon ? Math.max(1.2, (ICON_SCALE[icon] || 1) * 0.95) : kind === 'build' ? ICON_SCALE.treasure : 1.2;
-        return `<g class="cq-mark" data-mark="${item.id}" data-kind="${kind}"${owner && owner.me ? ' data-mine' : ''} data-w="${(wide * MARK).toFixed(1)}" data-h="${(tall * MARK).toFixed(1)}" transform="translate(${x} ${y})"><g class="cq-mark-scale">${inner}</g></g>`;
+        return `<g class="cq-mark" data-mark="${item.id}" data-kind="${kind}"${owner && owner.me ? ' data-mine' : ''} data-w="${(wide * MARK).toFixed(1)}" data-h="${(tall * MARK).toFixed(1)}" data-tall="${icon ? ((ICON_SCALE[icon] || 1) * MARK).toFixed(1) : 0}" transform="translate(${x} ${y})"><g class="cq-mark-scale">${inner}</g></g>`;
     };
     // Bitva na území: pečeť se zkříženými meči nad značkou (pulzující kruh) a pod ní praporky účastníků (nejvýš 4)
     const SWORDS = '<path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.5L18 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2"/>';
@@ -2908,8 +2913,8 @@
         return { html, badge: count + movable, waits: count > 0 || movable > 0 };
     };
 
-    // „Evropa · Rychlá hra“, u vlastní hry „Asie · 1 den“
-    const inviteLine = (invite) => `${mapTitle(invite.map)} · ${invite.preset ? PRESET_NAMES[invite.preset] || 'Rychlá hra' : minutesLabel(gameMinutes(invite))}`;
+    // „Evropa · 20 min“, „Asie · 1 den“
+    const inviteLine = (invite) => `${mapTitle(invite.map)} · ${minutesLabel(gameMinutes(invite))}`;
     // Okno po otevření aplikace (conquest-ui.js promptInvites): kdo zve a do jaké hry, Přijmout / Odmítnout / Později. Ukáže se jednou
     // za pozvánku i bez upozornění; vejde se na 360×640
     const invitePromptHtml = (invite, { maps = {}, avatar = null } = {}) => {
@@ -3790,13 +3795,13 @@
     };
 
     // Rozcestník, detail hry před začátkem a okno Pomůcky (conquest-menu.js), obrazovka hry s pořadím a kronikou (conquest-deska.js)
-    const menu = Menu.create({ esc, art, chip, CARD: 'cq-tile rounded-2xl', LABEL, BRAND_BUTTON, GOLD_BUTTON, LIGHT_BUTTON, DANGER_BUTTON, ART, Odmena, ITEMS, PRESET_NAMES, thumbSvg, pennantSvg, botFaceHtml, botBadgeHtml, avatarFn, itemSealHtml, itemIdsFor, stockText, stockLabel,
+    const menu = Menu.create({ esc, art, chip, CARD: 'cq-tile rounded-2xl', LABEL, BRAND_BUTTON, GOLD_BUTTON, LIGHT_BUTTON, DANGER_BUTTON, ART, Odmena, ITEMS, openOrder, tempoOf, thumbSvg, pennantSvg, botFaceHtml, botBadgeHtml, avatarFn, itemSealHtml, itemIdsFor, stockText, stockLabel,
         mapTitle, timeLeft, parseTime, minutesLabel, gameMinutes, actionsLabel, pointsWord, movesLeft, gameOut, botXpShare, devBarHtml, inviteFacts, nameLine });
     const deska = Deska.create({ esc, mapSvg, mapTitle, roundsInfo, roundsText, periodLine, timeLeft, parseTime, servedNow, siegeChipsHtml, devBarHtml, budgetTitle, budgetInnerHtml, botFaceHtml, botBadgeHtml, pennantSvg,
         pointsWord, territoriesWord, regionsWord, feedItems, agoLabel, outOfGame, cornersHtml: Vzhled.cornersHtml });
 
     return {
-        ART, MAPS, MAP_BY_ID, DURATIONS, PERIODS, PERIOD_MINUTES, LENGTHS, TEMPOS, tempoOf, defaultMinutes, minutesLabel, gameMinutes, roundLabel, MIN_PLAYERS, MAX_PLAYERS, MAX_ACTIONS, MAX_GAMES, MAX_OWN_LOBBIES, REGION_POINTS, LEVELS, REWARD_XP, BOT_LEVELS, BOT_BY_ID, BOT_ART, botXpShare, botBadgeHtml, botCounts, botLevelsOf, botsSummary, botsDialogHtml,
+        ART, MAPS, MAP_BY_ID, DURATIONS, PERIODS, PERIOD_MINUTES, LENGTHS, TEMPOS, tempoOf, openOrder, defaultMinutes, minutesLabel, gameMinutes, roundLabel, MIN_PLAYERS, MAX_PLAYERS, MAX_ACTIONS, MAX_GAMES, MAX_OWN_LOBBIES, REGION_POINTS, LEVELS, REWARD_XP, BOT_LEVELS, BOT_BY_ID, BOT_ART, botXpShare, botBadgeHtml, botCounts, botLevelsOf, botsSummary, botsDialogHtml,
         COLORS, COLOR_BY_ID, EMBLEMS, EMBLEM_BY_ID, RARE_EMBLEMS, RARE_EMBLEM_BY_ID, PATTERNS, PATTERN_BY_ID, patternOf, emblemArtUrl, patternUrl, colorOf, emblemOf,
         CASTLE_SETS, CASTLE_SET_BY_ID, castleSetOf, castlesOn, castleAllowed, castlePreviewSvg, territoryCastleSvg, BUILDING_ART, ICON_SCALE,
         // Stavby a ozdoby (blok 41)

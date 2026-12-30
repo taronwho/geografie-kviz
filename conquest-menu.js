@@ -21,7 +21,7 @@
 
     // ctx: funkce, třídy a obrázky z conquest.js
     const create = (ctx) => {
-        const { esc, art, chip, CARD, LABEL, BRAND_BUTTON, GOLD_BUTTON, LIGHT_BUTTON, DANGER_BUTTON, ART, Odmena, ITEMS, PRESET_NAMES, thumbSvg, pennantSvg, botFaceHtml, botBadgeHtml, avatarFn, itemSealHtml, itemIdsFor, stockText, stockLabel,
+        const { esc, art, chip, CARD, LABEL, BRAND_BUTTON, GOLD_BUTTON, LIGHT_BUTTON, DANGER_BUTTON, ART, Odmena, ITEMS, openOrder, tempoOf, thumbSvg, pennantSvg, botFaceHtml, botBadgeHtml, avatarFn, itemSealHtml, itemIdsFor, stockText, stockLabel,
             mapTitle, timeLeft, parseTime, minutesLabel, gameMinutes, actionsLabel, pointsWord, movesLeft, gameOut, botXpShare, devBarHtml, inviteFacts, nameLine } = ctx;
 
         // --- Rozcestník: záložky Moje hry / Lobby / Založit hru a Jak hrát v jedné řadě ---
@@ -61,6 +61,8 @@
         };
         const seatsText = (game) => `${(game.players || []).length} z ${game.max_players} hráčů`;
         // Řádek hry v seznamu (Moje hry, Lobby): náhled mapy, název, stav, praporce a jedno tlačítko
+        // Tempo hry, kterou zakládá server (Blesk, Rychlovka, Odpoledne, Tažení): stejná jména jako v Založit hru
+        const tempoChip = (game) => { const tempo = game.preset ? tempoOf(game.period, gameMinutes(game)) : null; return tempo ? chip(tempo.name, tempo.icon) : ''; };
         const gameRowHtml = (game, { maps = {}, now = Date.now(), mine = false } = {}) => {
             const me = (game.players || []).find(player => player.me);
             const quit = Boolean(mine && game.status === 'running' && game.can_quit);
@@ -83,7 +85,7 @@
             }
             const row = `${thumbFrame(game, maps, { owners: game.owners || {} })}
                 <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span class="flex min-w-0 items-center gap-1.5"><span class="cq-row-title wrap-anywhere">${esc(mapTitle(game.map))}</span>${game.preset ? chip(PRESET_NAMES[game.preset] || 'Rychlá hra', 'zap') : ''}${game.visibility === 'private' ? '<i data-lucide="lock" class="h-3.5 w-3.5 shrink-0 text-slate-500" aria-label="Jen s kódem"></i>' : ''}</span>
+                    <span class="flex min-w-0 items-center gap-1.5"><span class="cq-row-title wrap-anywhere">${esc(mapTitle(game.map))}</span>${tempoChip(game)}${game.visibility === 'private' ? '<i data-lucide="lock" class="h-3.5 w-3.5 shrink-0 text-slate-500" aria-label="Jen s kódem"></i>' : ''}</span>
                     <span class="wrap-anywhere text-[11.5px] font-semibold leading-tight text-slate-600 dark:text-slate-300">${esc(line)}</span>
                     <span class="flex min-w-0 items-center gap-1.5">${flagsHtml(game)}${extra ? `<span class="wrap-anywhere text-[11px] font-bold leading-tight text-slate-600 dark:text-slate-300">${esc(extra)}</span>` : ''}</span>
                 </span>${button}`;
@@ -136,7 +138,7 @@
         };
         const lobbyHtml = ({ games, maps = {}, now, error = '', per = null, page = 0 }) => {
             if (games === null) return note(error || 'Načítám hry', 'sova-ceka');
-            const open = games.filter(game => !game.mine);
+            const open = openOrder(games.filter(game => !game.mine));
             if (!open.length) return emptyHtml('sova-ceka', 'Teď na hráče nečeká žádná hra', 'Založ vlastní, ostatní ji tady uvidí a přidají se.', `<div class="mt-1 grid w-full max-w-[22rem] grid-cols-2 gap-2"><button type="button" data-cq-tab="create" class="${GOLD_BUTTON}"><i data-lucide="plus" class="h-4 w-4"></i> Založit hru</button>${codeButton('')}</div>`);
             return `<p class="cq-plaque rounded-xl px-2.5 py-1.5 text-[12.5px] font-semibold leading-tight">Tyhle hry čekají na další hráče. Vyber si a přidej se.</p>
                 ${pageHtml(open.map(game => ({ units: 1, html: () => gameRowHtml(game, { maps, now }) })), { per, page, left: codeButton(), label: 'Hry čekající na hráče' })}`;

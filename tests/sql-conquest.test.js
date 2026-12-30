@@ -100,12 +100,12 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
 
     await t.test('lobby: Rychlé hry pro každou předvolbu, jen jednou', () => {
         const first = lobby(A);
-        assert.deepEqual(first.open.map(g => g.preset).sort(), ['afrika-7d', 'blesk-20m', 'cesko-12h', 'evropa-3d']);
+        assert.deepEqual(first.open.map(g => g.preset).sort(), ['afrika-60m', 'blesk-20m', 'cesko-20m', 'evropa-3d']);
         assert.deepEqual(first.mine, []);
         lobby(B);
         assert.equal(q(`select count(*) from conquest_games where preset is not null`), '4');
-        const cesko = first.open.find(g => g.preset === 'cesko-12h');
-        assert.deepEqual([cesko.map, cesko.max_players, cesko.hours, cesko.minutes, cesko.period, cesko.actions], ['cesko', 4, 12, 720, 'hour', 3]);
+        const cesko = first.open.find(g => g.preset === 'cesko-20m');
+        assert.deepEqual([cesko.map, cesko.max_players, cesko.hours, cesko.minutes, cesko.period, cesko.actions], ['cesko', 4, null, 20, 'min5', 5]);
         // Rychlá hra Blesk (blok 26): délka jen v minutách
         const blesk = first.open.find(g => g.preset === 'blesk-20m');
         assert.deepEqual([blesk.map, blesk.max_players, blesk.hours, blesk.minutes, blesk.period, blesk.actions], ['evropa', 4, null, 20, 'min5', 5]);
@@ -318,7 +318,7 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
 
     await t.test('hra bez dobytého území odměnu nedává; plná hra začne sama; Rychlá hra se po začátku hned doplní', () => {
         clock = '2026-11-16T08:00:00Z';
-        const quick = lobby(H()).open.find(g => g.preset === 'cesko-12h');
+        const quick = lobby(H()).open.find(g => g.preset === 'cesko-20m');
         const players = [H(), id(9), id(10), id(11)];
         const colours = ['cervena', 'modra', 'zelena', 'zluta'];
         players.forEach((uid, i) => ok(join(uid, { game: quick.id, colour: colours[i], emblem: 'sova' })));
@@ -326,7 +326,7 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         assert.equal(started.status, 'running', 'plná hra začala bez Chci hrát');
         assert.equal(started.territories.filter(item => item.p).length, 1, 'Česko: jeden poklad');
         assert.equal(started.budget.left, 3);
-        const fresh = lobby(H()).open.find(g => g.preset === 'cesko-12h');
+        const fresh = lobby(H()).open.find(g => g.preset === 'cesko-20m');
         assert.ok(fresh && fresh.id !== quick.id, 'nová Rychlá hra');
         // Hodinová hra: po hodině nové období
         clock = '2026-11-16T09:00:00Z';
@@ -345,7 +345,7 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         assert.ok(Number(before) > 3);
         clock = '2026-11-30T10:00:00Z';
         const after = lobby(A);
-        assert.deepEqual(after.open.map(g => g.preset).sort(), ['afrika-7d', 'blesk-20m', 'cesko-12h', 'evropa-3d']);
+        assert.deepEqual(after.open.map(g => g.preset).sort(), ['afrika-60m', 'blesk-20m', 'cesko-20m', 'evropa-3d']);
         assert.ok(after.open.every(g => g.players.length === 0));
     });
 
