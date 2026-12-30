@@ -11705,7 +11705,7 @@
                     <span class="flex min-w-0 items-center gap-1.5 text-xl font-black leading-tight short:text-lg"><span data-level-title class="wrap-anywhere">${escapeHtml(titleForLevel(level.realLevel))}</span>${level.prestige && Prestige ? Prestige.medalHtml(level.prestige, '-my-1.5 h-9 w-9 drop-shadow-md short:h-8 short:w-8') : ''}</span>
                     <span class="mt-1 block h-2 overflow-hidden rounded-full bg-white/25" aria-hidden="true"><span class="block h-full w-0 rounded-full bg-gold-400" data-progress="${Math.round(level.ratio * 100)}"></span></span>
                     <span class="mt-0.5 flex items-center justify-between gap-2 text-[11px] font-bold text-white/85"><span>${level.needed ? `${formatXp(level.into)} / ${formatXp(level.needed)} XP` : level.canPrestige ? '<span data-prestige-ready class="text-gold-300">Můžeš do prestiže ★</span>' : 'Nejvyšší úroveň'}</span>${level.needed ? `<span>do úr. ${level.level + 1}</span>` : ''}</span>
-                    <span class="flex items-center justify-between gap-2 text-[11px] font-semibold leading-tight tiny:hidden"><span class="min-w-0 wrap-anywhere text-gold-300">${next ? `Další titul: ${escapeHtml(next.title)} (úr. ${next.from})` : ''}</span><span data-total-xp class="shrink-0 text-white/80" title="Celkem získané XP">celkem ${formatXp(xp)} XP</span></span>
+                    <span class="flex items-center justify-between gap-2 text-[11px] font-semibold leading-tight tiny:hidden"><span class="min-w-0 wrap-anywhere text-gold-300">${next ? `Od úr. ${next.from}: ${escapeHtml(next.title)}` : ''}</span><span data-total-xp class="shrink-0 text-white/80" title="Celkem získané XP">celkem ${formatXp(xp)} XP</span></span>
                 </span>
                 <i data-lucide="chevron-right" class="h-5 w-5 shrink-0 text-white/60"></i>
             </button>
@@ -11984,7 +11984,7 @@
                         <span class="flex min-w-0 items-center gap-1.5 text-lg font-black leading-tight"><span class="wrap-anywhere">${escapeHtml(titleForLevel(level.realLevel))}</span>${level.prestige && Prestige ? Prestige.medalHtml(level.prestige, '-my-1.5 h-8 w-8 drop-shadow-md') : ''}</span>
                         <span class="mt-1 block h-2 overflow-hidden rounded-full bg-white/25" aria-hidden="true"><span class="block h-full w-0 rounded-full bg-gold-400" data-progress="${Math.round(level.ratio * 100)}"></span></span>
                         <span class="mt-0.5 flex items-center justify-between gap-2 text-[11px] font-bold text-white/85"><span>${level.needed ? `${formatXp(level.into)} / ${formatXp(level.needed)} XP` : level.canPrestige ? '<span data-prestige-ready class="text-gold-300">Můžeš do prestiže ★</span>' : 'Nejvyšší úroveň'}</span>${level.needed ? `<span>do úr. ${level.level + 1}</span>` : ''}</span>
-                        ${next ? `<span class="block wrap-anywhere text-[11px] font-semibold leading-tight text-gold-300">Další titul: ${escapeHtml(next.title)} (úr. ${next.from})</span>` : ''}
+                        ${next ? `<span class="block wrap-anywhere text-[11px] font-semibold leading-tight text-gold-300">Od úr. ${next.from}: ${escapeHtml(next.title)}</span>` : ''}
                     </span>
                     <i data-lucide="chevron-right" class="h-5 w-5 shrink-0 text-white/60"></i>
                 </button>
