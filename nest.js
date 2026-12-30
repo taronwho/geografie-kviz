@@ -209,6 +209,9 @@
         varan: { paint: true, name: 'Varan krajkový', short: 'Varan', tier: 'vzacne', reptile: true, g: 'm', wings: false, dx: [0, 0, 0, 0, 0, -0.04], fact: 'Velký ještěr z východní Austrálie, dorůstá až dvou metrů. Ostrými drápy vyšplhá na strom a vybírá ptačí hnízda. Vejce klade do termitiště: termiti díru zalepí a uvnitř je celou dobu teplo.' },
         // Kareta obrovská (24. 12. 2026, schéma 108): vzácný mořský plaz (Písečná pláž)
         kareta: { paint: true, name: 'Kareta obrovská', short: 'Kareta', say: 'kareta', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Velká mořská želva teplých oceánů, která dokáže urazit tisíce kilometrů. Samička se po letech vrací naklást kulatá kožovitá vejce přesně na tu písečnou pláž, na které se sama vylíhla. Dospělé karety se živí hlavně mořskou trávou a řasami.' },
+        // Dva plazi z Vyhřátých skal (30. 12. 2026, schéma 139, docs/sovicka/193-gekon-a-agama.md): domov skaly, bez křídel, pohádkové barvy.
+        gekon: { paint: true, name: 'Gekon leopardí', short: 'Gekon', tier: 'vzacne', reptile: true, g: 'm', wings: false, fact: 'Noční ještěr ze skalnatých suchých krajin Pákistánu, Afghánistánu a okolních zemí. Na rozdíl od většiny gekonů má pohyblivá víčka, takže umí mrkat. V tlustém ocase si ukládá zásoby a v nebezpečí ho odhodí. Potom mu doroste nový.' },
+        agama: { paint: true, name: 'Agama vousatá', short: 'Agama', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Ještěr ze suchého vnitrozemí Austrálie. Když se cítí ohrožená, nafoukne ostnatý vous pod bradou a ten ztmavne. Menší agama na setkání s větší odpovídá pomalým máváním přední nohy, jako by zdravila.' },
         // Super vzácní tvorové (docs/SOVICKA.md, kolo 5): líhnou se jen ze svého tematického (nebo svátečního) vejce, nikdy z Tržnice.
         // kind: pohádkový / pravěký tvor (štítek v okně), g: rod (texty „vyrostl“ / „vyrostla“), wings: snímek protřepání křídel
         // (bez křídel se protřepe kódem jako holátko), say: jak zní v „Je to …!“ (jinak name malými písmeny)
@@ -804,6 +807,8 @@
         jesterka: 'Skutečná ještěrka obecná má u samečka jasně zelené boky, u samičky hnědé a na zádech hnědý pruh se světlými čárkami.',
         uzovka: 'Skutečná užovka stromová je olivově hnědá s drobnými bílými tečkami a má žlutavé bříško.',
         varan: 'Skutečný varan krajkový je tmavě modrošedý s krémovými tečkami a pruhy, které vypadají jako krajka.',
+        gekon: 'Skutečný gekon leopardí je žlutý s tmavými skvrnami. Mláďata mají místo skvrn široké tmavé pruhy.',
+        agama: 'Skutečná agama vousatá je písková, hnědá nebo načervenalá, podle barvy půdy, na které žije.',
         beruska: 'Skutečná beruška je červená se sedmi černými tečkami a na černém štítu má dvě bílé skvrny.',
         vazka: 'Skutečné šídlo královské má zelenou hruď a modrý zadeček s tmavým pruhem, samička ho mívá zelený.',
         svetluska: 'Skutečná samička světlušky je hnědá, bez křídel a na konci zadečku zeleně svítí.',
@@ -861,6 +866,8 @@
         jesterka: 'Skutečné ještěrce barvu kůže určují geny, věk a u samečků i roční období, jídlo ji nezmění. Pohádkové barvy jsou jen ve hře.',
         uzovka: 'Skutečné užovce barvu šupin určují geny a věk, jídlo ji nezmění. Pohádkové barvy jsou jen ve hře.',
         varan: 'Skutečnému varanovi barvu šupin určují geny a věk, jídlo ji nezmění. Pohádkové barvy jsou jen ve hře.',
+        gekon: 'Skutečnému gekonovi určují barvu kůže geny a věk, jídlo ji nezmění. Pohádkové barvy jsou jen ve hře.',
+        agama: 'Skutečná agama umí trochu zesvětlat a ztmavnout podle tepla, jídlo jí ale barvu nezmění. Pohádkové barvy jsou jen ve hře.',
         beruska: 'Skutečná beruška vyleze z kukly žlutavá, tečky se objeví až potom a červená sílí postupně. Pohádkové barvy jsou jen ve hře.',
         vazka: 'Skutečné šídlo se po proměně vybarvuje samo několik dní, jídlem barvu nezmění. Pohádkové barvy jsou jen ve hře.',
         svetluska: 'Skutečné světlušce jídlo barvu nezmění, dospělá už skoro nic nejí a žije ze zásob larvy. Pohádkové barvy jsou jen ve hře.',
@@ -980,6 +987,10 @@
         'uzovka|mesicni': 'Měsíční užovka je vymyšlená, jen ve hře. Skutečná užovka stromová je olivově hnědá, aby ve větvích nebyla vidět.',
         'varan|puvodni': 'Varan krajkový má dvě přirozené podoby: tečkovanou a takzvanou Bellovu se širokými žlutými a tmavými pruhy.',
         'varan|mesicni': 'Měsíční varan je vymyšlený, jen ve hře. Skutečný varan krajkový je tmavě modrošedý s krémovou kresbou.',
+        'gekon|puvodni': 'Gekoni leopardí mají v přírodě žlutou až pískovou kůži. U chovatelů se rodí i bílí, oranžoví nebo úplně beze skvrn.',
+        'gekon|mesicni': 'Měsíční gekon je vymyšlený, jen ve hře. Skutečný gekon leopardí je žlutý s tmavými skvrnami, aby mezi kameny nebyl vidět.',
+        'agama|puvodni': 'Agamy vousaté bývají pískové, hnědé i cihlově červené. Ráno jsou tmavší, aby se na slunci rychleji zahřály.',
+        'agama|mesicni': 'Měsíční agama je vymyšlená, jen ve hře. Skutečná agama vousatá má barvu písku a půdy kolem sebe.',
         // Bezobratlí (docs/sovicka/97-bezobratli-vzacni.md)
         'beruska|puvodni': 'Slunéčka sedmitečná barevné formy nemají. Jiné druhy slunéček ale bývají žluté, oranžové i celé černé.',
         'beruska|mesicni': 'Měsíční beruška je vymyšlená, jen ve hře. Skutečná beruška je červená, aby ptáky varovala, že nechutná dobře.',
@@ -2564,6 +2575,8 @@
         // Vzácná užovka stromová a varan krajkový (22. 12. 2026)
         uzovka: ['Sss!', 'Šup na strom!', 'Pst!', 'Šust-šust!'],
         varan: ['Ssss!', 'Škráb-škráb!', 'Šup nahoru!', 'Mlsk!'],
+        gekon: ['Mrk, mrk!', 'Cup-cup!', 'Za cvrčkem!', 'Hezky teplo!'],
+        agama: ['Na sluníčko!', 'Mávám ti!', 'Křup!', 'Ten kámen hřeje!'],
         kareta: ['Šplouch!', 'Do vln!', 'Klidná plavba!', 'Na pláž!'],
         // Super vzácná beruška / slunéčko sedmitečné (oddíl 59)
         beruska: ['Bzzz!', 'Ťap-ťap!', 'Na lístek!', 'Šimr-šimr!'],
@@ -3850,6 +3863,8 @@
         jesterka: { hlad: 'brouci', nalada: 'siska', fact: 'Ještěrka obecná je studenokrevný plaz: ráno se nejdřív vyhřívá na sluníčku, aby se zahřála a mohla rychle lovit hmyz.' },
         uzovka: { hlad: 'mysi-susenka', nalada: 'siska', fact: 'Užovka stromová loví hlavně myši a hraboše. Není jedovatá: kořist stiskne závity a spolkne ji celou.' },
         varan: { hlad: 'maso', nalada: 'micek-z-peri', fact: 'Varan krajkový jí skoro všechno, co najde: hmyz, ještěrky, vejce, ptáky i mrtvá zvířata. Potravu čichá rozeklaným jazykem.' },
+        gekon: { hlad: 'cvrcek', nalada: 'siska', fact: 'Gekon leopardí loví po setmění cvrčky, brouky a pavouky. Přes den spí schovaný pod kamenem.' },
+        agama: { hlad: 'brouci', nalada: 'zrcatko', fact: 'Agama vousatá jí hmyz, listy, květy i plody. Mladá loví hlavně hmyz, dospělá jí víc rostlin.' },
         kareta: { hlad: 'pampeliska', nalada: 'bubliny', fact: 'Zatímco mladá kareta loví i drobné mořské živočichy, dospělá kareta obrovská je téměř čistý býložravec a spásá mořskou trávu.' },
         dracek: { hlad: 'papricka', nalada: 'zvonecek', fact: 'Pálivost papriček dělá látka kapsaicin. Savce pálí, ale ptáci ji necítí, a tak semínka papriček roznášejí dál.' },
         fenix: { hlad: 'datle', nalada: 'zrcatko', fact: 'Řecké slovo phoinix znamená fénix i datlová palma. Podle starořímského básníka Ovidia se fénix živil kapkami kadidla.' },
@@ -4422,6 +4437,8 @@
         jesterka: { name: 'Sluneční vyhřívání', text: 'Na prosluněné mezi pochytá brouky pro mládě.', brings: 'misku s brouky', gift: { i: { brouci: 1 } } },
         uzovka: { name: 'Lezkyně bez rukou', text: 'Vyšplhá i po holém kmeni a přinese mláděti myší sušenku.', brings: 'myší sušenku', gift: { i: { 'mysi-susenka': 1 } } },
         varan: { name: 'Pán stromů', text: 'Z koruny blahovičníku sleze s masíčkem pro mládě.', brings: 'masíčko', gift: { i: { maso: 1 } } },
+        gekon: { name: 'Noční lovec', text: 'Po setmění uloví mezi kameny cvrčka pro mládě a přinese 2 peříčka.', brings: 'cvrčka a 2 peříčka', gift: { f: 2, i: { cvrcek: 1 } } },
+        agama: { name: 'Mávání na pozdrav', text: 'Zamává přední nohou a přinese mláděti misku s brouky.', brings: 'misku s brouky', gift: { i: { brouci: 1 } } },
         kareta: { name: 'Mořský proud', text: 'Z trávy nad pláží přinese pampelišku a 2 peříčka.', brings: 'pampelišku a 2 peříčka', gift: { f: 2, i: { pampeliska: 1 } } },
         dracek: { name: 'Teplý dech', text: 'Dýchne do hnízda a přidá pletenou dečku na zahřátí.', brings: 'pletenou dečku', gift: { i: { decka: 1 } } },
         fenix: { name: 'Z popela', text: 'Jednou za měsíc přinese lékárničku, která vyléčí jakoukoli nemoc.', brings: 'lékárničku na každou nemoc', gift: { i: { lekarnicka: 1 } }, every: 30 },
@@ -4642,7 +4659,7 @@
         sykora: 'SYK', kos: 'KOS', vrabec: 'VRA', cap: 'CAP', vlastovka: 'VLA', kachna: 'KAC',
         cervenka: 'CER', stehlik: 'STE', sojka: 'SOJ', straka: 'STR', strakapoud: 'SPO', holub: 'HOL', brhlik: 'BRH', postolka: 'POS',
         papuchalk: 'PAP', kivi: 'KIV', pav: 'PAV', kolibrik: 'KOL', husa: 'HUS', labut: 'LAB', pelikan: 'PEL', kakadu: 'KAK', ara: 'ARA',
-        chameleon: 'CHM', jesterka: 'JES', uzovka: 'UZO', varan: 'VAR', dracek: 'DRA', fenix: 'FNX', axolotl: 'AXO', tucnak: 'TUC', robot: 'ROB',
+        chameleon: 'CHM', jesterka: 'JES', uzovka: 'UZO', varan: 'VAR', gekon: 'GEK', agama: 'AGA', dracek: 'DRA', fenix: 'FNX', axolotl: 'AXO', tucnak: 'TUC', robot: 'ROB',
         raptor: 'RAP', pterodaktyl: 'PTE', albatros: 'ALB', slepice: 'SLE', pstros: 'PST', ptakopysk: 'PTK', hyl: 'HYL', zelvicka: 'ZEL', noh: 'NOH', hipogryf: 'HIP', krtnik: 'KRT', beruska: 'BER', naga: 'NAG',
         salamandra: 'SAL', kokatrice: 'KOK', wyverna: 'WYV', amfisbaena: 'AMF', garuda: 'GAR', aruna: 'ARU', cikavac: 'CIK', lochneska: 'LOC', jednorozec: 'JED',
         vazka: 'VAZ', svetluska: 'SVE', tarantule: 'TAR', rohac: 'ROH', snek: 'HLE', rumenice: 'RUM', tesarik: 'TES', golias: 'GOL', jezura: 'JEZ',
@@ -4839,7 +4856,7 @@
         holub: 'Columba palumbus', brhlik: 'Sitta europaea', postolka: 'Falco tinnunculus',
         papuchalk: 'Fratercula arctica', kivi: 'Apteryx australis', pav: 'Pavo cristatus', kolibrik: 'Archilochus colubris',
         husa: 'Anser anser f. domestica', labut: 'Cygnus olor', pelikan: 'Pelecanus onocrotalus', kakadu: 'Cacatua galerita', ara: 'Ara ararauna',
-        chameleon: 'Furcifer pardalis', jesterka: 'Lacerta agilis', uzovka: 'Zamenis longissimus', varan: 'Varanus varius', axolotl: 'Ambystoma mexicanum', tucnak: 'Aptenodytes forsteri', raptor: 'Velociraptor mongoliensis',
+        chameleon: 'Furcifer pardalis', jesterka: 'Lacerta agilis', uzovka: 'Zamenis longissimus', varan: 'Varanus varius', gekon: 'Eublepharis macularius', agama: 'Pogona vitticeps', axolotl: 'Ambystoma mexicanum', tucnak: 'Aptenodytes forsteri', raptor: 'Velociraptor mongoliensis',
         pterodaktyl: 'Pterodactylus antiquus', albatros: 'Diomedea exulans', slepice: 'Gallus gallus domesticus', pstros: 'Struthio camelus',
         ptakopysk: 'Ornithorhynchus anatinus', hyl: 'Pyrrhula pyrrhula', beruska: 'Coccinella septempunctata',
         vazka: 'Anax imperator', svetluska: 'Lampyris noctiluca', tarantule: 'Caribena versicolor', rohac: 'Lucanus cervus',

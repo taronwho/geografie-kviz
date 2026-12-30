@@ -59,7 +59,7 @@
         holub: ['Holuba', 'm'], brhlik: ['Brhlíka', 'm'], postolka: ['Poštolku', 'f'], havran: ['Havrana', 'm'], modrinka: ['Modřinku', 'f'], penkava: ['Pěnkavu', 'f'], parukarka: ['Parukářku', 'f'], krkavec: ['Krkavce', 'm'],
         alkoun: ['Alkouna', 'm'], drozd: ['Drozda', 'm'], cetie: ['Cetii', 'f'], emu: ['Emu', 'm'], tinama: ['Tinamu', 'f'], sokol: ['Sokola', 'm'], kulik: ['Kulíka', 'm'], vlhovec: ['Vlhovce', 'm'], dudek: ['Dudka', 'm'], vlha: ['Vlhu', 'f'],
         hyl: ['Hýlka', 'm'], kralici: ['Sýčka králičího', 'm'], virginsky: ['Výra virginského', 'm'], brylaty: ['Puštíka brýlatého', 'm'],
-        americky: ['Výrečka amerického', 'm'], chameleon: ['Chameleona', 'm'], jesterka: ['Ještěrku', 'f'], uzovka: ['Užovku', 'f'], varan: ['Varana', 'm'], kareta: ['Karetu', 'f'],
+        americky: ['Výrečka amerického', 'm'], chameleon: ['Chameleona', 'm'], jesterka: ['Ještěrku', 'f'], uzovka: ['Užovku', 'f'], varan: ['Varana', 'm'], gekon: ['Gekona', 'm'], agama: ['Agamu', 'f'], kareta: ['Karetu', 'f'],
         zelvicka: ['Želvičku', 'f'], koi: ['Kapra koi', 'm'], krevetka: ['Krevetku', 'f'],
         triceratops: ['Triceratopse', 'm'], stegosaurus: ['Stegosaura', 'm'], brachiosaurus: ['Brachiosaura', 'm'], archaeopteryx: ['Archaeopteryxe', 'm'], raptor: ['Raptora', 'm'], pterodaktyl: ['Pterodaktyla', 'm'], axolotl: ['Axolotla', 'm'],
         beruska: ['Berušku', 'f'], vazka: ['Vážku', 'f'], svetluska: ['Světlušku', 'f'], tarantule: ['Tarantuli', 'f'], rohac: ['Roháče', 'm'],

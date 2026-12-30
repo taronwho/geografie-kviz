@@ -88,6 +88,8 @@
         jesterka: { z: 'S', g: 'F', d: '1,2 až 1,5 cm', n: '5 až 14 vajec', i: 'asi 2 měsíce', t: 'Bílá pergamenová skořápka, před líhnutím houbovitá.' },
         uzovka: { z: 'M', g: 'F', d: 'asi 4 cm', n: '5 až 11 vajec', i: 'asi 8 týdnů', t: 'Krémově bílé, protáhlé, s měkkou pergamenovou skořápkou. Samička je klade třeba do tlejícího listí nebo kompostu.' },
         varan: { z: 'L', g: 'F', d: 'asi 5 cm', n: '6 až 12 vajec', i: 'asi 8 měsíců', t: 'Bílé s kožovitou skořápkou. Leží v termitišti, kde je pořád teplo.' },
+        gekon: { z: 'M', g: 'F', d: 'asi 2,8 × 1,5 cm', n: 'nejčastěji 2 vejce', i: 'asi 2 měsíce', t: 'Bílé a protáhlé, s měkkou poddajnou skořápkou. Podle tepla v hnízdě se vylíhne sameček, nebo samička.' },
+        agama: { z: 'M', g: 'F', d: 'asi 2,6 × 1,8 cm', n: '11 až 30 vajec', i: '2 až 3 měsíce', t: 'Bílé a oválné, s měkkou kožovitou skořápkou. Samička je zahrabe do písku a odejde.' },
         kareta: { z: 'L', g: 'F', d: 'asi 4,2 cm', n: '80 až 120 vajec', i: 'asi 2 měsíce', t: 'Skoro dokonale kulaté jako pingpongový míček, bílé s pružnou kožovitou skořápkou. Leží zahrabané v písku pláže.' },
         // Bezobratlí (zdroje a jistota údajů v docs/obrazky/106-prirodni-vejce-bezobratlych.md)
         beruska: { z: 'XS', g: 'G', d: 'asi 1,2 mm', n: '10 až 50 vajec', i: 'asi 5 až 8 dní', t: 'Žluté až oranžové, vřetenovité. Stojí na výšku na listu.' },

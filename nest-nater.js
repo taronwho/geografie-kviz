@@ -17,6 +17,7 @@
     // vejcem, na kterých krémový hladký nátěr není poznat (v návrzích zdarma se vynechá).
     // NATER-START (scripts/vejce-nater.py, neupravovat ručně)
     const EGGS = {
+        agama: [123, 107, 387, 462, 123, 106, 388, 461, 0],
         alkoun: [145, 134, 368, 449, 132, 121, 380, 461, 1],
         americky: [126, 127, 386, 447, 111, 113, 400, 461, 0],
         ara: [138, 118, 374, 447, 124, 104, 388, 461, 0],
@@ -36,6 +37,7 @@
         dudek: [147, 147, 365, 448, 134, 133, 378, 461, 0],
         dvoubarva: [129, 175, 383, 448, 116, 161, 396, 461, 1],
         emu: [143, 132, 370, 452, 132, 121, 380, 461, 1],
+        gekon: [145, 105, 367, 462, 145, 105, 366, 461, 0],
         golias: [143, 133, 370, 448, 129, 120, 383, 461, 1],
         havran: [144, 134, 368, 449, 132, 121, 380, 461, 1],
         holub: [148, 162, 364, 448, 136, 149, 376, 461, 0],
@@ -103,7 +105,7 @@
     };
     const STD = [72, 14, 440, 498];
     const OVAL = [121, 89, 391, 439];
-    const KREM = ['brylaty', 'chameleon', 'husa', 'jesterka', 'kareta', 'papuchalk', 'parukarka', 'pav', 'pustovka', 'snek', 'svetluska', 'tesarik', 'uzovka', 'varan', 'vyr'];
+    const KREM = ['agama', 'brylaty', 'chameleon', 'husa', 'jesterka', 'kareta', 'papuchalk', 'parukarka', 'pav', 'pustovka', 'snek', 'svetluska', 'tesarik', 'uzovka', 'varan', 'vyr'];
     // NATER-KONEC
     const SIZE = 512;
     // O kolik smí být vzor v jednom směru natažený víc než v druhém (puntíky zůstanou kulaté), zbytek ořízne skořápka

@@ -36,7 +36,7 @@
     // Účinky druhů ve stejném pořadí jako EFFECTS v duel-texty.js. Lov druhu (hunt v katalogu) se bere z katalogu, proto tu je ''
     const HEAL = 'naplast 1';
     const EFFECTS = {
-        sycek: [''], vyrecek: [''], kralici: ['zzz', ''], virginsky: ['prorazi'], brylaty: ['terc utok2'], americky: [HEAL], trpaslici: [''], krahujova: [''], cap: [''], varan: [''], vazka: [''],
+        sycek: [''], vyrecek: [''], kralici: ['zzz', ''], virginsky: ['prorazi'], brylaty: ['terc utok2'], americky: [HEAL], trpaslici: [''], krahujova: [''], cap: [''], varan: [''], gekon: [''], agama: ['zzz'], vazka: [''],
         palena: ['zasah 1'], kalous: ['vlajka vydrz1 sova'], kulisek: ['vlajka utok1 sova'], rousny: [HEAL], belavy: ['klicek utok1'], bradaty: ['oko', ''], vyr: ['zasah 2'], blakiston: ['pohar vydrz2'],
         kos: ['vlajka vydrz1'], vrabec: ['kuratko'], plamenak: ['klicek vydrz1'], papuchalk: ['pohar karta'], kolibrik: [HEAL], husa: ['vlajka vydrz1 ptak'], labut: ['koruna vydrz1'],
         kakadu: ['vlajka utok1'], ara: ['prorazi'], sojka: ['oko', ''], strakapoud: ['prorazi'], holub: [HEAL], brhlik: ['klicek vydrz1'], postolka: [''], albatros: ['koruna zasah1'], slepice: ['kuratko'],

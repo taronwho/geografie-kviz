@@ -12569,6 +12569,7 @@ language sql immutable set search_path = public as $$
                 ('parukarka', 'bezne', 70, 'malba', '[]', false, false),
                 ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'bezne', 70, 'malba', '[]', false, false),
                 ('uzovka', 'vzacne', 70, 'malba', '[]', false, false), ('varan', 'vzacne', 70, 'malba', '[]', false, false),
+                ('gekon', 'vzacne', 70, 'malba', '[]', false, false), ('agama', 'vzacne', 70, 'malba', '[]', false, false),
                 ('kareta', 'vzacne', 70, 'malba', '[]', false, false),
                 ('konik', 'vzacne', 70, 'malba', '[]', false, false), ('mlok', 'vzacne', 70, 'malba', '[]', false, false),
                 ('strasna', 'vzacne', 70, 'malba', '[]', false, false), ('dvoubarva', 'vzacne', 70, 'malba', '[]', false, false),
@@ -12685,7 +12686,7 @@ language sql immutable set search_path = public as $$
             "strakapoud", "holub", "brhlik", "postolka", "havran", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
             "blakiston", "trpaslici", "lednacek", "tukan", "plamenak", "papuchalk", "kivi", "pav", "kolibrik", "husa", "labut",
             "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec", "dudek", "vlha", "modrinka", "penkava", "parukarka",
-            "chameleon", "jesterka", "uzovka", "varan", "kareta", "konik", "mlok", "strasna", "dvoubarva", "barvirska", "trojbarva", "rohatka", "koi",
+            "chameleon", "jesterka", "uzovka", "varan", "gekon", "agama", "kareta", "konik", "mlok", "strasna", "dvoubarva", "barvirska", "trojbarva", "rohatka", "koi",
             "beruska", "vazka", "svetluska", "tarantule",
             "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice"]'::jsonb)
 $$;
@@ -15957,7 +15958,7 @@ language sql immutable set search_path = public as $$
         ('vazka', 'jezirko'), ('mlok', 'jezirko'), ('svetluska', 'louka'), ('tarantule', 'prales'), ('rohac', 'kmen'),
         ('snek', 'louka'), ('rumenice', 'louka'), ('tesarik', 'kmen'), ('golias', 'prales'),
         ('strasna', 'prales'), ('dvoubarva', 'prales'), ('barvirska', 'prales'), ('trojbarva', 'prales'), ('rohatka', 'prales'),
-        ('uzovka', 'zidka'), ('varan', 'haj'), ('jezura', 'haj'),
+        ('uzovka', 'zidka'), ('varan', 'haj'), ('gekon', 'skaly'), ('agama', 'skaly'), ('jezura', 'haj'),
         ('garuda', 'usvit'), ('aruna', 'usvit'), ('cikavac', 'vcelin'),
         ('lochneska', 'jezero'), ('jednorozec', 'paseka'), ('yatagarasu', 'svatyne'), ('hydra', 'bazina'), ('bazilisek', 'hrad'),
         ('ohnivak', 'sad'), ('cinskydrak', 'vodopad'), ('bennu', 'oaza'), ('dodo', 'mauricius'), ('origami', 'dilna'), ('motyl', 'obsidian'),
@@ -15969,7 +15970,7 @@ revoke all on function public.nest_domov_of(text) from public, anon, authenticat
 create or replace function public.nest_domov_ids() returns text[]
 language sql immutable set search_path = public as $$
     select array['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'ohen', 'sopka', 'sluj', 'stit', 'horska', 'oaza',
-        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland', 'koruna', 'bazina', 'sad', 'vodopad', 'mauricius', 'ctyrlistky', 'obsidian']::text[]
+        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen', 'haj', 'usvit', 'vcelin', 'jezero', 'paseka', 'svatyne', 'tun', 'tundra', 'zeland', 'koruna', 'bazina', 'sad', 'vodopad', 'mauricius', 'ctyrlistky', 'obsidian', 'skaly']::text[]
 $$;
 revoke all on function public.nest_domov_ids() from public, anon, authenticated;
 
@@ -19155,9 +19156,11 @@ revoke all on function public.conquest_round_fast(public.conquest_games), public
 -- 137: šest vzácných druhů je běžných, Fénix a Dráček jsou legendární (nest_admin_catalog), viz docs/sovicka/184-presun-vzacnosti.md.
 -- 138: legendární Obsidiánový motýl a jeho domov Obsidiánová jeskyně (nest_admin_catalog, nest_domov_of, nest_domov_ids), viz
 --     docs/sovicka/188-obsidianovy-motyl.md.
+-- 139: vzácní plazi gekon leopardí a agama vousatá a jejich domov Vyhřáté skály (nest_admin_catalog: species i real, nest_domov_of,
+--     nest_domov_ids), viz docs/sovicka/193-gekon-a-agama.md.
 delete from public.conquest_games g where g.status = 'lobby' and g.preset in ('cesko-12h', 'afrika-7d')
     and not exists (select 1 from public.conquest_players c where c.game_id = g.id);
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 138 $$;
+language sql immutable as $$ select 139 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

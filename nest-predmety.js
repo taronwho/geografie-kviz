@@ -16,7 +16,7 @@
     // plodů a robot bez všeho (jí jen olej). Ptáci ochutnají skoro cokoli, stejně jako dnes semínka a datle.
     const ROBOT = ['robot'];
     const BYLOZRAVCI = ['zelvicka', 'husa', 'snek', 'rohac', 'tesarik', 'golias', 'jednorozec', 'triceratops', 'stegosaurus', 'brachiosaurus'];
-    const MASOZRAVCI = ['tarantule', 'vazka', 'uzovka', 'hydra', 'bazilisek', 'axolotl', 'konik', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'chobotnice', 'jezura', 'ptakopysk', 'archaeopteryx', 'raptor', 'pterodaktyl'];
+    const MASOZRAVCI = ['tarantule', 'vazka', 'uzovka', 'gekon', 'hydra', 'bazilisek', 'axolotl', 'konik', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'chobotnice', 'jezura', 'ptakopysk', 'archaeopteryx', 'raptor', 'pterodaktyl'];
     const maso = (item) => ({ need: 'hlad', tier: 'basic', not: [...BYLOZRAVCI, ...ROBOT], ...item });
     const rostliny = (item) => ({ need: 'hlad', tier: 'basic', not: [...MASOZRAVCI, ...ROBOT], ...item });
     const hracka = (item) => ({ need: 'nalada', tier: 'basic', price: 6, ...item });
@@ -84,6 +84,8 @@
         emu: { id: 'kobylky', fact: 'Emu v létě spořádá spoustu hmyzu: kobylky, cvrčky i housenky.' },
         chameleon: { id: 'kobylky', fact: 'Chameleon umí otáčet každým okem zvlášť. Jakmile zahlédne kobylku, zaměří na ni obě a vystřelí jazyk.' },
         jesterka: { id: 'kobylky', fact: 'Ještěrka obecná loví na sluníčku kobylky, cvrčky, brouky a pavouky.' },
+        gekon: { id: 'kobylky', fact: 'Gekon leopardí má nejradši živou kořist. Kobylku nejdřív pozoruje, zavrtí ocasem a pak po ní skočí.' },
+        agama: { id: 'jahody', fact: 'Agama vousatá je všežravec. K hmyzu si ráda dá květy a sladké plody.' },
         archaeopteryx: { id: 'kobylky', fact: 'Kobylky žily už za dob archaeopteryxe. Zkameněly ve stejném bavorském vápenci, ve kterém se našel i on.' },
         brylaty: { id: 'krabi-klepeto', fact: 'V mangrovech u moře loví puštík brýlatý i kraby.' },
         chobotnice: { id: 'krabi-klepeto', fact: 'Chobotnice má mezi rameny tvrdý zobák, podobný papouščímu. Poradí si s ním i s krunýřem kraba.' },

@@ -22,7 +22,7 @@
     // --- Rod podle krátkého jména na kartě (Beruška ona, Šnek on, Kuřátko ono) ---
     const FEMALE = ['palena', 'pustovka', 'krahujova', 'snezna', 'sykora', 'vlastovka', 'kachna', 'cervenka', 'sojka', 'straka', 'postolka', 'kareta', 'chobotnice', 'husa', 'labut', 'slepice', 'jesterka', 'uzovka', 'zelvicka', 'beruska', 'vazka',
         'svetluska', 'tarantule', 'rumenice', 'naga', 'salamandra', 'kokatrice', 'wyverna', 'amfisbaena', 'jezura', 'lochneska', 'hydra', 'cetie', 'tinama',
-        'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'krevetka', 'vlha', 'modrinka', 'penkava', 'parukarka'];
+        'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'krevetka', 'vlha', 'modrinka', 'penkava', 'parukarka', 'agama'];
     const genderOf = (id) => (FEMALE.includes(id) ? 'f' : id === 'kure' || K.EGGS[id] ? 'n' : 'm');
     const FORMS = {
         ho: ['ho', 'ji', 'ho'], mu: ['mu', 'jí', 'mu'], nej: ['něj', 'ni', 'něj'], nem: ['něm', 'ní', 'něm'], sam: ['sám', 'sama', 'samo'], a: ['', 'a', 'o'],
@@ -117,6 +117,8 @@
         krahujova: [hunt('ptak')],
         cap: [hunt('plaz')],
         varan: [hunt('ptak')],
+        gekon: [hunt('bezob')],
+        agama: [SLEEP],
         vazka: [hunt('bezob')],
         palena: [{ w: 'play', art: 'stat-utok', s: '{zahraj}, vybraný [tvor soupeře|tvůj tvor] ztratí 1 výdrž, savec 2.', d: '{zahraj}, [vybereš|vybere si] jednoho [tvora soupeře|tvého tvora] a ten ztratí 1 výdrž. Když je to savec, ztratí 2 výdrže.' }],
         kalous: [{ art: 'stat-vydrz', s: 'Všechny ostatní [tvé sovy|sovy soupeře] mají výdrž o 1 vyšší, i ty, které [zahraješ|soupeř zahraje] později.', d: 'Všechny ostatní [tvé sovy|sovy soupeře] na poli mají výdrž o 1 vyšší. Dokud je kalous na poli, platí to i pro každou sovu, kterou [zahraješ|soupeř zahraje] později. Sovám vyšší výdrž zůstane, i když bude kalous poražený.' }],

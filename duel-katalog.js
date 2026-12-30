@@ -220,6 +220,8 @@
         jesterka: { g: 'plaz', t: 'B', c: 2, a: 1, h: 1, kw: ['ocas'], ab: { start: { atkUp: 1, max: 4 }, hunt: ['bezob'] }, role: 'roste do síly' },
         uzovka: { g: 'plaz', t: 'V', c: 3, a: 2, h: 5, kw: ['prelet', 'skrceni'], ab: {}, role: 'zastaví útočníka i za Hlídkou' },
         varan: { g: 'plaz', t: 'V', c: 4, a: 4, h: 4, kw: [], ab: { hunt: ['ptak'] }, role: 'silný lovec ptáků' },
+        gekon: { g: 'plaz', t: 'V', c: 3, a: 2, h: 3, kw: ['ocas'], ab: { hunt: ['bezob'] }, role: 'odhodí ocas a loví dál' },
+        agama: { g: 'plaz', t: 'V', c: 4, a: 2, h: 5, kw: ['hlidka'], ab: { play: { entangle: true } }, role: 'Hlídka, která naježeným vousem zastaví útočníka' },
         kareta: { g: 'plaz', t: 'V', c: 6, a: 2, h: 6, kw: ['hlidka', 'pancir'], ab: {}, role: 'nejodolnější Hlídka' },
         zelvicka: { g: 'plaz', t: 'S', c: 3, a: 1, h: 4, kw: ['hlidka', 'pancir'], ab: { play: { manaNow: 1 } }, role: 'obrana, která nic nestojí' },
         raptor: { g: 'plaz', t: 'S', c: 4, a: 3, h: 4, kw: ['rychly'], ab: { onKill: { again: true } }, role: 'série útoků' },

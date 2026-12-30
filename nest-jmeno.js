@@ -61,6 +61,8 @@
         jednorozec: ['Třpytek', 'Opálek', 'Sněhoun', 'Kvítek', 'Stříbroň', 'Duhánek', 'Rosánek', 'Hvězdoun'],
         uzovka: ['Klička', 'Smyčka', 'Olivka', 'Stužka', 'Vlnka', 'Větvička', 'Lesněnka', 'Zlatobříška'],
         varan: ['Krajka', 'Drápek', 'Šplhoun', 'Větvoun', 'Krajkoun', 'Mlsoun', 'Čmuchal', 'Ocasák'],
+        gekon: ['Tečka', 'Flíček', 'Mrkálek', 'Cvrček', 'Leo', 'Puntík', 'Skalka', 'Usměváček'],
+        agama: ['Ostnička', 'Vousatka', 'Mávalka', 'Sluníčko', 'Písečka', 'Skalka', 'Červánka', 'Trnka'],
         jezura: ['Bodlinka', 'Ostninka', 'Kulička', 'Jehlička', 'Mravenka', 'Hrabalka', 'Čmuchalka', 'Pichlinka'],
         havran: ['Krák', 'Černík', 'Uhlík', 'Pírko', 'Křídlák', 'Polňák', 'Oříšek', 'Bystrouš'],
         modrinka: ['Modřenka', 'Čepička', 'Azura', 'Kulička', 'Zvonilka', 'Blankytka', 'Budkařka', 'Pírka'],

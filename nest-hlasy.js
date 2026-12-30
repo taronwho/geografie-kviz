@@ -30,13 +30,13 @@
     const POHYB = {
         listi: [0.75, 1.5, 'jesterka chameleon zelvicka'],
         plizeni: [0.75, 1.7, 'snek mlok'],
-        cupitani: [0.75, 1.4, 'tarantule rumenice'],
+        cupitani: [0.75, 1.4, 'tarantule rumenice gekon'],
         vazka: [0.64, 1, 'vazka'],
         kridla: [0.75, 1.1, 'svetluska beruska motyl'],
         brouk: [0.49, 1.4, 'rohac golias cheprer'],
         bublinky: [0.75, 1.3, 'axolotl chobotnice konik krevetka'],
         splouch: [0.75, 0.8, 'kareta koi ptakopysk'],
-        syceni: [0.46, 1.9, 'uzovka varan']
+        syceni: [0.46, 1.9, 'uzovka varan agama']
     };
     // Druh bez vlastní nahrávky půjčuje hlas jiného druhu (není to jeho skutečný hlas a nikde se tak neuvádí): dudek volá hluboké měkké
     // „hup hup hup“, nejblíž mu je krátké houkání puštíka bělavého

@@ -347,6 +347,13 @@
             text: 'Teplá jeskyně v úbočí sopky. Ze stěn rostou černé kameny lesklé jako sklo.',
             sp: ['motyl'], hosts: [], plan: [],
             care: { label: 'Dívat se do kamene', icon: 'gem', text: 'V hladkém černém kameni se jako v zrcadle leskne žhavá láva.' }
+        },
+        // Domov gekona a agamy (30. 12. 2026, oddíl 193)
+        skaly: {
+            name: 'Vyhřáté skály', short: 'Skály', where: 'na vyhřátých skálách', to: 'na vyhřáté skály',
+            text: 'Suchá krajina s plochými kameny, trsy trávy a teplým pískem. Kameny hřejí ještě dlouho po západu slunce.',
+            sp: ['gekon', 'agama'], hosts: [], plan: [],
+            care: { label: 'Zahřát se na skále', icon: 'sun', text: 'Skála se přes den nahřeje od slunce a teplo pak pomalu vydává. Plazi na ní leží, protože sami teplo nevyrábějí.' }
         }
     };
     const DOMOV_IDS = Object.keys(DOMOVY);

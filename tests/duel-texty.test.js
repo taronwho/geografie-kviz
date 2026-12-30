@@ -259,6 +259,8 @@ const CLAIMS = {
     jesterka: () => { const g = pos(); const u = g.put(0, 'jesterka'); for (let i = 0; i < 4; i++) g.round(); eq(g.a(u), 4); const b = pos(); const w = b.put(1, 'jesterka'); b.play('sisky', w); eq(b.h(w), 1); b.play('sisky', w); eq(b.unit(w), undefined); },
     uzovka: () => { claims.prelet('uzovka'); const g = pos(); const t = g.put(1, DUMMY); g.attack(g.put(0, 'uzovka'), t); g.end(); assert.deepEqual(g.targets(t), []); g.round(); assert.ok(g.targets(t).length); },
     varan: () => claims.hunt('varan'),
+    gekon: () => { claims.hunt('gekon'); const b = pos(); const w = b.put(1, 'gekon'); b.play('sisky', w); eq(b.h(w), S('gekon').h, 'poprvé neztratí nic'); b.play('sisky', w); eq(b.h(w), S('gekon').h - 2); },
+    agama: () => { claims.hlidka('agama'); const g = pos(); const t = g.put(1, DUMMY); g.play('agama', t); g.end(); assert.deepEqual(g.targets(t), []); g.round(); assert.ok(g.targets(t).length); },
     havran: () => vedeni('havran', (g, c, on, drawn) => eq(drawn, on)),
     krkavec: () => { claims.prelet('krkavec'); vedeni('krkavec', (g, c, on, drawn) => eq(drawn, on)); },
     kareta: () => { claims.hlidka('kareta'); claims.pancir('kareta'); },
