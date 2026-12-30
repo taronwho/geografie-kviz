@@ -1625,7 +1625,9 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await back.tab.click('[data-me-tab="profile"]');
         assert.equal(await back.tab.locator('[data-auth-logout]').count(), 0, 'v Profilu odhlášení není');
         await back.tab.click('[data-me-tab="game"]');
-        assert.match(await back.tab.textContent('#settings-overlay'), /Jana Nováková/);
+        // Bez načteného profilu je tu „Hráč“ a vlastní e-mail, jméno z Googlu se nikde neukazuje (schéma 141)
+        assert.match(await back.tab.textContent('#settings-overlay'), /Hráč\s+jana@example\.com/);
+        assert.doesNotMatch(await back.tab.textContent('body'), /Jana Nováková/);
         assert.match(await back.tab.textContent('#settings-overlay'), /jana@example\.com/);
         assert.ok(calls.some(call => call.startsWith('GET /auth/v1/user')));
         // Po obnovení stránky zůstane přihlášený

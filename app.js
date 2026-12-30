@@ -2751,7 +2751,7 @@
                     <span id="app-version" class="px-1">${escapeHtml(versionLabel())}</span>
                     <button type="button" data-update-app class="-my-2 inline-flex min-h-[2.5rem] items-center rounded-lg px-1.5 font-bold text-slate-600 underline underline-offset-2 hover:bg-slate-200 disabled:no-underline dark:text-slate-300 dark:hover:bg-slate-800">Aktualizovat</button>
                     <button type="button" data-tutorial-restart class="-my-2 inline-flex min-h-[2.5rem] items-center rounded-lg px-1.5 font-bold underline underline-offset-2 hover:bg-slate-200 dark:hover:bg-slate-800">Tutoriál</button>
-                    <a href="soukromi.html" class="-my-2 inline-flex min-h-[2.5rem] items-center rounded-lg px-1.5 font-bold underline underline-offset-2">Ochrana osobních údajů</a>
+                    <a href="soukromi.html" class="-my-2 inline-flex min-h-[2.5rem] items-center rounded-lg px-1.5 font-bold underline underline-offset-2">Osobní údaje</a>
                     <a href="licence.html" class="-my-2 inline-flex min-h-[2.5rem] items-center rounded-lg px-1.5 font-bold underline underline-offset-2">Zdroje a licence</a>
                     ${user && Social ? '<button type="button" data-open-privacy class="-my-2 inline-flex min-h-[2.5rem] items-center rounded-lg px-1.5 font-bold underline underline-offset-2">Moje data</button>' : ''}
                 </div>` : ''}
@@ -11931,7 +11931,7 @@
             <section id="ja-rows" aria-label="Nastavení" class="flex shrink-0 flex-col gap-2 short:gap-1.5 tiny:gap-1">${rows.join('')}</section>
             <div class="mt-auto flex shrink-0 flex-wrap items-center justify-center gap-x-0.5 pt-1 text-xs text-slate-500 dark:text-slate-400">
                 <button type="button" data-ja="tutorial" class="-my-1 inline-flex min-h-[2.5rem] items-center rounded-lg px-1.5 font-bold underline underline-offset-2">Tutoriál</button>
-                <a href="soukromi.html" class="-my-1 inline-flex min-h-[2.5rem] items-center rounded-lg px-1.5 font-bold underline underline-offset-2">Ochrana osobních údajů</a>
+                <a href="soukromi.html" class="-my-1 inline-flex min-h-[2.5rem] items-center rounded-lg px-1.5 font-bold underline underline-offset-2">Osobní údaje</a>
                 <a href="licence.html" class="-my-1 inline-flex min-h-[2.5rem] items-center rounded-lg px-1.5 font-bold underline underline-offset-2">Zdroje a licence</a>
             </div>`;
     };
