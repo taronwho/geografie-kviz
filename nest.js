@@ -1497,7 +1497,10 @@
     // Druh s rychlým růstem, který má vlastní vejce (želvička), v cizím vejci (dárek s předem daným druhem) neprozradí líhnutí za 3 dny:
     // takové vejce potřebuje běžných 7 dní a dny navíc se mláděti nepočítají, takže žádnou fázi nepřeskočí (oddíl 183)
     const hideLag = (c) => { const sp = c.sp ? SPECIES[c.sp] : null; return sp && sp.lag && (EGG_SHAPES[(c.eg || {}).s] || {}).sp !== c.sp ? sp.lag : 0; };
-    const growth = (c) => c.gn + c.grown.length + c.boost.length - (c.hatched ? hideLag(c) : 0);
+    // Po vylíhnutí náskok dní z cizího vejce postupně ubývá, takže dospělost přijde stejný den jako u vlastního vejce (server zná jen ji)
+    const lagLeft = (c, days) => { const lag = c.hatched ? hideLag(c) : 0; if (!lag) return 0; const [, first, , , , adult] = growOf(c.sp); const from = first + lag;
+        return Math.max(0, lag - Math.floor(Math.max(0, days - from) * lag / (adult - from))); };
+    const growth = (c) => { const days = c.gn + c.grown.length + c.boost.length; return days - lagLeft(c, days); };
     const phaseOf = (c) => {
         if (!c.hatched) return 0;
         const g = growth(c);
