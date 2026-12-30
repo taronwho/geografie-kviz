@@ -13,7 +13,8 @@ const { readSource } = require('./source-read.js');
 
 const ROOT = path.join(__dirname, '..');
 const ART = path.join(ROOT, 'icons', 'hnizdo');
-const SHAPES = Object.keys(Nest.EGG_SHAPES);
+// Vzory ze sbírky (oddíl 195) nemají vlastní obrázek vejce, kreslí se jako nátěr na oválném vejci (nest-nater.js)
+const SHAPES = Object.keys(Nest.EGG_SHAPES).filter(s => !Nest.EGG_SHAPES[s].vzor);
 const SUPER = SHAPES.find(s => Nest.EGG_SHAPES[s].tier === 'super');
 
 // Pomůcky jako v nest-ui.js (cut: výřez maskou scény, tinted: přebarvení vrstvou s maskou)

@@ -2,7 +2,8 @@
 // Okno převzetí: nové vejce (Tržnice, odměna, truhla, balíček, vejce od páru) se ukáže velké jako skutečné vejce a hráč ho nechá
 // přírodní, nebo vybere jeden ze 3 nátěrů (zdarma). Ukáže se hned po koupi v Tržnici a jinak při příchodu do Hnízda, jednou: že ho hráč
 // viděl, se zapíše hned při ukázání (Nest.realSeen), takže zavřené okno = přírodní vejce. Víc vajec jde po jednom.
-// Okno přemalování (z profilu vejce, Další › Přemalovat vejce): barva a vzor za peříčka, umytí zpět na přírodní zdarma.
+// Okno přemalování (z profilu vejce, Další › Přemalovat vejce): barva za peříčka, vzor ze sbírky hráče a umytí zpět na přírodní zdarma.
+// Další vzory otevřou sbírku (nest-vzory-ui.js) s tímhle vejcem.
 // Atlas vajec má vlastní modul nest-atlas-ui.js (docs/sovicka/94-atlas-vajec.md).
 // Druh se před vylíhnutím nikde nenapíše (ani v aria-label); je jen v cestě obrázku přírodního vejce. Žádné inline styly (CSP):
 // barvy přes data-fx-color a tint() z nest-ui.js. Okna se vejdou bez posouvání na 360 × 640 a 390 × 780.
@@ -161,7 +162,7 @@
         // ----- Okno přemalování -----
         const swatch = (id, on, label) => `<button type="button" role="radio" aria-checked="${on}" aria-label="${esc(label)}" data-real-color="${esc(id)}" class="hn-re-chip relative flex h-9 w-full items-center justify-center rounded-full"${id ? ` data-fx-color="${esc(Nest.EGG_TINTS[id][0])}"` : ''}>${id ? '' : '<i data-lucide="droplets" class="h-4 w-4"></i>'}</button>`;
         // Vzory jsou na tomhle vejci (jeho obrys) ve vybrané barvě: tvar se nátěrem nemění
-        const shapeBtn = (look, on) => `<button type="button" role="radio" aria-checked="${on}" aria-label="${esc(cap(Nest.eggPatternName(look.s)))}" data-real-shape="${esc(look.s)}" class="hn-re-shape relative flex h-12 w-11 shrink-0 items-center justify-center rounded-xl"><span class="relative block h-10 w-10">${eggImg(look, 'absolute inset-0 h-full w-full')}</span></button>`;
+        const shapeBtn = (look, on) => `<button type="button" role="radio" aria-checked="${on}" aria-label="${esc(cap(Nest.eggPatternName(look.s)))}" data-real-shape="${esc(look.s)}" class="hn-re-shape relative flex h-16 min-w-0 items-center justify-center rounded-xl short:h-[3.2rem]"><span class="relative block h-14 w-14 short:h-12 short:w-12">${eggImg(look, 'absolute inset-0 h-full w-full origin-[50%_72%] scale-[1.35]')}</span></button>`;
         const repaintHtml = (state, id, pick, hasBack = false) => {
             const c = state.c[id];
             const t = Nest.eggTier(c);
@@ -175,14 +176,14 @@
                 <div class="flex items-center gap-3">
                     <span data-real-big class="relative block h-24 w-24 shrink-0 short:h-20 short:w-20">${eggImg(look, 'absolute inset-0 h-full w-full drop-shadow-lg')}</span>
                     <div class="min-w-0 flex-1 text-left">
-                        <p class="hn-ink text-[13px] font-black leading-snug">Nová barva za ${Nest.REPAINT_PRICE[t]} peříček, jiný vzor o ${Nest.PATTERN_PRICE[t]} víc. Umýt je zdarma.</p>
+                        <p class="hn-ink text-[13px] font-black leading-snug">Nová barva stojí ${Nest.REPAINT_PRICE[t]} peříček. Vzor ze své sbírky a umytí máš zdarma.</p>
                         <p class="hn-ink-2 text-[11.5px] font-semibold leading-snug">Nový nátěr ovlivní barvu tvora jen napůl, pokud jeho druh barvy má.</p>
                     </div>
                 </div>
                 <p class="hn-ink-2 text-[11.5px] font-bold">Barva</p>
                 <div role="radiogroup" aria-label="Barva vejce" class="grid grid-cols-9 gap-1">${swatch('', wash, 'Přírodní, umýt')}${Object.keys(Nest.EGG_COLORS).map(col => swatch(col, !wash && look.c === col, Nest.EGG_COLORS[col])).join('')}</div>
                 <p class="hn-ink-2 text-[11.5px] font-bold">Vzor${wash ? ' (po výběru barvy)' : ''}</p>
-                <div role="radiogroup" aria-label="Vzor vejce" class="hn-re-strip flex gap-1 overflow-x-auto pb-1">${Nest.repaintShapes(t).map(s => shapeBtn(Nest.eggLook(c, { s, c: look.c }), !wash && Nest.Nater.samePattern(look.s, s))).join('')}</div>
+                <div role="radiogroup" aria-label="Vzor vejce" class="hn-list grid h-[8.9rem] grid-cols-5 content-start gap-1 short:h-[7.2rem]">${Nest.repaintShapes().filter(s => Nest.patternFree(state, c, s)).map(s => shapeBtn(Nest.eggLook(c, { s, c: look.c }), !wash && Nest.Nater.samePattern(look.s, s))).join('')}<button type="button" data-real-more-patterns class="hn-re-shape col-span-2 flex h-16 min-w-0 items-center justify-center gap-1 rounded-xl px-1 text-[12px] font-black leading-tight hn-ink short:h-[3.2rem]"><i data-lucide="plus" class="h-4 w-4"></i>Další vzory</button></div>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" ${hasBack ? 'data-real-back' : 'data-close'} class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button>
                     <button type="button" data-real-do ${can ? '' : 'aria-disabled="true"'} class="${BTN}${can ? '' : ' opacity-50'}">${esc(label)}${cost.price ? ` ${featherPrice(cost.price)}` : ''}</button>
@@ -190,20 +191,22 @@
                 ${!cost.same && have < cost.price ? `<p class="hn-ink-2 text-center text-[11.5px] font-bold">Máš ${esc(plural(have, 'peříčko', 'peříčka', 'peříček'))}.</p>` : ''}
             </div>`;
         };
-        const openRepaint = (id, back = null) => {
+        // start = výchozí výběr (návrat ze sbírky vzorů)
+        const openRepaint = (id, back = null, start = null) => {
             const state = load();
             const c = state.c[id];
             if (!c || !c.re || c.hatched) return;
-            let pick = c.re.n ? { s: c.eg.s, c: c.eg.c } : { n: 0 };
+            let pick = start || (c.re.n ? { s: c.eg.s, c: c.eg.c } : { n: 0 });
+            // Přírodní vejce začíná hladké, když vzor svého původního nátěru hráč nemá
+            const firstShape = (egg) => (Nest.patternFree(load(), egg, egg.eg.s) ? egg.eg.s : 'ovalne-hladke');
             const draw = (box) => {
                 const holder = doc.createElement('div');
                 holder.innerHTML = repaintHtml(load(), id, pick, Boolean(back));
-                const strip = box.querySelector('.hn-re-strip');
-                const left = strip ? strip.scrollLeft : 0;
+                const list = box.querySelector('.hn-list');
+                const top = list ? list.scrollTop : 0;
                 box.replaceWith(holder.firstElementChild);
                 const fresh = overlay().querySelector('[data-real-repaint]');
-                const next = fresh.querySelector('.hn-re-strip');
-                if (next) next.scrollLeft = left;
+                fresh.querySelector('.hn-list').scrollTop = top;
                 refresh(fresh);
             };
             prepareSound('vejce');
@@ -213,9 +216,15 @@
                 if (event.target.closest('[data-real-back]')) { back(); return; }
                 const now = load().c[id];
                 const col = event.target.closest('[data-real-color]');
-                if (col) { pick = col.dataset.realColor ? { s: pick.n === 0 ? now.eg.s : pick.s, c: col.dataset.realColor } : { n: 0 }; draw(box); return; }
+                if (col) { pick = col.dataset.realColor ? { s: pick.n === 0 ? firstShape(now) : pick.s, c: col.dataset.realColor } : { n: 0 }; draw(box); return; }
                 const shape = event.target.closest('[data-real-shape]');
                 if (shape) { pick = { s: shape.dataset.realShape, c: pick.n === 0 ? now.eg.c : pick.c }; draw(box); return; }
+                if (event.target.closest('[data-real-more-patterns]')) {
+                    const color = pick.n === 0 ? now.eg.c : pick.c;
+                    const again = pick;
+                    ctx.openPatterns({ tab: 'koupit', egg: now, color, pick: (s, col = color) => openRepaint(id, back, { s, c: col }), back: () => openRepaint(id, back, again) });
+                    return;
+                }
                 const go = event.target.closest('[data-real-do]');
                 if (!go || go.getAttribute('aria-disabled') === 'true') return;
                 const result = Nest.realRepaint(load(), id, pick);
@@ -228,7 +237,7 @@
             }, '', [`prebarvit:${id}`, () => openRepaint(id, back)]);
             refresh(shown);
             const on = shown && shown.querySelector('.hn-re-shape[aria-checked="true"]');
-            if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+            if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
         };
 
         return { maybeStart, finish, openTake, openRepaint, pending: () => Boolean(timer) };

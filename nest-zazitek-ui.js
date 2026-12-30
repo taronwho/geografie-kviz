@@ -36,7 +36,7 @@
     // Zážitky s animací: typ a jak se tvor koupe (kousek), ponor = jaká část těla je pod hladinou, bezKridel = místo pro mládě, které
     // ještě neletí, zpiva = tvor se u toho ozve svým hlasem
     const ZAZITKY = {
-        'zazitek-jezirko': { typ: 'koupel', misto: 'jezirko', druhy: { kachna: { kousek: 'preklop' }, labut: { kousek: 'preklop' }, vazka: { ponor: 0.24 } } },
+        'zazitek-jezirko': { typ: 'koupel', misto: 'jezirko', druhy: { kachna: { kousek: 'preklop' }, mandarinka: { kousek: 'preklop' }, labut: { kousek: 'preklop' }, vazka: { ponor: 0.24 } } },
         'zazitek-laguna': { typ: 'koupel', misto: 'laguna', druhy: { plamenak: { kousek: 'brod', ponor: 0.24 }, konik: { ponor: 0.34 } } },
         'zazitek-potok': { typ: 'koupel', misto: 'potok', kousek: 'ponor', ponor: 0.46 },
         'zazitek-alkoun': { typ: 'koupel', misto: 'utes', kousek: 'ponor' },
@@ -49,8 +49,8 @@
     const PONOR = 0.38;
     // Jak se tvor dostane k vodě a zpět: ptáci a vážka letí (číslo = délka jednoho máchnutí v ms), mládě bez křídel skočí, ostatní dojdou
     // nebo sklouznou nízko při zemi. HLEDI = kam tvor na obrázku kouká (1 doprava, -1 doleva), ať se cestou otočí po směru pohybu
-    const LETCI = { alkoun: 75, kachna: 90, labut: 120, plamenak: 120, vazka: 45, kos: 80, stehlik: 70, sojka: 90, straka: 90, holub: 90, havran: 110, krkavec: 120, drozd: 80, kolibrik: 45, cetie: 65, penkava: 70, mlynarik: 60 };
-    const HLEDI = { alkoun: 1, kachna: 1, labut: 1, plamenak: 1, vazka: 1, mlok: 1, zelvicka: 1, kareta: 1, konik: 1, ptakopysk: -1, kos: 1, stehlik: 1, sojka: 1, straka: 1, holub: 1, havran: 1, krkavec: 1, drozd: 1, kolibrik: 1, cetie: 1, penkava: 1, mlynarik: 1, beruska: 1, svetluska: 1, snek: 1, rumenice: 1 };
+    const LETCI = { alkoun: 75, tlustozoby: 75, mandarinka: 90, kachna: 90, labut: 120, plamenak: 120, vazka: 45, kos: 80, stehlik: 70, sojka: 90, straka: 90, holub: 90, havran: 110, krkavec: 120, drozd: 80, kolibrik: 45, cetie: 65, penkava: 70, mlynarik: 60 };
+    const HLEDI = { alkoun: 1, tlustozoby: 1, mandarinka: 1, kachna: 1, labut: 1, plamenak: 1, vazka: 1, mlok: 1, zelvicka: 1, kareta: 1, konik: 1, ptakopysk: -1, kos: 1, stehlik: 1, sojka: 1, straka: 1, holub: 1, havran: 1, krkavec: 1, drozd: 1, kolibrik: 1, cetie: 1, penkava: 1, mlynarik: 1, beruska: 1, svetluska: 1, snek: 1, rumenice: 1 };
     // Velikost těla v záběru podle fáze (holátko je menší než dospělý)
     const FAZE = [0.72, 0.72, 0.8, 0.88, 0.94, 1];
 

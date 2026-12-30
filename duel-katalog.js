@@ -190,6 +190,10 @@
         mlynarik: { g: 'ptak', t: 'B', c: 2, a: 2, h: 3, kw: ['prelet'], ab: {}, role: 'drobný neposedný letec s dlouhým ocáskem' },
         krkavec: { g: 'ptak', t: 'V', c: 5, a: 4, h: 5, kw: ['prelet'], ab: { vedeni: { draw: 1 } }, role: 'silný chytrý letec' },
         alkoun: { g: 'ptak', t: 'V', c: 4, a: 4, h: 4, kw: ['first'], ab: {}, role: 'rychlý potápěč z útesu' },
+        tlustozoby: { g: 'ptak', t: 'V', c: 4, a: 3, h: 5, kw: ['hlidka'], ab: { vedeni: { hp: 1 } }, role: 'odolná Hlídka, sílí za vědění' },
+        kvesal: { g: 'ptak', t: 'V', c: 4, a: 3, h: 4, kw: [], ab: { play: { healTeam: 1 }, vedeni: { draw: 1 } }, role: 'léčí a za vědění přidá kartu' },
+        mandelik: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: ['vypad'], ab: {}, role: 'lovec, který udeří hned při příchodu' },
+        mandarinka: { g: 'ptak', t: 'V', c: 3, a: 2, h: 4, kw: [], ab: { play: { buffOther: 1 } }, role: 'věrný parťák, posílí ostatní' },
         drozd: { g: 'ptak', t: 'B', c: 2, a: 2, h: 4, kw: [], ab: { vedeni: { heroHp: 2 } }, role: 'léčí hrdinu za vědění' },
         cetie: { g: 'ptak', t: 'V', c: 2, a: 3, h: 2, kw: ['skryty'], ab: {}, role: 'skrytá v rákosí' },
         emu: { g: 'ptak', t: 'V', c: 5, a: 4, h: 5, kw: ['hlidka'], ab: {}, role: 'velká vytrvalá Hlídka' },
@@ -221,6 +225,8 @@
         jesterka: { g: 'plaz', t: 'B', c: 2, a: 1, h: 1, kw: ['ocas'], ab: { start: { atkUp: 1, max: 4 }, hunt: ['bezob'] }, role: 'roste do síly' },
         uzovka: { g: 'plaz', t: 'V', c: 3, a: 2, h: 5, kw: ['prelet', 'skrceni'], ab: {}, role: 'zastaví útočníka i za Hlídkou' },
         varan: { g: 'plaz', t: 'V', c: 4, a: 4, h: 4, kw: [], ab: { hunt: ['ptak'] }, role: 'silný lovec ptáků' },
+        gekon: { g: 'plaz', t: 'V', c: 3, a: 2, h: 3, kw: ['ocas'], ab: { hunt: ['bezob'] }, role: 'odhodí ocas a loví dál' },
+        agama: { g: 'plaz', t: 'V', c: 4, a: 2, h: 5, kw: ['hlidka'], ab: { play: { entangle: true } }, role: 'Hlídka, která naježeným vousem zastaví útočníka' },
         kareta: { g: 'plaz', t: 'V', c: 6, a: 2, h: 6, kw: ['hlidka', 'pancir'], ab: {}, role: 'nejodolnější Hlídka' },
         zelvicka: { g: 'plaz', t: 'S', c: 3, a: 1, h: 4, kw: ['hlidka', 'pancir'], ab: { play: { manaNow: 1 } }, role: 'obrana, která nic nestojí' },
         raptor: { g: 'plaz', t: 'S', c: 4, a: 3, h: 4, kw: ['rychly'], ab: { onKill: { again: true } }, role: 'série útoků' },
@@ -379,7 +385,7 @@
         pstros: 'ptak', hyl: 'ptak', ptakopysk: 'savec', jezura: 'savec', beruska: 'bezob', vazka: 'bezob', svetluska: 'bezob', tarantule: 'bezob',
         rohac: 'bezob', snek: 'bezob', rumenice: 'bezob', tesarik: 'bezob', golias: 'bezob',
         havran: 'ptak', krkavec: 'ptak', kareta: 'plaz', chobotnice: 'bezob',
-        alkoun: 'ptak', drozd: 'ptak', cetie: 'ptak', emu: 'ptak', tinama: 'ptak', sokol: 'ptak', kulik: 'ptak', vlhovec: 'ptak', dudek: 'ptak', vlha: 'ptak', modrinka: 'ptak', penkava: 'ptak', parukarka: 'ptak', mlynarik: 'ptak',
+        alkoun: 'ptak', tlustozoby: 'ptak', kvesal: 'ptak', mandelik: 'ptak', mandarinka: 'ptak', drozd: 'ptak', cetie: 'ptak', emu: 'ptak', tinama: 'ptak', sokol: 'ptak', kulik: 'ptak', vlhovec: 'ptak', dudek: 'ptak', vlha: 'ptak', modrinka: 'ptak', penkava: 'ptak', parukarka: 'ptak', mlynarik: 'ptak',
         triceratops: 'plaz', stegosaurus: 'plaz', brachiosaurus: 'plaz', archaeopteryx: 'plaz', koi: 'plaz', krevetka: 'bezob', dodo: 'ptak'
     };
     const groupRule = (nestSpecies, id) => {

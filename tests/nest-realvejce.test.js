@@ -32,7 +32,7 @@ const weight = (c, id) => (Nest.colorWeights(c).find(([col]) => col === id) || [
 
 test('re dostane nové běžné i vzácné vejce od REAL_FROM, starší vejce, super vzácná a vejce s vlastním druhem ne', () => {
     assert.ok(DAY >= Nest.REAL_FROM && OLD < Nest.REAL_FROM);
-    assert.equal(Nest.REAL_IDS.length, 84);
+    assert.equal(Nest.REAL_IDS.length, 90);
     const common = realEgg('a', 'e1').c.e1;
     assert.ok(common.re, 'běžné vejce');
     assert.equal(common.re.t, 'bezne');
@@ -54,7 +54,7 @@ test('re dostane nové běžné i vzácné vejce od REAL_FROM, starší vejce, s
 });
 
 test('vznik vejce ve hře: Tržnice a první vejce od Mudrlanta dostanou re, Tržnice nátěr z nabídky jako první návrh', () => {
-    const s = player('trh', {}, 1000);
+    const s = player('trznice', {}, 1000);
     const offers = Nest.marketEggs(s, DAY);
     for (const offer of offers) {
         const r = Nest.buyEgg(s, DAY, offer.id, NOW);
@@ -63,6 +63,8 @@ test('vznik vejce ve hře: Tržnice a první vejce od Mudrlanta dostanou re, Tr�
         assert.ok(c.re, offer.id);
         assert.equal(c.re.t, offer.tier, 'vzácnost vejce jako v nabídce');
         assert.deepEqual(c.eg, offer.eg, 'nátěr z nabídky zůstává v eg');
+        assert.deepEqual(Nest.eggLook(offer.look), Nest.eggLook(c), 'Tržnice ukazuje přesně to vejce, které si hráč odnese');
+        assert.ok(Nest.eggLook(offer.look).r, 'skutečné vejce druhu, ne obecné barevné');
         const first = Nest.realOffers(r.state, offer.id)[0];
         assert.deepEqual({ s: first.s, c: first.c }, offer.eg, 'první návrh = to, co hráč viděl');
         assert.deepEqual(Nest.realPending(r.state), [offer.id], 'okno převzetí čeká');
@@ -118,8 +120,8 @@ test('četnost kukaččích vajec na 200 000 vejcích odpovídá SURPRISE_SUPER 
 });
 
 test('návrhy nátěru: deterministické, tři různé, vzácnější asi v pětině kol', () => {
-    const ORNATE = Nest.repaintShapes('vzacne').filter(x => !Nest.repaintShapes('bezne').includes(x));
-    assert.equal(ORNATE.length, 12, 'ozdobná vejce oddílu 63');
+    // Ozdobná vejce oddílu 63
+    const ORNATE = ['ovalne-krystalove', 'ovalne-mrazive', 'ovalne-perlove', 'ovalne-krajkove', 'ovalne-vitrazove', 'kulate-hvezdne', 'ovalne-pavi', 'velke-mandalove', 'ovalne-girlandove', 'ovalne-vejirove', 'protahle-plamenove', 'kulate-mesicni'];
     let rarer = 0;
     const N = 1500;
     for (let i = 0; i < N; i++) {
@@ -133,6 +135,7 @@ test('návrhy nátěru: deterministické, tři různé, vzácnější asi v pět
         for (const x of list) {
             assert.ok(Nest.EGG_SHAPES[x.s] && Nest.EGG_COLORS[x.c], `${x.s}~${x.c}`);
             assert.notEqual(Nest.EGG_SHAPES[x.s].tier, 'super');
+            assert.ok(!Nest.EGG_SHAPES[x.s].vzor, 'vzory ze sbírky se zdarma nenabízejí');
             assert.equal(x.rare, tier === 'bezne' ? Nest.EGG_SHAPES[x.s].tier === 'vzacne' : ORNATE.includes(x.s), `${x.s}: hvězdička u vzácnějšího`);
         }
         if (list.some(x => x.rare)) rarer += 1;
@@ -142,7 +145,7 @@ test('návrhy nátěru: deterministické, tři různé, vzácnější asi v pět
 
 test('krémový hladký nátěr se na krémovém vejci zdarma nenabízí (není poznat), v placeném přemalování zůstává', () => {
     const { KREM } = Nest.Nater;
-    for (const sp of ['husa', 'vyr', 'pav']) assert.ok(KREM.includes(sp), sp);
+    for (const sp of ['pav', 'pustovka', 'mandarinka']) assert.ok(KREM.includes(sp), sp);
     assert.ok(KREM.every(sp => Nest.REAL_IDS.includes(sp)) && KREM.length < Nest.REAL_IDS.length / 2);
     let seen = 0;
     for (const sp of Nest.REAL_IDS) for (let i = 0; i < 60; i++) {
@@ -170,11 +173,11 @@ test('krémový hladký nátěr se na krémovém vejci zdarma nenabízí (není 
     }
     // Vejce za hru nebo z truhly se před převzetím ukazuje přírodní, takže tam krémový návrh není
     const won = player('videl', { 'g-1': egg({ eg: { s: 'velke-hladke', c: 'kremova' } }) });
-    won.c['g-1'].re = { s: 'husa', t: 'vzacne', n: 0, k: 0, p: 0, v: 0 };
+    won.c['g-1'].re = { s: 'mandarinka', t: 'vzacne', n: 0, k: 0, p: 0, v: 0 };
     assert.ok(!Nest.realOffers(won, 'g-1').some(x => Nest.Nater.patternOf(x.s) === 'hladke' && x.c === 'kremova'));
-    // Placené přemalování: krémová jde u husy pořád vybrat
+    // Placené přemalování: krémová jde u mandarinky pořád vybrat
     const s = player('krem', { e: egg({ eg: { s: 'ovalne-hladke', c: 'modra' } }) }, 1000);
-    s.c.e.re = { s: 'husa', t: 'vzacne', n: 1, k: 0, p: 0, v: 1 };
+    s.c.e.re = { s: 'mandarinka', t: 'vzacne', n: 1, k: 0, p: 0, v: 1 };
     const r = Nest.realRepaint(s, 'e', { s: 'ovalne-hladke', c: 'kremova' });
     assert.equal(r.ok, true, r.reason);
     assert.deepEqual([r.state.c.e.eg.c, Nest.isNatural(r.state.c.e)], ['kremova', false]);
@@ -214,12 +217,13 @@ test('převzetí: přírodní nebo návrh zdarma, zavření okna = přírodní, 
     assert.equal(Nest.shellArt(look, 'vicko'), Nest.shellArt(Nest.eggLook(nat.state.c.e), 'vicko'));
 });
 
-test('přemalování za peříčka: barva 20 a 40, vzor navíc 10 a 20, umytí zdarma, k + 1 a poloviční vliv', () => {
+// Hráč se všemi vzory sbírky (oddíl 195)
+const withPatterns = (state) => { for (const id of Nest.Vzory.PATTERN_IDS) if (Nest.Vzory.PATTERNS[id].from !== 'zaklad') state.g[Nest.Vzory.keyOf(id)] = { d: ago(1), f: 0, i: {} }; return state; };
+test('přemalování za peříčka: barva 20 a 40, vzor ze sbírky a umytí zdarma, k + 1 a poloviční vliv', () => {
     for (const [tier, shape] of [['bezne', 'ovalne-hladke'], ['vzacne', 'ovalne-kropenate']]) {
-        const s0 = Nest.realPick(realEgg(`p${tier}`, 'e', { eg: { s: shape, c: 'kremova' } }), 'e', -1).state;
+        const s0 = withPatterns(Nest.realPick(realEgg(`p${tier}`, 'e', { eg: { s: shape, c: 'kremova' } }), 'e', -1).state);
         const color = Nest.REPAINT_PRICE[tier];
-        const pattern = Nest.PATTERN_PRICE[tier];
-        assert.deepEqual([color, pattern], tier === 'bezne' ? [20, 10] : [40, 20]);
+        assert.equal(color, tier === 'bezne' ? 20 : 40);
         // Z přírodního na nátěr se stejným tvarem: jen barva
         const a = Nest.realRepaint(s0, 'e', { s: shape, c: 'modra' });
         assert.equal(a.ok, true, a.reason);
@@ -229,10 +233,10 @@ test('přemalování za peříčka: barva 20 a 40, vzor navíc 10 a 20, umytí z
         // Jiná barva i vzor
         const other = tier === 'bezne' ? 'ovalne-pruhovane' : 'kulate-mesicni';
         const b = Nest.realRepaint(a.state, 'e', { s: other, c: 'zlata' });
-        assert.equal(b.price, color + pattern);
+        assert.equal(b.price, color);
         // Jen vzor
         const c = Nest.realRepaint(b.state, 'e', { s: shape, c: 'zlata' });
-        assert.equal(c.price, pattern);
+        assert.equal(c.price, 0);
         assert.equal(c.state.c.e.re.k, 3);
         // Stejný vzhled nejde, umytí zdarma
         assert.equal(Nest.realRepaint(c.state, 'e', { s: shape, c: 'zlata' }).ok, false);
@@ -243,10 +247,10 @@ test('přemalování za peříčka: barva 20 a 40, vzor navíc 10 a 20, umytí z
         assert.deepEqual([w.state.c.e.re.n, w.state.c.e.re.p], [0, 1]);
         assert.equal(Nest.realRepaint(w.state, 'e', { n: 0 }).ok, false, 'už je přírodní');
     }
-    // Běžné vejce ozdobný vzor nedostane, vzácné ano; bez peříček nic; vylíhnuté nic
+    // Vzor, který hráč nemá, nejde; bez peříček nic; vylíhnuté nic
     const s = Nest.realPick(realEgg('pv', 'e'), 'e', -1).state;
     assert.equal(Nest.realRepaint(s, 'e', { s: 'kulate-mesicni', c: 'modra' }).ok, false);
-    assert.equal(Nest.repaintShapes('vzacne').includes('kulate-mesicni'), true);
+    assert.equal(Nest.realRepaint(withPatterns(s), 'e', { s: 'kulate-mesicni', c: 'modra' }).ok, true, 'vlastní vzor jde i na běžné vejce');
     const poor = Nest.realPick(realEgg('chudy', 'e'), 'e', -1).state;
     poor.dev.dchudy = { f: Nest.balance(poor).feathers - 5, b: {}, u: {} };
     assert.match(Nest.realRepaint(poor, 'e', { s: 'ovalne-hladke', c: 'modra' }).reason, /peříček/);
@@ -257,16 +261,14 @@ test('přemalování za peříčka: barva 20 a 40, vzor navíc 10 a 20, umytí z
 // Přání uživatele 22. 12. 2026: „zůstane tvar a opravdu se jen přebarví?“ Tvar nátěru se proto nenabízí ani neplatí, jen vzor
 test('přemalování: v nabídce je každý vzor jednou, stejný vzor na jiném tvaru je beze změny a zdarma, uložený tvar zůstane platný', () => {
     const { patternOf } = Nest.Nater;
-    for (const tier of ['bezne', 'vzacne']) {
-        const shapes = Nest.repaintShapes(tier);
-        assert.equal(new Set(shapes.map(patternOf)).size, shapes.length, `${tier}: žádný vzor dvakrát`);
-        assert.deepEqual(shapes.filter(s => !Nest.EGG_SHAPES[s] || Nest.EGG_SHAPES[s].sp), []);
-    }
-    // Nabídka vzorů je celá: vzácné vejce dostane každý vzor, který ve hře je
+    const shapes = Nest.repaintShapes();
+    assert.equal(new Set(shapes.map(patternOf)).size, shapes.length, 'žádný vzor dvakrát');
+    assert.deepEqual(shapes.filter(s => !Nest.EGG_SHAPES[s] || Nest.EGG_SHAPES[s].sp), []);
+    // Nabídka vzorů je celá: každý vzor, který ve hře je
     const all = new Set(Object.keys(Nest.EGG_SHAPES).filter(s => !Nest.EGG_SHAPES[s].sp).map(patternOf));
-    assert.deepEqual(new Set(Nest.repaintShapes('vzacne').map(patternOf)), all);
+    assert.deepEqual(new Set(Nest.repaintShapes().map(patternOf)), all);
     const start = Nest.realPick(realEgg('vzor', 'e', { eg: { s: 'kulate-kropenate', c: 'kremova' } }), 'e', -1).state;
-    const [color, pattern] = [Nest.REPAINT_PRICE.vzacne, Nest.PATTERN_PRICE.vzacne];
+    const color = Nest.REPAINT_PRICE.vzacne;
     // Umyté vejce s kropenatým nátěrem v záloze: stejný vzor na jiném tvaru = jen barva, uložený tvar se nemění
     const a = Nest.realRepaint(start, 'e', { s: 'ovalne-kropenate', c: 'modra' });
     assert.equal(a.price, color);
@@ -275,12 +277,12 @@ test('přemalování: v nabídce je každý vzor jednou, stejný vzor na jiném 
     const same = Nest.realRepaint(a.state, 'e', { s: 'velke-kropenate', c: 'modra' });
     assert.equal(same.ok, false);
     assert.equal(Nest.repaintPrice(a.state.c.e, { s: 'velke-kropenate', c: 'modra' }).price, 0);
-    // Jiný vzor: příplatek za vzor, uloží se platné ID z EGG_SHAPES
+    // Jiný vzor: zdarma, uloží se platné ID z EGG_SHAPES
     const b = Nest.realRepaint(a.state, 'e', { s: 'ovalne-pruhovane', c: 'modra' });
-    assert.equal(b.price, pattern);
+    assert.equal(b.price, 0);
     assert.equal(b.state.c.e.eg.s, 'ovalne-pruhovane');
     assert.ok(Nest.EGG_SHAPES[b.state.c.e.eg.s]);
-    assert.equal(feathers(b.state), feathers(start) - color - pattern);
+    assert.equal(feathers(b.state), feathers(start) - color);
 });
 
 test('barva tvora: přírodní táhne k Původní, nátěr k barvě nátěru, pozdější změna polovinou síly, sovy beze změny', () => {
@@ -403,7 +405,7 @@ test('texty: druh se před vylíhnutím nikde nenapíše, každou zajímavost sd
 test('atlas vajec: vejce druhu se odkryje až po vylíhnutí', () => {
     const s = player('atlas', { a: { ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'kos', got: ago(9), hatched: ago(3), w: 'nest', at: 1 } });
     const atlas = Nest.realAtlas(s);
-    assert.equal(atlas.total, 84);
+    assert.equal(atlas.total, 90);
     assert.equal(atlas.have, 1);
     assert.equal(atlas.list.find(x => x.sp === 'kos').got, ago(3));
     assert.equal(atlas.list.filter(x => x.got).length, 1);
@@ -469,12 +471,12 @@ test('okno převzetí: druh se nikde nenapíše, zapíše se jako viděné, pře
         const paint = shown[1].html.toLowerCase();
         for (const w of speciesWords(s.c.e.re.s)) assert.ok(!hasWord(paint, w), `přemalování prozradí druh (${w})`);
         assert.equal((paint.match(/data-real-color=/g) || []).length, 1 + Object.keys(Nest.EGG_COLORS).length);
-        assert.equal((paint.match(/data-real-shape=/g) || []).length, Nest.repaintShapes(Nest.eggTier(s.c.e)).length);
+        assert.equal((paint.match(/data-real-shape=/g) || []).length, Nest.repaintShapes().filter(x => Nest.patternFree(s, s.c.e, x)).length);
         const words = (html) => html.replace(/<[^>]*?aria-label="([^"]*)"[^>]*>/g, ' $1 ').replace(/<[^>]*>/g, ' ');
         assert.match(words(paint), /kropenaté/);
         assert.doesNotMatch(words(take + paint), /kulat|ovál|protáhl|velké/, 'tvar vejce drží druh, okna ho nenabízejí');
         const patterns = [...paint.matchAll(/data-real-shape="[^"]*"[^>]*aria-label="([^"]*)"|aria-label="([^"]*)"[^>]*data-real-shape=/g)].map(m => m[1] || m[2]);
-        assert.equal(new Set(patterns).size, Nest.repaintShapes(Nest.eggTier(s.c.e)).length, 'každý vzor jednou');
+        assert.equal(new Set(patterns).size, Nest.repaintShapes().filter(x => Nest.patternFree(s, s.c.e, x)).length, 'každý vzor jednou');
         assert.ok(!/…|\.\.\./.test(shown[0].html + shown[1].html));
     }
     assert.ok(seen > 100, `vajec s re: ${seen}`);

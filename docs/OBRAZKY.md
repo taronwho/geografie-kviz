@@ -152,3 +152,7 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [143. Hnízdo – Čtyřlístková louka: domov ve třech denních dobách a zážitek, Muse Image 2, 4 obrázky (244 kreditů), prompty](obrazky/143-ctyrlistkova-louka.md)
 - [144. Hnízdo – mlynařík dlouhoocasý (ptáci z ČR): fáze 1–5, roztažená křídla a přírodní vejce (č. 5155–5164, 9× Antigravity + 1× Gemini Batch API ~0,39 Kč)](obrazky/144-mlynarik-dlouhoocasy.md)
 - [149. Hnízdo – Obsidiánový motýl, Obsidiánové vejce a Obsidiánová jeskyně, Muse Image 2, 13 obrázků (793 kreditů), prompty](obrazky/149-obsidianovy-motyl.md)
+- [145. Hnízdo – gekon leopardí, agama vousatá, Vyhřáté skály a alkoun tlustozobý, Muse Image 2 (1 037 kreditů), prompty](obrazky/145-gekon-agama.md)
+- [146. Hnízdo – revize přírodních vajec podle skutečných předloh a malované stíny, 10 archů (610 kreditů), prompty](obrazky/146-revize-vajec.md)
+- [147. Hnízdo – malované vzory na vejce, 14 archů (854 kreditů), prompty](obrazky/147-malovane-vzory.md)
+- [148. Hnízdo – kvesal chocholatý, mandelík fialovoprsý a kachnička mandarinská, 21 obrázků (1 281 kreditů), prompty](obrazky/148-tri-ptaci.md)

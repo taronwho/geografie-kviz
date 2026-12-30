@@ -22,7 +22,7 @@
     // --- Rod podle krátkého jména na kartě (Beruška ona, Šnek on, Kuřátko ono) ---
     const FEMALE = ['palena', 'pustovka', 'krahujova', 'snezna', 'sykora', 'vlastovka', 'kachna', 'cervenka', 'sojka', 'straka', 'postolka', 'kareta', 'chobotnice', 'husa', 'labut', 'slepice', 'jesterka', 'uzovka', 'zelvicka', 'beruska', 'vazka',
         'svetluska', 'tarantule', 'rumenice', 'naga', 'salamandra', 'kokatrice', 'wyverna', 'amfisbaena', 'jezura', 'lochneska', 'hydra', 'cetie', 'tinama',
-        'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'krevetka', 'vlha', 'modrinka', 'penkava', 'parukarka'];
+        'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'krevetka', 'vlha', 'modrinka', 'penkava', 'parukarka', 'agama', 'mandarinka'];
     const genderOf = (id) => (FEMALE.includes(id) ? 'f' : id === 'kure' || K.EGGS[id] ? 'n' : 'm');
     const FORMS = {
         ho: ['ho', 'ji', 'ho'], mu: ['mu', 'jí', 'mu'], nej: ['něj', 'ni', 'něj'], nem: ['něm', 'ní', 'něm'], sam: ['sám', 'sama', 'samo'], a: ['', 'a', 'o'],
@@ -93,8 +93,9 @@
     const hunt = (g) => ({ icon: 'swords', s: `Když zaútočí na ${GROUP[g].na}, ubere mu o 1 výdrž víc.`, d: null });
     // Stejný účinek má víc druhů, proto je věta jen jednou
     const SLEEP = { w: 'play', art: 'stav-spanek', s: '{zahraj}, vybraný [tvor soupeře|tvůj tvor] nesmí v příštím tahu útočit.', x: 'Po zahrání nesmí vybraný [tvor soupeře|tvůj tvor] v příštím tahu útočit.', d: '{zahraj}, [vybereš|vybere si] jednoho [tvora soupeře|tvého tvora] a ten nesmí {jeho} zaútočit.' };
-    const HEAL_TEAM = { w: 'play', art: 'stat-vydrz', s: '{zahraj}, vrátí se každému [tvému tvorovi|tvorovi soupeře] 1 výdrž.', d: '{zahraj}, vrátí se každému [tvému tvorovi|tvorovi soupeře] na poli 1 ztracená výdrž. Kdo žádnou neztratil, nedostane nic.' };
+    const HEAL_TEAM = { w: 'play', art: 'stat-vydrz', s: '{zahraj}, vrátí se každému [tvému tvorovi|tvorovi soupeře] 1 výdrž.', x: 'Po zahrání vrátí 1 výdrž každému [tvému tvorovi|tvorovi soupeře].', d: '{zahraj}, vrátí se každému [tvému tvorovi|tvorovi soupeře] na poli 1 ztracená výdrž. Kdo žádnou neztratil, nedostane nic.' };
     const HEAL_ONE = { art: 'stat-vydrz', s: '{konec} vrátí 1 výdrž jinému [tvému tvorovi|tvorovi soupeře], kterému jí chybí nejvíc.', d: '{konec} vrátí 1 výdrž jinému [tvému tvorovi|tvorovi soupeře]. Hra sama vybere toho, kterému chybí nejvíc.' };
+    const BUFF_OTHER = { w: 'play', art: 'stat-vydrz', s: '{zahraj}, přidá 1 výdrž jinému [tvému tvorovi, kterého vybereš|tvorovi soupeře].', d: '{zahraj}, [vybereš|vybere si] jiného svého tvora na poli a ten má výdrž o 1 vyšší až do konce hry.' };
     const GROW = { art: 'stat-vydrz', s: '{konec} se {mu} zvýší výdrž o 1.', d: '{konec} se {mu} pokaždé zvýší výdrž o 1.' };
     const thorns = (n) => ({ calm: true, art: 'stat-utok', s: `Tvor, který na {nej} zaútočí, ztratí navíc ${vydrze(n)}.`, d: `Tvor, který na {nej} zaútočí, ztratí ${vydrze(n)} navíc k té, kterou ztratí v boji.` });
     const HEAL_TWO = { art: 'stat-vydrz', s: '{konec} vrátí 2 výdrže jinému [tvému tvorovi|tvorovi soupeře], kterému jí chybí nejvíc.', d: '{konec} vrátí 2 výdrže jinému [tvému tvorovi|tvorovi soupeře]. Hra sama vybere toho, kterému chybí nejvíc.' };
@@ -117,6 +118,8 @@
         krahujova: [hunt('ptak')],
         cap: [hunt('plaz')],
         varan: [hunt('ptak')],
+        gekon: [hunt('bezob')],
+        agama: [SLEEP],
         vazka: [hunt('bezob')],
         palena: [{ w: 'play', art: 'stat-utok', s: '{zahraj}, vybraný [tvor soupeře|tvůj tvor] ztratí 1 výdrž, savec 2.', d: '{zahraj}, [vybereš|vybere si] jednoho [tvora soupeře|tvého tvora] a ten ztratí 1 výdrž. Když je to savec, ztratí 2 výdrže.' }],
         kalous: [{ art: 'stat-vydrz', s: 'Všechny ostatní [tvé sovy|sovy soupeře] mají výdrž o 1 vyšší, i ty, které [zahraješ|soupeř zahraje] později.', d: 'Všechny ostatní [tvé sovy|sovy soupeře] na poli mají výdrž o 1 vyšší. Dokud je kalous na poli, platí to i pro každou sovu, kterou [zahraješ|soupeř zahraje] později. Sovám vyšší výdrž zůstane, i když bude kalous poražený.' }],
@@ -126,7 +129,7 @@
         bradaty: REVEAL,
         vyr: [hit(2)],
         blakiston: [{ art: 'stat-vydrz', s: 'Když útokem porazí tvora, vrátí se {mu} 2 výdrže.', d: 'Když zaútočí, porazí tvora a {sam} zůstane na poli, vrátí se {mu} 2 ztracené výdrže. Když tvora porazí při obraně, nevrátí se nic.' }],
-        kos: [{ w: 'play', art: 'stat-vydrz', s: '{zahraj}, přidá 1 výdrž jinému [tvému tvorovi, kterého vybereš|tvorovi soupeře].', d: '{zahraj}, [vybereš|vybere si] jiného svého tvora na poli a ten má výdrž o 1 vyšší až do konce hry.' }],
+        kos: [BUFF_OTHER], mandarinka: [BUFF_OTHER], kvesal: [HEAL_TEAM],
         vrabec: [{ w: 'play', art: 'karta-vrabec', s: '{zahraj}, přiletí i druhý vrabec s útokem 1 a výdrží 1.', d: '{zahraj}, přiletí na pole i druhý vrabec s útokem 1 a výdrží 1. Když už na [tvém poli|poli soupeře] není volné místo, nepřiletí.' }],
         plamenak: [GROW],
         papuchalk: [{ art: 'rub', s: 'Když útokem porazí tvora, [vezmeš si|soupeř si vezme] kartu z balíčku.', d: 'Když zaútočí, porazí tvora a {sam} zůstane na poli, [vezmeš si|soupeř si vezme] 1 kartu z balíčku. Když tvora porazí při obraně, kartu [nedostaneš|nedostane].' }],

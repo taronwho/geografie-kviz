@@ -23,15 +23,15 @@ test('Animaci má voda, vítr ve větvích, květy, déšť a vyhřívání, ost
     for (const [sp, w, , care] of all) (who[`${w}: ${care.label}`] = who[`${w}: ${care.label}`] || []).push(sp);
     for (const key of Object.keys(who)) who[key].sort();
     assert.deepEqual(who, {
-        'jezirko: Zaplavat si': ['axolotl', 'kachna', 'labut', 'mlok', 'vazka'],
+        'jezirko: Zaplavat si': ['axolotl', 'kachna', 'labut', 'mandarinka', 'mlok', 'vazka'],
         'laguna: Zabrouzdat si v mělčině': ['chobotnice', 'kareta', 'konik', 'plamenak'],
         'potok: Zalovit v potoce': ['ptakopysk'],
-        'utes: Ponořit se do vln': ['alkoun'],
+        'utes: Ponořit se do vln': ['alkoun', 'tlustozoby'],
         'tun: Prohledat oblázky': ['koi', 'krevetka'],
         'koruna: Houpat se ve větru': ['cetie', 'drozd', 'havran', 'holub', 'kolibrik', 'kos', 'krkavec', 'mlynarik', 'penkava', 'sojka', 'stehlik', 'straka'],
         'louka: Poletovat mezi květy': ['stehlik'],
         'louka: Prolézt se po květech': ['beruska', 'rumenice', 'snek', 'svetluska'],
-        'prales: Osvěžit se v dešti': ['barvirska', 'chameleon', 'dvoubarva', 'golias', 'kakadu', 'rohatka', 'strasna', 'tarantule', 'trojbarva'],
+        'prales: Osvěžit se v dešti': ['barvirska', 'chameleon', 'dvoubarva', 'golias', 'kakadu', 'kvesal', 'rohatka', 'strasna', 'tarantule', 'trojbarva'],
         'zidka: Vyhřát se na kameni': ['cervenka', 'jesterka', 'uzovka']
     });
     assert.equal(Z.zazitekOf('zazitek-savana', 'pstros'), null);
@@ -108,13 +108,13 @@ test('Rozměry: voda uprostřed záběru, pozadí kryje scénu, tvor celý v zá
 
 test('Přesun k vodě a zpět: ptáci a vážka letí a mávají, mládě bez křídel skočí, ostatní jdou nízko při zemi', () => {
     const body = { l: 0.12, t: 0.1, r: 0.88, b: 0.9 };
-    const LETI = ['alkoun', 'kachna', 'labut', 'plamenak', 'vazka'];
+    const LETI = ['alkoun', 'tlustozoby', 'kachna', 'labut', 'mandarinka', 'plamenak', 'vazka'];
     for (const [sp, , z] of all.filter(([, , x]) => Z.TYPY[x.typ].voda)) for (const kridla of [true, false]) {
         const leti = LETI.includes(sp), plan = Z.planOf(z, 'cela', { peri: leti, kridla: leti && kridla }), label = `${sp} ${kridla}`;
         assert.equal(Boolean(z.leti), leti, sp);
         assert.equal(plan.cesty[0].druh, !leti ? 'skluz' : kridla ? 'let' : 'skok', label);
         // Mládě alkouna z moře na útes nevyskočí, všichni ostatní se vrátí stejnou cestou
-        assert.equal(plan.cesty.length, sp === 'alkoun' && !kridla ? 1 : 2, label);
+        assert.equal(plan.cesty.length, ['alkoun', 'tlustozoby'].includes(sp) && !kridla ? 1 : 2, label);
         for (const c of plan.cesty) {
             const times = plan.tvor.map(([t]) => t);
             assert.equal(times.indexOf(c.do), times.indexOf(c.od) + 1, `${label}: přesun je mezi dvěma sousedními polohami`);
