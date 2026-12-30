@@ -23,3 +23,10 @@ Ve výzvě konkrétnímu hráči jde vedle XP (Kamarádské sázky, `docs/NOVE-M
   nabídka `challenge_offer_stake_f`, odpověď a vyrovnání stejnými funkcemi jako u XP; zámky `stake:<uid>` a `nest_market_buy:<uid>`.
 - **Testy**: `tests/sql-bets.test.js` (limit, úschova, vyrovnání, propadnutí, bilance), `tests/nest-sazky.test.js` (úschova
   v Hnízdě, výhra jednou, sloučení zařízení), `tests/bets.test.js` (volba, texty) a `tests/e2e-bets.test.js` (okno Vyzvat s peříčky).
+
+### Výzvy o XP a peříčka místo sázek (30. 12. 2026)
+
+Přání uživatele: slovo „sázka“ hráč nikde neuvidí. Okno Vyzvat má řádek „O co se hraje“ (Jen tak, XP, peříčka), nabídka zní „Výzva o 50 XP“
+nebo „Výzva o 50 peříček“ s tlačítky „Hrát o 50 peříček“ a „Hrát jen tak“. Okno pravidel, tip a skupina odznaků se jmenují „Výzvy o XP a peříčka“,
+bilance v profilu „Vklady“, odznak Sázkař je „Odvážlivec“ (id a obrázek `sazkar` zůstávají). Pravidla, výše vkladů, klíče v zařízení ani server se
+nemění. Hlášky ze serveru, které ještě mluví o sázce, převádí `serverText` v `bets.js`. O koupená peříčka se nikdy nehraje.

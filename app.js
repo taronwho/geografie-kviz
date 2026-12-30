@@ -6008,9 +6008,9 @@
         // Sázka vyrovnaná na pozadí (po načtení výzev): výhra oslavou, prohra a remíza krátkou zprávou
         notify: (result) => {
             const f = result.unit === 'f';
-            if (result.delta > 0) showCelebration('vitez', 'Sázka je tvoje!', `${Bets.formatDelta(result.delta, result.unit)} za vyhranou sázku`, 'sazky-vyhra');
-            else if (result.outcome === 'loss') showToast(f ? `Sázka nevyšla: ${Bets.formatDelta(result.delta, 'f')}.` : result.delta ? `Sázka nevyšla: ${Bets.formatDelta(result.delta)}. Úroveň zůstává.` : 'Sázka nevyšla, ale úroveň je v bezpečí.');
-            else if (result.outcome === 'draw') showToast(f ? 'Sázka skončila remízou, peříčka zůstávají.' : 'Sázka skončila remízou, XP zůstávají.');
+            if (result.delta > 0) showCelebration('vitez', 'Výzva je tvoje!', `${Bets.formatDelta(result.delta, result.unit)} za vyhranou výzvu`, 'sazky-vyhra');
+            else if (result.outcome === 'loss') showToast(f ? `Výzva nevyšla: ${Bets.formatDelta(result.delta, 'f')}.` : result.delta ? `Výzva nevyšla: ${Bets.formatDelta(result.delta)}. Úroveň zůstává.` : 'Výzva nevyšla, ale úroveň je v bezpečí.');
+            else if (result.outcome === 'draw') showToast(f ? 'Výzva skončila remízou, peříčka zůstávají.' : 'Výzva skončila remízou, XP zůstávají.');
         },
         // Sázka o peříčka (docs/sovicka/55-sazka-o-pericka.md): úschova, výhra a prohra do Hnízda
         nest: (rows, all) => { if (nestCtl && nestCtl.stakes) nestCtl.stakes(rows, all); }
@@ -6029,9 +6029,9 @@
     const openBetsHelp = () => {
         if (!Bets) return;
         touchTip('bets');
-        const draw = () => showDialog('Kamarádské sázky', `${Bets.helpHtml(BetsCtl ? BetsCtl.overview() : null, betHelpers())}${dialogTrail.length ? dialogBackButton('mt-3') : ''}`);
+        const draw = () => showDialog('Výzvy o XP a peříčka', `${Bets.helpHtml(BetsCtl ? BetsCtl.overview() : null, betHelpers())}${dialogTrail.length ? dialogBackButton('mt-3') : ''}`);
         draw();
-        if (betsOn()) BetsCtl.refresh().then(() => { const overlay = document.getElementById('dialog-overlay'); if (overlay && overlay.dataset.title === 'Kamarádské sázky') draw(); });
+        if (betsOn()) BetsCtl.refresh().then(() => { const overlay = document.getElementById('dialog-overlay'); if (overlay && overlay.dataset.title === 'Výzvy o XP a peříčka') draw(); });
     };
     // Okno Vyzvat: sázka jen u výzvy konkrétnímu hráči (ne náhodnému, ne přes odkaz, ne skupině)
     // Přehled sázek se načetl: databáze sázky zná (bez něj se volba sázky ani tip neukážou)
@@ -6066,7 +6066,7 @@
             if (row) { BetsCtl.remember(row); betNest(row); if (Sound) Sound.play('sazky-vklad'); }
             return row;
         } catch (error) {
-            showToast(`${error && error.message ? error.message : 'Sázku se nepodařilo nabídnout.'} Hraje se bez sázky.`);
+            showToast(`${error && error.message ? error.message : 'Vklad se nepodařilo nabídnout.'} Hraje se jen tak.`);
             return null;
         }
     };
@@ -6115,7 +6115,7 @@
             if (row) { BetsCtl.remember(row); betNest(row); if (accept && Sound) Sound.play('sazky-vklad'); }
             return null;
         } catch (error) {
-            return error && error.message ? error.message : 'Sázku se nepodařilo potvrdit. Zkus to znovu.';
+            return error && error.message ? error.message : 'Vklad se nepodařilo potvrdit. Zkus to znovu.';
         }
     };
 
@@ -10388,7 +10388,7 @@
             </div>
             <div class="flex max-w-full items-center justify-center gap-1.5">
                 <button type="button" data-action="open-accept" title="Změnit, z jakých témat přijímám výzvy" class="${CHIP_TAP} !shrink max-w-full">${uiArt('vyzva', 'h-6 w-6 -my-1 -ml-1')}<span class="min-w-0 wrap-anywhere font-bold text-slate-500 dark:text-slate-400">Přijímám výzvy z: <b class="font-black text-slate-700 dark:text-slate-200">${escapeHtml(acceptSummary())}</b></span><i data-lucide="pencil" class="h-3.5 w-3.5 shrink-0 text-slate-400"></i></button>
-                ${Bets && betsReady() ? `<button type="button" data-action="bets-help" title="Kamarádské sázky: pravidla a moje bilance" class="${CHIP_TAP}"><img src="icons/topics/mince.webp" alt="" class="-my-1 -ml-1 h-5 w-5 object-contain">Sázky</button>` : ''}
+                ${Bets && betsReady() ? `<button type="button" data-action="bets-help" title="Výzvy o XP a peříčka: pravidla a moje bilance" class="${CHIP_TAP}"><img src="icons/topics/mince.webp" alt="" class="-my-1 -ml-1 h-5 w-5 object-contain">O XP a peříčka</button>` : ''}
             </div>
         </div>`;
     // Poslední výzvy: jen tři nejnovější, Zobrazit vše rozbalí zbytek
@@ -12866,8 +12866,8 @@
             else startChallenge({ ...def, group, synced: Array.isArray(progress) ? 0 : -1 }, 0, []);
         };
         const betButtons = () => `<div class="flex flex-col gap-2" data-stake-buttons>
-                <button type="button" data-stake-answer="yes" ${betBusy ? 'disabled' : ''} class="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-gradient-to-b from-gold-400 to-gold-600 px-4 py-3 text-base font-black text-brand-950 disabled:opacity-60">${Bets.coinHtml('h-6 w-6', bet.unit)} ${betBusy ? 'Potvrzuji' : 'Přijmout sázku'}</button>
-                <button type="button" data-stake-answer="no" ${betBusy ? 'disabled' : ''} class="${SECONDARY_BUTTON} disabled:opacity-60"><i data-lucide="play" class="h-5 w-5"></i> Hrát bez sázky</button>
+                <button type="button" data-stake-answer="yes" ${betBusy ? 'disabled' : ''} class="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-gradient-to-b from-gold-400 to-gold-600 px-4 py-3 text-base font-black text-brand-950 disabled:opacity-60">${Bets.coinHtml('h-6 w-6', bet.unit)} ${betBusy ? 'Potvrzuji' : `Hrát o ${Bets.amountText(bet.stake, bet.unit)}`}</button>
+                <button type="button" data-stake-answer="no" ${betBusy ? 'disabled' : ''} class="${SECONDARY_BUTTON} disabled:opacity-60"><i data-lucide="play" class="h-5 w-5"></i> Hrát jen tak</button>
                 ${betNote ? `<p data-stake-error class="text-sm font-semibold leading-snug text-rose-700 dark:text-rose-400" role="status">${escapeHtml(betNote)}</p>` : ''}
             </div>`;
         const draw = () => showDialog(own ? 'Tvoje výzva' : 'Výzva', `
