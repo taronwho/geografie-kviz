@@ -571,8 +571,8 @@ test('texty: hráč nemá rod a tvor má svůj', () => {
 });
 
 test('přání, poděkování a procházky nejmenují žádného tvora ze hry (pohádky smějí)', () => {
-    // Jméno druhu bez přívlastků („Puštík obecný“ → puštík) ve všech pádech. Pták Noh by se pletl s nohama
-    const words = new Set(Object.values(Nest.SPECIES).flatMap(s => `${s.name} ${s.short}`.toLowerCase().split(/[\s,]+/)).filter(w => w.length > 2 && !/[ýáíé]$/.test(w) && !['pták', 'noh', 'pro', 'štěstí', 'rodu', 'úsvitu'].includes(w)));
+    // Jméno druhu bez přívlastků („Puštík obecný“ → puštík) ve všech pádech. Pták Noh by se pletl s nohama, motýl je na procházce obyčejný (Obsidiánového neprozradí)
+    const words = new Set(Object.values(Nest.SPECIES).flatMap(s => `${s.name} ${s.short}`.toLowerCase().split(/[\s,]+/)).filter(w => w.length > 2 && !/[ýáíé]$/.test(w) && !['pták', 'noh', 'pro', 'štěstí', 'rodu', 'úsvitu', 'motýl'].includes(w)));
     assert.ok(words.has('puštík') && words.has('beruška') && words.has('sova') && words.size > 60);
     const END = '(a|u|e|ě|i|í|y|o|ou|em|ím|ovi|ové|ám|ům|ů|ách|ech|ích|ami|emi)?';
     const rules = [...words].flatMap(w => {

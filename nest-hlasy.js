@@ -32,7 +32,7 @@
         plizeni: [0.75, 1.7, 'snek mlok'],
         cupitani: [0.75, 1.4, 'tarantule rumenice'],
         vazka: [0.64, 1, 'vazka'],
-        kridla: [0.75, 1.1, 'svetluska beruska'],
+        kridla: [0.75, 1.1, 'svetluska beruska motyl'],
         brouk: [0.49, 1.4, 'rohac golias cheprer'],
         bublinky: [0.75, 1.3, 'axolotl chobotnice konik krevetka'],
         splouch: [0.75, 0.8, 'kareta koi ptakopysk'],

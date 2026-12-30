@@ -19,7 +19,7 @@ test('šest druhů je běžných a Fénix s Dráčkem legendární', () => {
     for (const sp of ['fenix', 'dracek']) assert.ok(Nest.isLegendSp(sp), sp);
     for (const s of ['ohnive', 'supinate', 'halloweenske']) assert.ok(Nest.isLegendEgg({ s }), s);
     const legends = Nest.READY_IDS.filter(Nest.isLegendSp);
-    assert.equal(legends.length, 23);
+    assert.equal(legends.length, 24);
     // V balíčku padnou jen mezi legendárními, jednou
     assert.equal(Nest.packPool('super', true).filter(sp => sp === 'dracek').length, 1);
     for (const sp of ['fenix', 'dracek']) assert.ok(!Nest.packPool('super').includes(sp), sp);
