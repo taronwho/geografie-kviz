@@ -140,6 +140,7 @@
         ara: [full('s arou', 'ara')],
         sojka: REVEAL,
         strakapoud: [full('se strakapoudem', 'strakapoud')],
+        dlask: [full('s dlaskem', 'dlask')],
         holub: [HEAL_ONE],
         brhlik: [GROW],
         postolka: [hunt('savec')],

@@ -133,9 +133,9 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 - [x] **Sýkora parukářka** (*Lophophanes cristatus*) — výrazná černobílá chocholka, žije v jehličnatých lesích *(přidáno 30. 12. 2026, schéma 135, oddíl 183)*
 - [x] **Mlynařík dlouhoocasý** (*Aegithalos caudatus*) — kulatá bílo-růžová kulička s dlouhým ocáskem *(přidáno 30. 12. 2026, schéma 138, oddíl 187)*
 - [x] **Pěnkava obecná** (*Fringilla coelebs*) — nejpočetnější pták v ČR, samec s růžovou hrudí a modrošedou hlavou *(přidáno 30. 12. 2026, schéma 135, oddíl 183)*
-- [ ] **Zvonek zelený** (*Chloris chloris*) — olivově zelený se žlutým lemem křídel
-- [ ] **Čížek lesní** (*Spinus spinus*) — drobný žlutozelený pěvec s černou čepičkou
-- [ ] **Dlask tlustozobý** (*Coccothraustes coccothraustes*) — mohutný zobák na louskání pecek třešní
+- [x] **Zvonek zelený** (*Chloris chloris*) — olivově zelený se žlutým lemem křídel *(přidáno 30. 12. 2026, schéma 141, oddíl 196)*
+- [x] **Čížek lesní** (*Spinus spinus*) — drobný žlutozelený pěvec s černou čepičkou *(přidáno 30. 12. 2026, schéma 141, oddíl 196)*
+- [x] **Dlask tlustozobý** (*Coccothraustes coccothraustes*) — mohutný zobák na louskání pecek třešní *(přidáno 30. 12. 2026, schéma 141, oddíl 196)*
 - [ ] **Křivka obecná** (*Loxia curvirostra*) — zkřížené špičky zobáku na vybírání semen ze šišek
 - [ ] **Brkoslav severní** (*Bombycilla garrulus*) — elegantní chocholka a červené špičky letek, zimní host
 - [ ] **Králíček obecný** (*Regulus regulus*) — nejmenší pták Evropy se zlatožlutým proužkem na temeni

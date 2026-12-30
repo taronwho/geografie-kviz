@@ -684,7 +684,7 @@ WINK_MAIN_EYE = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelik
                  'garuda', 'aruna', 'cikavac', 'lochneska', 'jednorozec',
                  'alkoun', 'tlustozoby', 'kvesal', 'mandelik', 'mandarinka', 'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec',
                  'konik', 'mlok', 'yatagarasu', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka',
-                 'triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx', 'koi', 'krevetka', 'dudek', 'vlha', 'modrinka', 'penkava', 'parukarka', 'mlynarik',
+                 'triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx', 'koi', 'krevetka', 'dudek', 'vlha', 'modrinka', 'penkava', 'parukarka', 'mlynarik', 'zvonek', 'cizek', 'dlask',
                  'hydra', 'bazilisek', 'ohnivak', 'cinskydrak', 'bennu', 'dodo', 'origami', 'pchanku', 'kejhal', 'cheprer', 'motyl', 'gekon', 'agama')   # hydra: pootevře oko jedna hlava, ostatní spí
 WINK_ONE_PART = ()
 # Pootevřené oko bez pusy: nága ve fázi 4 má v zavřených očích otevřenou pusu s jazykem a maska očí i pusy je jeden celek; pootevřené
@@ -806,7 +806,7 @@ HEAD_HOLE_FILL = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'peli
                   'havran', 'krkavec', 'kareta', 'chobotnice', 'garuda', 'aruna', 'cikavac', 'lochneska', 'jednorozec',  # oči ve světlých skvrnách se nesmí vyříznout
                   'alkoun', 'tlustozoby', 'kvesal', 'mandelik', 'mandarinka', 'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec',
                   'konik', 'mlok', 'yatagarasu', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka',
-                  'triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx', 'koi', 'krevetka', 'dudek', 'vlha', 'modrinka', 'penkava', 'parukarka', 'mlynarik',
+                  'triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx', 'koi', 'krevetka', 'dudek', 'vlha', 'modrinka', 'penkava', 'parukarka', 'mlynarik', 'zvonek', 'cizek', 'dlask',
                   'hydra', 'bazilisek', 'ohnivak', 'cinskydrak', 'bennu', 'dodo', 'origami', 'pchanku', 'kejhal', 'cheprer', 'motyl', 'gekon', 'agama')
 # Větší uzavřená plocha v horní polovině, která je kresba (px² obdélníku zdroje 1024): tmavý pruh mezi bílými pruhy štítu goliáše
 # ve fázi 5 vypadá jako mezera lemovaná krémovou barvou, černý pruh od zobáku k rameni mladého strakapouda má barvu pozadí
@@ -1226,15 +1226,15 @@ WING_BODY_SHOWS = ()
 # Složená křídla těla, která přesahují obrys tvora ve snímku s roztaženými křídly (docs/obrazky/104-wyverna-slozena-kridla.md
 # a 107-kridla-tvoru.md): v masce křídel platí snímek celý, i s krémovým okrajem samolepky a průhledným pozadím. Složené křídlo těla schová
 # ve scéně i na kartě maska -kridla-scena (nest-card.js, wingedBody).
-WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan', 'slepice', 'pterodaktyl', 'albatros', 'hipogryf', 'vazka', 'vlastovka', 'plamenak', 'sykora', 'vrabec', 'kachna', 'lednacek', 'ara', 'pav', 'havran', 'krkavec', 'garuda', 'aruna', 'cikavac', 'alkoun', 'tlustozoby', 'kvesal', 'mandelik', 'mandarinka', 'drozd', 'cetie', 'tinama', 'sokol', 'kulik', 'vlhovec', 'yatagarasu', 'archaeopteryx', 'dudek', 'vlha', 'modrinka', 'penkava', 'parukarka', 'mlynarik', 'ohnivak', 'bennu', 'kejhal', 'cheprer', 'motyl')
+WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan', 'slepice', 'pterodaktyl', 'albatros', 'hipogryf', 'vazka', 'vlastovka', 'plamenak', 'sykora', 'vrabec', 'kachna', 'lednacek', 'ara', 'pav', 'havran', 'krkavec', 'garuda', 'aruna', 'cikavac', 'alkoun', 'tlustozoby', 'kvesal', 'mandelik', 'mandarinka', 'drozd', 'cetie', 'tinama', 'sokol', 'kulik', 'vlhovec', 'yatagarasu', 'archaeopteryx', 'dudek', 'vlha', 'modrinka', 'penkava', 'parukarka', 'mlynarik', 'zvonek', 'cizek', 'dlask', 'ohnivak', 'bennu', 'kejhal', 'cheprer', 'motyl')
 # Zdroje křídel, které jsou už usazené přesně na těle (docs/obrazky/111): dorovnání podle obličeje by je jen posunulo, protože
 # roztažené křídlo za zobákem měření mate (havran a krkavec ve fázi 5 měli dvojí chodidla)
-WING_SEATED = ('havran', 'krkavec', 'garuda', 'aruna', 'cikavac', 'sokol-5', 'drozd-5', 'kulik-4', 'tinama-3', 'cetie-3', 'yatagarasu', 'dudek', 'vlha', 'modrinka', 'penkava', 'parukarka', 'mlynarik', 'ohnivak', 'bennu', 'kejhal', 'cheprer', 'motyl')
+WING_SEATED = ('havran', 'krkavec', 'garuda', 'aruna', 'cikavac', 'sokol-5', 'drozd-5', 'kulik-4', 'tinama-3', 'cetie-3', 'yatagarasu', 'dudek', 'vlha', 'modrinka', 'penkava', 'parukarka', 'mlynarik', 'zvonek', 'cizek', 'dlask', 'ohnivak', 'bennu', 'kejhal', 'cheprer', 'motyl')
 # Křídlo těsně za okem: vyhlazený kraj obrysu hlavy (průhlednost nad 85 %) patří ještě hlavě, jinak by vrstva křídel sahala na kraj oka
 WING_EYE = ('hnizdo-vazka-4',)
 # Snímky křídel nakreslené znovu na stejné tělo (docs/obrazky/107-kridla-tvoru.md): do masky křídel patří i malé rozdíly barvy, takže ze
 # složeného křídla těla nic neprosvítá a mnohoúhelník ve WING_FORCE není potřeba. Kreslí se s neutrálním tmavým obrysem (dark_any).
-WING_FINE = ('amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan', 'slepice', 'pterodaktyl', 'albatros', 'hipogryf', 'vazka', 'vlastovka', 'plamenak', 'sykora', 'vrabec', 'kachna', 'lednacek', 'ara', 'pav', 'havran', 'krkavec', 'garuda', 'aruna', 'cikavac', 'alkoun', 'tlustozoby', 'kvesal', 'mandelik', 'mandarinka', 'drozd', 'cetie', 'tinama', 'sokol', 'kulik', 'vlhovec', 'yatagarasu', 'archaeopteryx', 'dudek', 'vlha', 'modrinka', 'penkava', 'parukarka', 'mlynarik', 'ohnivak', 'bennu', 'kejhal', 'cheprer', 'motyl')
+WING_FINE = ('amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan', 'slepice', 'pterodaktyl', 'albatros', 'hipogryf', 'vazka', 'vlastovka', 'plamenak', 'sykora', 'vrabec', 'kachna', 'lednacek', 'ara', 'pav', 'havran', 'krkavec', 'garuda', 'aruna', 'cikavac', 'alkoun', 'tlustozoby', 'kvesal', 'mandelik', 'mandarinka', 'drozd', 'cetie', 'tinama', 'sokol', 'kulik', 'vlhovec', 'yatagarasu', 'archaeopteryx', 'dudek', 'vlha', 'modrinka', 'penkava', 'parukarka', 'mlynarik', 'zvonek', 'cizek', 'dlask', 'ohnivak', 'bennu', 'kejhal', 'cheprer', 'motyl')
 # Wyverna: celé složené křídlo těla (kosti a blána jsou podobně tmavé jako bok pod nimi, jinak by z křídla zůstal dráp a spodní hrana).
 # Holub ve fázi 4: bílý proužek letek složeného křídla nad kořenem ocasu (docs/obrazky/99-novi-bezni-ptaci.md).
 WING_FORCE = {'hnizdo-holub-4-kridla': [(240, 630), (430, 630), (430, 695), (330, 725), (235, 750)],
@@ -1312,7 +1312,7 @@ def wing_layer(base, body):
     fine = any(f'-{sp}-' in f'{base}-' for sp in WING_FINE)
     scene_b = scene_alpha(body[..., :3], body[..., 3], cream=cream, dark_any=da, pockets=CREAM_POCKETS.get(base, ()), seals=OUTLINE_SEALS.get(base, ()),
                           limit=LIGHT_OUTLINE.get(base, 120))   # vyčištěné tělo, stejně jako save_scene
-    scene_f = scene_alpha(frame_rgb, frame[..., 3], cream=cream_flood(name), dark_any=da or fine, pockets=CREAM_POCKETS.get(base, ()), seals=OUTLINE_SEALS.get(f'{base}-kridla', OUTLINE_SEALS.get(base, ())), dosah=SCENE_REACH_OF.get(name, SCENE_REACH))
+    scene_f = scene_alpha(frame_rgb, frame[..., 3], cream=cream_flood(name), dark_any=da or fine, pockets=CREAM_POCKETS.get(base, ()), seals=OUTLINE_SEALS.get(f'{base}-kridla', OUTLINE_SEALS.get(base, ())), limit=LIGHT_OUTLINE.get(base, 120), dosah=SCENE_REACH_OF.get(name, SCENE_REACH))
     folds = any(f'-{sp}-' in f'{base}-' for sp in WING_FOLDS)
     m = wing_mask(body_rgb, frame_rgb, body[..., 3], frame[..., 3], face, WING_FORCE.get(name),
                   np.minimum(scene_b * 1.18, 1) if base in WING_EYE else scene_b if folds else None, fine)
@@ -1373,6 +1373,9 @@ DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-kolibrik-3', 'hnizdo-kolibrik-4', '
                 'hnizdo-penkava-1', 'hnizdo-penkava-2', 'hnizdo-penkava-3', 'hnizdo-penkava-4', 'hnizdo-penkava-5',
                 'hnizdo-parukarka-1', 'hnizdo-parukarka-2', 'hnizdo-parukarka-3', 'hnizdo-parukarka-4', 'hnizdo-parukarka-5',
                 'hnizdo-mlynarik-1', 'hnizdo-mlynarik-2', 'hnizdo-mlynarik-3', 'hnizdo-mlynarik-4', 'hnizdo-mlynarik-5',
+                'hnizdo-zvonek-1', 'hnizdo-zvonek-2', 'hnizdo-zvonek-3', 'hnizdo-zvonek-4', 'hnizdo-zvonek-5',
+                'hnizdo-cizek-1', 'hnizdo-cizek-2', 'hnizdo-cizek-3', 'hnizdo-cizek-4', 'hnizdo-cizek-5',
+                'hnizdo-dlask-1', 'hnizdo-dlask-2', 'hnizdo-dlask-3', 'hnizdo-dlask-4', 'hnizdo-dlask-5',
                 # 25. 12. 2026: Lochneska má obrys tmavě zelenošedý
                 'hnizdo-lochneska-1', 'hnizdo-lochneska-3', 'hnizdo-lochneska-4',
                 # 25. 12. 2026: tmavé peří a studený obrys nových ptáků
@@ -1388,7 +1391,11 @@ DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-kolibrik-3', 'hnizdo-kolibrik-4', '
 # prosvícená prskavkou, u achátového vejce obrys vedle odlesku. Hodnota = nová mez pro druh a fázi
 LIGHT_OUTLINE = {'hnizdo-axolotl-2': 215, 'hnizdo-axolotl-3': 215, 'hnizdo-axolotl-4': 195, 'hnizdo-axolotl-5': 195, 'hnizdo-zelvicka-5': 160, 'vejce-achatove': 160,
                  # kapr koi: ploutve mají obrys světlejší, hnědorůžový, a tenký, maska je bez toho okousala
-                 'hnizdo-koi-1': 205, 'hnizdo-koi-2': 205, 'hnizdo-koi-3': 205, 'hnizdo-koi-4': 225, 'hnizdo-koi-5': 205}
+                 'hnizdo-koi-1': 205, 'hnizdo-koi-2': 205, 'hnizdo-koi-3': 205, 'hnizdo-koi-4': 225, 'hnizdo-koi-5': 205,
+                 # zvonek, čížek a dlask (30. 12. 2026): teplý hnědavý obrys světlejší než 120
+                 'hnizdo-zvonek-1': 170, 'hnizdo-zvonek-2': 170, 'hnizdo-zvonek-3': 170, 'hnizdo-zvonek-4': 170, 'hnizdo-zvonek-5': 170,
+                 'hnizdo-cizek-1': 170, 'hnizdo-cizek-2': 170, 'hnizdo-cizek-3': 170, 'hnizdo-cizek-4': 170, 'hnizdo-cizek-5': 170,
+                 'hnizdo-dlask-1': 190, 'hnizdo-dlask-2': 190, 'hnizdo-dlask-3': 190, 'hnizdo-dlask-4': 190, 'hnizdo-dlask-5': 190}
 
 
 # Krémová mezera mezi nohama uzavřená obrysem ze všech stran a bez průhledné díry (prsty zadní nohy se dotýkají přední): bod uvnitř mezery
@@ -1414,7 +1421,7 @@ def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False, hole_cream=True
     patří k okolí, i když jsou hlouběji než SCENE_REACH. pockets = uzavřené mezery z CREAM_POCKETS (jen s cream),
     seals = úsečky, které dotáhnou přerušený obrys (OUTLINE_SEALS), line = známá tloušťka obrysu místo měřené (EGG_LINE),
     limit = mez světlosti obrysu (LIGHT_OUTLINE)."""
-    dark = ((a.max(axis=2) < 120) & (alpha > 128)) if dark_any else outline(a, limit)
+    dark = ((a.max(axis=2) < limit) & (alpha > 128)) if dark_any else outline(a, limit)
     if seals:
         seal = np.zeros(dark.shape, np.uint8)
         for p, q in seals: cv2.line(seal, p, q, 1, 3)
