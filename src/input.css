@@ -3725,7 +3725,11 @@ button.pas-odkaz { text-decoration: underline; text-decoration-color: rgb(110 76
     animation: hnSay var(--hn-say-life, 6.5s) ease both;
 }
 .hn-say-who { font-weight: 900; color: #2f7f8a; }
-.hn-say::after { content: ''; position: absolute; left: 50%; bottom: -0.4rem; translate: -50% 0; border: 0.45rem solid transparent; border-top-color: rgb(255 251 240 / 0.96); border-bottom: 0; }
+.hn-say::after { content: ''; position: absolute; left: var(--hn-say-tail, 50%); bottom: -0.4rem; translate: -50% 0; border: 0.45rem solid transparent; border-top-color: rgb(255 251 240 / 0.96); border-bottom: 0; }
+/* Přání dne ustoupí, dokud tvor mluví na jeho místě */
+:has(> [data-nest-fx] > .hn-say-pod) .hn-prani, .hn-scene:has(.hn-say-pod) .hn-prani { visibility: hidden; }
+/* Pod tvorem: ocásek nahoru */
+.hn-say-pod::after { bottom: auto; top: -0.4rem; border: 0.45rem solid transparent; border-bottom-color: rgb(255 251 240 / 0.96); border-top: 0; }
 .hn-say-side { max-width: min(calc(100% - 4.25rem), 20rem); }
 .hn-say-sleep .hn-say-text { font-style: italic; }
 @keyframes hnSay { 0% { opacity: 0; } 6%, 88% { opacity: 1; } 100% { opacity: 0; } }

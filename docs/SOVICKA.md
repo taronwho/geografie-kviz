@@ -208,3 +208,6 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [198. Kam odcházejí dospělí tvorové: víc prostředí, návrh (30. 12. 2026)](sovicka/198-prostredi-dospelych.md)
 - [199. Kapky a kruhy na hladině (30. 12. 2026)](sovicka/199-hladina.md)
 - [200. Sníh jen tam, kde leží (30. 12. 2026)](sovicka/200-snih.md)
+- [201. Co tvorové říkají (30. 12. 2026)](sovicka/201-hovor.md)
+- [202. Samci a samičky vypadají jinak (plán, 30. 12. 2026)](sovicka/202-samci-a-samicky.md)
+- [203. Revize Sovího lesa (plán, 30. 12. 2026)](sovicka/203-revize-lesa.md)
