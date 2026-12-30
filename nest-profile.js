@@ -165,13 +165,13 @@
         </div>`;
     };
 
-    // ----- Záložky (stejně velké; u vejce Schopnosti zamčené, na Kartách počet a tečka, když jde uložit kartu fáze, na Duelu tečka,
+    // ----- Záložky (stejně velké; u vejce Schopnosti zamčené, na Kartách počet (tečka jen dokud se karta fáze ukládala ručně, od AUTO_PHASE_FROM se uloží sama), na Duelu tečka,
     // když tvor čeká na volbu výchovy: opts.raise) -----
     const tabsHtml = (state, id, today, on, opts = {}) => {
         const c = state.c[id];
         const list = series(state, id, today, opts.readOnly);
         const count = list.filter(x => x.state === 'have').length;
-        const fresh = list.some(x => x.state === 'now');
+        const fresh = today < Nest.AUTO_PHASE_FROM && list.some(x => x.state === 'now');
         const tabs = [['o', c.hatched ? 'O tvorovi' : 'O vejci'], ['s', 'Schopnosti'], ['k', 'Karty'], ...(opts.duel ? [['d', 'Duel']] : [])];
         return `<div role="tablist" aria-label="Profil" class="hn-tabs grid shrink-0 ${opts.duel ? 'hn-pf-tabs-4' : 'grid-cols-3'} gap-1 rounded-2xl p-1">${tabs.map(([key, label]) => {
             const off = key === 's' && !c.hatched;

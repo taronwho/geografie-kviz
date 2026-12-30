@@ -113,15 +113,17 @@
         </section>`;
 
     // ----- Profil: žetony schopností -----
-    // Pravidlo a co zatím vede. Klepnutí na žeton ukáže, z čeho se schopnost učí a co dělá (tapSkill), bez klepnutí ta, která teď vede.
+    // Napřed co schopnost v duelu dělá (nejvýrazněji), pod tím čím se učí a až nakonec pravidlo, každé na svém řádku (hráč 30. 12. 2026:
+    // „je to všechno v jednom odstavci“). Klepnutí na žeton ukáže jeho schopnost (tapSkill), bez klepnutí ta, která teď vede.
     // Výjimky (další věty) má až dospělý tvor a vysvětlení karty pod lupou
     const skillRule = (v) => `Získá tu, kterou se učí nejvíc dní${v.s && !v.nature ? `<span class="hn-pf-hide-short">, zatím vede <b>${esc(SKILL_INFO[v.s].name)}</b></span>` : ''}.<span class="hn-pf-hide-short"> Počítá se první hraní každý den.</span>${!v.nature ? '' : v.s ? ` Bez hraní bude mít podle povahy <b>${esc(SKILL_INFO[v.s].name)}</b>.` : ' Bez hraní ji určí povaha.'}`;
-    const skillLine = (k, texts) => (!k ? 'Klepni na schopnost a uvidíš, která hračka ji učí a co v duelu udělá.' : `<b>${esc(SKILL_INFO[k].name)}</b> učí ${esc(SKILL_INFO[k].from)}. ${esc(firstOf(texts.skill(k)))}`);
+    const skillLine = (k, texts) => (!k ? 'Klepni na schopnost a uvidíš, která hračka ji učí a co v duelu udělá.' : `<span class="vy-does"><b>${esc(SKILL_INFO[k].name)} v duelu:</b> ${esc(firstOf(texts.skill(k)))}</span><span class="vy-learn hn-ink-2"><b>Učí ji:</b> ${esc(SKILL_INFO[k].from)}.</span>`);
     const chipOf = (v, k) => `<button type="button" data-vychova-skill="${k}" aria-pressed="${v.s === k}" aria-label="${esc(`${SKILL_INFO[k].name}, hráno ${days(v.skill[k])}${v.s === k ? ', zatím vede' : ''}`)}" class="vy-token${v.s === k ? ' vy-lead' : ''}">${icon(k, 'vy-token-ico')}<span><b>${esc(SKILL_INFO[k].name)}</b><i>hráno ${days(v.skill[k])}</i></span></button>`;
     const skillPanel = (v, texts) => `<section data-vychova-skills="${v.s}" class="hn-panel vy-box">
             <div class="vy-head"><h3 class="hn-ink">Schopnost do duelu</h3>${left(v.leftSkill)}</div>
             <div class="vy-tokens">${SKILLS.map(k => chipOf(v, k)).join('')}</div>
-            <p class="hn-ink-2 vy-text"><span data-vychova-rule>${glue(skillRule(v))}</span> <span data-vychova-line>${glue(skillLine(v.s, texts))}</span></p>
+            <p data-vychova-line class="hn-ink vy-line">${glue(skillLine(v.s, texts))}</p>
+            <p data-vychova-rule class="hn-ink-2 vy-text vy-rule">${glue(skillRule(v))}</p>
         </section>`;
     // Ťuknutí na žeton: věta pod nimi se vymění na místě (bez překreslení okna)
     const tapSkill = (button, v, texts) => {

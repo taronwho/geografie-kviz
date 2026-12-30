@@ -7766,6 +7766,14 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .vy-left { flex: none; font-size: 11.5px; font-weight: 700; color: var(--hn-ink-2); }
 .vy-text { margin-top: 4px; font-size: 12px; font-weight: 600; line-height: 1.28; text-wrap: pretty; }
 .vy-text b { font-weight: 900; color: var(--hn-ink); }
+.vy-line { margin-top: 6px; font-size: 13px; font-weight: 700; line-height: 1.3; text-wrap: pretty; }
+.vy-line b { font-weight: 900; }
+.vy-does > b { color: #8a4b12; }
+.vy-does, .vy-learn { display: block; }
+.vy-learn { margin-top: 3px; font-size: 12px; font-weight: 600; }
+.vy-learn b { color: var(--hn-ink); }
+.vy-rule { margin-top: 5px; border-top: 1px solid rgb(140 95 50 / 0.28); padding-top: 4px; }
+@media (prefers-color-scheme: dark) { .vy-does > b { color: #f0c86a; } }
 .vy-ends { display: flex; justify-content: space-between; gap: 8px; margin-top: 2px; }
 .vy-end { display: flex; flex: none; align-items: center; gap: 4px; color: var(--vy); line-height: 1.15; white-space: nowrap; }
 .vy-end b { font-size: 12px; font-weight: 900; }
@@ -7857,6 +7865,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .vy-wait { margin-top: 1px; }
     .vy-choose { min-height: 32px; }
     .vy-text { margin-top: 2px; line-height: 1.24; }
+    .vy-line { margin-top: 3px; font-size: 12px; line-height: 1.22; } .vy-learn { margin-top: 1px; font-size: 11.5px; } .vy-rule { margin-top: 2px; padding-top: 2px; }
     .vy-tokens { gap: 4px; }
     .vy-token { min-height: 0; padding: 2px 3px 2px 5px; }
     .vy-token-ico { width: 18px; height: 18px; }
