@@ -36,7 +36,7 @@ UP = 2            # počítá se ve dvojnásobku (1024), výsledek 512
 RAYS = 720
 RINGS = 256
 EDGE = 0.9        # o kolik px (rám 512) maska přesáhne vnitřní kraj obrysu
-EDGE_OF = {'dlask': 1.1}   # plošší spodek vejce dlaska: při 0,9 zasáhl měkký přechod 1 bod do řádku 447 (245 místo 255)
+EDGE_OF = {'dlask': 1.1, 'brkoslav': 1.1, 'kralicek': 1.1, 'krivka': 1.1}   # plošší spodek vejce: při 0,9 zasáhl měkký přechod do kraje
 SPOT_KEEP = 0.55  # kolik z vlastní kresby vejce zůstane pod hladkým nátěrem (0 = nic, 1 = celá)
 GLOSS = 2.0       # zesílení odlesků (šeď nad 128)
 SPOTTED = 0.006   # podíl plochy s drobnou tmavší kresbou, od kterého má vejce vlastní podklad pod vzor
@@ -46,6 +46,7 @@ _model = None
 # Vejce s velkými tmavými skvrnami u obrysu (osm běžných ptáků, docs/obrazky/99-novi-bezni-ptaci.md): skvrna, která se obrysu dotýká, by
 # kraj masky vtáhla dovnitř. Obrys je po celém obvodu skoro stejně silný, kraj se proto drží jeho obvyklé tloušťky v okolí (±1 px)
 EVEN_RIM = ('brhlik', 'postolka', 'straka', 'sojka', 'cervenka', 'stehlik', 'alkoun', 'tlustozoby', 'kulik',
+            'brkoslav', 'kralicek', 'krivka',
             'vrabec', 'krkavec', 'vlhovec', 'havran', 'uzovka', 'cizek', 'dlask')
 STD = (72, 14, 440, 498)   # obdélník vejce ve vrstvě vzoru (px rámu 512, poměr stran běžného vejce)
 # Malované listy vzorů po čtyřech (30. 12. 2026, docs/obrazky/147-malovane-vzory.md), políčka po řádcích

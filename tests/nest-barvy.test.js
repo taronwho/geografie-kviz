@@ -418,5 +418,6 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     // ~26 MiB pro všech 8 druhů ve všech barvách a vrstvách), celkem asi 215,4 MiB. Hráč dál stahuje jen barvu svého tvora.
     // 265 MiB: od 27. 12. 2026 koník, mlok, 5 žab a Yatagarasu (oddíl 125, celkem asi 237 MiB) a od 28. 12. 2026 čtyři dinosauři, kapr koi a krevetka (oddíl 126, odhad +17 MiB).
     // 295 MiB: od 30. 12. 2026 pěnkava obecná a sýkora parukářka (schéma 135, oddíl 183, celkem asi 267 MiB) s rezervou pro další ptáky z ČR.
-    assert.ok(total < 295 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
+    // 310 MiB: od 30. 12. 2026 zvonek, čížek, dlask (schéma 141) a křivka, brkoslav, králíček (schéma 142).
+    assert.ok(total < 310 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
 });

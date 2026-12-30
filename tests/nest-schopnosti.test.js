@@ -223,7 +223,7 @@ test('nápověda parťáka: obor tvora doma nebo vybraného dospělého z lesa, 
 
 test('talent druhu pro všech 120 druhů a strážce hnízda: dárek podle Pouta, jen v péči, nemoci ani tolerance se nemění', () => {
     assert.deepEqual(Object.keys(Nest.TALENTS).sort(), [...Nest.SPECIES_IDS].sort());
-    assert.equal(Nest.SPECIES_IDS.length, 137);
+    assert.equal(Nest.SPECIES_IDS.length, 140);
     const names = new Set();
     for (const [sp, t] of Object.entries(Nest.TALENTS)) {
         assert.match(t.name, /^[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/, sp);
