@@ -7715,7 +7715,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .dp-roste .dp-card { --dk-w: 56px; padding-block: 3px 4px; }
     .dp-facts:has([data-duel-vs="silny"]):has([data-duel-vs="slaby"]) [data-duel-group] { display: none; }
     .dp-roste [data-duel-vs="silny"] + [data-duel-vs="slaby"] { display: none; }
-    .dp-roste .vy-box { padding-block: 2px 3px; } .dp-roste .vy-text { margin-top: 1px; line-height: 1.18; } .dp-roste .vy-token-ico { width: 16px; height: 16px; }
+    .dp-roste .vy-box { padding-block: 2px 3px; } .dp-roste .vy-text { margin-top: 1px; line-height: 1.18; } .dp-roste .vy-line { margin-top: 1px; line-height: 1.16; } .dp-roste .vy-learn { margin-top: 0; } .dp-roste .vy-rule { margin-top: 1px; padding-top: 0; border-top: 0; font-size: 11.5px; } .dp-roste .vy-token-ico { width: 16px; height: 16px; }
     /* Schopnost učí až čtyři hračky a jejich jména potřebují řádek navíc (oddíl 138): portrét v hlavičce je jen tak vysoký jako jméno vedle něj */
     [data-nest-profile][data-tab="d"]:has(.dp-roste) .hn-pf-portrait { width: 2.05rem; height: 2.05rem; border-radius: 0.7rem; }
     /* Šest schopností jsou dvě řady žetonů: okno smí využít celou výšku kromě okrajů 1rem a mezera pod jeho nadpisem je menší */
@@ -7772,6 +7772,13 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .vy-does, .vy-learn { display: block; }
 .vy-learn { margin-top: 3px; font-size: 12px; font-weight: 600; }
 .vy-learn b { color: var(--hn-ink); }
+@media (max-height: 660px) { .dp-roste .vy-rule { display: none; } }
+/* Mládě má v profilu dvě okénka výchovy pod sebou: druhé je těsnější, ať se okno vejde bez posouvání */
+[data-vychova-body] + [data-vychova-skills] .vy-line { margin-top: 3px; font-size: 12.5px; line-height: 1.24; }
+[data-vychova-body] + [data-vychova-skills] .vy-learn { margin-top: 1px; }
+.fit-short [data-vychova-body] + [data-vychova-skills] .vy-line { margin-top: 2px; font-size: 12px; line-height: 1.18; }
+.fit-short [data-vychova-body] + [data-vychova-skills] .vy-learn { margin-top: 0; font-size: 11.5px; }
+.fit-short [data-vychova-body] + [data-vychova-skills] .vy-rule { margin-top: 1px; padding-top: 0; border-top: 0; font-size: 11.5px; line-height: 1.18; }
 .vy-rule { margin-top: 5px; border-top: 1px solid rgb(140 95 50 / 0.28); padding-top: 4px; }
 @media (prefers-color-scheme: dark) { .vy-does > b { color: #f0c86a; } }
 .vy-ends { display: flex; justify-content: space-between; gap: 8px; margin-top: 2px; }

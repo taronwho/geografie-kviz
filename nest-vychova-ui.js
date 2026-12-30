@@ -116,6 +116,7 @@
     // Napřed co schopnost v duelu dělá (nejvýrazněji), pod tím čím se učí a až nakonec pravidlo, každé na svém řádku (hráč 30. 12. 2026:
     // „je to všechno v jednom odstavci“). Klepnutí na žeton ukáže jeho schopnost (tapSkill), bez klepnutí ta, která teď vede.
     // Výjimky (další věty) má až dospělý tvor a vysvětlení karty pod lupou
+    // Na nejnižším displeji (360 × 640) pravidlo ustoupí, ať se okno vejde: dny hraní a vedoucí schopnost ukazují žetony, zbytek nápověda
     const skillRule = (v) => `Získá tu, kterou se učí nejvíc dní${v.s && !v.nature ? `<span class="hn-pf-hide-short">, zatím vede <b>${esc(SKILL_INFO[v.s].name)}</b></span>` : ''}.<span class="hn-pf-hide-short"> Počítá se první hraní každý den.</span>${!v.nature ? '' : v.s ? ` Bez hraní bude mít podle povahy <b>${esc(SKILL_INFO[v.s].name)}</b>.` : ' Bez hraní ji určí povaha.'}`;
     const skillLine = (k, texts) => (!k ? 'Klepni na schopnost a uvidíš, která hračka ji učí a co v duelu udělá.' : `<span class="vy-does"><b>${esc(SKILL_INFO[k].name)} v duelu:</b> ${esc(firstOf(texts.skill(k)))}</span><span class="vy-learn hn-ink-2"><b>Učí ji:</b> ${esc(SKILL_INFO[k].from)}.</span>`);
     const chipOf = (v, k) => `<button type="button" data-vychova-skill="${k}" aria-pressed="${v.s === k}" aria-label="${esc(`${SKILL_INFO[k].name}, hráno ${days(v.skill[k])}${v.s === k ? ', zatím vede' : ''}`)}" class="vy-token${v.s === k ? ' vy-lead' : ''}">${icon(k, 'vy-token-ico')}<span><b>${esc(SKILL_INFO[k].name)}</b><i>hráno ${days(v.skill[k])}</i></span></button>`;
