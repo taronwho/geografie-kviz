@@ -61,7 +61,7 @@ test('profil rostoucího tvora: posuvník, dny, co by získal teď a z čeho se 
     assert.match(words, /výdrž o 2 obojí o 1 útok o 2 Co má aspoň dvě třetiny dnů, bude v duelu o 2 vyšší, jinak obojí o 1\. Teď by tvor získal o 2 vyšší útok ?\./);
     assert.doesNotMatch(words, /hodí/);
     assert.match(words, /Schopnost do duelu rozhodne se za 50 dní Rychlost hráno 1 den Lov hráno 2 dny Uspávání hráno 0 dní Pomoc hráno 0 dní Ochrana hráno 0 dní Léčení hráno 0 dní/);
-    assert.match(words, /Získá tu, kterou se učí nejvíc dní ?, zatím vede Lov ?\. .*Lov učí Peříčko na proutku, Šiška, Papírový drak nebo Schovaný poklad\. Když tvora zahraješ po správné odpovědi, tvor soupeře s nejvyšším útokem ztratí 1 výdrž\./);
+    assert.match(words, /Lov v duelu: Když tvora zahraješ po správné odpovědi, tvor soupeře s nejvyšším útokem ztratí 1 výdrž\. Učí ji: Peříčko na proutku, Šiška, Papírový drak nebo Schovaný poklad\. Získá tu, kterou se učí nejvíc dní ?, zatím vede Lov ?\./);
     assert.match(growing, /data-vychova-skill="l" aria-pressed="true"/);
     assert.equal((growing.match(/aria-pressed="true"/g) || []).length, 1);
     // Jezdec je vždy celý v pásmu, které zatím platí, a uvnitř pásma se s dny posouvá
@@ -98,8 +98,8 @@ test('hráč bez znalosti pravidel: základ je vidět i na nízkém displeji, po
         }
         assert.match(words, /Schopnost do duelu rozhodne se za \d+ (den|dny|dní).*Získá tu, kterou se učí nejvíc dní\./);
         if (v.nature) assert.match(words, v.s ? new RegExp(`Bez hraní bude mít podle povahy ${Nest.SKILL_INFO[v.s].name} ?\\.`) : /Bez hraní ji určí povaha\./);
-        if (v.s) assert.match(words, new RegExp(`${Nest.SKILL_INFO[v.s].name} učí ${Nest.SKILL_INFO[v.s].from}\\. Když tvora zahraješ po správné odpovědi, .+\\.$`));
-        else assert.match(words, /Klepni na schopnost a uvidíš, která hračka ji učí a co v duelu udělá\.$/);
+        if (v.s) assert.match(words, new RegExp(`${Nest.SKILL_INFO[v.s].name} v duelu: Když tvora zahraješ po správné odpovědi, .+\\. Učí ji: ${Nest.SKILL_INFO[v.s].from}\\. Získá tu`));
+        else assert.match(words, /Klepni na schopnost a uvidíš, která hračka ji učí a co v duelu udělá\. Získá tu/);
     }
 });
 
@@ -107,7 +107,7 @@ test('holátko bez povahy a skloňování dnů', () => {
     const v = viewOf({ gn: 2 });
     const words = plain(Ui.panels(v).growing);
     assert.match(words, /jinak obojí o 1\. Bez těchto jídel získá o 2 vyšší výdrž ?\./);
-    assert.match(words, /Bez hraní ji určí povaha\. Klepni na schopnost a uvidíš, která hračka ji učí a co v duelu udělá\./);
+    assert.match(words, /Klepni na schopnost a uvidíš, která hračka ji učí a co v duelu udělá\. Získá tu, kterou se učí nejvíc dní\..*Bez hraní ji určí povaha\./);
     assert.doesNotMatch(Ui.panels(v).growing, /aria-pressed="true"/);
     assert.equal(Ui.summary(v), 'Teprve se rozhodne');
     assert.match(plain(Ui.panels(viewOf({ gn: 48 })).growing), /rozhodne se za 1 den/);

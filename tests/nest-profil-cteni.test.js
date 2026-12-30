@@ -109,3 +109,11 @@ test('profil jen pro čtení: karta fáze, kterou jde uložit, je jen „Zatím 
     assert.match(pick, /Karta tohoto věku zatím není uložená\./);
     if (now.state === 'now') assert.match(html(s, 'mlady', 'k', false), /data-profile-dot/);
 });
+
+test('Karty nesvítí tečkou, když se karta fáze ukládá sama (hráč 30. 12. 2026)', () => {
+    const c = { eg: EGG, sp: 'sycek', got: '2026-12-10', hatched: '2026-12-17', grown: [], gn: 12, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w: 'nest', st: '', at: 2 };
+    const s = Nest.parse({ v: Nest.VERSION, seed: 'testseed', start: '2026-12-01', offer: { n: 0, next: '' }, c: { mlady: c }, x: {}, g: {}, dev: {}, sits: {} });
+    const page = Profile.profileHtml(s, 'mlady', '2026-12-30', { tab: 'k' });
+    assert.match(page, /Uloží se sama/);
+    assert.doesNotMatch(page, /data-profile-dot/);
+});
