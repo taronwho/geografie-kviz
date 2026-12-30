@@ -331,7 +331,7 @@ test('míchání: texty na obrazovce', () => {
     assert.equal(Ui.waitText(s, { left: 20000, note: Ui.OLD.overeni }).text, 'Nový balíček se nepodařilo ověřit. Hraješ s minulým.');
     const end = (kod, edited) => { const t = Ui.waitText({ ...s, stav: 'konec', kod }, { edited }); assert.ok(t.end); return `${t.title}. ${t.text}`; };
     assert.equal(end('odesel'), 'Soupeř odešel. Hra nezačala a nic se nezapočítalo.');
-    assert.equal(end('neprijal', true), 'Soupeř Odvetu nepřijal. Upravený balíček ti zůstane na příště.');
+    assert.equal(end('neprijal', true), 'Soupeř odvetu nepřijal. Upravený balíček ti zůstane na příště.');
     assert.equal(end('pryc'), 'Odveta skončila. Hra nezačala a nic se nezapočítalo.');
     const all = JSON.stringify([Ui.OLD, ...['odesel', 'neprijal', 'pryc', 'jinde'].map(end), ...[{}, { faze: 'ceka' }, { overuje: true }].map(x => Ui.waitText({ ...s, ...x }, { left: 9 }))]);
     assert.doesNotMatch(all, /[;()…]|\.\.\./);

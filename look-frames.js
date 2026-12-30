@@ -18,7 +18,7 @@
         hnizdo: 'Hnízdo', 'plny-les': 'Plný les', 'bajna-kridla': 'Bájná křídla', 'karetni-vejir': 'Vějíř', 'karetni-koruna': 'Koruna', 'srdce-robota': 'Srdce',
         bublinky: 'Bublinky', 'zlate-koste': 'Zlaté koště', arena: 'Aréna', poklad: 'Poklad' });
     // Rámeček za celé album sbírky (album.js)
-    SHORT.sberatel = 'Sběratel';
+    SHORT.sberatel = 'Sbírka';
     // Rámečky za pozvané kamarády a prestiž (look.js PERK_FRAMES)
     Object.assign(SHORT, { pratelsky: 'Přátelský', parta: 'Parta', prestiz: 'Prestiž' });
     // Obrázkové rámečky (look.js ART_FRAMES)
@@ -41,7 +41,7 @@
     const shortName = (item) => SHORT[item.id] || item.title;
 
     // Možnosti výběru titulu: úroveň (výchozí), nic a získané odznaky (id → název); vybraný odznak je v nabídce vždy
-    // ownTitles = vlastní tituly (Look.TITLES, např. Šampion sezóny), které hráč má: jdou před odznaky
+    // ownTitles = vlastní tituly (Look.TITLES, např. Hvězda sezóny), které hráč má: jdou před odznaky
     // levelLabel = úroveň, jak ji hráč vidí (s prestiží „★1 · úr. 7“, prestige.js levelText); bez něj „Úr. 100“
     const titleOptions = ({ level, levelTitle, earnedIds, current, badgeTitle, ownTitles = [], levelLabel = '' }) => {
         const own = ownTitles.map(item => item.id);

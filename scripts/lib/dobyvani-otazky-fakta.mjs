@@ -448,7 +448,7 @@ Benin | Které náboženství má kořeny v Beninu? | Vúdú | Hinduismus; Judai
 Benin | Čím je zvláštní beninská vesnice Ganvié? | Stojí na kůlech ve vodě | Leží v kráteru sopky; Je celá pod zemí; Je postavená ze soli | geo | architektura | 0 | atlasobscura.com, theculturetrip.com
 Guinea | Který kov se vyrábí z bauxitu, hlavního bohatství Guineje? | Hliník | Měď; Olovo; Cín | science | chemie | 0 | usgs.gov, trade.gov
 Zambie | Který kov vyváží Zambie nejvíc? | Měď | Hliník; Stříbro; Cín | science | chemie | 0 | usgs.gov, trade.gov
-Botswana | Kterého velkého zvířete žije v Botswaně nejvíc na světě? | Slona | Tygra; Gorily; Lachtana | nature | biologie | 0 | nationalgeographic.com, nathab.com
+Botswana | Kterých velkých zvířat žije v Botswaně nejvíc na světě? | Slonů | Tygrů; Goril; Lachtanů | nature | biologie | 0 | nationalgeographic.com, nathab.com
 Malawi | Která plodina je hlavním vývozem Malawi? | Tabák | Kakao; Vanilka; Pšenice | life | biologie | 0 | fao.org, ers.usda.gov
 Niger | Který radioaktivní prvek se těží v Nigeru? | Uran | Radon; Polonium; Plutonium | science | chemie | 0 | world-nuclear.org, usgs.gov
 Konžská demokratická republika | Kterého kovu do baterií se těží v Konžské demokratické republice nejvíc na světě? | Kobaltu | Lithia; Olova; Zinku | science | chemie | 0 | usgs.gov, trade.gov

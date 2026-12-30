@@ -1386,7 +1386,7 @@
             fits: (a, x) => x.discoverer === a.id || norm(x.discName) === norm(a.name) },
         { id: 'inventionInventor', from: ['invention'], to: [...PERSON_KINDS], ask: (a) => [`Kdo vynalezl ${low(a.name)}?`, `Komu se připisuje vynález: ${low(a.name)}?`],
             explain: (a, b) => `${cap(low(a.name))} vynalezl${she(b)} ${b.name}${yearNote(a.year)}.`, pool: (b, graph) => kindOf(graph, b.kind), fits: (a, x) => norm(x.name) === norm(a.byName) },
-        { id: 'inventorInvention', from: [...PERSON_KINDS], to: ['invention'], ask: (a) => [`Co z tohoto vynalezl${she(a)} ${a.name}?`, `Který z těchto vynálezů je dílem osobnosti ${a.name}?`],
+        { id: 'inventorInvention', from: [...PERSON_KINDS], to: ['invention'], ask: (a) => [`Co z toho vynalezl${she(a)} ${a.name}?`, `Který z těchto vynálezů je dílem osobnosti ${a.name}?`],
             explain: (a, b) => `${cap(low(b.name))} vynalezl${she(a)} ${a.name}${yearNote(b.year)}.`, pool: (b, graph) => kindOf(graph, 'invention').filter(x => x.inventor), fits: (a, x) => x.inventor === a.id },
         { id: 'artDepicts', from: ['artwork'], to: ['myth', ...PERSON_KINDS], photo: false,
             ask: (a, b) => (a.alsoOnly ? [`Kdo z nich je zobrazen na díle ${a.name}?`, `Kterou z těchto ${b.kind === 'myth' ? 'postav' : 'osobností'} najdeš na díle ${a.name}?`]

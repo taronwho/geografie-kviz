@@ -238,7 +238,7 @@ test('Boss týdne: model obrázku (verdikt jako na obrazovce, životy, dlaždice
     assert.deepEqual([won.kicker, won.headline, won.detail], ['BOSS PORAŽEN', 'Vítězství!', 'Kapitán Mudrlant padl!']);
     assert.deepEqual([won.hp, won.max, won.percent], [0, 900, 0]);
     assert.deepEqual(won.stats, [{ label: 'Poškození', value: '900' }, { label: 'Správně', value: '9/9' }, { label: 'Srdce', hearts: 3, heartsMax: 3 }]);
-    assert.equal(won.title, 'Přemožitel Kapitána');
+    assert.equal(won.title, 'Postrach Kapitána');
     assert.equal(won.art, 'icons/topics/boss-kapitan-porazeny.webp', 'u výhry poražený boss');
     assert.equal(won.emblem, 'icons/topics/boss-kapitan.webp');
     assert.equal(won.arena, 'icons/topics/arena-kapitan.webp');

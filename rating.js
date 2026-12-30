@@ -75,7 +75,7 @@
         const diff = compareResults(mine, rival);
         return diff > 0 ? 'vyhra' : diff < 0 ? 'prohra' : 'remiza';
     };
-    const HEADLINES = { vyhra: 'Vyhrál jsi!', prohra: 'Tentokrát prohra', remiza: 'Remíza!', cekani: 'Hotovo, čeká se na soupeře' };
+    const HEADLINES = { vyhra: 'Výhra!', prohra: 'Tentokrát prohra', remiza: 'Remíza!', cekani: 'Hotovo, čeká se na soupeře' };
     const QUIPS = {
         vyhra: [
             'Mudrlant smekl čepici. Doslova.',
@@ -84,13 +84,13 @@
             'Mozek na plný plyn, soupeř na volnoběh.',
             'Vítězství s monoklem a s klidem.',
             'Takhle se to dělá. Zápis do síně slávy.',
-            'Kdyby se kvíz dal sníst, byl bys dnes sytý.',
+            'Po takovém kvízu by dnes nikdo neměl hlad.',
             'Soupeř si říká, že měl vypnout notifikace.',
             'Hladce, jako když Mudrlant letí nocí.',
             'Znalosti 1, náhoda 0.',
             'Na tuhle výzvu se bude vzpomínat. Alespoň tady.',
             'Mudrlant je pyšný. Tiše, ale moc.',
-            'Říkej si klidně profesore.',
+            'Profesorský výkon.',
             'Další takový výkon a bude se o tobě učit v dějepisu.',
             'Tohle nebylo štěstí, tohle byla chytrost.',
             'Vítěz bere vše. Aspoň čest a pár bodů.'
@@ -124,7 +124,7 @@
             'Rozhodl by až rozstřel. Dáte odvetu?',
             'Tohle se nepoštěstí často. Vážně.',
             'Stejně dobří. Stejně vychytralí. Stejně líní na odvetu?',
-            'Váha spravedlnosti se ani nehnula.',
+            'Váhy spravedlnosti se ani nehnuly.',
             'Nerozhodně, ale s hlavou vztyčenou.',
             'Mudrlant říká: oba jste vyhráli, jen trochu méně.',
             'Žádný vítěz, žádný poražený, jen dva zdatní hráči.',
@@ -143,7 +143,7 @@
             'Tvůj výsledek je v bezpečí. Výsledek soupeře zatím tajemství.',
             'Mezitím můžeš zahrát dnešní otázky.',
             'Až soupeř dohraje, uvidíš, kdo vyhrál.',
-            'Odvedl jsi svoje. Zbytek je na soupeři.',
+            'Svoje máš hotové. Zbytek je na soupeři.',
             'Výzva rozeslána, Mudrlant hlídá hnízdo.',
             'Dobrá práce. Teď trpělivost.',
             'Výsledek se spočítá, jakmile soupeř zahraje.',

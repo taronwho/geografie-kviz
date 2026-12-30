@@ -50,7 +50,7 @@
     const CARDS = {
         rybicka: ['vlajka utok2'], decka: ['vlajka vydrz3'], lekarnicka: ['koruna vydrz5', '+naplast 2'], lampicka: ['zzz'], vitaminy: ['vlajka utok1 vydrz1', '+vlajka 2×'], paprika: ['vlajka utok2', 'blesk'],
         sisky: ['zasah 2'], mapa: ['karta 2'], lupa: ['oko', 'karta 1'], encyklopedie: ['karta 1', '+karta 3'], vichrice: ['plamen 2'], 'teply-kamen': ['lucerna 1'],
-        louka: ['vlajka vydrz1 bezob'], jezirko: ['vlajka utok1'], prales: ['vlajka utok1 skryty'], zidka: ['vlajka utok1 plaz'], dub: ['vlajka vydrz1 sova'], skala: ['stit 1 straz'], kra: ['vlajka utok−1'], sopka: ['plamen 1'],
+        louka: ['vlajka vydrz1 bezob'], jezirko: ['vlajka utok1'], prales: ['vlajka utok1 skryty'], zidka: ['vlajka utok1 plaz'], dub: ['vlajka vydrz1 sova'], skala: ['stit 1 straz'], kra: ['vlajka utok−1'], sopka: ['plamen 1'], zrod: ['vlajka vydrz1'], svitani: ['karta 1'], cesta: ['naplast 1'],
         ostruzini: ['ostny 3'], 'mrtvy-brouk': ['zivot'], ukryt: ['stit'], 'varovne-barvy': ['ostny 2'], 'kukacci-vejce': ['kuratko'], hejno: ['kuratko 2'], ozvena: ['!kniha'], mlha: ['zzz']
     };
 
@@ -126,7 +126,7 @@
         ['skryty', 'Keř', 'Je skrytý. Dokud nezaútočí, nikdo na něj zaútočit nesmí.'],
         ['skryty znovu', 'Keř se šipkou', 'Útokem se prozradí. Na začátku tvého příštího tahu se zase skryje, sovice sněžná jen jednou.'],
         ['blesk', 'Blesk', 'Smí zaútočit hned v tahu, kdy ho zahraješ.'],
-        ['blesk !koruna', 'Blesk s přeškrtnutou korunou', 'Hned smí zaútočit na tvora nebo na vejce, na hrdinu až v tvém příštím tahu.'],
+        ['blesk !koruna', 'Blesk s přeškrtnutou korunou', 'Hned smí zaútočit na tvora nebo na vejce, na hrdinu až ve tvém příštím tahu.'],
         ['kridlo', 'Křídlo', 'Smí zaútočit na kohokoli, i když má soupeř Hlídku.'],
         ['terc ptak', 'Terč se znakem skupiny', 'Útočí silněji na skupinu, kterou ukazuje malý znak. Tady na ptáky.'],
         ['terc utok2', 'Terč s drápy', 'Útočí silněji na každého tvora, tady o 2.'],

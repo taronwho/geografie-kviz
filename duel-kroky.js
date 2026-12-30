@@ -246,7 +246,7 @@
             if (e.why === 'odpoved') { if (!cur || cur.type !== 'posila') open('posila', { side: e.side }); }
             else if (e.why === 'temp-end') { if (!cur || cur.type !== 'konec-posil') open('konec-posil', { side: e.side, short: onlyAnswer(last, e.side) }); }
             else if (e.type === 'hit' && (e.why === 'attack' || (e.kind === 'boj' && e.why !== 'jedptaci'))) strike(e);
-            else if (e.type === 'hit' && e.kind === 'prostredi') { if (!cur || cur.type !== 'prostredi') open('prostredi', { side: e.side, card: { id: (last.env || frame.env || {}).id || '' } }); }
+            else if (['hit', 'heal'].includes(e.type) && e.kind === 'prostredi') { if (!cur || cur.type !== 'prostredi') open('prostredi', { side: e.side, card: { id: (last.env || frame.env || {}).id || '' } }); }
             else if (e.by !== undefined) ability(e, frame);
             else if (!cur) open('jine', { side: e.side });
             const id = e.hero ? '' : known();

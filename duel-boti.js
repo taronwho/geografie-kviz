@@ -120,12 +120,15 @@
             else if (e.atkAll && !(e.except || []).includes(c.id)) s += e.atkAll;
             if (e.hpG && c.g === e.hpG) s += e.hp;
             if (e.guardShield && has(c, 'hlidka')) s += 1;
+            if (e.hpAll) s += e.hpAll;
+            if (e.endHeal && c.h < c.m) s += e.endHeal;
             if (e.endDmgAll) s -= c.h <= e.endDmgAll ? value(c) : 1;
             return s;
         };
         const mine = view.p[side].board.reduce((s, c) => s + score(c), 0);
         const theirs = view.p[1 - side].board.reduce((s, c) => s + score(c), 0);
-        return mine - theirs;
+        // První svítání nemění čísla na poli, vyplatí se s málo kartami v ruce
+        return mine - theirs + (e.drawCorrect && view.p[side].hand.length <= 4 ? 1 : 0);
     };
     // --- Závod o výdrž (85.43): za kolik tahů kdo koho porazí, když všichni útočí jen na hrdinu ---
     // Počítá se jen z toho, co je na stole: výdrž hrdinů a Hlídek a útok tvorů, kteří příště můžou na hrdinu (ne uspaní). lead je náskok

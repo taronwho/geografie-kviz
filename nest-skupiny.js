@@ -10,7 +10,7 @@
 })(typeof self !== 'undefined' ? self : this, () => {
     'use strict';
     // Super tvorové s peřím (ostatní ptáky a sovy pozná isFeathered podle příznaků druhu)
-    const PEROVI = ['fenix', 'tucnak', 'raptor', 'albatros', 'slepice', 'pstros', 'hyl', 'noh', 'hipogryf', 'kokatrice', 'garuda', 'aruna', 'cikavac', 'yatagarasu', 'archaeopteryx', 'ohnivak', 'bennu', 'dodo'];
+    const PEROVI = ['fenix', 'tucnak', 'raptor', 'albatros', 'slepice', 'pstros', 'hyl', 'noh', 'hipogryf', 'kokatrice', 'garuda', 'aruna', 'cikavac', 'yatagarasu', 'archaeopteryx', 'ohnivak', 'bennu', 'dodo', 'kejhal'];
     // Nemoci (nest.js ILLS), které mají pro skupinu jiné texty: name, acc = 4. pád do „Na …“, sign = podle čeho se pozná
     const BEZ_ILLS = {
         bricho: { sign: 'Choulí se a nechce jíst.' },
@@ -44,7 +44,7 @@
     const ROBOT_VODA = { label: 'Olej', action: 'Namazat', done: 'Namazáno', icon: 'droplets' };
     // Zima (potřeba navíc): komu zima nevadí a proč (v záložce je místo péče jen vysvětlení)
     const ZIMA = {
-        tucnak: 'Tučňák zimu miluje! Doma v Antarktidě mrzne i na minus 40 stupňů. Tučňáci se zahřívají v hloučku a střídají se, kdo stojí uprostřed.'
+        tucnak: 'Tučňák zimu miluje! Doma v Antarktidě bývá i minus 40 stupňů. Tučňáci se zahřívají v hloučku a střídají se, kdo stojí uprostřed.'
     };
     // Odchod od hráče: kdo má křídla, odletí, ostatní odejdou. Tvary: ted (odletí), ona, on, ony, oni (víc tvorů naráz)
     const ODCHOD = { leti: { ted: 'odletí', ona: 'odletěla', on: 'odletěl', ony: 'odletěly', oni: 'odletěli' }, jde: { ted: 'odejde', ona: 'odešla', on: 'odešel', ony: 'odešly', oni: 'odešli' } };

@@ -82,3 +82,14 @@ test('zamrzlé otázky 24. 11. – 8. 12. 2026: pravidlo CONTEXT_FROM je nezměn
         assert.equal(M.hash32(JSON.stringify(clues)), round.hash, `${round.day} ${round.data.name}`);
     }
 });
+
+// Hlášení 30. 12. 2026: 4. nápověda „Nejde o odlišnou odrůdu.“ – „je nic neříkající“. Od HOLLOW_FROM se taková věta neukáže
+test('isHollow: věta, která jen popírá nebo srovnává, × věta, která něco řekne', () => {
+    assert.equal(M.HOLLOW_FROM, '2026-12-31');
+    for (const text of ['Nejde o odlišnou odrůdu.', 'Nejedná se o samostatný druh.', 'Není to jediný případ.', 'Mají stejný původ.', 'Jiné prameny mlčí.', 'Podobná je i chuť.']) assert.equal(M.isHollow(text), true, text);
+    for (const text of ['Nejde o strom, ale o keř.', 'Nejde o ovoce, nýbrž o zeleninu.', 'Žije v Africe.', 'Má dlouhý ocas.', 'Je to šelma.', 'Tvarem je podobný hrušce, slupka je tuhá a zelená.', 'Podobný je Eiffelově věži.', 'Má stejnou výšku jako 12 slonů.', 'Kromě zelených [***], které se sklízejí na podzim, existují i tmavé [***] sklízené začátkem prosince.']) assert.equal(M.isHollow(text), false, text);
+    const data = (extra) => ({ name: 'Vzorek', topic: 'jidlo', typeLabel: 'plod', questionText: `${extra} Vzorek se nakládá do soli a lisuje se z něj olej. Stromy rostou velmi pomalu a dožívají se vysokého věku.`, facts: [] });
+    const shown = (day) => texts(M.buildClues(data('Nejde o odlišnou odrůdu.'), { topicTitle: 'Jídlo', day }));
+    assert.ok(shown('2026-12-30').some(text => /odlišnou/.test(text)), 'starší den beze změny');
+    assert.ok(!shown(M.HOLLOW_FROM).some(text => /odlišnou/.test(text)));
+});

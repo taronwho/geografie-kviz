@@ -294,8 +294,8 @@ test('karty: tvor si nechá aspoň jednu, úschova schová kartu (i po sloučen�
     assert.equal(out.changed, true);
     const k = out.state.c.kal;
     assert.deepEqual([Boolean(k.kr.s.folie), k.card], [false, 'kronika'], 'karta je v úschově, nasadí se nejvzácnější zbylá');
-    assert.match(Nest.canMarket(out.state, 'kal', DAY).reason, /Karta tohoto tvora je na burze/);
-    assert.match(Nest.canGift(out.state, 'kal', DAY).reason, /Karta tohoto tvora je na burze/);
+    assert.match(Nest.canMarket(out.state, 'kal', DAY).reason, /Karta tohoto tvora je na Burze/);
+    assert.match(Nest.canGift(out.state, 'kal', DAY).reason, /Karta tohoto tvora je na Burze/);
     const saved = Nest.parse(JSON.parse(JSON.stringify(out.state)));
     assert.equal(Boolean(saved.c.kal.kr.s.folie), false, 'přežije uložení');
     for (const m of [Nest.merge(s, out.state, DAY, NOW), Nest.merge(out.state, s, DAY, NOW)]) assert.equal(Boolean(m.c.kal.kr.s.folie), false, 'sloučení kartu nevrátí');
@@ -320,7 +320,7 @@ test('karta ze Sbírky karet: schová se, kupující ji dostane do sbírky s pů
     const offer = Nest.prepareCardMarket(parsed, { sb: 'liga|abc#1' }, DAY, { f: 80 });
     assert.deepEqual([offer.ok, offer.special], [true, 'rare']);
     const out = Nest.cardOut(parsed, { card: offer.card, key: offer.key }, DAY).state;
-    assert.equal(Nest.collectionList(out).length, 0, 'na burze není ve sbírce vidět');
+    assert.equal(Nest.collectionList(out).length, 0, 'na Burze není ve sbírce vidět');
     assert.equal(Nest.collectionList(Nest.parse(JSON.parse(JSON.stringify(out)))).length, 0);
     const row = { id: KID, kind: 'karta', key: offer.key, card: offer.card, status: 'expired', price: { f: 80 }, created_at: at(NOW) };
     assert.equal(Nest.collectionList(Nest.reconcileMarket(out, { mine: [row] }, DAY, NOW).state).length, 1, 'propadlá se vrátí');

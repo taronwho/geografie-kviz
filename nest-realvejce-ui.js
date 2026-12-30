@@ -222,7 +222,7 @@
                 if (!result.ok) { deps.showToast(result.reason); return; }
                 save(result.state);
                 sound(pick.n === 0 ? 'hnizdo-koupel' : 'vejce-nater');
-                deps.showToast(pick.n === 0 ? 'Vejce je zase přírodní.' : `Vejce je přemalované. -${plural(result.price, 'peříčko', 'peříčka', 'peříček')}`);
+                deps.showToast(pick.n === 0 ? 'Vejce je zase přírodní.' : `Vejce je přemalované. −${plural(result.price, 'peříčko', 'peříčka', 'peříček')}`);
                 if (back) back(); else deps.closeDialog();
                 if (ctx.render) ctx.render();
             }, '', [`prebarvit:${id}`, () => openRepaint(id, back)]);

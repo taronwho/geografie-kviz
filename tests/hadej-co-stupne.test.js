@@ -1,6 +1,6 @@
 // Hádej, co jsem: nabídka po stupních s cenou (hadej-co.js TIERS_FROM, od hádanky dne 22. 12. 2026, ve volné hře i rozehrané před tím
 // dnem a v archivu).
-// Naráz 5 otázek: 2 obecné za 1 bod, 2 navádějící za 2 body, 1 velká za 4 body (dokud hráč nezná druh, je to Co jsi zač?).
+// Naráz 5 otázek: 2 obecné za 1 bod, 2 návodné za 2 body, 1 velká za 4 body (dokud hráč nezná druh, je to Co jsi zač?).
 // Testy: stupně otázek, které dny pravidla mají, nabídka (nejvýš jedna velká, nic položeného ani zbytečného, otázky okruhu po Ano),
 // body podle ceny a stejné body při přehrání, hádanky dne do 21. 12. 2026 a jejich archiv beze změny, XP a hranice výsledku,
 // závěry nabídky sedí s odpověďmi i při hře po stupních a simulace, ze které jsou nové hranice výsledku. Popis:
@@ -32,7 +32,7 @@ test('stupně: každá otázka má stupeň 1 až 3, ano a ne obecné, jména, tv
     for (const id of BIG) assert.equal(Co.tierOf(id), 3, id);
     for (const id of ['odkud', 'stat', 'stoleti', 'zanr', 'obor', 'rad', 'sloh', 'kontinent', 'desetileti', 'rodiste']) assert.equal(Co.tierOf(id), 2, id);
     assert.deepEqual(Co.TIER_COST, { 1: 1, 2: 2, 3: 4 });
-    // Přání hráče 22. 12. 2026: Co jsi zač? hodně posune, navádějící taky, proto dráž (volná hra hned, hádanka dne od 23. 12.)
+    // Přání hráče 22. 12. 2026: Co jsi zač? hodně posune, návodná taky, proto dráž (volná hra hned, hádanka dne od 23. 12.)
     assert.deepEqual(Co.TIER_COST_V2, { 1: 1, 2: 3, 3: 6 });
     assert.equal(Co.COST_V2_FROM, '2026-12-23');
     assert.deepEqual(Co.costsOf({ mode: 'daily', day: NEW }), Co.TIER_COST, 'hádanka dne 22. 12. po staru');
@@ -141,7 +141,7 @@ test('nabídka na začátku: čtyři obecné otázky za bod a velká Co jsi zač
     const offer = Co.offerFor(round, data);
     assert.deepEqual(offer.map(q => q.id), ['clovek', 'zvire', 'mapa', 'stavba', 'zaco']);
     assert.deepEqual(offer.map(q => q.cost), [1, 1, 1, 1, 4]);
-    assert.deepEqual(offer.map(q => q.slot), [1, 1, 2, 2, 3], 'prázdná místa navádějících zaplní obecné');
+    assert.deepEqual(offer.map(q => q.slot), [1, 1, 2, 2, 3], 'prázdná místa návodných zaplní obecné');
     // Před Co jsi zač? žádná velká otázka na jméno a žádná otázka druhu
     for (const id of ['pismeno', 'slova', 'pismeno2', 'zena', 'stat']) assert.equal(Co.canAsk(round, id), false, id);
     assert.equal(Co.canAsk(round, 'zaco'), true);
@@ -253,7 +253,7 @@ test('hra z archivu za 13. 11. a 21. 12. 2026: nová pravidla, nabídka 2× za 1
         assert.ok(round && round.archive && round.mode === 'daily' && round.day === day);
         const start = Co.offerFor(round, data);
         assert.deepEqual(start.map(q => q.slot), [1, 1, 2, 2, 3], `${day}: pět míst po stupních`);
-        assert.deepEqual(start.map(q => q.cost), [1, 1, 1, 1, 4], `${day}: navádějící místa před Co jsi zač? zastoupí obecné`);
+        assert.deepEqual(start.map(q => q.cost), [1, 1, 1, 1, 4], `${day}: návodná místa před Co jsi zač? zastoupí obecné`);
         assert.equal(start[4].id, 'zaco');
         const known = Co.ask(round, 'zaco');
         const offer = Co.offerFor(known, data);
@@ -408,7 +408,7 @@ test('simulace: nové hranice výsledku odpovídají starým (body asi 3× vyš�
     assert.ok(ratio > 2.2 && ratio < 3.8, `poměr bodů ${ratio}`);
     assert.ok(Math.abs(share(old, Co.LIMITS_OLD.master) - share(tiers, Co.LIMITS_TIERS.master)) < 0.3, 'mistrovská dedukce zhruba stejně často');
     assert.ok(share(tiers, Co.LIMITS_TIERS.bonus) >= 0.9, 'XP navíc má zkušený hráč skoro vždy, jako dřív');
-    // Dražší otázky od 23. 12. 2026 (navádějící 3, velká 6) a levné otázky na druh: body asi 1,3× vyšší, hranice 12 a 28 ve stejné
+    // Dražší otázky od 23. 12. 2026 (návodná 3, velká 6) a levné otázky na druh: body asi 1,3× vyšší, hranice 12 a 28 ve stejné
     // části rozdělení (bez otázek na druh to bylo 1,5× a hranice 14 a 30)
     const v2 = simulate(items, '2026-12-23');
     const ratioV2 = mean(v2) / mean(tiers);

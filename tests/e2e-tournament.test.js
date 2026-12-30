@@ -349,7 +349,7 @@ const backend = async (context, db) => {
     });
 };
 
-const setup = async (browser, storage, { viewport = { width: 400, height: 800 }, colorScheme = 'light', now = `${MON}T10:00:00Z` } = {}) => {
+const setup = async (browser, storage, { viewport = { width: 400, height: 800 }, colorScheme = 'light', now = `${MON}T10:00:00Z`, remind = false } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', colorScheme, viewport, deviceScaleFactor: SHOTS ? 2 : 1 });
     await context.addInitScript(() => { window.MUDRLANT_NUMERIC_RATE = 0; }); // jen obyčejné otázky (Seřaď a Odhadni číslo: e2e-numeric)
     await context.addInitScript(entries => {
@@ -357,6 +357,7 @@ const setup = async (browser, storage, { viewport = { width: 400, height: 800 },
         sessionStorage.setItem('test-storage-set', '1');
         Object.entries(entries).forEach(([key, value]) => (key.startsWith('session:') ? sessionStorage.setItem(key.slice(8), value) : localStorage.setItem(key, value)));
     }, { 'mudrlant.tutorial': JSON.stringify({ how: 'done' }), 'mudrlant.tips': JSON.stringify({ off: true }), 'mudrlant.account': JSON.stringify('host'), 'session:mudrlant.nav': 'souperi:turnaje', ...storage });
+    if (remind) await context.addInitScript(() => { window.__mudrlantTurnaj = true; }); // okno připomínky zápasu (turnaj-pripominka.js)
     const tab = await context.newPage();
     const log = { errors: [], csp: [] };
     tab.on('pageerror', error => log.errors.push(error.message));
@@ -458,6 +459,33 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
         await context.close();
+    });
+
+    await t.test('připomínka zápasu: okno na záložce Dnes jmenuje soupeře, vrátí se po hodině, Hrát spustí zápas', async () => {
+        for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+            const db = newDb();
+            runningEight(db);
+            const { context, tab, log } = await start(db, { viewport, colorScheme, remind: true }, { ...login('tok-u1'), 'session:mudrlant.nav': 'dnes' });
+            await tab.waitForSelector('[data-tour-remind]');
+            assert.match((await tab.textContent('#dialog-overlay')).replace(/\s+/g, ' '), /Týdenní turnaj.*Dnes hraješ proti:.*Petr Svoboda.*Kolo končí o půlnoci\.\s*Kdo zápas neodehraje, prohrává\..*Později.*Hrát/);
+            assert.deepEqual(await noHorizontalScroll(tab), { page: 0, content: 0, dialog: 0 });
+            await shot(tab, `turnaj-pripominka-${viewport.width}-${colorScheme}`);
+            await tab.click('[data-tour-remind] [data-close]');
+            await tab.waitForSelector('[data-tour-remind]', { state: 'detached' });
+            // Za půl hodiny ne, po hodině ano
+            await tab.clock.setFixedTime(new Date(`${MON}T10:30:00Z`));
+            await tab.reload(); await waitForHome(tab); await tab.waitForTimeout(800);
+            assert.equal(await tab.locator('[data-tour-remind]').count(), 0);
+            await tab.clock.setFixedTime(new Date(`${MON}T11:05:00Z`));
+            await tab.reload(); await waitForHome(tab);
+            await tab.waitForSelector('[data-tour-remind]');
+            await tab.click('[data-tour-remind-play]');
+            await tab.waitForFunction(() => !document.getElementById('dialog-overlay') && document.querySelector('[data-tour-timer]'));
+            assert.ok(db.results.some(row => row.user_id === 'u-1' && row.match_id === uuid(101)), 'zápas začal');
+            assert.deepEqual(log.errors, []);
+            assert.deepEqual(log.csp, []);
+            await context.close();
+        }
     });
 
     await t.test('plný turnaj: bez tlačítka Přihlásit se, přihlášený se odhlásit smí', async () => {
@@ -985,7 +1013,7 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
         runningEight(db, { myStarted: true });
         const { context, tab, log } = await start(db);
         await tab.waitForSelector('#tournament-card');
-        assert.match((await tab.textContent('#tournament-card')).replace(/\s+/g, ' '), /Kolo jsi začal a nedokončil, počítá se jako neodehrané/);
+        assert.match((await tab.textContent('#tournament-card')).replace(/\s+/g, ' '), /Kolo zůstalo nedokončené, počítá se jako neodehrané/);
         assert.equal(await tab.locator('[data-action="tournament-play"]').count(), 0);
         assert.equal(await tab.locator('[data-action="tournament-resume"]').count(), 0);
         assert.equal(await tab.locator('[data-action="challenge-resume"]').count(), 0);
@@ -1888,7 +1916,7 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
             assert.equal(shared.type, 'image/png');
             assert.deepEqual([shared.width, shared.height], [1080, 1350]);
             assert.ok(shared.size > 20000, `obrázek není prázdný (${shared.size})`);
-            assert.equal(shared.text, `Týdenní turnaj v Mudrlantu: ${item.place}, ${item.wins} ${item.wins === 0 ? 'vyhraných zápasů' : item.wins >= 5 ? 'vyhraných zápasů' : 'vyhrané zápasy'}. Hrálo 32 hráčů. Přidáš se příště?\n${ORIGIN}/`);
+            assert.equal(shared.text, `Týdenní turnaj v Mudrlantovi: ${item.place}, ${item.wins} ${item.wins === 0 ? 'vyhraných zápasů' : item.wins >= 5 ? 'vyhraných zápasů' : 'vyhrané zápasy'}. Hrálo 32 hráčů. Přidáš se příště?\n${ORIGIN}/`);
             const progress = await progressOf(tab);
             assert.equal(progress.counters.sharedImages, 2, 'sdílení se počítá do sdílených obrázků');
             assert.equal(JSON.parse(await tab.evaluate(() => localStorage.getItem('mudrlant.tips'))).visited.tourShare, true, 'tip o sdílení umístění už není potřeba');
@@ -1934,7 +1962,7 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
         await shot(tab, 'turnaj-archiv-sdileni-360');
         const shared = await sharedCard(tab, '#dialog-overlay [data-t-share]', 'turnaj-umisteni-archiv-finale');
         assert.equal(shared.name, 'mudrlant-turnaj-2026-11-02.png');
-        assert.match(shared.text, /^Týdenní turnaj v Mudrlantu: 2\. místo, 2 vyhrané zápasy\. Hrálo 8 hráčů\./);
+        assert.match(shared.text, /^Týdenní turnaj v Mudrlantovi: 2\. místo, 2 vyhrané zápasy\. Hrálo 8 hráčů\./);
         await tab.click('[data-t-archive-back]');
         await tab.waitForSelector(`[data-archive-open="${uuid(302)}"]`);
         await tab.click(`[data-archive-open="${uuid(302)}"]`);
@@ -1959,7 +1987,7 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
             await shot(tab, `turnaj-zprava-sdileni-${width}-${colorScheme}`);
             const shared = await sharedCard(tab, '#tournament-notices [data-t-share]', `turnaj-umisteni-zprava-${width}`);
             assert.deepEqual([shared.name, shared.width, shared.height], ['mudrlant-turnaj-2026-11-09.png', 1080, 1350]);
-            assert.match(shared.text, /^Týdenní turnaj v Mudrlantu: 3\. místo, 4 vyhrané zápasy\./);
+            assert.match(shared.text, /^Týdenní turnaj v Mudrlantovi: 3\. místo, 4 vyhrané zápasy\./);
             assert.deepEqual(log.errors, []);
             assert.deepEqual(log.csp, []);
             await context.close();

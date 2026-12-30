@@ -37,7 +37,7 @@ test('nové otázky: stupeň, text, krátký štítek, jen v sadě od 22. 12. 20
     for (const id of NEW) {
         assert.ok(Co.QUESTIONS[id], id);
         assert.ok(MORE[id], `${id} chybí v MORE`);
-        assert.ok([1, 2].includes(Co.tierOf(id)), `${id}: obecná nebo navádějící`);
+        assert.ok([1, 2].includes(Co.tierOf(id)), `${id}: obecná nebo návodná`);
         assert.ok(CoUi.SHORT[id], `${id}: krátký štítek`);
         assert.ok(!Co.GENERAL_ALL.includes(id));
         for (const kind of Object.keys(Co.KINDS)) assert.ok(!Co.KINDS[kind].qs.includes(id), `${id} v původní sadě ${kind}`);

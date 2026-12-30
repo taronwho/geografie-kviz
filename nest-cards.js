@@ -745,7 +745,7 @@
     // q = dny úkolu, pool(vzácnost) = styly, ze kterých se vybírá
     const polishCore = ({ seed, key, from, owned: ownedList, rolled, polished, q: days, today, feathers, pool: poolOf }) => {
         const fromAt = tierIndex(from);
-        if (fromAt >= tierIndex(POLISH_TOP)) return { can: false, top: true, from, reason: fromAt > tierIndex(POLISH_TOP) ? 'Tahle karta je tak vzácná, že se už leštit nedá.' : 'Legendární karta je nejvýš, kam jde vyleštit.', options: [] };
+        if (fromAt >= tierIndex(POLISH_TOP)) return { can: false, top: true, from, reason: fromAt > tierIndex(POLISH_TOP) ? 'Tahle karta je tak vzácná, že se už leštit nedá.' : 'Výš než na legendární už karta vyleštit nejde.', options: [] };
         const to = TIER_IDS[fromAt + 1];
         const last = polished.reduce((m, x) => maxDay(m, x.d), '');
         const start = maxDay(last, rolled || '');

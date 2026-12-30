@@ -348,7 +348,7 @@ test('Hnízdo oddíl 33: výměny mezi hráči', { skip: !chromium && 'Playwrigh
             await kalProfile(tab);
             await openMore(tab);
             assert.match(await tab.textContent('#dialog-overlay [data-profile-menu="trade"]'), /Vyměnit s kamarádem/);
-            assert.ok(await tab.$('#dialog-overlay [data-profile-menu="market"]'), 'Nabídnout na burze v Další');
+            assert.ok(await tab.$('#dialog-overlay [data-profile-menu="market"]'), 'Nabídnout na Burze v Další');
             await assertFits(tab, `${label}: Další s výměnou a burzou`);
             await tab.click('#dialog-overlay [data-profile-menu="trade"]');
             await tab.waitForSelector('#dialog-overlay [data-trade-flow="friend"] [data-trade-friends]');

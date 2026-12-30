@@ -539,7 +539,7 @@
             const ready = !special || f.sure;
             flowDialog(f.burza, 'Nabídnout výměnu?', `<div data-trade-flow="confirm" data-trade-confirm="${esc(f.id)}" data-trade-special="${special}" class="flex flex-col gap-2">
                 ${swapPair(c, get, 'Vybere kamarád')}
-                <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">Pro: <b class="hn-ink">${esc(f.to.display_name)}</b>. Než odpoví, nejdéle ${Nest.TRADE_EXPIRE_DAYS} dní, bude ${esc(giftWhat(c))} v úschově. Nabídku jde zrušit v Burze u Kamarádů.</p>
+                <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">Pro: <b class="hn-ink">${esc(f.to.display_name)}</b>. Než odpoví, nejdéle ${Nest.TRADE_EXPIRE_DAYS} dní, bude ${esc(giftWhat(c))} v úschově. Nabídku jde zrušit na Burze u Kamarádů.</p>
                 ${special ? `<div data-trade-warn class="hn-panel flex flex-col gap-1 rounded-2xl px-3 py-2"><p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(SPECIAL_NOTE[special])}</p>
                     <label class="hn-ink flex min-h-[2.75rem] items-center gap-2 text-[13px] font-black"><input type="checkbox" data-trade-sure ${f.sure ? 'checked' : ''} class="h-5 w-5 shrink-0">Opravdu chci vyměnit</label></div>` : ''}
                 ${f.error ? giftNote(f.error, 'data-trade-error role="alert"') : ''}
@@ -1571,7 +1571,7 @@
                     return `<div data-market-item="${esc(row.id)}" data-market-mine class="hn-panel flex flex-col gap-1.5 rounded-2xl p-2">
                     ${head(view, sub, row.mode, null, row)}
                     ${locked ? `<p data-market-locked class="hn-ink-2 px-1 text-[11.5px] font-semibold leading-snug">Dražba s příhozem doběhne do konce.</p>`
-                        : `<button type="button" data-market-cancel="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN_SOFT} !min-h-[2.5rem]"><i data-lucide="${busy ? 'loader' : 'undo-2'}" class="h-4 w-4${busy ? ' motion-safe:animate-spin' : ''}"></i>Stáhnout z burzy</button>`}
+                        : `<button type="button" data-market-cancel="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN_SOFT} !min-h-[2.5rem]"><i data-lucide="${busy ? 'loader' : 'undo-2'}" class="h-4 w-4${busy ? ' motion-safe:animate-spin' : ''}"></i>Stáhnout z Burzy</button>`}
                 </div>`;
                 };
                 const body = box.error ? giftNote(box.error, 'data-market-error') : box.mine === null ? loading('Načítám tvoje nabídky')
@@ -1873,7 +1873,7 @@
             const api = tradeApi();
             if (!api || !api.marketOffer) return;
             ctx.prof = null;
-            if (!api.signed()) { notSigned('Nabídnout na burze'); return; }
+            if (!api.signed()) { notSigned('Nabídnout na Burze'); return; }
             sellFlow = { id, card: null, from, step: id ? 'price' : 'pick', pick: 'tvor', page: 0, price: null, fstep: Nest.MARKET_F_STEP, item: '', n: 1, mode: 'fixed', days: 3, busy: false, sure: false, error: '' };
             if (id) startPrice();
             drawSell();
@@ -1966,8 +1966,8 @@
             const days = auction ? `<div role="group" aria-label="Délka dražby" class="grid grid-cols-3 gap-1">${Nest.AUCTION_DAYS.map(n => `<button type="button" data-mkt-days="${n}" aria-pressed="${f.days === n}" class="${f.days === n ? 'hn-tab-on' : 'hn-tab'} min-h-[2rem] rounded-xl text-[11.5px] font-black">${plural(n, 'den', 'dny', 'dní')}</button>`).join('')}</div>` : '';
             // Starší karta bezobratlého (oddíl 97): v prodeji už je vzácná, řekne se to dřív, než se cena potvrdí
             const drops = info.drops ? ` Tenhle druh už není ${info.drops === 'vzacne' ? 'super vzácný' : 'vzácný'}, na kartě kupujícího bude „${info.drops === 'vzacne' ? 'vzácný' : 'běžný'} druh“.` : '';
-            const text = auction ? `${what} v dražbě ${plural(f.days, 'den', 'dny', 'dní')}. Vyhraje nejvyšší příhoz v peříčkách, věci z ceny k němu. Bez příhozu se vrátí.${drops}`
-                : `${what} na burze pro všechny hráče, nejdéle ${Nest.MARKET_EXPIRE_DAYS} dní. Mezitím je v úschově, stáhnout jde v Burze v záložce Moje.${drops}`;
+            const text = auction ? `${what} v dražbě ${plural(f.days, 'den', 'dny', 'dní')}. Vyhraje nejvyšší příhoz v peříčkách, k němu kupující přidá věci z ceny. Bez příhozu se vrátí.${drops}`
+                : `${what} na Burze pro všechny hráče, nejdéle ${Nest.MARKET_EXPIRE_DAYS} dní. Mezitím je v úschově, stáhnout jde na Burze v záložce Moje.${drops}`;
             flowDialog(inB, 'Vystavit?', `<div data-mkt="confirm" data-mkt-confirm="${esc(f.id || cardSrcAttr(f.card))}" data-mkt-special="${special}" class="flex flex-col gap-1.5">
                 <div class="flex items-center gap-3">${info.thumbHtml('h-12 w-12 shrink-0')}<p class="hn-ink text-[12.5px] font-semibold leading-snug"><b>${esc(info.name)}</b>. ${esc(text)}</p></div>
                 ${modes}${days}
@@ -2000,7 +2000,7 @@
                 if (r.changed) save(r.state);
                 const from = f.from;
                 sellFlow = null;
-                deps.showToast(row.status === 'sold' ? 'Už je prodáno' : offer.mode === 'auction' ? 'Dražba začala' : 'Nabídka je na burze');
+                deps.showToast(row.status === 'sold' ? 'Už je prodáno' : offer.mode === 'auction' ? 'Dražba začala' : 'Nabídka je na Burze');
                 render();
                 if (from === 'market') openBurza('mine'); else deps.closeDialog();
             } catch (e) {

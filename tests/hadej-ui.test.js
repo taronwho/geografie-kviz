@@ -160,7 +160,7 @@ test('Hádej, co jsem od 22. 12. 2026 a v archivu: pět otázek po stupních s c
     assert.equal(chips[0][3], 'Jsi člověk? Stojí 1\u00a0bod.');
     assert.equal(chips[4][3], 'Co jsi zač? Velká otázka, prozradí druh věci. Stojí 4\u00a0body.');
     assert.equal((html.match(/<span class="hadej-cena" aria-hidden="true">\d<\/span>/g) || []).length, 5);
-    assert.match(html, /data-hadej-offer role="group" aria-label="Otázky pro Mudrlanta: obecné za 1\u00a0bod, navádějící za 2\u00a0body, velká za 4\u00a0body"/);
+    assert.match(html, /data-hadej-offer role="group" aria-label="Otázky pro Mudrlanta: obecné za 1\u00a0bod, návodná za 2\u00a0body, velká za 4\u00a0body"/);
     assert.doesNotMatch(html, /hadej-chip-kind|hadej-chip-zaco/, 'štítky po stupních, ne podle druhu');
     assert.ok(html.includes(CoUi.TIERS_HINT), 'nápověda k cenám na začátku');
     // Tip bez našeptávače: žádný seznam návrhů ani combobox, obyčejné textové pole
@@ -199,12 +199,12 @@ test('Hádej, co jsem od 22. 12. 2026 a v archivu: pět otázek po stupních s c
     // Krátké řádky (na 360×640 s dolní lištou se vejdou jen čtyři), vše vysvětlí okno Jak se hraje
     for (const day of [NEW, '2026-12-23', '2026-12-26', '2027-01-04']) assert.ok(CoUi.rulesTiers({ mode: 'daily', day }).every(([, text], i) => text.length <= (i < 2 ? 46 : 62)), day);
     assert.match(introNew, /Do 20 bodů XP navíc/);
-    // Od 23. 12. 2026 dražší navádějící a velká otázka (přání hráče 22. 12.) a levné otázky na druh, hranice XP navíc 28 bodů
+    // Od 23. 12. 2026 dražší návodná a velká otázka (přání hráče 22. 12.) a levné otázky na druh, hranice XP navíc 28 bodů
     const introV2 = U.introHtml(CoUi.GAME, Co.parse(null), ui({ day: '2026-12-23' }));
     assert.match(introV2, /Každá otázka stojí 1, 3 nebo 6\s?bodů\./);
     assert.match(introV2, /Do 28 bodů XP navíc/);
-    assert.match(introV2, /Druh věci prozradí otázka Co jsi zač\?/);
-    assert.match(introNew, /Druh věci prozradí otázka Co jsi zač\?/);
+    assert.match(introV2, /Druh věci prozradí otázka „Co jsi zač\?“/);
+    assert.match(introNew, /Druh věci prozradí otázka „Co jsi zač\?“/);
     const introOld = U.introHtml(CoUi.GAME, Co.parse(null), ui());
     for (const [, text] of CoUi.RULES_OLD) assert.ok(introOld.includes(U.esc(text)), text);
     assert.match(introOld, /Do 8 bodů XP navíc/);
@@ -244,18 +244,18 @@ test('Hádej, co jsem: okno s pravidly napoprvé (pravidla podle kódu, žetony 
     for (const word of ['osobnost', 'zvíře', 'místo', 'stavbu', 'dílo', 'jídlo', 'chemický prvek']) assert.ok(all.includes(word), word);
     assert.ok(Object.values(Co.KINDS).some(kind => kind.label === 'chemický prvek'));
     // Ceny na žetonech podle Co.costsOf kola (pro čtečku i větou), velká otázka je Co jsi zač?
-    const coinsOf = (text) => [...text.matchAll(/<span class="hadej-cena hadej-cena-t(\d)">(\d)<\/span>(obecná|navádějící|velká)/g)].map(([, tier, cost, label]) => [Number(tier), Number(cost), label]);
-    assert.deepEqual(coinsOf(html), [[1, 1, 'obecná'], [2, 3, 'navádějící'], [3, 6, 'velká']]);
-    assert.equal(CoUi.rulesPricesText(practice), 'Obecná otázka stojí 1\u00a0bod, navádějící 3\u00a0body, velká 6\u00a0bodů.');
+    const coinsOf = (text) => [...text.matchAll(/<span class="hadej-cena hadej-cena-t(\d)">(\d)<\/span>(obecná|návodná|velká)/g)].map(([, tier, cost, label]) => [Number(tier), Number(cost), label]);
+    assert.deepEqual(coinsOf(html), [[1, 1, 'obecná'], [2, 3, 'návodná'], [3, 6, 'velká']]);
+    assert.equal(CoUi.rulesPricesText(practice), 'Obecná otázka stojí 1\u00a0bod, návodná 3\u00a0body, velká 6\u00a0bodů.');
     assert.ok(html.includes(`<span class="sr-only">${U.esc(CoUi.rulesPricesText(practice))}</span><span class="hadej-pravidla-ceny" aria-hidden="true">`));
     const daily22 = Co.dailyRound(coData, '2026-12-22');
     const html22 = CoUi.rulesHtml(ui({ round: daily22 }));
-    assert.deepEqual(coinsOf(html22), [[1, 1, 'obecná'], [2, 2, 'navádějící'], [3, 4, 'velká']]);
-    assert.ok(html22.includes(U.esc('Obecná otázka stojí 1\u00a0bod, navádějící 2\u00a0body, velká 4\u00a0body.')));
+    assert.deepEqual(coinsOf(html22), [[1, 1, 'obecná'], [2, 2, 'návodná'], [3, 4, 'velká']]);
+    assert.ok(html22.includes(U.esc('Obecná otázka stojí 1\u00a0bod, návodná 2\u00a0body, velká 4\u00a0body.')));
     assert.ok(html22.includes(`Do ${Co.pointsText(20)} XP navíc.`));
     assert.match(read('hadej-co-ui.js'), /deps\.showDialog\(RULES_TITLE, rulesHtml\(\{ style: deps\.style, round \}\)\)/, 'okno ve hře podle kola');
     assert.equal(Co.tierOf('zaco'), 3);
-    assert.ok(all.includes(`Velká otázka ${Co.QUESTIONS.zaco.text} prozradí druh věci`));
+    assert.ok(all.includes(`Velká otázka „${Co.QUESTIONS.zaco.text}“ prozradí druh věci`));
     // Špatný tip stojí bod, napsaný tip v hře po stupních (bez našeptávače), méně bodů je lepší, XP navíc do hranice kola
     const round = Co.dailyRound(coData, '2026-12-22');
     assert.equal(Co.guessText(round, 'Nesmysl').points, round.points + 1);

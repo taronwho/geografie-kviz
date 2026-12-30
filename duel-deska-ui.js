@@ -159,7 +159,7 @@
                 + foe.secrets.map((x, i) => `<button type="button" class="du-secret${x.open ? ' du-secret-open' : ''}" data-duel-act="secret" data-side="${FOE}" data-i="${i}" aria-label="${x.open ? `Odhalená Lest ${esc(Karta.nameOf(x.id))}` : 'Lest, kterou nastražil soupeř'}">${icon('stav-lest')}</button>`).join(''));
             setHtml(q('[data-du="lucerny"]'), `${lanterns(me)}${me.cap || me.mana ? `<b class="du-lamps-n">${me.mana}</b>` : ''}`);
             q('[data-du="lucerny"]').setAttribute('aria-label', `Tvoje lucerny: ${me.mana}`);
-            setHtml(q('[data-du-me-chips]'), `<span class="du-chip" data-du="balicek" aria-label="Karty v tvém balíčku: ${me.deck.length}"><span class="du-pile">${img(`${ART}/rub.webp`)}</span><b>${me.deck.length}</b></span>`
+            setHtml(q('[data-du-me-chips]'), `<span class="du-chip" data-du="balicek" aria-label="Karty ve tvém balíčku: ${me.deck.length}"><span class="du-pile">${img(`${ART}/rub.webp`)}</span><b>${me.deck.length}</b></span>`
                 + `<span class="du-chip" data-du="rady" aria-label="Zbývající rady: ${me.adv}"><i data-lucide="lightbulb"></i><b>${me.adv}</b></span>`
                 + `<span class="du-secrets" data-du="lsti">${me.secrets.map((x, i) => `<button type="button" class="du-secret" data-duel-act="secret" data-side="${ME}" data-i="${i}" aria-label="Tvoje Lest ${esc(Karta.nameOf(x.id))}">${icon('stav-lest')}</button>`).join('')}</span>`);
             setHtml(q('[data-du-clover]'), me.clover ? `<button type="button" class="du-clover" data-du="ctyrlistek" data-duel-act="clover" aria-label="Čtyřlístek: jednou za hru dostaneš 1 lucernu navíc">${icon('ctyrlistek')}</button>` : '');

@@ -180,10 +180,10 @@ test('sezóna: pruh, odhalení odměn, cesta, Sezónní truhla, dovybrání a od
             await shot(tab, `sezona-cesta-${tag}`);
             // Dopředu je vidět, co je na 10. a 20. stupni: druhý rámeček měsíce, Sezónní truhla se zdobnějším (znak v tom rámečku)
             assert.match(await tab.getAttribute('[data-season-tier="10"]', 'aria-label'), /^Stupeň 10: Truhla v půli sezóny: rámeček Listopadové lampiony a k tomu další věc, odměna čeká/);
-            assert.match(await tab.getAttribute('[data-season-tier="20"]', 'aria-label'), /^Stupeň 20: Sezónní truhla: Lampion, Listopadový rámeček, postavička Hrnek čaje, titul Šampion sezóny, za 19\s100 XP/);
+            assert.match(await tab.getAttribute('[data-season-tier="20"]', 'aria-label'), /^Stupeň 20: Sezónní truhla: Lampion, Listopadový rámeček, postavička Hrnek čaje, titul Hvězda sezóny, za 19\s100 XP/);
             assert.equal(await tab.locator('[data-season-tier="20"] img[data-season-chest][src="icons/topics/truhla-podzim.webp"]').count(), 1, '20. stupeň: Sezónní truhla podzimu');
             await tab.click('[data-season-tier="20"]');
-            assert.match(await tab.textContent('[data-season-detail]'), /Stupeň 20:.*Sezónní truhla: Lampion, Listopadový rámeček, postavička Hrnek čaje, titul Šampion sezóny.*19\s100 XP/);
+            assert.match(await tab.textContent('[data-season-detail]'), /Stupeň 20:.*Sezónní truhla: Lampion, Listopadový rámeček, postavička Hrnek čaje, titul Hvězda sezóny.*19\s100 XP/);
             // Klepnutí na čekající stupeň ho rovnou otevře
             await tab.click('[data-season-tier="7"]');
             await tab.waitForSelector('#season-overlay [data-season-go]');
@@ -235,7 +235,7 @@ test('sezóna: pruh, odhalení odměn, cesta, Sezónní truhla, dovybrání a od
         await tab.waitForSelector('[data-season-reveal]');
         await tab.waitForTimeout(2200);
         await shot(tab, 'sezonni-truhla-otevrena');
-        assert.match(await tab.textContent('[data-season-item]'), /Lampion · Listopadový rámeček · postavička Hrnek čaje · titul Šampion sezóny/);
+        assert.match(await tab.textContent('[data-season-item]'), /Lampion · Listopadový rámeček · postavička Hrnek čaje · titul Hvězda sezóny/);
         assert.match(await tab.textContent('[data-season-reveal]'), /postavičku najdeš v Nastavení → Profil\./);
         // Postavička měsíce vyjde z truhly s ostatními věcmi (obrázek se načte)
         assert.equal(await tab.locator('[data-season-prize] img[src="icons/avatars/caj.webp"]').count(), 1);
@@ -260,7 +260,7 @@ test('sezóna: pruh, odhalení odměn, cesta, Sezónní truhla, dovybrání a od
         assert.equal(await tab.locator('#status-icon-slot [data-owl][class*="owl-nohand"] [data-owl-layer][src="icons/doplnky/lampion.webp"]').count(), 1, 'lampion na logu v hlavičce');
         await nav.settings(tab);
         await tab.waitForSelector('#settings-overlay [data-open-progress]');
-        assert.match(await tab.textContent('#settings-overlay [data-open-progress]'), /Šampion sezóny/);
+        assert.match(await tab.textContent('#settings-overlay [data-open-progress]'), /Hvězda sezóny/);
         // Ve výběru doplňků je z sezónních jen ten vlastněný (Lampion), s barvami
         await tab.click('[data-me-tab="owl"]');
         await tab.click('[data-owl-slot="hand"]');

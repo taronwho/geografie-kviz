@@ -17,7 +17,7 @@
     const UdalostiUi = typeof module === 'object' && module.exports ? require('./nest-udalosti-ui.js') : root.MudrlantNestUdalostiUi;
     const create = (ctx) => {
         const {
-            adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
+            adultWord, ART, BTN, BTN_SOFT, bozske, calm, cap, CARE_FX, deps, dialog, esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
             load, hlasy, lookHere, neporadek, Nest, now, openSit, plural, root, save, say, Skills, sound, TalentUi, thumb, toast, today, useBoost, vychova, zazitek, open, openReveal, refillNeed, render, revealCards
         } = ctx;
         // Barva se ustálila (dospělý super vzácný tvor): věta do okna Dospělost
@@ -69,6 +69,8 @@
         const showOne = (events, more) => {
             const state = load();
             const nameOf = (id) => (state.c[id] && state.c[id].name) || 'Sovička';
+            const divine = events.find(e => e.kind === 'divine');
+            if (divine) { bozske.openGot(divine.id, more, more ? (event) => { if (event.target.closest('[data-event-next]') && !udalosti.next()) deps.closeDialog(); } : null); return; }
             const main = events.find(e => e.kind === 'adult' || UdalostiUi.KINDS.includes(e.kind));
             if (!main) return;
             const news = newsOf(state, events);
@@ -86,15 +88,16 @@
                 'egg-back': () => (back > 1 ? ['Vejce jsou zpátky', 'Zchladla chybou aplikace, ne tvojí vinou. Mudrlant je vrátil do skladu a náhradní vejce ti nechává. Do hnízda je můžeš hned zase vložit.', 'heart']
                     : ['Vejce je zpátky', 'Zchladlo chybou aplikace, ne tvojí vinou. Mudrlant ho vrátil do skladu a náhradní vejce ti nechává. Do hnízda ho můžeš hned zase vložit.', 'heart']),
                 'super-stored': () => [`${state.c[main.id] ? Nest.eggName(state.c[main.id]) : 'Super vzácné vejce'} je ve skladu`, `Vejce dlouho nikdo nezahřál. Super vzácné vejce ale nevychladne: Mudrlant ho uklidil do skladu. Až budeš mít čas, vlož ho zpátky do ${who && Nest.kindFor(who) === 'krmitko' ? 'krmítka' : 'hnízda'}.`, 'feather'],
-                adult: () => [`${nameOf(main.id)} je ${fem(who, 'dospělá', 'dospělý')}!`, `${nameOf(main.id)} ${fem(who, 'vyrostla', 'vyrostl')}.${colorNews(who)} ${adultWord(who)} nic nepotřebuje a nikdy ne${Nest.partWord(whoSp, 'ted')}. ${who && who.w === 'krmitko' ? `Může zůstat v krmítku, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak bude krmítko volné pro další Vánoční vejce.` : who && Nest.isDomov(who.w) ? `Může zůstat ${Nest.SITE_INFO[who.w].where}, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak se tu uvolní místo pro dalšího tvora.` : `Může zůstat v hnízdě, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak bude hnízdo volné pro nové vejce.`}`, 'trees'],
+                adult: () => [`${nameOf(main.id)} je ${fem(who, 'dospělá', 'dospělý')}!`, `${nameOf(main.id)} ${fem(who, 'vyrostla', 'vyrostl')}.${colorNews(who)} ${adultWord(who)} nic nepotřebuje a nikdy ne${Nest.partWord(whoSp, 'ted')}. ${who && who.w === 'krmitko' ? `Může zůstat v krmítku, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak bude krmítko volné pro další vánoční vejce.` : who && Nest.isDomov(who.w) ? `Může zůstat ${Nest.SITE_INFO[who.w].where}, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak se tu uvolní místo pro dalšího tvora.` : `Může zůstat v hnízdě, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak bude hnízdo volné pro nové vejce.`}`, 'trees'],
                 sick: () => [owlish ? `Sovička onemocněla: ${ill.name}` : `${nameOf(main.id)} ${fem(who, 'onemocněla', 'onemocněl')}: ${ill.name}`, `${ill.sign} Pomůže ${Nest.ITEMS[ill.cure].name.toLowerCase()}. Když lék nemáš, dostaneš ho s denním balíčkem za Kvíz dne, nebo ho koupíš v Tržnici.`, 'heart'],
                 'stored-cooled': () => ['Vejce ve skladu vychladlo', `Jedno vejce bylo ve skladu moc dlouho a proměnilo se v ${main.feathers} peříček.`, 'feather']
             }[main.kind]();
             // Dospělost s novou kartou: karta se odhalí přímo v okně Dospělost (rub, klepnutím se otočí)
             // Výchova (oddíl 135): u dospělosti věta, jaké má tělo a schopnost do duelu, jen jednou (vychova.seen)
-            const grown = main.kind === 'adult' && vychova ? vychova.news(main.id) : '';
+            const card = main.kind === 'adult' && who ? Nest.divineCard(who) : '';
+            const grown = card ? `Do Karetního duelu za to máš kartu prostředí ${card}. Najdeš ji při stavbě balíčku.` : main.kind === 'adult' && vychova ? vychova.news(main.id) : '';
             const intro = [texts[1], grown, newEgg, ...news].filter(Boolean).join(' ');
-            if (grown) vychova.seen(main.id);
+            if (grown && !card) vychova.seen(main.id);
             if (main.kind === 'adult' && who && who.kr && Nest.Cards.unseen(who.kr).some(r => r.k === 'd') && openReveal(main.id, { title: texts[0], intro })) return;
             dialog(texts[0], `
                 <div class="flex flex-col gap-3">
@@ -113,7 +116,7 @@
             dialog('Mudrlant něco našel', `
                 <div class="flex flex-col items-center gap-3 text-center">
                     ${img(`${ART}/mudrlant-vejce.webp`, 'h-36 w-36 object-contain short:h-28 short:w-28')}
-                    <p class="text-[15px] font-bold leading-snug text-slate-700 dark:text-slate-200">„Našel jsem v lese vejce… postaráš se o něj?“</p>
+                    <p class="text-[15px] font-bold leading-snug text-slate-700 dark:text-slate-200">„Našel jsem v lese vejce. Postaráš se o něj?“</p>
                     <p class="text-[12.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Hnízdo je dobrovolné, všechny hry jdou hrát i bez něj. Stačí jedna krátká návštěva denně a věci na péči dostaneš za hraní kvízu.</p>
                     <p data-offer-start class="flex items-center gap-2 text-left text-[12.5px] font-bold leading-snug text-slate-600 dark:text-slate-300">${img(Nest.itemArt(Nest.WARM_ITEM), 'h-8 w-8 shrink-0 object-contain')}Přidám ${Nest.WARM_START} pletené dečky na zahřátí. Další dostaneš za Kvíz dne.</p>
                     <div class="grid w-full grid-cols-2 gap-2">

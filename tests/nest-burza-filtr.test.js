@@ -1,4 +1,4 @@
-// Hledání a Jen co si můžu dovolit v Burze › Nabídky (nest-burza-filtr-ui.js, docs/sovicka/34-burza.md): normalizace textu (bez diakritiky
+// Hledání a Jen co si můžu dovolit na Burze › Nabídky (nest-burza-filtr-ui.js, docs/sovicka/34-burza.md): normalizace textu (bez diakritiky
 // a velkých písmen), překlad textu na seznamy id pro server (druhy, vejce podle názvu, předměty, druh nabídky), zásoba pro server,
 // shoda nabídky a „můžu si dovolit“ (pevná cena, dražba, vedoucí dražba, vlastní nabídka), filtr stránky ze starší databáze,
 // HTML řádku (CSP, bez tří teček) a social.js nestMarketList: nest_market_find s filtrem, se starší databází (404) nest_market_list

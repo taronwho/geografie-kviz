@@ -2,7 +2,7 @@
 // odznak (b:<id>, nejvyšší získaný stupeň skupiny, ten je v účtu), diplom za mistrovství tématu (d:<téma>) a skončenou ligovou sezónu
 // (l:<RRRR-MM>:<liga>). Databáze hlídá tvar a počet, odznak (musí být v profiles.badges) a sezónu (musí být skutečným vrcholem skončeného
 // měsíce); diplomy drží aplikace (rewards.js), u nich server kontroluje jen tvar. Neznámou položku (novější aplikace) vitrína přeskočí.
-// Od bloku 32 i titul ze Sezóny Mudrlanta (t:<titul>, Šampion sezóny) a věc ze Sezóny (s:<druh>:<id>: rámeček, postavička nebo doplněk
+// Od bloku 32 i titul ze Sezóny Mudrlanta (t:<titul>, Hvězda sezóny) a věc ze Sezóny (s:<druh>:<id>: rámeček, postavička nebo doplněk
 // měsíce, look.js exclusive se source 'season'); server je přijme, jen když jsou mezi dárky v účtu (profiles.rewards → gifts).
 // Čistá logika a HTML bez DOMu; okno Vitrína, přepínače „Vystavit“ a načtení a uložení napojuje app.js.
 (function (root, factory) {

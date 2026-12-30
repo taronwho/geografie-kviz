@@ -8,7 +8,7 @@
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
     const {
-        bump, addCreature, addDays, balance, clone, COMMON_CAP, commonCount, dayNum, EGG_CARD_TIERS, EGG_PRICE, eggSpec, eggTier, ensureDevice, fail, grant, has, hash,
+        isDivine, bump, addCreature, addDays, balance, clone, COMMON_CAP, commonCount, dayNum, EGG_CARD_TIERS, EGG_PRICE, eggSpec, eggTier, ensureDevice, fail, grant, has, hash,
         homeId, HOMES, inHome, isAdult, isCreatureSp, isDay, ITEM_IDS, ITEMS, kindOf, lastCare, maxDay, needsOf, NESTS, newCreature, phaseOf,
         placeOf, rollExtraCard, SPECIES, spend, STORE_MAX, stored, freeHome, siteBuilt, placeFor, canPlace, isDomov, isTajne, kindFor, secretEgg, eggPlace, CROWN, freeTajne, DOMOVY
     } = ctx;
@@ -134,7 +134,7 @@
         const place = HOMES.includes(target) ? target : placeFor(state, c) || kind;
         if (place === 'tajne') return fail(input, 'Všechna místa pro tohle vejce jsou obsazená. Počkej, až se některé vejce vylíhne.');
         if (!canPlace(state, c, place)) {
-            if (!c.hatched && kind !== 'krmitko') return fail(input, eggPlace(state, c) === CROWN ? `Tohle vejce patří ${DOMOVY[CROWN].to}.` : isDomov(kind) ? `Tohle vejce patří ${DOMOVY[kind].to}.` : kind === 'tajne' ? 'Tohle vejce na strom nepatří.' : place === 'krmitko' ? 'V krmítku bydlí jen Vánoční tvor.' : 'Tohle vejce patří do hnízda na stromě.');
+            if (!c.hatched && kind !== 'krmitko') return fail(input, eggPlace(state, c) === CROWN ? `Tohle vejce patří ${DOMOVY[CROWN].to}.` : isDomov(kind) ? `Tohle vejce patří ${DOMOVY[kind].to}.` : kind === 'tajne' ? 'Tohle vejce na strom nepatří.' : place === 'krmitko' ? 'V krmítku bydlí jen vánoční tvor.' : 'Tohle vejce patří do hnízda na stromě.');
             return fail(input, kind === 'krmitko' ? 'Tenhle tvor bydlí ve Vánočním krmítku.' : isDomov(kind) ? `Tenhle tvor bydlí ${DOMOVY[kind].where}.`
                 : place === 'krmitko' ? 'V krmítku bydlí jen Vánoční tvor.' : isDomov(place) ? `${DOMOVY[place].name} je pro jiné tvory.` : 'Sem se nehodí.');
         }
@@ -171,7 +171,7 @@
         if (!c.hatched) return tier === 'super' ? 150 : tier === 'vzacne' ? 60 : 20;
         return 20 + 10 * phaseOf(c) + (tier === 'super' ? 100 : tier === 'vzacne' ? 40 : 0);
     };
-    const canSell = (c) => Boolean(c) && (c.w === 'sklad' || c.w === 'wait' || (inHome(c) && phaseOf(c) < 5));
+    const canSell = (c) => Boolean(c) && !isDivine(c) && (c.w === 'sklad' || c.w === 'wait' || (inHome(c) && phaseOf(c) < 5));
     const sell = (input, id, today, now = Date.now()) => {
         const state = clone(input);
         const c = state.c[id];

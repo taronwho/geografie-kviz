@@ -6,7 +6,7 @@ Navazuje na oddíly [174. Dudek chocholatý](174-dudek-chocholaty.md), [175. Vlh
 - **Mlynařík dlouhoocasý (`mlynarik`, `MLY`):** *Aegithalos caudatus*, rod `m`, skupina `bird`, `tier: 'bezne'`, `wings: true`, `paint: true` (nohy stojí na `y = 447..448` a `|dx| < 0,01`, takže `sink` ani `dx` nejsou potřeba).
   - Přírodní vejce: drobné krémově bílé vejce s jemnými rezavými tečkami soustředěnými u tupého konce (`nest-realvejce.js`, `vejce-prirodni-mlynarik.png` + nátěrové/rozbité WebP).
   - Hlas: půjčený `sykora` v `nest-hlasy.js`.
-  - Oblíbené: `hlad: 'larvy'`, `nalada: 'micek-z-peri'`, druhé jídlo `larvy`.
+  - Oblíbené: `hlad: 'brouci'`, `nalada: 'micek-z-peri'`, druhé jídlo `larvy`.
   - Talent: `Sběrač pírek` (přinese míček z peří).
   - Domov: Dub (`ptak`) a host v Hnízdě ve větvích (`koruna`).
   - Zážitek: `LETCI` (`60`), `HLEDI` (`1`).
