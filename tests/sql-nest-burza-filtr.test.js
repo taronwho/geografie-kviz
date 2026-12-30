@@ -1,4 +1,4 @@
-// Hledání a Jen co si můžu dovolit na Burze v databázi (PostgreSQL 16, blok 66 v supabase/schema.sql, nest_market_find): hledaný text přeložený
+// Hledání a Jen co si můžu dovolit v Burze v databázi (PostgreSQL 16, blok 66 v supabase/schema.sql, nest_market_find): hledaný text přeložený
 // aplikací (nest-burza-filtr-ui.js queryOf) na druhy tvorů a karet, vejce podle názvu (tvor ve vejci se neprozradí), předměty v ceně
 // a druh nabídky; Jen co si můžu dovolit podle zásoby z aplikace (pevná cena celá, dražba nejmenší další příhoz, vedoucí dražba zůstává);
 // total po filtru, stránky po 20, vlastní a blokované nabídky ne, cizí vstup v p_find neublíží, anon ne. Blok 67: balíček karet
@@ -42,7 +42,7 @@ const text = (s) => ({ q: true, ...Filtr.findOf(Nest, s) });
 const adult = (sp, extra = {}) => ({ sp, hatched: '2026-09-01', w: 'forest', adult: '2026-11-01', name: 'Hůhů', ...extra });
 const egg = (s, c, extra = {}) => ({ sp: 'dracek', hatched: '', w: 'sklad', eg: { s, c }, ...extra });
 
-test('SQL: hledání a Jen co si můžu dovolit na Burze (blok 66)', { skip: !available && 'PostgreSQL není dostupný' }, async (t) => {
+test('SQL: hledání a Jen co si můžu dovolit v Burze (blok 66)', { skip: !available && 'PostgreSQL není dostupný' }, async (t) => {
     assert.equal(psql('postgres', `create database ${dbName}`).status, 0);
     t.after(() => psql('postgres', `drop database if exists ${dbName} with (force)`));
     q(`do $$ begin
@@ -59,7 +59,7 @@ test('SQL: hledání a Jen co si můžu dovolit na Burze (blok 66)', { skip: !av
     ok(psql(dbName, '', path.join(__dirname, '..', 'supabase', 'schema.sql')));
     assert.ok(Number(q('select schema_version()')) >= 66, 'hledání je od schématu 66');
     q(Array.from({ length: 5 }, (_, i) => `insert into auth.users (id, email, raw_user_meta_data) values ('${id(i + 1)}', 'u${i + 1}@example.com', '{"full_name": "Hráč ${i + 1}"}');`).join('\n'));
-    // 1 a 4 prodávají (nejvýš 5 nabídek najednou); 2 hledá; 3 přihazuje; 5 má 23 kalousů na Burze (stránky)
+    // 1 a 4 prodávají (nejvýš 5 nabídek najednou); 2 hledá; 3 přihazuje; 5 má 23 kalousů na burze (stránky)
     nest(id(1), { base: { f: 100 }, c: {
         kal: adult('kalous'), pus: adult('pustik'), syc: adult('sycek'), dra: egg('ovalne-hladke', 'zlata'), sup: egg('supinate', 'kremova')
     } });
