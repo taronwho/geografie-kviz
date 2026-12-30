@@ -3,7 +3,7 @@
 Hráč: ozdoby „jsou jako pěst na oko, prostě jenom tak jak nějaký nálepky na obrazovce“, rozmístění „chce dobře promyslet, aby to dávalo
 smysl“, některé se mohou „pohybovat ve vánku“ a po klepnutí se mají „rozkývat“.
 
-- **Podoba do scény** `icons/hnizdo/scena-<id>.webp` (skript `scripts/ozdoby-scena.py`, oddíl obrázků 151): bez světlého okraje,
+- **Podoba do scény** `icons/hnizdo/scena-<id>.webp` (skript `scripts/ozdoby-scena.py`, oddíl obrázků 155): bez světlého okraje,
   s tenčím obrysem, světlem shora a stínem. Tržnice, okno Výzdoba a Zásoba mají dál `predmet-<id>.webp`.
 - **Místa** `nest-ozdoby-mista.js` `MISTA`: každé hnízdo a každý domov podle toho, co na jeho obrázku opravdu je. `h` = hřebík na kmeni,
   trámu nebo stěně, `s` = dřevěná hůl zapíchnutá do země tam, kde není na co pověsit (louka, břeh, písek), `z` = pata věci na zemi,
