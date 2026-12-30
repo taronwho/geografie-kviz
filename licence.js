@@ -110,10 +110,10 @@
     const link = (url, text) => (safeUrl(url) ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(text)}</a>` : escapeHtml(text));
     const SHARE = 'Upravený zvuk je pod stejnou licencí.';
     const CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/';
-    // Zdroje duelu (nahrávky zvlášť, u zvuku jen jejich jména) ve stejném tvaru jako ostatní: jen možnost, která je ve hře
+    // Zdroje duelu (nahrávky zvlášť, u zvuku jen jejich jména) ve stejném tvaru jako ostatní: jen možnost, která je ve hře (AB = střídají se obě)
     const duelSounds = ({ nahravky, zvuky }) => Object.entries(zvuky).map(([id, sound]) => ({
         id, jmeno: sound.nazev, zmeny: 'sestřih, srovnaná hlasitost, jemný konec',
-        casti: sound[sound.vybrano].map(name => nahravky[name]).map(x => (/^ElevenLabs/.test(x.licence) ? { databaze: 'ElevenLabs', licence: x.licence }
+        casti: [...new Set([...sound.vybrano].flatMap(volba => sound[volba]))].map(name => nahravky[name]).map(x => (/^ElevenLabs/.test(x.licence) ? { databaze: 'ElevenLabs', licence: x.licence }
             : { autor: x.autor, databaze: x.nazev, cislo: '', stranka: x.adresa, licence: x.licence, licenceAdresa: CC0 }))
     }));
     // Zvuky her (duel, kvízy): stejný seznam, jen bez zvláštní skupiny hlasů zvířat. Víc podob jednoho zvuku se stejným zdrojem je jeden řádek
