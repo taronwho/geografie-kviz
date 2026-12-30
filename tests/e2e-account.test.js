@@ -279,7 +279,7 @@ test('Moje data, smazání účtu a právní stránky', { skip: !chromium && 'Pl
         await page.tab.click('[data-delete-account]');
         await Promise.all([page.tab.waitForNavigation(), page.tab.click('[data-delete-confirm]')]);
         await page.tab.waitForSelector('#dialog-overlay');
-        assert.match(await page.tab.locator('#dialog-overlay').innerText(), /Přihlašovací záznam/);
+        assert.match(await page.tab.locator('#dialog-overlay').innerText(), /[Pp]řihlašovací záznam/);
         await page.context.close();
     });
 

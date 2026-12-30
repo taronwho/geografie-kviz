@@ -1528,6 +1528,8 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.equal(await fresh.tab.locator('#account-welcome img[src="icons/topics/sova-vitej.webp"]').count(), 1);
         assert.match(await fresh.tab.textContent('#account-welcome [data-action="auth-login"]'), /Přihlásit se přes Google/);
         assert.match(await fresh.tab.textContent('#account-welcome [data-action="play-as-host"]'), /Pokračovat bez přihlášení/);
+        // Věk a podmínky (vstup-ucet.js) zkouší tests/e2e-vstup.test.js, tady jsou v zařízení už potvrzené
+        await fresh.tab.evaluate(v => localStorage.setItem('mudrlant.vstupUcty', JSON.stringify({ x: v })), require('../vstup-ucet.js').VERSION);
         await Promise.all([fresh.tab.waitForURL(/proj\.supabase\.co\/auth\/v1\/authorize/), fresh.tab.click('#account-welcome [data-action="auth-login"]')]);
         assert.equal(new URL(fresh.tab.url()).searchParams.get('provider'), 'google');
         await fresh.context.close();
@@ -1601,6 +1603,8 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await nav.settings(first.tab);
         await first.tab.waitForSelector('[data-auth-login]');
         assert.equal(await first.tab.locator('[data-auth-logout]').count(), 0);
+        // Věk a podmínky (vstup-ucet.js) zkouší tests/e2e-vstup.test.js, tady jsou v zařízení už potvrzené
+        await first.tab.evaluate(v => localStorage.setItem('mudrlant.vstupUcty', JSON.stringify({ x: v })), require('../vstup-ucet.js').VERSION);
         await Promise.all([first.tab.waitForURL(/proj\.supabase\.co\/auth\/v1\/authorize/), first.tab.click('[data-auth-login]')]);
         const target = new URL(first.tab.url());
         assert.equal(target.searchParams.get('provider'), 'google');
