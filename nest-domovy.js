@@ -312,13 +312,6 @@
             text: 'Pobřežní les s ebeny a palmami na ostrově Mauricius, za ním se modrá laguna.',
             sp: ['dodo'], hosts: [], plan: [],
             care: { label: 'Lehnout si pod palmu', icon: 'palmtree', text: 'Pod palmovými vějíři je stín a od laguny fouká slaný vítr.' }
-        },
-        // Hvězdný kruh (30. 12. 2026, oddíl 180): společný domov božských tvorů, vejce sem samo nejde (líhne se v Tajemném hnízdě)
-        hvezdnykruh: {
-            name: 'Hvězdný kruh', short: 'Hvězdný kruh', where: 've Hvězdném kruhu', to: 'do Hvězdného kruhu',
-            text: 'Kruh z kamenů vysoko nad mraky. Na okolních skalách svítí souhvězdí.',
-            sp: ['pchanku', 'kejhal', 'cheprer'], hosts: [], plan: [],
-            care: { label: 'Dívat se na hvězdy', icon: 'star', text: 'Na kamenech se jedno po druhém rozsvěcují souhvězdí.' }
         }
     };
     const DOMOV_IDS = Object.keys(DOMOVY);

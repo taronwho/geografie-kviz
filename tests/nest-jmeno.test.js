@@ -307,7 +307,7 @@ test('vzácnost v okně po vylíhnutí je u každého druhu podle jeho údajů, 
     for (const [sp, info] of Object.entries(Nest.SPECIES)) {
         assert.ok(info.tier in TEXT, `${sp}: tier je bezne, vzacne nebo super`);
         const text = tierText(Nest, { sp, hatched: '2027-01-01' });
-        assert.equal(text, Nest.isDivineSp(sp) ? 'Božský tvor.' : Nest.isLegendSp(sp) ? 'Legendární tvor.' : TEXT[info.tier], sp);
+        assert.equal(text, Nest.isLegendSp(sp) ? 'Legendární tvor.' : TEXT[info.tier], sp);
     }
     assert.equal(tierText(Nest, { sp: 'cervenka', hatched: '2026-12-25' }), '', 'běžná červenka bez štítku');
     assert.equal(tierText(Nest, { sp: 'kareta', hatched: '2026-12-25' }), 'Vzácný druh.');

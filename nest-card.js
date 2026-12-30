@@ -294,9 +294,9 @@
 
     // ---------- Texty karty z dat tvora ----------
     // Vzácnost na kartě: legendární tvor (d.legend, Nest.isLegendSp) má vlastní slovo, jinak podle d.tier. TIER_ADJ samotný přívlastek.
-    const TIER_WORD = { bezne: 'běžný druh', vzacne: 'vzácný druh', super: 'super vzácný tvor', legend: 'legendární tvor', bozske: 'božský tvor' };
-    const TIER_ADJ = { bezne: 'běžný', vzacne: 'vzácný', super: 'super vzácný', legend: 'legendární', bozske: 'božský' };
-    const rankOf = (d) => (d.divine ? 'bozske' : d.legend && d.tier === 'super' ? 'legend' : d.tier);
+    const TIER_WORD = { bezne: 'běžný druh', vzacne: 'vzácný druh', super: 'super vzácný tvor', legend: 'legendární tvor' };
+    const TIER_ADJ = { bezne: 'běžný', vzacne: 'vzácný', super: 'super vzácný', legend: 'legendární' };
+    const rankOf = (d) => (d.legend && d.tier === 'super' ? 'legend' : d.tier);
     const tierAdj = (d) => TIER_ADJ[rankOf(d)] || '';
     const COLOR_WORD = { vzacne: 'vzácná barva', trpytiva: 'třpytivá barva', vzor: 'výjimečný vzor', forma: 'přirozená forma' };
     const textsOf = (d) => {
@@ -665,7 +665,7 @@
         starPath(ctx, 0, 0, 122, 98, 18);
         ctx.fillStyle = TEAL; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.stroke();
         const legend = rankOf(d) === 'legend';
-        const burst = d.divine ? ['', 'BOŽSKÝ', 'TVOR'] : legend ? ['', 'LEGENDÁRNÍ', 'TVOR'] : d.tier === 'super' ? ['SUPER', 'VZÁCNÝ', 'TVOR'] : d.tier === 'vzacne' ? ['', 'VZÁCNÝ', 'DRUH'] : ['', 'BĚŽNÝ', 'DRUH'];
+        const burst = legend ? ['', 'LEGENDÁRNÍ', 'TVOR'] : d.tier === 'super' ? ['SUPER', 'VZÁCNÝ', 'TVOR'] : d.tier === 'vzacne' ? ['', 'VZÁCNÝ', 'DRUH'] : ['', 'BĚŽNÝ', 'DRUH'];
         if (burst[0]) text(ctx, burst[0], 0, -26, { family: fam('oswald', 'sans'), weight: 700, size: 30, color: CREAM, spacing: 1 }, 'center');
         // Dlouhé slovo úzkým písmem, ať se vejde mezi cípy hvězdy
         const word = legend ? { family: fam('oswald', 'sans'), weight: 700, size: 40, color: '#fff3d0' } : { family: fam('alfa'), weight: 400, size: 40, color: '#fff3d0' };

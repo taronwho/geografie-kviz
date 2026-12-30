@@ -69,7 +69,7 @@
     const px = (n) => `${n.toFixed(1)}px`;
 
     // Prach a lístky při dopadu podle Prostředí, jinak listí z mýtiny
-    const DUST = { jezirko: 'voda', kra: 'led', sopka: 'zar', louka: 'kvet', svitani: 'zar', cesta: 'zar' };
+    const DUST = { jezirko: 'voda', kra: 'led', sopka: 'zar', louka: 'kvet' };
     const LEAVES = ['list-dub', 'list-javor', 'list-briza', 'list-buk'];
     const PIECES = { sova: ['pirko-rezave', 'pirko-sede', 'pirko-bile'], ptak: ['pirko-bile', 'pirko-sede', 'pirko-zlate'], other: LEAVES };
 
