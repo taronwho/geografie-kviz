@@ -52,7 +52,7 @@ const seeded = ({ count = 14, reveal = '' } = {}) => {
     const c = {};
     for (let n = 1; n <= count; n++) c[`s${String(n).padStart(2, '0')}`] = adult(n);
     if (reveal) c.nov = adult(29, { name: 'Hvězdička', card: reveal, kr: { r: [{ k: 'd', d: DAY, s: reveal, t: Cards.tierOf(reveal) }], s: { [reveal]: DAY } } });
-    return { v: Nest.VERSION, seed: 'testseed', start: ago(150), offer: { n: 0, next: '' }, c, x: {}, g: { 'test|start': { d: ago(2), f: 500, i: {} } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 } };
+    return { v: Nest.VERSION, seed: 'testseed', start: ago(150), offer: { n: 0, next: '' }, c, x: {}, g: { 'test|start': { d: ago(2), f: 500, i: {} }, 'bozske|bozske1': { d: ago(2), f: 0, i: {} } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 } };
 };
 
 const opener = (browser, origin) => async ({ state = seeded(), viewport = { width: 390, height: 780 }, colorScheme = 'light', reducedMotion = 'no-preference', tipSeen = false } = {}) => {

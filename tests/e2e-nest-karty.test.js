@@ -74,7 +74,7 @@ const seeded = ({ reveal = 'koruna' } = {}) => {
     c.s21.kr = { ...c.s21.kr, r: [{ k: 'g', d: ago(20), s: 'les', t: 'zakladni' }, { k: 'm', d: ago(20), s: 'les', t: 'zakladni' }], s: { les: ago(20) }, q: [ago(3), ago(2), ago(1)] };
     if (reveal) c.nov = { ...creature(29), name: 'Hvězdička', card: reveal, kr: { r: [{ k: 'd', d: DAY, s: reveal, t: Cards.tierOf(reveal) }], s: { [reveal]: DAY } } };
     c.tvor = { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: ago(57), hatched: ago(50), grown: Array.from({ length: 20 }, (_, i) => ago(20 - i)), gn: 29, boost: [], done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w: 'nest', at: 1, end: '', endDay: '', endCare: '', pe: -1, peAt: 0, skd: ago(30) };
-    return { v: Nest.VERSION, seed: 'testseed', start: ago(130), offer: { n: 0, next: '' }, c, x: {}, g: { 'test|start': { d: ago(2), f: 500, i: { brouci: 3 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 } };
+    return { v: Nest.VERSION, seed: 'testseed', start: ago(130), offer: { n: 0, next: '' }, c, x: {}, g: { 'test|start': { d: ago(2), f: 500, i: { brouci: 3 } }, 'bozske|bozske1': { d: ago(2), f: 0, i: {} } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 } };
 };
 
 const opener = (browser, origin) => async ({ state = seeded(), viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'reduce', entries = {} } = {}) => {

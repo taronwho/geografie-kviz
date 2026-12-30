@@ -56,7 +56,7 @@ const chick = { ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', 
 const seeded = (full = false) => ({
     v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' }, nap: { novinkaBurza: ago(1) },
     c: { kal: adult(), vejce: egg(), ...(full ? { pip: chick } : {}) },
-    x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { vetvicky: 20 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }
+    x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { vetvicky: 20 } }, 'bozske|bozske1': { d: ago(2), f: 0, i: {} } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }
 });
 const build = (form) => Nest.mudrlantBuild(form, ago(1));
 const G_YOUNG = id(4);
@@ -452,7 +452,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.click('#dialog-overlay [data-mudr-kind="tvor"]');
             assert.equal(await tab.$('#dialog-overlay [data-mudr-group="pozdeji"]'), null, 'dospělý má svou barvu i kartu hned');
             await openSlot(tab, 'sp');
-            assert.deepEqual(byName(await optionsOf(tab)), byName(Nest.READY_IDS));
+            assert.deepEqual(byName(await optionsOf(tab)), byName(Nest.READY_IDS.filter(sp => !Nest.isDivineSp(sp))), 'všichni kromě božských tvorů, ty Mudrlant nedaruje');
             await assertFits(tab, `${label}: výběr druhu`);
             await shot(tab, `vyber-druh-${sfx}`);
             await tab.click('#dialog-overlay [data-mudr-opt="fenix"]');
