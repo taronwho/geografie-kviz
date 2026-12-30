@@ -41,9 +41,7 @@
         'zazitek-potok': { typ: 'koupel', misto: 'potok', kousek: 'ponor', ponor: 0.46 },
         'zazitek-alkoun': { typ: 'koupel', misto: 'utes', kousek: 'ponor' },
         'zazitek-tun': { typ: 'podvodou', misto: 'tun' },
-        'zazitek-koruna': { typ: 'vitr', misto: 'koruna', bezKridel: 'korunaHnizdo', zpiva: true,
-            // Pěnkava má půjčený hlas (nest-hlasy.js PUJCENE)
-            druhy: { penkava: { hlas: 'hlas-stehlik' } } },
+        'zazitek-koruna': { typ: 'vitr', misto: 'koruna', bezKridel: 'korunaHnizdo', zpiva: true },
         'zazitek-louka': { typ: 'kvety', misto: 'loukaZblizka', druhy: { stehlik: { misto: 'louka', bezKridel: 'loukaZblizka' } } },
         'zazitek-prales': { typ: 'dest', misto: 'prales' },
         'zazitek-zidka': { typ: 'slunce', misto: 'zidka' }
@@ -90,8 +88,7 @@
         return { tvor: k.tvor.map(([t, ...a]) => [kdy(t), ...a]), oci: k.oci.map(([a, b, o]) => [kdy(a), kdy(b), o]), castice: k.castice.map(([t, ...a]) => [kdy(t), ...a]), zvuky: k.zvuky.map(([t, n]) => [kdy(t), n]), pryc: k.pryc && k.pryc.map(kdy) };
     };
     // Mávání: v každém páru taktů jsou křídla o něco déle nahoře než u těla
-    // Bez taktu (nový druh, který v LETCI ještě není) se nemává: smyčka by se jinak neposunula a stránka by zamrzla
-    const mavani = (od, konec, takt) => { const out = []; if (!(takt > 0)) return out; for (let t = od; t < konec; t += 2 * takt) out.push([t, Math.min(t + 1.25 * takt, konec)]); return out; };
+    const mavani = (od, konec, takt) => { if (!(takt > 0)) return []; const out = []; for (let t = od; t < konec; t += 2 * takt) out.push([t, Math.min(t + 1.25 * takt, konec)]); return out; };
     const cestaOf = (x) => (!x.leti ? 'skluz' : x.kridla ? 'let' : 'skok');
     // Oklepání: rychlé kývání ze strany na stranu
     const oklep = (od, krok, n, r) => Array.from({ length: n }, (_, i) => [od + i * krok, { x: (i % 2 ? 0.02 : -0.02), y: -0.03, r: i % 2 ? r : -r, sx: 1.03, sy: 0.98 }, 'ease-in-out']);
@@ -253,12 +250,16 @@
         return { kamera: null, voda: [0, KLID], vnitr: [0, KLID], tvor: [[0, { y }], [KLID, { y }]], oci: [[0, KLID, 'stastne']], kridla: [], castice: [], dest: dest && [0, KLID], slunce: slunce && [0, KLID], zvuky: [[typ.klid ? 0 : 150, zvuk]] };
     };
 
+    const hlasOf = (sp) => {
+        const hlasy = root.MudrlantNestHlasy || (typeof require === 'function' ? require('./nest-hlasy.js') : null);
+        return (hlasy && hlasy.nameOf(sp)) || `hlas-${sp}`;
+    };
     // Animace zážitku tvora: { typ, misto, kousek, ponor }, nebo null
     const zazitekOf = (art, sp) => {
         const z = Object.prototype.hasOwnProperty.call(ZAZITKY, String(art)) ? ZAZITKY[art] : null;
         if (!z) return null;
         const { druhy = {}, zpiva, ...zaklad } = z;
-        return { ...(zpiva ? { hlas: `hlas-${sp}` } : {}), kousek: 'plavani', ponor: PONOR, leti: LETCI[sp] || 0, hledi: HLEDI[sp] || 0, ...zaklad, ...(druhy[sp] || {}) };
+        return { ...(zpiva ? { hlas: hlasOf(sp) } : {}), kousek: 'plavani', ponor: PONOR, leti: LETCI[sp] || 0, hledi: HLEDI[sp] || 0, ...zaklad, ...(druhy[sp] || {}) };
     };
     // Celý předpis (podoba: 'cela', 'kratka', 'klid'). Mládě alkouna bez křídel z moře na útes nevyskočí, to se scéna jen prolne
     const planOf = (z, podoba, x = {}) => {

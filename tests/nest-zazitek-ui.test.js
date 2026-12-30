@@ -75,7 +75,8 @@ test('Zvuky animace jsou vybrané nahrávky z oddílu 96', () => {
     const names = new Set(all.flatMap(([, , z]) => ['cela', 'kratka', 'klid'].flatMap(p => [true, false].flatMap(peri => Z.planOf(z, p, { peri, kridla: peri }).zvuky.map(([, name]) => name)))));
     assert.deepEqual([...names].filter(name => !name.startsWith('hlas-')).sort(), ['hnizdo-koupel', 'hnizdo-kridla', 'pohyb-bublinky', 'pohyb-splouch', 'zazitek-dest', 'zazitek-louka', 'zazitek-slunce', 'zazitek-vitr']);
     // Ve větru se ozve jen ten, kdo se houpe, a svým hlasem
-    for (const [sp, , z] of all) { const hlasy = Z.planOf(z, 'cela', { peri: true, kridla: true }).zvuky.map(([, name]) => name).filter(name => name.startsWith('hlas-')); assert.deepEqual(hlasy, z.typ === 'vitr' ? [`hlas-${(require('../nest-hlasy.js').PUJCENE)[sp] || sp}`] : [], sp); }
+    const hlasyMod = fs.existsSync(file) ? require(file) : null;
+    for (const [sp, , z] of all) { const hlasy = Z.planOf(z, 'cela', { peri: true, kridla: true }).zvuky.map(([, name]) => name).filter(name => name.startsWith('hlas-')); assert.deepEqual(hlasy, z.typ === 'vitr' ? [hlasyMod ? hlasyMod.nameOf(sp) : `hlas-${sp}`] : [], sp); }
     // Seznam nahrávek přijde s větví zvuků; jakmile v aplikaci je, musí v něm všechny být
     if (fs.existsSync(file)) for (const name of names) assert.ok(require(file).FILES[name], name);
 });
