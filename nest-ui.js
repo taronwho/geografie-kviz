@@ -82,6 +82,8 @@
     const NeporadekUi = typeof module === 'object' && module.exports ? require('./nest-neporadek-ui.js') : root.MudrlantNestNeporadekUi;
     // Sníh v krmítku a na kře (nest-snih.js, docs/sovicka/200-snih.md)
     const Snih = typeof module === 'object' && module.exports ? require('./nest-snih.js') : root.MudrlantNestSnih;
+    // Místa a pohyb ozdob (nest-ozdoby-mista.js, docs/sovicka/204-ozdoby-ve-scene.md)
+    const OzdobyMista = typeof module === 'object' && module.exports ? require('./nest-ozdoby-mista.js') : root.MudrlantOzdobyMista;
     // Kapky a kruhy na hladině (nest-voda.js, docs/sovicka/199-hladina.md)
     const Voda = typeof module === 'object' && module.exports ? require('./nest-voda.js') : root.MudrlantNestVoda;
     // Záložky péče nahoře a dole pod scénou (nest-zalozky-ui.js, docs/sovicka/131-zalozky-pece.md)
@@ -501,20 +503,20 @@
         uceni: { name: 'Zvědavá otázka', art: 'predmet-otazka', effect: 'Roste Moudrost', say: 'Za správnou odpověď peříčka, Moudrost a věta, kterou bude občas říkat' },
         uklid: { effect: '', say: 'Zdarma' } // název a nástroj podle místa (neporadek.card)
     };
-    // Výzdoba: vrstva přes pozadí scény za tvorem (pozice nest-photo.js DECO_AT v souřadnicích pozadí, usadí ji fitScene jako ozdoby)
+    // Výzdoba: vrstva přes pozadí scény za tvorem (místa, hůl a pohyb nest-ozdoby-mista.js, usadí ji fitScene jako ozdoby)
     // Každé místo se zdobí zvlášť (hnízdo v dubu, další hnízda z oddílu 25, krmítko); lípa a skála mají dutinu, resp. výklenek
     // na stejném místě jako dub, takže berou jeho pozice ozdob
     const DECO_PLACE = (place) => (isHome(place) ? place : 'nest');
-    const decoGeom = (place) => (place === 'krmitko' ? 'krmitko' : 'nest');
+    const decoGeom = (place) => (place === 'krmitko' || place === 'skala' ? place : 'nest');
     const decoLayer = (state, place) => {
         const list = Nest.decorOf(state, DECO_PLACE(place));
         if (!list.length) return '';
         // Domov s hotovými obrázky má ozdoby kolem pelíšku (nest-domovy-ui.js decoAt), do té doby skalní výklenek jako dub
         // (ozdoba na pozici, kterou domov nemá, třeba vlaječky nahoře, se neukáže)
-        const spots = Nest.domovArtReady(place) ? DomovyUi.decoAt(place) : Photo.DECO_AT[decoGeom(place)];
+        const spots = Nest.domovArtReady(place) ? DomovyUi.decoAt(place) : OzdobyMista.boxes(decoGeom(place));
         const shown = list.filter(d => spots[d.slot]);
         if (!shown.length) return '';
-        return `<div data-nest-layer="vyzdoba" aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full">${shown.map(d => `<img src="${esc(Nest.itemArt(d.id))}" alt="" draggable="false" data-deco="${d.id}" data-slot="${d.slot}" class="hn-deco absolute object-contain" ${at(...spots[d.slot])}>`).join('')}</div>`;
+        return `<div data-nest-layer="vyzdoba" aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full">${OzdobyMista.html(Nest.domovArtReady(place) ? place : decoGeom(place), shown, { art: ART, at })}</div>`;
     };
     // Nepořádek podle tvora a místa (úklid čeká): dva pásy před tvorem i předním okrajem pelíšku, od 2. stupně další za tvorem;
     // název karty, nástroj a hláška podle místa (nest-neporadek-ui.js, docs/sovicka/90-neporadek.md)
@@ -534,6 +536,8 @@
 
     // deps: appContent, setScreen, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey, showDialog, closeDialog,
     // showToast, sound, played() ({ answers: zodpovězené otázky, days: dny hraní }), seed() (id účtu nebo ''), changed() (po změně: synchronizace do účtu), reducedMotion(), now(), tipSeen(id) (tip v žárovce už není potřeba)
+    const klidne = () => Boolean(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (root.document && root.document.addEventListener) OzdobyMista.pripoj(root.document, klidne);
     const createController = (deps) => {
         let view = null; // 'nest' | 'lipa' | 'skala' (další hnízda, oddíl 25) | 'krmitko' (Vánoční krmítko) | 'forest' | 'market'
         let lastHome = 'nest'; // odkud hráč přišel do Tržnice (hnízdo, nebo krmítko), tam ho vrátí Zpět
@@ -2054,6 +2058,7 @@
             'nest-use': (button) => useCard(button),
             'nest-buy-item': (button) => { if (buyNow(button.dataset.item)) render(); },
             'nest-pet': (button) => petTap(button),
+            'nest-deco': (button) => OzdobyMista.klepni(button, klidne()),
             // Přání dne (oddíl 137): klepnutí na bublinu tvora
             'nest-prani-dne': () => praniDne.tap(),
             'nest-hatch': () => hatchNow(),

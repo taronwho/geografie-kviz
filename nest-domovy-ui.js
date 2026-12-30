@@ -11,6 +11,8 @@
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
     const Domovy = typeof module === 'object' && module.exports ? require('./nest-domovy.js') : root.MudrlantNestDomovy;
+    // Místa a pohyb ozdob (nest-ozdoby-mista.js, docs/sovicka/204-ozdoby-ve-scene.md)
+    const OzdobyMista = typeof module === 'object' && module.exports ? require('./nest-ozdoby-mista.js') : root.MudrlantOzdobyMista;
     const { DOMOVY } = Domovy;
 
     // --- Živé prostředí domova podle obrázků (návrh v docs/obrazky/87-specialni-domovy.md, tabulka Animace) ---
@@ -251,64 +253,11 @@
         return px ? `${Domovy.domovFront(place, tod)}?v=${px.join('-')}` : Domovy.domovFront(place, tod);
     };
     const frontHtml = (place, tod, at) => `<div data-nest-scene="front" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 h-full w-full"><img src="${frontSrc(place, tod)}" alt="" class="hn-front-krm absolute" ${at(...frontBox(place))} draggable="false"></div>`;
-    // --- Místa ozdob kolem pelíšku (docs/obrazky/87-specialni-domovy.md, DOMOV_DECO_AT) ---
-    // Stejné názvy a rozměry jako v dubu (nest-photo.js DECO_AT), x, y, šířka, výška ve zlomcích pozadí, za tvorem a mimo přední
-    // vrstvu. Pozice nahoře (vlaječky přes dutinu) domovy nemají, nad pelíškem není nic, na čem by visela; útes nemá místo vpravo dole
-    // (za římsou je moře). DECO_AT platí pro domov bez vlastních míst (nový domov bez obrázků).
-    const DECO_AT = {
-        nahore: [0.25, 0.31, 0.5, 0.08],
-        vlevo: [0.06, 0.44, 0.15, 0.085],
-        vpravo: [0.79, 0.44, 0.15, 0.085],
-        'mech-l': [0.15, 0.545, 0.11, 0.05],
-        'mech-r': [0.74, 0.545, 0.11, 0.05]
-    };
-    const DOMOV_DECO_AT = {
-        pravek: { vlevo: [0.03, 0.42, 0.15, 0.085], vpravo: [0.8, 0.45, 0.15, 0.085], 'mech-l': [0.08, 0.6, 0.11, 0.05], 'mech-r': [0.81, 0.6, 0.11, 0.05] },
-        jezirko: { vlevo: [0.05, 0.35, 0.15, 0.085], vpravo: [0.8, 0.42, 0.15, 0.085], 'mech-l': [0.1, 0.475, 0.11, 0.05], 'mech-r': [0.8, 0.565, 0.11, 0.05] },
-        prales: { vlevo: [0.04, 0.44, 0.15, 0.085], vpravo: [0.81, 0.44, 0.15, 0.085], 'mech-l': [0.07, 0.585, 0.11, 0.05], 'mech-r': [0.82, 0.585, 0.11, 0.05] },
-        zidka: { vlevo: [0.05, 0.42, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.08, 0.585, 0.11, 0.05], 'mech-r': [0.81, 0.57, 0.11, 0.05] },
-        dvorek: { vlevo: [0.03, 0.415, 0.15, 0.085], vpravo: [0.8, 0.42, 0.15, 0.085], 'mech-l': [0.06, 0.78, 0.11, 0.05], 'mech-r': [0.8, 0.78, 0.11, 0.05] },
-        louka: { vlevo: [0.05, 0.43, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.03, 0.64, 0.11, 0.05], 'mech-r': [0.88, 0.6, 0.11, 0.05] },
-        dilna: { vlevo: [0.04, 0.42, 0.15, 0.085], vpravo: [0.78, 0.43, 0.15, 0.085], 'mech-l': [0.04, 0.6, 0.11, 0.05], 'mech-r': [0.82, 0.6, 0.11, 0.05] },
-        hrad: { vlevo: [0.04, 0.37, 0.15, 0.085], vpravo: [0.8, 0.4, 0.15, 0.085], 'mech-l': [0.08, 0.585, 0.11, 0.05], 'mech-r': [0.82, 0.585, 0.11, 0.05] },
-        sopka: { vlevo: [0.04, 0.42, 0.15, 0.085], vpravo: [0.81, 0.42, 0.15, 0.085], 'mech-l': [0.1, 0.615, 0.11, 0.05], 'mech-r': [0.8, 0.615, 0.11, 0.05] },
-        sluj: { vlevo: [0.04, 0.4, 0.15, 0.085], vpravo: [0.8, 0.4, 0.15, 0.085], 'mech-l': [0.06, 0.585, 0.11, 0.05], 'mech-r': [0.81, 0.585, 0.11, 0.05] },
-        oaza: { vlevo: [0.05, 0.43, 0.15, 0.085], vpravo: [0.8, 0.45, 0.15, 0.085], 'mech-l': [0.08, 0.62, 0.11, 0.05], 'mech-r': [0.8, 0.62, 0.11, 0.05] },
-        laguna: { vlevo: [0.03, 0.5, 0.15, 0.085], vpravo: [0.81, 0.44, 0.15, 0.085], 'mech-l': [0.05, 0.6, 0.11, 0.05], 'mech-r': [0.82, 0.6, 0.11, 0.05] },
-        kra: { vlevo: [0.04, 0.42, 0.15, 0.085], vpravo: [0.8, 0.42, 0.15, 0.085], 'mech-l': [0.08, 0.6, 0.11, 0.05], 'mech-r': [0.81, 0.6, 0.11, 0.05] },
-        utes: { vlevo: [0.03, 0.42, 0.15, 0.085], vpravo: [0.8, 0.49, 0.15, 0.085], 'mech-l': [0.1, 0.6, 0.11, 0.05] },
-        nebesa: { vlevo: [0.05, 0.38, 0.15, 0.085], vpravo: [0.8, 0.42, 0.15, 0.085], 'mech-l': [0.03, 0.63, 0.11, 0.05], 'mech-r': [0.85, 0.63, 0.11, 0.05] },
-        lotos: { vlevo: [0.04, 0.43, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.07, 0.6, 0.11, 0.05], 'mech-r': [0.82, 0.6, 0.11, 0.05] },
-        nora: { vlevo: [0.03, 0.4, 0.15, 0.085], vpravo: [0.82, 0.4, 0.15, 0.085], 'mech-l': [0.06, 0.63, 0.11, 0.05], 'mech-r': [0.83, 0.63, 0.11, 0.05] },
-        ohen: { vlevo: [0.04, 0.5, 0.15, 0.085], vpravo: [0.8, 0.44, 0.15, 0.085], 'mech-l': [0.08, 0.6, 0.11, 0.05], 'mech-r': [0.82, 0.6, 0.11, 0.05] },
-        stit: { vlevo: [0.03, 0.42, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.08, 0.63, 0.11, 0.05], 'mech-r': [0.8, 0.62, 0.11, 0.05] },
-        horska: { vlevo: [0.04, 0.44, 0.15, 0.085], vpravo: [0.81, 0.44, 0.15, 0.085], 'mech-l': [0.03, 0.62, 0.11, 0.05], 'mech-r': [0.87, 0.62, 0.11, 0.05] },
-        savana: { vlevo: [0.04, 0.44, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.06, 0.61, 0.11, 0.05], 'mech-r': [0.83, 0.61, 0.11, 0.05] },
-        potok: { vlevo: [0.04, 0.38, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.22, 0.66, 0.11, 0.05], 'mech-r': [0.82, 0.62, 0.11, 0.05] },
-        kmen: { vlevo: [0.04, 0.44, 0.15, 0.085], vpravo: [0.81, 0.44, 0.15, 0.085], 'mech-l': [0.02, 0.6, 0.11, 0.05], 'mech-r': [0.86, 0.6, 0.11, 0.05] },
-        haj: { vlevo: [0.04, 0.4, 0.15, 0.085], vpravo: [0.8, 0.42, 0.15, 0.085], 'mech-l': [0.03, 0.6, 0.11, 0.05], 'mech-r': [0.86, 0.6, 0.11, 0.05] },
-        usvit: { vlevo: [0.02, 0.42, 0.15, 0.085], vpravo: [0.68, 0.36, 0.15, 0.085], 'mech-l': [0.03, 0.665, 0.11, 0.05], 'mech-r': [0.86, 0.655, 0.11, 0.05] },
-        vcelin: { vlevo: [0.04, 0.43, 0.15, 0.085], vpravo: [0.78, 0.43, 0.15, 0.085], 'mech-l': [0.13, 0.62, 0.11, 0.05], 'mech-r': [0.755, 0.62, 0.11, 0.05] },
-        jezero: { vlevo: [0.03, 0.42, 0.15, 0.085], vpravo: [0.81, 0.4, 0.15, 0.085], 'mech-l': [0.05, 0.655, 0.11, 0.05], 'mech-r': [0.82, 0.6, 0.11, 0.05] },
-        paseka: { vlevo: [0.04, 0.42, 0.15, 0.085], vpravo: [0.81, 0.42, 0.15, 0.085], 'mech-l': [0.08, 0.62, 0.11, 0.05], 'mech-r': [0.84, 0.62, 0.11, 0.05] },
-        svatyne: { vlevo: [0.05, 0.42, 0.15, 0.085], vpravo: [0.80, 0.42, 0.15, 0.085], 'mech-l': [0.06, 0.62, 0.11, 0.05], 'mech-r': [0.83, 0.62, 0.11, 0.05] },
-        tun: { vlevo: [0.03, 0.445, 0.15, 0.085], vpravo: [0.82, 0.4, 0.15, 0.085], 'mech-l': [0.05, 0.69, 0.11, 0.05], 'mech-r': [0.85, 0.61, 0.11, 0.05] },
-        tundra: { vlevo: [0.03, 0.43, 0.15, 0.085], vpravo: [0.81, 0.43, 0.15, 0.085], 'mech-l': [0.05, 0.625, 0.11, 0.05], 'mech-r': [0.83, 0.62, 0.11, 0.05] },
-        zeland: { vlevo: [0.03, 0.45, 0.15, 0.085], vpravo: [0.82, 0.49, 0.15, 0.085], 'mech-l': [0.04, 0.63, 0.11, 0.05], 'mech-r': [0.86, 0.62, 0.11, 0.05] },
-        koruna: { vlevo: [0.02, 0.37, 0.15, 0.085], vpravo: [0.83, 0.39, 0.15, 0.085], 'mech-l': [0.04, 0.6, 0.11, 0.05], 'mech-r': [0.85, 0.6, 0.11, 0.05] },
-        bazina: { vlevo: [0.03, 0.4, 0.15, 0.085], vpravo: [0.82, 0.41, 0.15, 0.085], 'mech-l': [0.02, 0.62, 0.11, 0.05], 'mech-r': [0.87, 0.62, 0.11, 0.05] },
-        sad: { vlevo: [0.03, 0.41, 0.15, 0.085], vpravo: [0.82, 0.41, 0.15, 0.085], 'mech-l': [0.02, 0.655, 0.11, 0.05], 'mech-r': [0.86, 0.655, 0.11, 0.05] },
-        vodopad: { vlevo: [0.02, 0.43, 0.15, 0.085], vpravo: [0.82, 0.42, 0.15, 0.085], 'mech-l': [0.07, 0.6, 0.11, 0.05], 'mech-r': [0.83, 0.6, 0.11, 0.05] },
-        mauricius: { vlevo: [0.04, 0.42, 0.15, 0.085], vpravo: [0.8, 0.42, 0.15, 0.085], 'mech-l': [0.03, 0.66, 0.11, 0.05], 'mech-r': [0.86, 0.66, 0.11, 0.05] },
-        hvezdnykruh: { vlevo: [0.04, 0.43, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.03, 0.65, 0.11, 0.05], 'mech-r': [0.86, 0.65, 0.11, 0.05] },
-        pahorek: { vlevo: [0.01, 0.5, 0.15, 0.085], vpravo: [0.84, 0.5, 0.15, 0.085], 'mech-l': [0.02, 0.65, 0.11, 0.05], 'mech-r': [0.87, 0.65, 0.11, 0.05] },
-        duny: { vlevo: [0.02, 0.44, 0.15, 0.085], vpravo: [0.82, 0.43, 0.15, 0.085], 'mech-l': [0.02, 0.66, 0.11, 0.05], 'mech-r': [0.86, 0.66, 0.11, 0.05] },
-        ctyrlistky: { vlevo: [0.05, 0.41, 0.15, 0.085], vpravo: [0.8, 0.41, 0.15, 0.085], 'mech-l': [0.03, 0.66, 0.11, 0.05], 'mech-r': [0.86, 0.66, 0.11, 0.05] },
-        obsidian: { vlevo: [0.03, 0.42, 0.15, 0.085], vpravo: [0.81, 0.42, 0.15, 0.085], 'mech-l': [0.0, 0.62, 0.11, 0.05], 'mech-r': [0.88, 0.62, 0.11, 0.05] },
-        skaly: { vlevo: [0.03, 0.42, 0.15, 0.085], vpravo: [0.81, 0.42, 0.15, 0.085], 'mech-l': [0.0, 0.62, 0.11, 0.05], 'mech-r': [0.88, 0.62, 0.11, 0.05] }
-    };
+    // --- Místa ozdob kolem pelíšku (docs/sovicka/204-ozdoby-ve-scene.md) ---
+    // Souřadnice má nest-ozdoby-mista.js. Pozici nahoře (řetězy přes dutinu) domovy nemají, nad pelíškem není nic, na čem by visela;
+    // útes nemá místo vpravo dole (za římsou je moře). Domov bez vlastních míst (nový, bez obrázků) má místa jako dub.
     // Tajemné hnízdo ozdoby nemá: vejce v něm jen čeká na vylíhnutí
-    const decoAt = (place) => (Domovy.isTajne(place) ? {} : DOMOV_DECO_AT[place] || DECO_AT);
+    const decoAt = (place) => (Domovy.isTajne(place) ? {} : OzdobyMista.boxes(place));
     // Pozice, které místo má (Výzdoba nabídne jen ty; ozdoba na pozici, kterou domov nemá, se neukáže, zůstane hráči)
     const decoSlots = (place) => Object.keys(decoAt(place));
 
@@ -495,5 +444,5 @@
         });
         return { careCard, eligible, emptyHtml, hatchHome, homeAt, moveHome, moveOption, news, openPlaces, placeIcon };
     };
-    return { AMB, AMB_TYPES, BED_PX, BED_X, BED_Y, DECO_AT, DOMOV_DECO_AT, FRONT_BOX, FRONT_PX, MAX_PLAQUES, SCENE, TODS, bedPx, bedX, bedY, create, decoAt, decoSlots, fitPlaques, frontBox, frontHtml, frontSrc, isTajne: Domovy.isTajne, isTunka: Domovy.isTunka, layersOf, moreLabel, pickPlaques, plaqueRoom, sceneHtml };
+    return { AMB, AMB_TYPES, BED_PX, BED_X, BED_Y, FRONT_BOX, FRONT_PX, MAX_PLAQUES, SCENE, TODS, bedPx, bedX, bedY, create, decoAt, decoSlots, fitPlaques, frontBox, frontHtml, frontSrc, isTajne: Domovy.isTajne, isTunka: Domovy.isTunka, layersOf, moreLabel, pickPlaques, plaqueRoom, sceneHtml };
 });

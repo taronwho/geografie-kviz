@@ -363,7 +363,7 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         assert.equal(await feathers(tab), 100 - Nest.ITEMS.vlajecka.price);
         for (const [deco, slot] of [['vlajecka', 'nahore'], ['venecek', 'vlevo'], ['kaminky', 'mech-r']]) {
             await tab.click(`#dialog-overlay [data-deco-slot="${slot}"][data-deco="${deco}"]`);
-            await tab.waitForSelector(`[data-nest-stage] [data-nest-layer="vyzdoba"] [data-deco="${deco}"][data-slot="${slot}"][src$="/predmet-${deco}.webp"]`);
+            await tab.waitForSelector(`[data-nest-stage] [data-nest-layer="vyzdoba"] [data-deco="${deco}"][data-slot="${slot}"][src$="/scena-${deco}.webp"]`);
         }
         // Popisky podle pravdy: kamínky na mechu leží, vlaječky a věneček visí, neumístěná ozdoba vybízí bez zájmena
         const label = (id) => tab.$eval(`#dialog-overlay [data-deco-row="${id}"] .hn-ink-2`, el => el.textContent);

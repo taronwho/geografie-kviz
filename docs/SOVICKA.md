@@ -211,3 +211,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [201. Co tvorové říkají (30. 12. 2026)](sovicka/201-hovor.md)
 - [202. Samci a samičky vypadají jinak (plán, 30. 12. 2026)](sovicka/202-samci-a-samicky.md)
 - [203. Revize Sovího lesa (plán, 30. 12. 2026)](sovicka/203-revize-lesa.md)
+- [204. Ozdoby jako součást hnízda (30. 12. 2026)](sovicka/204-ozdoby-ve-scene.md)
