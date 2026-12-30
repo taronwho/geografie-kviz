@@ -22,15 +22,16 @@
     const eggItem = (Nest, s, label) => ({ id: s, name: `${Nest.EGG_SHAPES[s].name}, ${Nest.SPECIES[Nest.EGG_SHAPES[s].sp].name}`, label });
     // Starší vejce bezobratlých (old) už nepadají, proto tu nejsou
     const superIds = (Nest) => Object.keys(Nest.EGG_SHAPES).filter(s => Nest.EGG_SHAPES[s].tier === 'super' && !Nest.EGG_SHAPES[s].old);
-    const superGroups = (Nest) => [[false, 'Super vzácní tvorové'], [true, 'Legendární tvorové']].map(([legend, title]) => ({
-        title, items: superIds(Nest).filter(s => !Nest.EGG_SHAPES[s].season && Boolean(Nest.EGG_SHAPES[s].legend) === legend).map(s => eggItem(Nest, s, Nest.SPECIES[Nest.EGG_SHAPES[s].sp].short))
+    // divine = i božská vejce (jen okno Vývojář, Mudrlant je nedaruje)
+    const superGroups = (Nest, divine = false) => [[false, 'Super vzácní tvorové'], [true, 'Legendární tvorové'], ...(divine ? [['bozske', 'Božští tvorové']] : [])].map(([legend, title]) => ({
+        title, items: superIds(Nest).filter(s => !Nest.EGG_SHAPES[s].season && (Nest.EGG_SHAPES[s].divine ? 'bozske' : Boolean(Nest.EGG_SHAPES[s].legend)) === legend).map(s => eggItem(Nest, s, Nest.SPECIES[Nest.EGG_SHAPES[s].sp].short))
     }));
     const seasonGroups = (Nest) => [{ title: '', items: superIds(Nest).filter(s => Nest.EGG_SHAPES[s].season).map(s => eggItem(Nest, s, Nest.EGG_SHAPES[s].name)) }];
     // Všechny druhy tvorů
-    const speciesGroups = (Nest) => {
+    const speciesGroups = (Nest, divine = false) => {
         const legends = new Set(superIds(Nest).filter(s => Nest.EGG_SHAPES[s].legend).flatMap(s => Nest.eggSps(s)));
         return [['Běžní', sp => Nest.SPECIES[sp].tier === 'bezne'], ['Vzácní', sp => Nest.SPECIES[sp].tier === 'vzacne'],
-            ['Super vzácní', sp => Nest.SPECIES[sp].tier === 'super' && !legends.has(sp)], ['Legendární', sp => legends.has(sp)]].map(([title, fits]) => ({
+            ['Super vzácní', sp => Nest.SPECIES[sp].tier === 'super' && !legends.has(sp) && !Nest.isDivineSp(sp)], ['Legendární', sp => legends.has(sp)], ...(divine ? [['Božští', sp => Nest.isDivineSp(sp)]] : [])].map(([title, fits]) => ({
             title, items: Nest.READY_IDS.filter(fits).map(sp => ({ id: sp, name: Nest.SPECIES[sp].name, label: Nest.SPECIES[sp].short }))
         }));
     };

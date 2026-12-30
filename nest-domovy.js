@@ -315,6 +315,25 @@
             sp: ['dodo'], hosts: [], plan: [],
             care: { label: 'Lehnout si pod palmu', icon: 'palmtree', text: 'Pod palmovými vějíři je stín a od laguny fouká slaný vítr.' }
         },
+        // Domovy božských tvorů (30. 12. 2026, oddíl 180): každý má svůj, vejce sem samo nejde (líhne se v Tajemném hnízdě)
+        hvezdnykruh: {
+            name: 'Hvězdný kruh', short: 'Hvězdný kruh', where: 've Hvězdném kruhu', to: 'do Hvězdného kruhu',
+            text: 'Kruh z kamenů vysoko nad mraky. Na okolních skalách svítí souhvězdí.',
+            sp: ['pchanku'], hosts: [], plan: [],
+            care: { label: 'Dívat se na hvězdy', icon: 'star', text: 'Na kamenech se jedno po druhém rozsvěcují souhvězdí.' }
+        },
+        pahorek: {
+            name: 'První pahorek', short: 'První pahorek', where: 'na prvním pahorku', to: 'na první pahorek',
+            text: 'Ostrůvek země uprostřed klidné vody. Kolem roste papyrus a kvetou modré lotosy.',
+            sp: ['kejhal'], hosts: [], plan: [],
+            care: { label: 'Dívat se na lotosy', icon: 'flower-2', text: 'Modré lotosy se otevírají do světla a z vody se zvedá mlha.' }
+        },
+        duny: {
+            name: 'Zlaté duny', short: 'Zlaté duny', where: 've Zlatých dunách', to: 'do Zlatých dun',
+            text: 'Písečný důlek mezi dunami. V písku se lesknou modré kameny se zlatými žilkami.',
+            sp: ['cheprer'], hosts: [], plan: [],
+            care: { label: 'Vyhřívat se v písku', icon: 'sun', text: 'Písek je teplý od slunce a vítr v něm kreslí vlnky.' }
+        },
         // Domov tvora z Novoročního vejce (30. 12. 2026, oddíl 186): vejce sem jde rovnou, zadarmo a jen ono (LUCKY)
         ctyrlistky: {
             name: 'Čtyřlístková louka', short: 'Čtyřlístky', where: 'na čtyřlístkové louce', to: 'na čtyřlístkovou louku',

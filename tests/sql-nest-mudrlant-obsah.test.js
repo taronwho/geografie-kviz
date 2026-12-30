@@ -37,6 +37,9 @@ const long = (sql) => { const r = spawnSync('psql', ['-h', host, '-p', port, '-U
 const refused = (fn, rows) => JSON.parse(long(`select coalesce(jsonb_object_agg(x.k, x.r ->> 'error') filter (where x.r ? 'error'), '{}') from (
     select r ->> 'k' as k, ${fn} as r from jsonb_array_elements(${lit(rows)}) r) x;`));
 
+// Božské vejce ani tvora Mudrlant nedaruje a server je nezná (oddíl 180)
+const READY = Nest.READY_IDS.filter(sp => !Nest.isDivineSp(sp));
+const SHAPES = Object.keys(Nest.EGG_SHAPES).filter(s => !Nest.EGG_SHAPES[s].divine);
 test('SQL: obsah dárků od Mudrlanta, všechno ze hry (schéma 104)', { skip: !available && 'PostgreSQL není dostupný' }, async (t) => {
     assert.equal(psql('postgres', `create database ${dbName}`).status, 0);
     t.after(() => psql('postgres', `drop database if exists ${dbName} with (force)`));
@@ -64,20 +67,20 @@ test('SQL: obsah dárků od Mudrlanta, všechno ze hry (schéma 104)', { skip: !
         // Seznamy musí být stejné: co přibude do hry, musí přibýt i sem (jinak dárek novou věc odmítne)
         const cat = JSON.parse(q('select nest_admin_catalog()'));
         const lists = {
-            druhy: [Object.keys(cat.species), Nest.READY_IDS], 'tvary vajec': [Object.keys(cat.shapes), Object.keys(Nest.EGG_SHAPES)], 'barvy vajec': [cat.egg_colors, Object.keys(Nest.EGG_COLORS)],
+            druhy: [Object.keys(cat.species), READY], 'tvary vajec': [Object.keys(cat.shapes), SHAPES], 'barvy vajec': [cat.egg_colors, Object.keys(Nest.EGG_COLORS)],
             'skutečná vejce': [cat.real, Nest.REAL_IDS], 'styly karet': [cat.styles, Cards.STYLE_IDS], 'styly karty vejce': [cat.egg_styles, Cards.EGG_STYLE_IDS],
             předměty: [JSON.parse(q('select to_jsonb(nest_admin_item_ids())')), Nest.ITEM_IDS], 'balíčky karet': [JSON.parse(q('select to_jsonb(nest_admin_pack_types())')), Nest.PACK_TYPES]
         };
         for (const [what, [server, app]] of Object.entries(lists)) assert.deepEqual([...server].sort(), [...app].sort(), what);
         const rows = [];
         const add = (form) => { const b = Nest.mudrlantBuild(form, today); rows.push({ k: JSON.stringify(form), kind: b.kind, p: b.payload }); return b; };
-        for (const sp of Nest.READY_IDS) for (const col of Nest.colorsFor(sp)) {
+        for (const sp of READY) for (const col of Nest.colorsFor(sp)) {
             assert.equal(add({ kind: 'tvor', sp, col }).payload.c.col, col);
             add({ kind: 'karta', sp, col, card: 'list' });
             if (Nest.hasColors(sp)) assert.equal(add({ kind: 'mlady', sp, phase: 4, ac: col }).payload.c.col, col);
             if (Nest.hasColors(sp) && Nest.REAL_IDS.includes(sp)) assert.equal(add({ kind: 'egg', re: sp, ac: col }).payload.c.col, col, `${sp} ${col}`);
         }
-        for (const s of Object.keys(Nest.EGG_SHAPES)) for (const ec of Object.keys(Nest.EGG_COLORS)) add({ kind: 'egg', s, ec });
+        for (const s of SHAPES) for (const ec of Object.keys(Nest.EGG_COLORS)) add({ kind: 'egg', s, ec });
         for (const card of Cards.STYLE_IDS) { add({ kind: 'karta', sp: 'kalous', card }); add({ kind: 'egg', re: 'kos', dk: card }); add({ kind: 'tvor', sp: 'kalous', card }); }
         for (const re of Nest.REAL_IDS) for (const nt of Nest.MUDRLANT_PAINTS) add({ kind: 'egg', re, nt, ...Nest.mudrlantPaint(re) });
         assert.ok(rows.length > 2500);
