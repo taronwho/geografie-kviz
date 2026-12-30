@@ -1,5 +1,7 @@
 // Přihlášení účtem Google přes Supabase Auth (GoTrue REST, bez knihovny a bez sestavování).
 // Tok: klepnutí na Přihlásit → přesměrování na Supabase → Google → návrat na stránku s tokeny v #hash → uloží se a hash zmizí.
+// Na adresách z config.js google.adresy jde přihlášení z Googlu rovnou zpátky do hry (loginDirect) a hra vymění potvrzení od Googlu
+// (id_token) v Supabase za stejnou relaci. Google pak v e-mailu píše adresu hry, ne databáze (docs/sovicka/185-prihlaseni-google.md).
 // Přístupový token (accessToken) později použije multiplayer. Bez nastavené config.js je vše vypnuté a hra běží jako host.
 (function (root, factory) {
     const api = factory(root);
@@ -71,7 +73,7 @@
     // Po návratu z přihlášení jsou tokeny v #hash (access_token, refresh_token, expires_in) nebo chyba (error_description)
     const takeHash = () => {
         const hash = root.location && root.location.hash ? root.location.hash.slice(1) : '';
-        if (!/(?:^|&)(?:access_token|error)=/.test(hash)) return null;
+        if (!/(?:^|&)(?:access_token|id_token|error)=/.test(hash)) return null;
         const params = new URLSearchParams(hash);
         // Hash s tokeny z adresy hned pryč (historie, sdílení odkazu)
         if (root.history && root.history.replaceState) root.history.replaceState(root.history.state, '', root.location.pathname + root.location.search);
@@ -87,7 +89,11 @@
                 session = { access_token: token, refresh_token: params.get('refresh_token') || '', expires_at: now() + expiresIn(params.get('expires_in')), user: null };
                 session.user = await fetchUser(token);
                 write(session);
+            } else if (params && params.get('id_token')) {
+                session = await exchange(params);
+                write(session);
             } else if (params) {
+                takeTry();
                 error = String(params.get('error_description') || params.get('error') || 'Přihlášení se nepodařilo.').slice(0, 200);
             } else {
                 session = read();
@@ -97,15 +103,63 @@
         } catch (e) {
             // Neplatný nebo zrušený účet: raději odhlásit, než hrát s rozbitým tokenem
             // (jen odmítnutí tokenem 400/401/403/404; síť, přetížený server 5xx a limit 429 přihlášení nesmí zrušit)
+            if (e && /^google/.test(e.message)) error = 'Přihlášení se nepodařilo dokončit. Zkus to prosím znovu.';
             if (e && /^(user|refresh) (400|401|403|404)$/.test(e.message)) { session = null; generation++; write(null); error = 'Přihlášení vypršelo, přihlas se znovu.'; }
         }
         emit();
         return getState();
     };
 
+    // ----- Přihlášení z Googlu rovnou do hry -----
+    const GOOGLE_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
+    const TRY_KEY = 'mudrlant.prihlaseni';
+    const TRY_MS = 30 * 60 * 1000;
+    const google = () => config().google || {};
+    const direct = (back) => Boolean(google().klient) && Array.isArray(google().adresy) && google().adresy.includes(back)
+        && Boolean(root.crypto && root.crypto.subtle && root.crypto.getRandomValues);
+    const hex = (bytes) => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+    const secret = () => hex(root.crypto.getRandomValues(new Uint8Array(24)));
+    // Rozdělané přihlášení (jen v téhle kartě): state hlídá, že odpověď patří k našemu klepnutí, nonce že potvrzení nejde použít dvakrát.
+    // Přečte se jednou a hned zmizí
+    const takeTry = () => {
+        try {
+            const value = JSON.parse(root.sessionStorage.getItem(TRY_KEY));
+            root.sessionStorage.removeItem(TRY_KEY);
+            return value && typeof value.state === 'string' && typeof value.nonce === 'string' && Math.abs(Date.now() - value.at) < TRY_MS ? value : null;
+        } catch (e) { return null; }
+    };
+    const loginDirect = async (back) => {
+        const attempt = { state: secret(), nonce: secret(), at: Date.now() };
+        // Google dostane jen otisk, původní číslo pak dostane Supabase a porovná je
+        const digest = hex(new Uint8Array(await root.crypto.subtle.digest('SHA-256', new TextEncoder().encode(attempt.nonce))));
+        root.sessionStorage.setItem(TRY_KEY, JSON.stringify(attempt));
+        const query = new URLSearchParams({ client_id: google().klient, redirect_uri: back, response_type: 'id_token', scope: 'openid email profile', state: attempt.state, nonce: digest });
+        root.location.assign(`${GOOGLE_URL}?${query}`);
+    };
+    const exchange = async (params) => {
+        const attempt = takeTry();
+        if (!attempt || attempt.state !== params.get('state')) throw new Error('google state');
+        let response;
+        try {
+            response = await fetch(`${baseUrl()}/auth/v1/token?grant_type=id_token`, {
+                method: 'POST', headers: headers(), body: JSON.stringify({ provider: 'google', id_token: params.get('id_token'), nonce: attempt.nonce })
+            });
+        } catch (e) { throw new Error('google síť'); }
+        if (!response.ok) throw new Error(`google ${response.status}`);
+        const data = await response.json();
+        if (!data || !data.access_token || !data.refresh_token) throw new Error('google odpověď');
+        if (root.MudrlantCas) root.MudrlantCas.fromToken(data.access_token);
+        return { access_token: data.access_token, refresh_token: data.refresh_token, expires_at: now() + expiresIn(data.expires_in), user: toUser(data.user) || await fetchUser(data.access_token) };
+    };
+
     const login = () => {
         if (!isConfigured()) return;
         const back = root.location.origin + root.location.pathname;
+        // Když se přímá cesta nepovede připravit (úložiště zakázané prohlížečem), jde se postaru
+        if (direct(back)) { loginDirect(back).catch(() => loginSupabase(back)); return; }
+        loginSupabase(back);
+    };
+    const loginSupabase = (back) => {
         root.location.assign(`${baseUrl()}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(back)}`);
     };
     const logout = async () => {
