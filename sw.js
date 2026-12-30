@@ -96,8 +96,8 @@ const APP_SHELL = [
         'darek-cerveny-zavreny', 'darek-cerveny-otevreny', 'darek-cerveny-viko', 'darek-zeleny-zavreny', 'darek-zeleny-otevreny', 'darek-zeleny-viko',
         'darek-modry-zavreny', 'darek-modry-otevreny', 'darek-modry-viko'].map(id => `icons/cisty-den/${id}.webp`),
     // Váhy (vahy.js logika, vahy-ui.js obrazovky): stánek s Mudrlantem, díly váhy a 12 závaží (docs/obrazky/81-vahy.md)
-    'vahy-zname.js', 'vahy.js', 'vahy-ui.js',
-    ...['trh', 'stojan', 'rameno', 'miska', 'miska-okraj', ...['mosazne', 'litinove', 'sudove', 'kamenne', 'patinove', 'stribrne', 'bronzove', 'cervene', 'pohary', 'zelezne', 'pytel', 'kralovske'].map(id => `zavazi-${id}`)].map(id => `icons/vahy/${id}.webp`),
+    'vahy-zname.js', 'vahy.js', 'vahy-stanek-ui.js', 'vahy-ui.js',
+    ...['trh', 'stanek', 'lucerna', 'lem', ...['klid', 'mrk', 'zira', 'radost', 'drbe'].map(id => `mudrlant-${id}`), 'stojan', 'rameno', 'miska', 'miska-okraj', ...['mosazne', 'litinove', 'sudove', 'kamenne', 'patinove', 'stribrne', 'bronzove', 'cervene', 'pohary', 'zelezne', 'pytel', 'kralovske'].map(id => `zavazi-${id}`)].map(id => `icons/vahy/${id}.webp`),
     // Karetní duel: dlaždice a načtení, hra jen s otevřeným duelem (DUEL výš)
     'duel-nacteni.js', 'duel-liga-ui.js', ...(DUEL_OPEN ? DUEL : []),
     // Hádej, co jsem a místa Hádej, kde jsem (hadej.js společná logika, hadej-co.js a hadej-kde.js hry, hadej-co-druhy.js otázky na hranici, druh, hadej-co-nabidka.js nabídka otázek, hadej-co-odhad.js co hráč po odpovědích čeká, hadej-kde-napovedy.js nápovědy Kde jsem, hadej-kde-oblast.js oblast ze všech tipů, hadej-kde-psany.js napsané město, hadej-kde-mapa.js směr podle mapy, hadej-kde-jmena.js jiná jména míst, hadej-kde-opravy.js opravy hadej-co-tip.js psaný tip, hadej-ui.js, hadej-co-ui.js
