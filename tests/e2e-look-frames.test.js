@@ -446,7 +446,7 @@ test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && '
             assert.equal(await tab.locator(`[data-locked-avatar="${id}"] svg, [data-locked-avatar="${id}"] [data-lucide="${icon}"]`).count(), 1, `${id}: štítek ${icon}`);
         }
         await tab.click('[data-locked-avatar="koala"]', { force: true });
-        await tab.waitForFunction(() => /Koala ninja se odemkne odznakem „Rychlík“ \(v Bleskovce 12 správných odpovědí za 60 sekund\)\./.test(document.getElementById('settings-note').textContent));
+        await tab.waitForFunction(() => /Koala ninja se odemkne odznakem „Rychlá ruka“ \(v Bleskovce 12 správných odpovědí za 60 sekund\)\./.test(document.getElementById('settings-note').textContent));
         // Pavouk pletař: za odznak Řetězovky dne (schéma 36), ne za turnaje
         await tab.click('[data-locked-avatar="pavouk"]', { force: true });
         await tab.waitForFunction(() => /Pavouk pletař se odemkne odznakem „Kovářská ruka“ \(dohraj 10 Řetězovek dne\)\./.test(document.getElementById('settings-note').textContent));

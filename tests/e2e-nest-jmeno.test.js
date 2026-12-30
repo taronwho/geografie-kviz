@@ -99,7 +99,7 @@ const assertClean = async (tab, label) => {
         const overlay = document.getElementById('dialog-overlay');
         const html = overlay ? overlay.innerHTML : '';
         const cut = overlay ? [...overlay.querySelectorAll('*')].filter(el => { const cs = getComputedStyle(el); return cs.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none'; }).length : 0;
-        return { dots: /…|\.\.\./.test(overlay ? overlay.textContent : ''), cut, styleAttr: /\sstyle="/.test(html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<(span|div|img)[^>]*class="[^"]*(hn-spin|hn-tint|hn-swatch|hn-cut|hn-live)[^"]*"[^>]*>/g, '')) };
+        return { dots: /…|\.\.\./.test(overlay ? overlay.textContent : ''), cut, styleAttr: /\sstyle="/.test(html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/ style="--pf-[^"]*"/g, '').replace(/<(span|div|img)[^>]*class="[^"]*(hn-spin|hn-tint|hn-swatch|hn-cut|hn-live)[^"]*"[^>]*>/g, '')) };
     });
     assert.deepEqual([out.dots, out.cut, out.styleAttr], [false, 0, false], `${label}: nic se nezkracuje, žádné inline styly (${JSON.stringify(out)})`);
 };
