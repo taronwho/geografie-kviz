@@ -87,3 +87,5 @@ Prostředí má působit jako živá příroda, ne jako obrázek. Zkouška na dv
 4. **Zvuky:** dlouhý podklad místa ze dvou vrstev různé délky, aby se spojení neopakovalo stejně, a k němu víc jednotlivých zvuků v náhodných rozestupech (ptáci, cvrčci, žába, datel, zapraskání větve). Zašumění listí zní zároveň s poryvem v obrázku. Ve dne, za soumraku a v noci jiná sada. Ztiší se při hlasu tvora a zážitku, vypíná se s ostatními zvuky a na pozadí mlčí.
 
 Nic nezakryje tvora ani tlačítka. Slabší telefon dostane jednodušší pohyb, při omezených animacích zůstane klidný obrázek.
+
+**Doplnění 30. 12. 2026:** hráč chce časem rozpohybovat **všechna** hnízda, „tam třeba i ten vodopád za drakem by měl padat fakt“. Pohyb musí vypadat skutečně, jednoduché kreslené tvary odmítl. Pořadí: ukázka dubu a lípy, po schválení ostatní. Vodopád v soutěsce bude opravdu padat (proudy vody posouvané v masce vodopádu, tříšť a mlha dole, kruhy na jezírku). Hotové první kousky: hladina (oddíl 199) a sníh (oddíl 200).

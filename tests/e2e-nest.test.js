@@ -290,10 +290,10 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         await assertFits(tab, 'Hnízdo, na dnes hotovo');
         // „Omezit pohyb“: prostředí stojí (žádná animace vrstvy přes pozadí)
         assert.equal(await tab.evaluate(() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('[data-nest-scene]')).length), 0);
-        // Profil (jméno nad scénou): povaha se ukáže, ve fázi mladá sova
+        // Profil (jméno nad scénou): povaha se ukáže ve fázi mladá sova
         await tab.click('[data-nest-screen="nest"] h1 [data-action="nest-profile"]');
         await tab.waitForSelector('#dialog-overlay [data-nest-personality]');
-        assert.match(await tab.textContent('#dialog-overlay [data-nest-personality]'), /Ukáže se, ve fázi mladá sova\./);
+        assert.match(await tab.textContent('#dialog-overlay [data-nest-personality]'), /Ukáže se ve fázi mladá sova\./);
         await closeDialog(tab);
         assert.deepEqual(problems, []);
         await context.close();
@@ -1636,12 +1636,12 @@ const xmasSeed = ({ phase = 3, w = 'krmitko', forest = [], day = XDAY } = {}) =>
     forest.forEach((sp, i) => { c[`les-${i}`] = { ...JSON.parse(JSON.stringify(base)), sp, gn: 75, w: 'forest', at: 3 + i, name: ['Hůhů', 'Mžourek', 'Šiška'][i % 3], done: {}, adult: back(9) }; });
     return { v: 2, seed: 'testseed', start: back(40), offer: { n: 0, next: '' }, c, x: {}, g: { 'test|start': { d: back(2), f: 150, i: { decka: 3, brouci: 4, koupel: 2 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 } };
 };
-// Ozdoby ve scéně: počet žárovek a vloček a jestli běží jejich animace
+// Ozdoby ve scéně: počet žárovek, plátno sněhu a jestli světýlka blikají
 const decor = (tab, sel) => tab.evaluate((sel) => {
     const layer = document.querySelector(sel);
     if (!layer) return null;
     const names = new Set(layer.getAnimations({ subtree: true }).map(a => a.animationName));
-    return { bulbs: layer.querySelectorAll('.hn-bulb').length, flakes: layer.querySelectorAll('.hn-flake').length, wires: layer.querySelectorAll('polyline').length, snow: names.has('hnSnowFall'), twinkle: names.has('hnBulb'), amb: layer.classList.contains('hn-amb') };
+    return { bulbs: layer.querySelectorAll('.hn-bulb').length, snow: layer.querySelectorAll('canvas.hn-snih').length, wires: layer.querySelectorAll('polyline').length, twinkle: names.has('hnBulb'), amb: layer.classList.contains('hn-amb') };
 }, sel);
 
 test('Hnízdo: Vánoční hýlek a Vánoční krmítko', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
@@ -1667,10 +1667,10 @@ test('Hnízdo: Vánoční hýlek a Vánoční krmítko', { skip: !chromium && 'P
         assert.equal(await plaque.getAttribute('title'), 'Krmítko');
         assert.ok(await plaque.$('[data-switch-due]'));
         assert.ok(await plaque.$('img[src*="hnizdo-hyl-3"]'));
-        // Vánoce: sníh a světýlka v Hnízdě (vrstva hn-amb, přechod do lesa ji ve vrstvách kamery vynechá)
+        // Vánoce: světýlka v Hnízdě, sníh jen tam, kde leží na obrázku (vrstva hn-amb, přechod do lesa ji ve vrstvách kamery vynechá)
         const nestDecor = await decor(tab, '[data-nest-stage] [data-nest-decor="nest"]');
-        assert.ok(nestDecor && nestDecor.bulbs >= 12 && nestDecor.flakes === 18 && nestDecor.wires === 1 && nestDecor.amb, JSON.stringify(nestDecor));
-        assert.ok(nestDecor.snow && nestDecor.twinkle, `sníh padá a světýlka blikají: ${JSON.stringify(nestDecor)}`);
+        assert.ok(nestDecor && nestDecor.bulbs >= 12 && nestDecor.snow === 0 && nestDecor.wires === 1 && nestDecor.amb, JSON.stringify(nestDecor));
+        assert.ok(nestDecor.twinkle, `světýlka blikají: ${JSON.stringify(nestDecor)}`);
         await assertFits(tab, 'Hnízdo s cedulkou Krmítko');
         // Posun do krmítka: odjíždí živá obrazovka Hnízda, přijíždí předem připravená kopie krmítka ve vrstvě nad obsahem (nejde
         // klepnout), obě jen transform (Web Animations), asi 1,4 s; skutečné krmítko se vykreslí až po doběhnutí, pod kopií
@@ -1710,6 +1710,7 @@ test('Hnízdo: Vánoční hýlek a Vánoční krmítko', { skip: !chromium && 'P
         assert.match(info.head, /Červánek/);
         assert.match(info.head, /Odrostlé mládě/);
         assert.ok(await tab.$('[data-nest-decor="krmitko"] .hn-bulb'));
+        assert.ok(await tab.$('[data-nest-decor="krmitko"] canvas.hn-snih'), 'v krmítku padá sníh');
         assert.ok(await tab.$('#nest-krmitko [data-action="nest-switch"][data-to="nest"]'));
         await assertFits(tab, 'Vánoční krmítko');
         // Péče v krmítku: pomazlení zdarma platí jen pro hýlka (sovička v hnízdě beze změny)
@@ -1731,12 +1732,12 @@ test('Hnízdo: Vánoční hýlek a Vánoční krmítko', { skip: !chromium && 'P
         await tab.waitForSelector('[data-nest-screen="nest"]');
         assert.deepEqual(problems, []);
         await context.close();
-        // Omezit pohyb: přepnutí hned, bez vrstvy; sníh stojí, světýlka svítí
+        // Omezit pohyb: přepnutí hned, bez vrstvy; světýlka svítí bez blikání
         const calm = await open({ time: XMAS, entries: withNest(xmasSeed({ phase: 3 })) });
         await calm.tab.click('#nest-row');
         await calm.tab.waitForSelector('[data-nest-screen="nest"]');
         const still = await decor(calm.tab, '[data-nest-decor="nest"]');
-        assert.ok(still && still.flakes === 18 && !still.snow && !still.twinkle, JSON.stringify(still));
+        assert.ok(still && still.snow === 0 && !still.twinkle, JSON.stringify(still));
         await calm.tab.click('[data-action="nest-switch"]');
         await calm.tab.waitForSelector('[data-nest-screen="krmitko"]');
         assert.equal(await calm.tab.$('[data-nest-switch]'), null);
@@ -1760,10 +1761,10 @@ test('Hnízdo: Vánoční hýlek a Vánoční krmítko', { skip: !chromium && 'P
         await tab.waitForSelector('[data-nest-screen="forest"] [data-forest-card]');
         let state = await nestState(tab);
         assert.equal(state.c.hyl.w, 'forest');
-        // V lese: hýlek na větvi, ozdoby (řetězy pod policemi, sníh), kartička s tlačítkem Do krmítka
+        // V lese: hýlek na větvi, ozdoby (řetězy pod policemi, bez sněhu), kartička s tlačítkem Do krmítka
         assert.ok(await tab.$('[data-action="nest-owl"][data-id="hyl"] img[src*="hnizdo-hyl-5"]'));
         const lesDecor = await decor(tab, '[data-forest-box] [data-nest-decor="les"]');
-        assert.ok(lesDecor && lesDecor.wires === 6 && lesDecor.bulbs >= 30 && lesDecor.flakes === 15, JSON.stringify(lesDecor));
+        assert.ok(lesDecor && lesDecor.wires === 6 && lesDecor.bulbs >= 30 && lesDecor.snow === 0, JSON.stringify(lesDecor));
         const bring = await tab.$('[data-forest-card] [data-action="nest-bring"]');
         assert.match(await bring.textContent(), /Do krmítka/);
         await assertFits(tab, 'Soví les s hýlkem');

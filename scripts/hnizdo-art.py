@@ -1402,7 +1402,9 @@ CREAM_POCKETS = {'hnizdo-stehlik-2': [(540, 795)], 'hnizdo-stehlik-3': [(550, 79
 # Mezery v obrysu, kudy by krémový okraj protekl do těla (chomáče prachového peří poštolky ve fázi 3 mají mezi špičkami přerušenou linku
 # a bílá hruď má barvu okraje; bílá pera vzdáleného křídla strakapouda ve fázi 5 jdou u špičky až k okraji): úsečky ve zdroji
 # (px 1024), které obrys pro masku scény dotáhnou (kresba se nemění). Jméno fáze platí pro tělo i křídla, jméno s -kridla jen pro křídla
-OUTLINE_SEALS = {'hnizdo-postolka-3': [((423, 200), (434, 199)), ((418, 222), (415, 228)), ((645, 147), (650, 147)), ((668, 132), (663, 155)), ((787, 483), (766, 484))],
+OUTLINE_SEALS = {
+    # Čínský drak 4 (30. 12. 2026): vous u tlamy má v obrysu mezírku, maska jím protekla a smazala ho
+    'hnizdo-cinskydrak-4': [((865, 515), (871, 526)), ((871, 526), (873, 540)), ((870, 510), (877, 518)), ((877, 518), (881, 532)), ((931, 612), (934, 625)), ((934, 625), (931, 642))],'hnizdo-postolka-3': [((423, 200), (434, 199)), ((418, 222), (415, 228)), ((645, 147), (650, 147)), ((668, 132), (663, 155)), ((787, 483), (766, 484))],
                  'hnizdo-strakapoud-5-kridla': [((618, 674), (642, 678))],
                  'hnizdo-kvesal-4': [((530, 823), (552, 825))], 'hnizdo-mandelik-4': [((752, 556), (760, 549)), ((760, 549), (765, 530))]}
 

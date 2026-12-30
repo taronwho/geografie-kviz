@@ -931,7 +931,9 @@
             const t = hold ? nowMs() : tapMs();
             const combo = hold ? (combos.get(id) || { n: 0, at: t }) : Nest.petCombo(combos.get(id), t);
             combos.set(id, combo);
-            const [sp, phaseText] = cutEl.dataset.owl.split('|');
+            const [look, phaseText] = cutEl.dataset.owl.split('|');
+            // data-owl je vzhled (druh~barva), hlášky a zvuky patří druhu
+            const sp = look.split('~')[0];
             const phase = Number(phaseText) || 1;
             // Smutná nebo nemocná sova se jen tiše raduje (srdíčka, šťastné oči), nerozjaří se ani neotráví
             const low = target.classList.contains('hn-low');

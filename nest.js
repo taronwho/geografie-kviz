@@ -2666,7 +2666,9 @@
         krevetka: ['Cvrnk!', 'Šup za kámen!', 'Mňam, řasy!', 'Bublinka!']
     };
     const petCall = (sp, rnd = Math.random) => {
-        const list = PET_CALLS[isCreatureSp(sp) ? sp : 'sova'] || PET_CALLS.sova;
+        // sp může být i vzhled s barvou (druh~barva): barevný kapr nesmí houkat (hráč 30. 12. 2026)
+        const kind = String(sp || '').split('~')[0];
+        const list = PET_CALLS[isCreatureSp(kind) ? kind : 'sova'] || PET_CALLS.sova;
         return list[Math.min(list.length - 1, Math.floor(rnd() * list.length))];
     };
     const petCombo = (prev, now) => (prev && now >= prev.at && now - prev.at <= PET_DECAY ? { n: prev.n + 1, at: now } : { n: 1, at: now });

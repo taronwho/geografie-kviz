@@ -673,3 +673,12 @@ test('tip Mazlení: podrž prst na tvorovi, jednou jako ostatní tipy, jen s Hn�
     assert.equal(tip.ready({ nest: false }), false);
     assert.equal(tip.ready({ nest: true }), true);
 });
+
+test('barevný tvor mluví jako svůj druh, houká jen sova', () => {
+    const says = (sp) => { const out = new Set(); for (let i = 0; i < 3000; i++) { const r = Nest.petReaction({ n: 6, sp }); if (r.id === 'hu') out.add(r.bubble); } return [...out]; };
+    for (const sp of ['koi', 'motyl', 'hyl', 'dracek']) for (const look of [sp, `${sp}~zlata`, `${sp}~zlata~jiskra`]) {
+        const list = says(look);
+        assert.ok(list.length && !list.some(text => /^Hú/.test(text)), `${look}: ${list}`);
+    }
+    assert.ok(says('sycek').every(text => /^Hú/.test(text)));
+});
