@@ -1358,7 +1358,7 @@ def outline(a, limit=120):
 
 
 # Druhy/fáze se studeným tmavým obrysem (kolibrik-2 má obrys ~[76, 82, 85], R - G = -7, takže ho vínová podmínka nezachytí)
-DARK_OUTLINE = ('hnizdo-kvesal-4', 'hnizdo-mandelik-4', 'hnizdo-kolibrik-2', 'hnizdo-kolibrik-3', 'hnizdo-kolibrik-4', 'hnizdo-kolibrik-5', 'hnizdo-straka-5', 'hnizdo-strakapoud-5',
+DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-kolibrik-3', 'hnizdo-kolibrik-4', 'hnizdo-kolibrik-5', 'hnizdo-straka-5', 'hnizdo-strakapoud-5',
                 'hnizdo-virginsky-5', 'hnizdo-amfisbaena-5', 'hnizdo-kokatrice-5',
                 # 23. 12. 2026: maska scény ukousla obrys, který je skoro šedý (páv 2 měl otrhaný ocas a chocholku, amfisbaena 2 až 4
                 # malou hlavu na ocase bez obrysu čenichu, krtník 4 a ara holé špičky bodlin a peří)
@@ -1403,7 +1403,8 @@ CREAM_POCKETS = {'hnizdo-stehlik-2': [(540, 795)], 'hnizdo-stehlik-3': [(550, 79
 # a bílá hruď má barvu okraje; bílá pera vzdáleného křídla strakapouda ve fázi 5 jdou u špičky až k okraji): úsečky ve zdroji
 # (px 1024), které obrys pro masku scény dotáhnou (kresba se nemění). Jméno fáze platí pro tělo i křídla, jméno s -kridla jen pro křídla
 OUTLINE_SEALS = {'hnizdo-postolka-3': [((423, 200), (434, 199)), ((418, 222), (415, 228)), ((645, 147), (650, 147)), ((668, 132), (663, 155)), ((787, 483), (766, 484))],
-                 'hnizdo-strakapoud-5-kridla': [((618, 674), (642, 678))]}
+                 'hnizdo-strakapoud-5-kridla': [((618, 674), (642, 678))],
+                 'hnizdo-kvesal-4': [((530, 823), (552, 825))], 'hnizdo-mandelik-4': [((752, 556), (760, 549)), ((760, 549), (765, 530))]}
 
 
 def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False, hole_cream=True, pockets=(), seals=(), line=None, limit=120, dosah=SCENE_REACH):
