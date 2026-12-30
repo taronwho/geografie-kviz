@@ -51,6 +51,8 @@ const seeded = (c, { nap = {}, items = ITEMS, raw = false } = {}) => {
     s = Nest.settle(s, DAY, NOW).state;
     for (const id of Object.keys(s.c)) if (s.c[id].kr) s = Nest.seeCards(s, id).state;
     for (const e of Nest.extraUnseen(s)) s = Nest.seeExtra(s, e.id, e.kind).state;
+    // Dospělí dráček a tučňák splní cíl Vejce chaosu (oddíl 180): i jeho okno už hráč viděl
+    for (const id of Nest.divineNews(s)) s = Nest.seeHint(s, id, DAY).state;
     return s;
 };
 
