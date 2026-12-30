@@ -444,7 +444,7 @@ test('Hnízdo oddíl 33: výměny mezi hráči', { skip: !chromium && 'Playwrigh
         await tab.click('#dialog-overlay [data-profile-menu="gift"]');
         await tab.waitForSelector('#dialog-overlay [data-gift-friends]');
         await tab.click('#dialog-overlay [data-gift-to="u-3"]');
-        await tab.waitForSelector('#dialog-overlay [data-gift-confirm="drak"][data-gift-special="super"]');
+        await tab.waitForSelector('#dialog-overlay [data-gift-confirm="drak"][data-gift-special="legend"]');
         assert.equal(await tab.isDisabled('#dialog-overlay [data-gift-yes]'), true, 'bez zaškrtnutí nejde darovat');
         await tab.click('#dialog-overlay [data-gift-sure]');
         assert.equal(await tab.isDisabled('#dialog-overlay [data-gift-yes]'), false);
@@ -480,7 +480,7 @@ test('Hnízdo oddíl 33: výměny mezi hráči', { skip: !chromium && 'Playwrigh
         await tab.click('#dialog-overlay [data-trade-to="u-3"]');
         await tab.waitForSelector('#dialog-overlay [data-trade-flow="want"] [data-trade-empty]');
         await tab.click('#dialog-overlay [data-trade-want=""]');
-        await tab.waitForSelector('#dialog-overlay [data-trade-confirm="drak"][data-trade-special="super"]');
+        await tab.waitForSelector('#dialog-overlay [data-trade-confirm="drak"][data-trade-special="legend"]');
         assert.match(await tab.textContent('#dialog-overlay [data-trade-confirm]'), /Vybere kamarád/);
         assert.equal(await tab.isDisabled('#dialog-overlay [data-trade-yes]'), true, 'bez zaškrtnutí nejde nabídnout');
         await tab.click('#dialog-overlay [data-trade-sure]');

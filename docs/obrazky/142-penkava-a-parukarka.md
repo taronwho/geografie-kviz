@@ -30,3 +30,6 @@
   - `python3 scripts/hnizdo-ochrana.py penkava parukarka --vypis`: 29 míst — **0 chyb, 0 výjimek** (oči ≤ 8,6 %, zobák ≤ 0,1 %, nohy ≤ 0,5 %, obrys ≤ 9,8 %).
   - Vizuální kontrola 2× kontaktních archů (oči včetně `pulnocni`/`mandarinkova`/`slunecna`, křídla na světlém i tmavém pozadí, 14 barev + `mesicni`, obě vejce).
   - Poznámka: `icons/hnizdo/barvy/` vyrostla na ~267 MiB (limit v `tests/nest-barvy.test.js` zvýšen z 265 na 295 MiB); kořen `icons/hnizdo/` je na ~81,58 MiB (pod limitem 83 MiB).
+- **Kontrola po sloučení (30. 12. 2026, bez generování):**
+  - `parukarka-1..5`: zavřené a šťastné oči měly na šedém peří bílý kotouč (vzorek `'kuze'` z bílé tváře). Víčko teď pokračuje v pruhu a peří kolem oka (`skin_tol` 200, kresba `peri`, bez vypouklého světla), vrstvy výrazů přegenerované ve všech barvách a srovnávací místa v `kuze_z`.
+  - `penkava-3..5`: ve zdroji (tělo, výrazy, křídla) zbyl v mezeře mezi nohama přerušovaný obrys ořezu, u fáze 4 i tmavá skvrna, která byla vidět ve scéně. Zatřeno barvou okraje a přegenerováno.

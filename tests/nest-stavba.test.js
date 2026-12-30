@@ -326,10 +326,10 @@ test('více hnízd: péče podle místa, vejce ze skladu do volného hnízda i d
     assert.equal(Nest.buyEgg(s, DAY, market.id, NOW, 'nest').place, 'lipa', 'obsazený dub: první volné hnízdo');
     const toLipa = Nest.bringHome(s, 'kal', DAY, NOW, 'skala');
     assert.equal(toLipa.place, 'skala', 'z lesa do vybraného hnízda');
-    // Půlnoční výzva: Novoroční vejce do prvního volného hnízda
+    // Půlnoční výzva: Novoroční vejce na svou louku, hnízda na stromě zůstanou volná
     const mid = Nest.midnightReward(s, { today: DAY, season: 2026, now: NOW });
-    assert.equal(mid.grant.place, 'lipa');
-    assert.equal(mid.state.c[mid.grant.id].w, 'lipa');
+    assert.equal(mid.grant.place, 'ctyrlistky');
+    assert.equal(mid.state.c[mid.grant.id].w, 'ctyrlistky');
     // Strážce hlídá všechna hnízda (dárek jde do společné zásoby)
     assert.deepEqual(Nest.HOMES.map(p => Nest.homeId(b.state, p)).filter(Boolean), ['tvor', 'e1', 'e2']);
 });

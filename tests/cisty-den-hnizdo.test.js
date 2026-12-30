@@ -138,7 +138,7 @@ test('Pískový balíček za čistý den: jen běžní tvorové, karty jen do Sb
     assert.equal(view.from, 'Za čistý den');
     assert.equal(view.egg, false);
     assert.equal(Nest.packEggs(r.pack), false);
-    assert.ok(view.cards.every(card => card.tier === 'bezne'), JSON.stringify(view.cards));
+    assert.ok(view.cards.every(card => Nest.SPECIES[card.sp].tier === 'bezne'), JSON.stringify(view.cards));
     assert.ok(Pack.TINTS.includes('cistyk'));
     // Otevření: žádný nový tvor ani vejce, balíček otevřený, všech 5 karet ve Sbírce karet
     const creatures = Object.keys(r.state.c).length;
@@ -155,7 +155,7 @@ test('Pískový balíček za čistý den: jen běžní tvorové, karty jen do Sb
     // Pravděpodobnosti: jen běžní tvorové i na mnoha balíčcích
     for (let k = 0; k < 30; k++) {
         const p = Nest.packReward(make(undefined, { seed: `pisek${k}` }), { today: DAY, kind: 'liga', id: C.packId(C.addDays(DAY, -k), 'karty') });
-        assert.ok(Nest.packView(p.state, p.pack).cards.every(card => card.tier === 'bezne'));
+        assert.ok(Nest.packView(p.state, p.pack).cards.every(card => Nest.SPECIES[card.sp].tier === 'bezne'));
     }
 });
 

@@ -523,7 +523,8 @@ test('karta vejce: každé vejce včetně běžného ji dostane, hned jak leží
     assert.equal(Nest.extraView(plain, 'be', 'e').className, 'Běžné vejce');
     const common = Nest.cardData(plain, 'be', DAY, 'e');
     assert.deepEqual([common.species, common.tier, common.born], ['Běžné vejce', 'bezne', null]);
-    assert.equal(Nest.eggCardClass(a.c.su), 'super');
+    assert.equal(Nest.eggCardClass(a.c.su), 'barva', 'Šupinaté vejce je legendární');
+    assert.equal(Nest.eggCardClass({ ...a.c.su, eg: { s: 'vodni', c: 'kremova' }, sp: 'axolotl' }), 'super');
     assert.equal(Nest.eggCardClass(a.c.le), 'barva');
     // Data karty vejce: jméno vejce, bez spoileru druhu; vzácné vejce se přebarví jako ve hře
     const d = Nest.cardData(a, 'vz', DAY, 'e');

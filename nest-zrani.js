@@ -17,14 +17,14 @@
         ripe: 'Vejce zraje. Zahřívej ho dál.', mood: 'Vejce zraje'
     };
     // EGG_SHAPES = tvary vajec, growOf(druh) = dny růstu fází, growth(tvor) = dny růstu tvora
-    const create = ({ clone, EGG_SHAPES, fail, growOf, growth, homeId, isDay, minDay }) => {
+    const create = ({ clone, EGG_SHAPES, fail, growOf, growth, hideLag, homeId, isDay, minDay }) => {
         const shapeOf = (c) => (c && c.eg && EGG_SHAPES[c.eg.s]) || {};
         const eggAlt = (c) => shapeOf(c).alt || '';
         // Všichni, kdo se z vejce můžou vylíhnout
         const eggSps = (shape) => { const { sp, alt } = EGG_SHAPES[shape] || {}; return [sp, alt].filter(Boolean); };
         const ripening = (c) => Boolean(c && !c.hatched && c.zr && eggAlt(c));
         // Kolik dní tepla vejce potřebuje, než se začne líhnout
-        const hatchAt = (c) => growOf(c.sp)[1] + (c.zr && eggAlt(c) ? ZRANI : 0);
+        const hatchAt = (c) => growOf(c.sp)[1] + (c.hatched ? 0 : hideLag(c)) + (c.zr && eggAlt(c) ? ZRANI : 0);
         // Čeká vejce na rozhodnutí hráče?
         const eggAsks = (c) => Boolean(c && !c.hatched && !c.zr && eggAlt(c)) && growth(c) >= hatchAt(c);
         const bornSp = (c) => (c.zr ? shapeOf(c).sp : eggAlt(c));

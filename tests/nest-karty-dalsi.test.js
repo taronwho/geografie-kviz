@@ -164,7 +164,7 @@ const loadAll = () => {
 test('legendární tvor má na kartě „legendární tvor“ ve všech stylech, super vzácný a běžný zůstávají; balíček, vejce a uložené obrázky také', () => {
     const All = loadAll();
     const legends = Nest.SPECIES_IDS.filter(Nest.isLegendSp);
-    assert.deepEqual([...legends].sort(), Object.values(Nest.SUPER_EGGS).filter(e => e.legend).flatMap(e => [e.sp, e.alt].filter(Boolean)).sort());
+    assert.deepEqual([...legends].sort(), [...new Set(Object.values(Nest.SUPER_EGGS).filter(e => e.legend).flatMap(e => [e.sp, e.alt].filter(Boolean)))].sort());
     const drawn = (d, id) => {
         const { ctx, texts } = stubCtx();
         All.CARD_STYLES[id].draw(ctx, d, { body: {} }, false);
@@ -174,7 +174,7 @@ test('legendární tvor má na kartě „legendární tvor“ ve všech stylech,
     };
     const s = Nest.parse(base({
         a: creature({ eg: { s: 'safirove', c: 'modra' }, sp: 'wyverna', name: 'Pírko' }),
-        b: creature({ eg: { s: 'supinate', c: 'modra' }, sp: 'dracek', name: 'Uhlík' }),
+        b: creature({ eg: { s: 'vodni', c: 'modra' }, sp: 'axolotl', name: 'Uhlík' }),
         c: creature({ name: 'Hůhů' })
     }));
     // Bez barvy (karta fáze) ukazují vzácnost i styly, které jinak píší barvu
@@ -194,6 +194,6 @@ test('legendární tvor má na kartě „legendární tvor“ ve všech stylech,
     assert.equal(Card.textsOf(pack).tier, 'legendární tvor');
     // Vejce slovy a značka do klíčů uložených obrázků (jen legendární karty se nakreslí znovu)
     assert.equal(Nest.eggTierName({ eg: { s: 'safirove', c: 'modra' } }), 'Legendární vejce');
-    assert.equal(Nest.eggTierName({ eg: { s: 'supinate', c: 'modra' } }), 'Super vzácné vejce');
-    assert.deepEqual([Nest.rankMark('wyverna'), Nest.rankMark('dracek'), Nest.rankMark('sycek')], [['legend'], [], []]);
+    assert.equal(Nest.eggTierName({ eg: { s: 'vodni', c: 'modra' } }), 'Super vzácné vejce');
+    assert.deepEqual(['wyverna', 'dracek', 'axolotl', 'labut', 'sycek'].map(Nest.rankMark), [['legend'], ['legend'], [], ['bezny'], []]);
 });

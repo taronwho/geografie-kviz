@@ -230,7 +230,7 @@ test('balíček otevřený na dvou zařízeních různě: druh i vzhled vejce po
             assert.equal(c.sp, cards[0], `druh podle volby (${i})`);
             assert.equal(Boolean(c.hatched), hatchA || hatchB);
             if (c.re) assert.equal(c.re.s, cards[0], 'přírodní vejce je téhož druhu');
-            assert.equal(Nest.eggTier(c), Nest.SPECIES[cards[0]].tier === 'super' ? 'super' : Nest.SPECIES[cards[0]].tier);
+            assert.equal(Nest.eggTier(c), Nest.packTier(cards[0], m.bal[key]));
             if (!c.hatched) assert.equal(Nest.hatchSpecies(m, id, c).sp, cards[0]);
             kinds++;
             if (Nest.packTier(cards[0]) !== Nest.packTier(cards[1])) tiers++;

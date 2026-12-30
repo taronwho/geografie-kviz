@@ -24,7 +24,7 @@ test('Animaci má voda, vítr ve větvích, květy, déšť a vyhřívání, ost
     for (const key of Object.keys(who)) who[key].sort();
     assert.deepEqual(who, {
         'jezirko: Zaplavat si': ['axolotl', 'kachna', 'labut', 'mlok', 'vazka'],
-        'laguna: Zabrouzdat si v mělčině': ['chobotnice', 'kareta', 'konik', 'plamenak', 'zelvicka'],
+        'laguna: Zabrouzdat si v mělčině': ['chobotnice', 'kareta', 'konik', 'plamenak'],
         'potok: Zalovit v potoce': ['ptakopysk'],
         'utes: Ponořit se do vln': ['alkoun'],
         'tun: Prohledat oblázky': ['koi', 'krevetka'],
@@ -63,6 +63,11 @@ test('Předpisy: časy jdou po sobě, vejdou se do délky, celá 3 až 4 s, krá
         // Klidná podoba se nehýbe a nic nestříká
         if (podoba === 'klid') { assert.equal(new Set(plan.tvor.map(([, p]) => JSON.stringify(p))).size, 1); assert.equal(plan.castice.length, 0); assert.equal(plan.kamera, null); }
     }
+});
+
+test('Nový druh bez taktu mávání animaci nezasekne a každý obyvatel koruny takt má', () => {
+    for (const podoba of ['cela', 'kratka']) assert.ok(Z.planOf({ typ: 'vitr', misto: 'koruna', leti: 0, hledi: 0 }, podoba, { peri: true, kridla: true }).ms > 0, podoba);
+    for (const [sp, w, z] of all) if (w === 'koruna') assert.ok(z.leti > 0 && z.hledi, sp);
 });
 
 test('Zvuky animace jsou vybrané nahrávky z oddílu 96', () => {
