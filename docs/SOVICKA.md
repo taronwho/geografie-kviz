@@ -214,3 +214,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [204. Ozdoby jako součást hnízda (30. 12. 2026)](sovicka/204-ozdoby-ve-scene.md)
 - [205. Profil hráče: jméno obrázku, vlastní výsledky a vzájemné výhry (30. 12. 2026)](sovicka/205-profil-hrace.md)
 - [206. Zasněžený dub, lípa a skála (30. 12. 2026)](sovicka/206-zasnezena-hnizda.md)
+- [207. Přehlednější Tržnice (30. 12. 2026)](sovicka/207-prehledna-trznice.md)
