@@ -11,7 +11,7 @@ const Karta = require('../duel-karta-ui.js');
 
 const R = K.RULES;
 const CREATURES = [...K.SPECIES_IDS, ...Object.keys(K.TOKENS)];
-const ALL = [...CREATURES, ...K.OTHER_IDS, ...K.EGG_IDS];
+const ALL = [...CREATURES, ...K.OTHER_IDS, ...K.DIVINE_IDS, ...K.EGG_IDS];
 const S = (id) => K.SPECIES[id] || K.TOKENS[id];
 const plain = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const longOf = (id, options) => Texty.blocks({ id }, options).flatMap(b => b.rows.map(row => `${row.title ? `${row.title}: ` : ''}${row.text}`)).join(' ');
@@ -28,7 +28,7 @@ test('každá karta má krátký text i detail, z pohledu hráče i u soupeře, 
     // Texty jsou jen na jednom místě: katalog má čísla, ne věty
     for (const d of [...Object.values(K.SPECIES), ...Object.values(K.OTHERS), ...Object.values(K.KEYWORDS)]) assert.equal(d.text, undefined);
     for (const id of [...Object.keys(Texty.EFFECTS)]) assert.ok(K.SPECIES[id], id);
-    assert.deepEqual(Object.keys(Texty.CARDS).sort(), [...K.OTHER_IDS].sort());
+    assert.deepEqual(Object.keys(Texty.CARDS).sort(), [...K.OTHER_IDS, ...K.DIVINE_IDS].sort());
     assert.deepEqual(Object.keys(Texty.EGGS).sort(), [...K.EGG_IDS].sort());
     assert.deepEqual(Object.keys(Texty.TRAITS).sort(), Object.keys(K.KEYWORDS).sort());
 });
@@ -341,6 +341,9 @@ const CLAIMS = {
     vichrice: () => { const g = pos(); const a = g.put(1, DUMMY); const b = g.put(1, 'vyrecek'); g.play('vichrice'); eq(g.h(a), 2); eq(g.h(b), 2); },
     'teply-kamen': () => { const g = pos(); g.play('teply-kamen'); eq(g.side(0).manaNext, 1); },
     louka: () => { const g = pos(); const a = g.put(0, 'vazka'); const b = g.put(1, 'vazka'); const c = g.put(1, 'kos'); g.play('louka'); assert.deepEqual([g.h(a), g.h(b), g.h(c)], [4, 4, 3]); g.play('dub'); eq(g.h(a), 3); },
+    zrod: () => { const g = pos(); const a = g.put(0, 'kos'); const b = g.put(1, 'vazka'); const was = [g.h(a), g.h(b)]; g.play('zrod'); assert.deepEqual([g.h(a), g.h(b)], was.map(h => h + 1)); g.play('dub'); assert.deepEqual([g.h(a), g.h(b)], was); },
+    svitani: () => { const res = [true, false].map(good => { const h = pos(); h.set(st => { st.env = { id: 'svitani', side: 0 }; }); const left = h.side(1).deck.length; h.end(good); return left - h.side(1).deck.length; }); eq(res[0], res[1] + 1); },
+    cesta: () => { const g = pos(); const a = g.put(0, DUMMY); const b = g.put(1, DUMMY); g.play('cesta'); g.set(st => { st.p[0].board[0].m = 5; st.p[0].board[0].h = 1; st.p[1].board[0].m = 5; st.p[1].board[0].h = 1; }); g.end(); eq(g.h(a), 2); eq(g.h(b), 1); g.end(); eq(g.h(a), 2); eq(g.h(b), 2); },
     jezirko: () => { const g = pos(); g.play('jezirko'); const ids = K.SPECIES_IDS.filter(id => { const p = pos(); p.set(st => { st.env = { id: 'jezirko', side: 0 }; }); return p.a(p.put(1, id)) === S(id).a + 1; }); assert.deepEqual(ids.sort(), ['axolotl', 'hydra', 'kachna', 'koi', 'krevetka', 'labut', 'lednacek', 'vazka']); },
     prales: () => { const ids = K.SPECIES_IDS.filter(id => { const p = pos(); p.set(st => { st.env = { id: 'prales', side: 0 }; }); const u = p.put(1, id); p.set(st => { st.p[1].board[0].kw = []; }); return p.a(u) === S(id).a + 1; }); assert.deepEqual(ids.map(id => Nest.SPECIES[id].short.toLowerCase()), ['výreček', 'sovice sněžná', 'cetie', 'kivi', 'chameleon', 'tesařík', 'krtník', 'lochneska', 'ptakopysk']); for (const id of ids) assert.ok(longOf('prales').toLowerCase().includes(Nest.SPECIES[id].short.toLowerCase()), id); },
     zidka: () => { for (const [id, more] of [['varan', 1], ['axolotl', 1], ['kos', 0]]) { const g = pos(); g.play('zidka'); eq(g.a(g.put(1, id)), S(id).a + more); } },

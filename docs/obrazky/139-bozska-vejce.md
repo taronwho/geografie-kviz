@@ -28,6 +28,7 @@
 
 1. `scripts/rozrez-faze.py` (fáze a křídla). Velikost se nově bere podle hotového dospělého i u archu křídel, na kterém dospělý není.
 2. `scripts/bozska-odstin.py`: barva s věkem plynule sílí (Pchan-ku 1 až 3, Kejhal 1 až 3). Pouští se jednou, na čerstvé řezy.
+   Vrstvy s roztaženými křídly pak ještě projdou `scripts/bozska-kridla.py` (také jednou, na čerstvé řezy): zahladí na nich složené křídlo a zavřené krovky.
 3. `scripts/hnizdo-vyrazy.py pchanku kejhal cheprer` (0 nálezů) a `scripts/hnizdo-art.py` pro fáze, křídla, vejce a domov.
 4. `scripts/hnizdo-mezery.py` pro všechny fáze a křídla po každém převodu, který znovu vyrobí masky scény (21 masek, 0 nevyříznutých mezer).
 5. `scripts/vejce-obrys.py` (obrysy tří vajec v `nest-lihnuti-ui.js`), `scripts/vejce-nater.py --check`.
@@ -42,6 +43,8 @@ Přední vrstva je výřez `[133, 1162, 938, 1350]`, hrana kamenů uprostřed je
 
 - Pchan-ku 3 a 4 byli stejně vysocí, fáze 1 až 3 jsou proto menší.
 - Kejhal 3 měl skoro bílá křídla, dostal zlatý odstín jen na křídlech. Mezi nohama zůstala krémová, aby šla vyříznout.
+- Kejhal 2 až 5 s roztaženými křídly měl na boku zároveň ovál složeného křídla (všiml si uživatel): bok je zahlazený do hladkého přechodu, křídlo vyrůstá z ramene.
+- Cheprer s otevřenými krovkami měl ve fázi 5 kus zavřené krovky vlevo dole a její oblouk prosvítal blankami, ve fázi 4 vypadal zadeček jako zavřená krovka se zlatým lemem. Zadeček má teď články, blanky jsou hladké a lem je pryč.
 - Lazuritové vejce: zlatý pás přesahoval obrys asi o 6 px, je zúžený na hladký ovál vejce.
 - Dospělý Cheprer měl v okraji mezi tykadly tmavý trojúhelník a Kejhal 4 s křídly tmavou čárku u krku, obojí je přemalované na krémovou.
 - Pchan-ku 1 až 4 a Cheprer 1 až 4 mají širší okraj samolepky, maska scény ho proto hledá hlouběji (`SCENE_REACH_OF`).
