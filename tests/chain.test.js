@@ -533,8 +533,8 @@ test('Záchrana navíc (pomůcka, blok 37): až po použité Záchraně, jednou 
     assert.match(Chain.stepHtml(step.attempt, 4), /Zachránila ho Záchrana navíc, takže je bez bodů\./);
     assert.match(Chain.stepHtml(step.attempt, 2), /Zachránila ho Záchrana, takže je bez bodů\./);
     assert.match(Chain.stepHtml(lost.attempt, 2), /Záchrana navíc nevyšla, tady se řetěz přetrhl\./);
-    // Dlaždice: má-li hráč pomůcku, u nedohrané hry „Záchrana navíc ✓“
-    assert.equal(Chain.homeTile({ status: 'new', extra: true }).text, '7 článků · Záchrana navíc ✓');
+    // Dlaždice: má-li hráč pomůcku, před začátkem hry „Záchrana navíc ✓“
+    assert.equal(Chain.homeTile({ status: 'new', extra: true }).text, 'Záchrana navíc ✓');
     assert.match(Chain.homeTile({ status: 'progress', step: 3, extra: true }).label, /, máš Záchranu navíc$/);
     assert.equal(Chain.homeTile({ status: 'done', summary: { links: 5, score: 15 }, extra: true }).text, '15 bodů · 5/7');
     // Zprávy o zisku (conquest.js ITEMS, grantNews): nová pomůcka i s milníkem, plná zásoba propadne

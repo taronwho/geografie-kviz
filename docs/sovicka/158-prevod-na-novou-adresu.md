@@ -1,4 +1,4 @@
-## 158. Převod hry na novou adresu mudrlant.eu (připraveno 28. 12. 2026, schéma 125, od 29. 12. 2026 stupeň zkouska)
+## 158. Převod hry na novou adresu mudrlant.eu (připraveno 28. 12. 2026, schéma 125, od 30. 12. 2026 zapnutý všem)
 
 Hra se stěhuje z `taronwho.github.io/geografie-kviz/app/` na `mudrlant.eu/app/`. Postup hráče bez účtu a část údajů přihlášených je jen
 v úložišti prohlížeče pod starou adresou a nová adresa se k němu nedostane. Převod ho přenese přes server, zašifrovaně a jen na chvíli.
@@ -11,8 +11,8 @@ Logika je v `prenos.js`, obrazovky a napojení v `prenos-ui.js`, server v bloku 
 | Stupeň | Co se děje |
 |---|---|
 | `vypnuto` | hráč nevidí nic a server se na nic neptá. Slouží i jako záchranná brzda: kdyby nová adresa nešla, převedený hráč hraje dál na staré |
-| `zkouska` (teď) | jen vývojářský režim, nebo telefon, na kterém se jednou otevřela adresa s `?prevod=zkouska`. Karta na Dnes a řádek na Já ano, okno se samo neotevře. Odkaz s kódem funguje na nové adrese vždy a v ikoně na ploše je vidět i zadání kódu, protože parametr z adresy se do ní nedostane |
-| `vsem` | navíc okno Mudrlant se stěhuje, jednou denně, jen na Dnes a v klidu |
+| `zkouska` | jen vývojářský režim, nebo telefon, na kterém se jednou otevřela adresa s `?prevod=zkouska`. Karta na Dnes a řádek na Já ano, okno se samo neotevře. Odkaz s kódem funguje na nové adrese vždy a v ikoně na ploše je vidět i zadání kódu, protože parametr z adresy se do ní nedostane |
+| `vsem` (teď, uživatel převod vyzkoušel na svém telefonu 30. 12. 2026) | navíc okno Mudrlant se stěhuje, jednou denně, jen na Dnes a v klidu |
 
 Před zapnutím musí být hotové: `https` na mudrlant.eu, aktualizace databáze 124 → 125, adresa `https://mudrlant.eu/app/` povolená
 v Supabase (Authentication, URL Configuration, Redirect URLs). Starší databáze bez schématu 125 odpoví 404 a převod se nenabídne.
@@ -104,3 +104,5 @@ Omezení podle IP adresy schválně není, je to osobní údaj a stropy databáz
 
 `tests/prenos.test.js` (kód, šifra, druhy klíčů, zápis, účty, počítadla na obou adresách), `tests/sql-prenos.test.js` (oprávnění, stropy,
 vypršení, opakované vyzvednutí), `tests/e2e-prenos.test.js` (dvě skutečně různé adresy v jednom prohlížeči, všechny obrazovky).
+
+Vývojářský režim se nepřevádí. Na nové adrese se zapne jednou otevřením `https://mudrlant.eu/app/?vyvojar`, vypne `?vyvojar=0`.
