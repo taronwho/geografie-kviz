@@ -47,8 +47,8 @@ const seeded = () => ({
         axo: adult('axolotl', { name: 'Zlatoun', col: 'zlata', kp: { chemie: 200 }, ob: ['chemie', 'biologie'], sb: { m: 50, p: 30, h: 15 }, at: 4 }),
         kal: adult('kalous', { name: 'Hůhů', kp: { zemepis: 30 }, ob: ['zemepis'], sb: { m: 20, o: 10 }, at: 5 })
     },
-    x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { brouci: 3, koupel: 2, lampicka: 2 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 },
-    // Dospělý dráček a axolotl splní cíl Vejce chaosu (oddíl 180): i jeho okno už hráč viděl
+    x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { brouci: 3, koupel: 2, lampicka: 2 } }, 'bozske|bozske1': { d: ago(2), f: 0, i: {} } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 },
+    // Dospělý dráček a axolotl splní cíl Vejce chaosu (oddíl 180): hráč už ho dostal a jeho okno viděl
     nap: { bozske1: DAY },
     act: { [ago(1)]: { m: 8, p: 3 } }
 });
