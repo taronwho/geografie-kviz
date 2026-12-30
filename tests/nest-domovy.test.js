@@ -29,7 +29,7 @@ const legacy = (day, phase = 2) => {
 };
 
 test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptáci ne; hosté jen běžní a vzácní, texty bez tří teček', () => {
-    assert.equal(Nest.DOMOV_IDS.length, 37);
+    assert.equal(Nest.DOMOV_IDS.length, 38);
     // Speciální = super vzácní a legendární (i ptáci) a všichni, kdo nejsou sova ani pták (plazi, ryby, bezobratlí); hýl má Vánoční krmítko
     for (const sp of Nest.SPECIES_IDS) {
         const special = Nest.isSuperSp(sp) || Nest.isReptileSp(sp) || Nest.isFishSp(sp) || Nest.isBugSp(sp);
@@ -93,7 +93,7 @@ test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptác
     assert.deepEqual(Nest.DOMOVY.haj.sp, ['varan', 'jezura']);
     assert.deepEqual(Nest.DOMOVY.potok.sp, ['ptakopysk']);
     assert.deepEqual(Nest.DOMOVY.zidka.sp, ['jesterka', 'uzovka']);
-    assert.deepEqual(Domovy.MOVED, { tesarik: 'horska', rohac: 'louka', varan: 'potok', jezura: 'potok' });
+    assert.deepEqual(Domovy.MOVED, { tesarik: 'horska', rohac: 'louka', varan: 'potok', jezura: 'potok', zelvicka: 'laguna' });
     for (const [sp, from] of Object.entries(Domovy.MOVED)) {
         assert.ok(Nest.isDomov(from) && Nest.homeOf(sp) !== from && Nest.isDomov(Nest.homeOf(sp)), `${sp}: z ${from} do ${Nest.homeOf(sp)}`);
     }

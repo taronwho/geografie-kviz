@@ -47,6 +47,7 @@ Potřebuješ: účet na GitHubu (máš) a účet Google (stačí běžný Gmail)
    - *Application type*: **Web application**, *Name*: `Mudrlant web`
    - *Authorized JavaScript origins* → **Add URI**: `https://taronwho.github.io`
    - *Authorized redirect URIs* → **Add URI**: vlož Callback URL ze Supabase z kroku 6
+     a přidej i `https://mudrlant.eu/app/` (přihlášení rovnou do hry, `docs/sovicka/185-prihlaseni-google.md`)
    - **Create**
 8. Zobrazí se **Client ID** a **Client secret**. Obojí zkopíruj (secret se ukáže jen teď, jinak ho později založíš znovu).
 

@@ -119,6 +119,7 @@
         sad: { y: 1230, name: 'Vymést pelíšek', tool: BROOM, done: 'Proutěný pelíšek je čistý a nastlaný čerstvým jetelem.' },
         vodopad: { y: 1222, name: 'Omést ostrůvek', tool: BROOM, done: 'Mechový ostrůvek je ometený a zelený.' },
         mauricius: { y: 1240, name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo z palmových listů je čisté a suché.' },
+        ctyrlistky: { y: 1238, name: 'Vymést pelíšek', tool: BROOM, done: 'Pelíšek z jetele je čistý a nastlaný suchou trávou.' },
         bazina: { y: 1192, name: 'Uklidit mech', tool: BROOM, done: 'Rákosový ostrůvek je čistý a mech zase načechraný.' },
         zeland: { y: 1209, name: 'Uhrabat listí', tool: RAKE, done: 'Listí před norou je uhrabané a načechrané.' }
     };

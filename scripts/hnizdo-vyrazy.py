@@ -571,17 +571,21 @@ for _n, _base, _eyes in (
     ('penkava-3', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (594.0, 372.0, 22.5, 20.5)}]),
     ('penkava-4', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (556.0, 318.5, 24.5, 20.5)}]),
     ('penkava-5', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (610.0, 271.0, 26.5, 23.5)}]),
-    ('parukarka-1', {**_KOI, 'w': 4.5, 'grow': 5, 'line': (62, 24, 34)}, [{'ell': (560.0, 548.5, 16.5, 15.0), 'kuze': (572, 596)}]),
-    ('parukarka-2', {**_KOI, 'w': 4.5, 'grow': 5, 'line': (62, 24, 34)}, [{'ell': (567.5, 494.5, 18.0, 17.0), 'kuze': (551, 518)}]),
-    ('parukarka-3', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (574.0, 438.0, 21.5, 19.5), 'kuze': (590, 486)}]),
-    ('parukarka-4', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (577.5, 409.5, 21.0, 19.0), 'kuze': (561, 437)}]),
-    ('parukarka-5', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (588.5, 402.0, 22.0, 20.5), 'kuze': (604, 450)}]),
+    ('parukarka-1', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [{'ell': (560.0, 548.5, 16.5, 15.0), 'peri': (0, 39, 0.7)}]),
+    ('parukarka-2', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [{'ell': (567.5, 494.5, 18.0, 17.0), 'peri': (0, 44, 0.7)}]),
+    ('parukarka-3', {**_KOI, 'w': 5.0, 'grow': 6, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [{'ell': (574.0, 438.0, 21.5, 19.5), 'peri': (0, 50, 0.7)}]),
+    ('parukarka-4', {**_KOI, 'w': 5.0, 'grow': 6, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [{'ell': (577.5, 409.5, 21.0, 19.0), 'peri': (0, 49, 0.7)}]),
+    ('parukarka-5', {**_KOI, 'w': 5.0, 'grow': 6, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [{'ell': (588.5, 402.0, 22.0, 20.5), 'peri': (0, 53, 0.7)}]),
 ):
     EYES[f'hnizdo-{_n}'] = {'make': VSE, 'base': _base, 'eyes': _eyes}
 # Modřinka: víčko pokračuje v tmavém pruhu přes oko, prstenec kolem oka je ale hlavně obrys oka a světlé tváře. Místo je kousek pruhu
 # mezi okem a týlem
 for _n, _p in (('1', (532, 495)), ('2', (580, 425)), ('3', (605, 309)), ('4', (590, 260)), ('5', (572, 236))):
     EYES[f'hnizdo-modrinka-{_n}']['kuze_z'] = [(_p, 'tmavý pruh přes oko, víčko je jeho pokračování')]
+# Parukářka: víčko je přechod tmavého pruhu do šedobílé tváře s kresbou peří. Vzorek čistě bílé tváře (kuze) dělal na zavřeném oku bílý
+# kotouč. Místo ke srovnání je šedé peří mezi okem a pruhem
+for _n, _p in (('2', (512, 497)), ('3', (513, 444)), ('4', (513, 406)), ('5', (524, 399))):
+    EYES[f'hnizdo-parukarka-{_n}']['kuze_z'] = [(_p, 'šedý okraj tmavého pruhu u oka, víčko je jeho pokračování')]
 # Hydra a bazilišek (29. 12. 2026, docs/obrazky/136-hydra-bazilisek.md): všechny výrazy z vlastního těla. Mnohoúhelník je změřený obrys
 # oka proti kůži kolem. Hydra má výraz ve všech hlavách naráz (1, 2, 3, 5 a 7 očí), slzičku jen nejvyšší hlava. Hvězda ve velkém oku
 # stojí mimo vlastní odlesk

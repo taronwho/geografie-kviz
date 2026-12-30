@@ -77,7 +77,7 @@ test('co jde vystavit: každý tvor (vejce, dospělý, i mladý v hnízdě); tvo
     assert.match(Nest.canMarket(s, 'dar', DAY).reason, /Tvora od jiného hráče jde prodat až od/);
     assert.equal(Nest.prepareMarket(s, 'kal', DAY, {}).ok, false);
     const offer = Nest.prepareMarket(s, 'drak', DAY, PRICE);
-    assert.deepEqual([offer.ok, offer.kind, offer.cls, offer.special], [true, 'egg', 'super', 'super']);
+    assert.deepEqual([offer.ok, offer.kind, offer.cls, offer.special], [true, 'egg', 'legend', 'legend']);
     assert.match(offer.key, /^drak-b[a-z0-9]+$/);
     assert.equal(Nest.marketKey(s, 'drak'), offer.key, 'stejný klíč na všech zařízeních');
     for (const id of ['dar']) assert.doesNotMatch(Nest.canMarket(s, id, DAY).reason, /…|\.\.\./);
@@ -195,7 +195,8 @@ test('náhled nabídky: druh nebo název vejce místo jména, vzácnost', () => 
     const v = Nest.marketView({ v: 1, c: { ...seller().c.kal } });
     assert.deepEqual([v.title, v.cls, v.kind], [Nest.SPECIES.kalous.short, 'bezne', 'tvor']);
     const e = Nest.marketView({ v: 1, c: { ...seller().c.drak } });
-    assert.deepEqual([e.cls, e.kind], ['super', 'egg']);
+    assert.deepEqual([e.cls, e.kind], ['legend', 'egg']);
+    assert.equal(Nest.marketView({ v: 1, c: { ...seller().c.drak, eg: { s: 'vodni', c: 'kremova' }, sp: 'axolotl' } }).cls, 'super');
     assert.equal(Nest.marketView({ v: 2, c: {} }), null);
 });
 

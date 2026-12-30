@@ -175,7 +175,7 @@ test('Balíček karet: cedulka, roztržení, karty k přejetí, otočení, volba
             await tab.waitForTimeout(400);
             await flipActive(tab);
             if (motion !== 'reduce') await tab.waitForSelector('[data-pack-slot="2"][data-phase="done"]', { timeout: 6000 });
-            assert.match(await tab.textContent('[data-pack-slot="2"] .hn-pack-face'), /Super vzácný tvor\s*Dráček/);
+            assert.match(await tab.textContent('[data-pack-slot="2"] .hn-pack-face'), /Legendární tvor\s*Dráček/);
             await assertFits(tab, 'otočená karta');
             await shot(tab, `vyber-${colorScheme}`);
             // Šipkou zpátky na kartu 1 (vzácný výr), otočit a vybrat: zbylé karty nejsou otočené, volba se potvrdí
@@ -366,7 +366,7 @@ test('Balíček karet: cedulka, roztržení, karty k přejetí, otočení, volba
             await flipActive(tab);
             if (motion !== 'reduce') await tab.waitForSelector('[data-pack-slot="2"][data-phase="done"]', { timeout: 8000 });
             assert.ok(await tab.$('[data-pack-slot="2"] .hn-pack-lux .hn-reveal-sheen'), 'kovový odlesk');
-            assert.equal(await tab.textContent('[data-pack-tags]'), 'Luxusní kartaSuper vzácný tvor');
+            assert.equal(await tab.textContent('[data-pack-tags]'), 'Luxusní kartaLegendární tvor');
             if (motion !== 'reduce') await tab.waitForTimeout(1200);
             await assertFits(tab, `luxusní hotová karta ${label}`);
             await shot(tab, `karty-luxus-${label}`);

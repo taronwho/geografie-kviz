@@ -49,7 +49,8 @@ test('vzácné dary se potvrzují: super, sváteční a legendární', () => {
     const s = sender();
     assert.equal(Nest.giftSpecial(s.c.kal), '');
     assert.equal(Nest.giftSpecial(s.c.vejce), '');
-    assert.equal(Nest.giftSpecial(s.c.drak), 'super');
+    assert.equal(Nest.giftSpecial(s.c.drak), 'legend');
+    assert.equal(Nest.giftSpecial(egg({ eg: { s: 'vodni', c: 'kremova' }, sp: 'axolotl' })), 'super');
     assert.equal(Nest.giftSpecial(egg({ eg: { s: 'vanocni', c: 'kremova' }, sp: 'hyl' })), 'season');
     assert.equal(Nest.giftSpecial(egg({ eg: { s: 'balvanove', c: 'kremova' }, sp: 'noh' })), 'legend');
     assert.equal(Nest.giftSpecial(adult({ sp: 'hipogryf' })), 'legend');
@@ -146,7 +147,7 @@ test('přijetí: obsah dárku je cizí vstup; neplatný dárek nic nepřidá, ml
     assert.equal(Nest.giftIn(r, { id: GID, creature: 'mlady', payload: bad }, DAY, NOW).ok, false);
     assert.equal(Nest.giftView(bad), null);
     const view = Nest.giftView(Nest.prepareGift(sender(), 'drak', DAY).payload);
-    assert.deepEqual([view.kind, view.special, view.title], ['egg', 'super', Nest.eggName({ s: 'supinate', c: 'kremova' })]);
+    assert.deepEqual([view.kind, view.special, view.title], ['egg', 'legend', Nest.eggName({ s: 'supinate', c: 'kremova' })]);
 });
 
 test('kolize id: cizí tvor se stejným id dostane odvozené id, stejné na všech zařízeních', () => {
@@ -254,7 +255,7 @@ test('výměna: stejná pravidla jako dar, vlastní denní limit, jiný klíč n
     assert.notEqual(offer.key, Nest.giftKey(s, 'kal'));
     assert.equal(offer.key, Nest.tradeKey(Nest.parse(JSON.parse(JSON.stringify(s))), 'kal'), 'stejný klíč i po načtení');
     assert.deepEqual(offer.payload.c.done, {});
-    assert.equal(Nest.prepareTrade(s, 'drak', DAY).special, 'super');
+    assert.equal(Nest.prepareTrade(s, 'drak', DAY).special, 'legend');
     // Tři nabídky dnes: čtvrtá zítra; dar limit výměn neovlivní
     let t = player('alice', { a: adult(), b: adult(), c: adult(), d: adult() });
     for (const id of ['a', 'b', 'c']) t = Nest.tradeOut(t, { id, key: Nest.tradeKey(t, id), to: 'Bobík' }, DAY, NOW).state;
