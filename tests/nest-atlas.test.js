@@ -19,12 +19,13 @@ const player = (c = {}, extra = {}) => Nest.parse({
     v: Nest.VERSION, seed: 'atlas', start: ago(100), offer: { n: 0, next: '' }, c, x: {}, g: {}, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'datlas', play: { d: '', n: 0 }, ...extra
 });
 // Bez starších vajec bezobratlých (old, tests/nest-bezobratli.test.js): atlas je ukáže jen tomu, kdo je má
-const SUPER = Object.keys(Nest.EGG_SHAPES).filter(s => Nest.EGG_SHAPES[s].tier === 'super' && !Nest.EGG_SHAPES[s].old);
+const SUPER = Object.keys(Nest.EGG_SHAPES).filter(s => Nest.EGG_SHAPES[s].tier === 'super' && !Nest.EGG_SHAPES[s].old && !Nest.EGG_SHAPES[s].divine);
+const DIVINE = Nest.DIVINE_IDS; // vlastní oddíl atlasu (180)
 const part = (state, id) => Nest.eggAtlas(state).parts.find(p => p.id === id);
 const one = (state, id) => Nest.eggAtlas(state).parts.flatMap(p => p.list).find(x => x.id === id);
 const esc = (t) => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const BinderUi = Binder.titleHtml ? Binder : Binder.create({ BTN: '', BTN_SOFT: '' });
-const ui = Ui.create({ Binder: BinderUi, boxOf: Lihnuti.boxOf, calm: () => true, deps: {}, dialog() {}, esc, img: (src) => `<img src="${esc(src)}" alt="">`, load: () => ({}), Nest, openAlbum() {}, step() {}, tint() {} });
+const ui = Ui.create({ Binder: BinderUi, boxOf: Lihnuti.boxOf, bozske: require('../nest-bozske-ui.js').create({ Nest, esc }), calm: () => true, deps: {}, dialog() {}, esc, img: (src) => `<img src="${esc(src)}" alt="">`, load: () => ({}), Nest, openAlbum() {}, step() {}, tint() {} });
 // Celý atlas jako HTML: všechny listy a všechna velká vejce
 const render = (state, per = 6) => {
     const atlas = Nest.eggAtlas(state);
@@ -37,14 +38,15 @@ const render = (state, per = 6) => {
 const words = (html) => html.replace(/ (?:src|data-cut)="[^"]*"/g, '').toLowerCase();
 const hasWord = (text, w) => new RegExp(`(?<![\\p{L}])${w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'u').test(text);
 
-test('atlas má tři oddíly podle dat: všechna přírodní vejce a všechna super vzácná, i sváteční a legendární', () => {
+test('atlas má čtyři oddíly podle dat: všechna přírodní vejce a všechna super vzácná, i sváteční a legendární', () => {
     const atlas = Nest.eggAtlas(player());
-    assert.deepEqual(atlas.parts.map(p => p.id), ['bezne', 'vzacne', 'super']);
-    assert.deepEqual(Object.keys(Ui.PARTS), ['bezne', 'vzacne', 'super']);
+    assert.deepEqual(atlas.parts.map(p => p.id), ['bezne', 'vzacne', 'super', 'bozske']);
+    assert.deepEqual(Object.keys(Ui.PARTS), ['bezne', 'vzacne', 'super', 'bozske']);
     assert.equal(atlas.parts[0].total + atlas.parts[1].total, Nest.REAL_IDS.length);
     assert.deepEqual(atlas.parts[2].list.map(x => x.id).sort(), [...SUPER].sort());
     assert.equal(atlas.have, 0);
-    assert.equal(atlas.total, Nest.REAL_IDS.length + SUPER.length);
+    assert.equal(atlas.total, Nest.REAL_IDS.length + SUPER.length + DIVINE.length);
+    assert.deepEqual(atlas.parts[3].list.map(x => x.id), DIVINE);
     // Sváteční za ostatními, legendární na konci
     const rank = atlas.parts[2].list.map(x => (x.legend ? 2 : x.season ? 1 : 0));
     assert.deepEqual(rank, [...rank].sort((a, b) => a - b));
@@ -102,7 +104,8 @@ test('neobjevené vejce neprozradí druh ani jméno vejce, čekající super vz�
         for (const w of [Nest.SPECIES[sp].name, Nest.SPECIES[sp].short, Nest.LATIN[sp]].filter(Boolean)) assert.ok(!hasWord(text, w), `atlas prozradí ${w}`);
         if (x.name) assert.ok(!hasWord(text, x.name), `atlas prozradí ${x.name}`);
     }
-    for (const x of empty.all) assert.ok(!text.includes(`"${x.id}"`), `v atributu je klíč ${x.id}`);
+    // (klíč božského vejce je jen pořadí, tvora ani jméno neříká)
+    for (const x of empty.all.filter(y => !y.divine)) assert.ok(!text.includes(`"${x.id}"`), `v atributu je klíč ${x.id}`);
     assert.ok(!hasWord(text, 'sov'), 'nápověda neprozradí ani skupinu');
     assert.equal((empty.pages.join('').match(/hn-at-print/g) || []).length, empty.all.length, 'každé neobjevené vejce je otisk');
     assert.ok(empty.pages.every(p => !/data-atlas-got="1"/.test(p)));
@@ -110,7 +113,7 @@ test('neobjevené vejce neprozradí druh ani jméno vejce, čekající super vz�
     const waiting = render(player(Object.fromEntries(SUPER.map((s, i) => [`e${i}`, superEgg(s)]))));
     assert.equal(waiting.atlas.parts[2].have, SUPER.length);
     waiting.all.forEach((x, i) => {
-        if (x.tier !== 'super') return;
+        if (!SUPER.includes(x.id)) return;
         const detail = words(waiting.eggs[i]);
         assert.ok(hasWord(detail, x.name));
         const { sp } = Nest.EGG_SHAPES[x.id];
@@ -122,7 +125,7 @@ test('neobjevené vejce neprozradí druh ani jméno vejce, čekající super vz�
 test('objevené vejce: údaje ze zdrojových tabulek, datum, podobizna a pravítko jen u přírodních', () => {
     const c = {};
     Nest.REAL_IDS.forEach((sp, i) => { c[`r${i}`] = hatched(sp); });
-    SUPER.forEach((s, i) => { c[`s${i}`] = superEgg(s, { hatched: ago(30), w: 'forest' }); });
+    [...SUPER, ...DIVINE].forEach((s, i) => { c[`s${i}`] = superEgg(s, { hatched: ago(30), w: 'forest' }); });
     const full = render(player(c));
     assert.equal(full.atlas.have, full.atlas.total);
     full.all.forEach((x, i) => {
@@ -130,7 +133,7 @@ test('objevené vejce: údaje ze zdrojových tabulek, datum, podobizna a pravít
         assert.ok(html.includes(esc(Nest.SPECIES[x.who].name)), x.id);
         assert.match(html, /hn-at-portrait/);
         assert.ok(html.includes(Ui.longDay(x.got)));
-        if (x.tier === 'super') {
+        if (x.tier === 'super' || x.divine) {
             for (const value of [x.name, Nest.EGG_SHAPES[x.id].hint, Nest.SPECIES[x.who].fact]) assert.ok(html.includes(esc(value)), `${x.id}: ${value}`);
             assert.ok(!html.includes('data-at-ruler'), 'super vzácné vejce nemá vymyšlenou velikost');
             assert.equal(/Legendární vejce/.test(html), Boolean(Nest.EGG_SHAPES[x.id].legend));

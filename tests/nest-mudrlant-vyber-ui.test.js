@@ -90,7 +90,8 @@ test('výběry ukazují všechno právě jednou, vybrané je označené a první
     assert.deepEqual(pressed(pick(form({ re: '', s: 'perite' }), 'egg', 'egg')), ['perite'], 'otevře se záložka vybraného vejce');
     // Druhy: u vejce první Podle vejce, u tvora jen druhy
     assert.equal(opts(pick(form({ re: '' }), 'egg', 'sp'))[0], '');
-    assert.deepEqual(sorted(opts(pick(form(), 'tvor', 'sp'))), sorted(Nest.READY_IDS));
+    // Božské Mudrlant nedaruje (180)
+    assert.deepEqual(sorted(opts(pick(form(), 'tvor', 'sp'))), sorted(Nest.READY_IDS.filter(sp => !Nest.isDivineSp(sp))));
     // Barvy: v dospělosti Náhodná a barvy druhu, dospělý jen barvy druhu
     for (const sp of ['kalous', 'fenix', 'plamenak']) {
         assert.deepEqual(sorted(opts(pick(form({ re: '', esp: sp }), 'egg', 'ac'))), sorted(['', ...Nest.colorsFor(sp)]), sp);

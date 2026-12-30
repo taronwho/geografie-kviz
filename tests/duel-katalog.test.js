@@ -17,8 +17,9 @@ const AB_KEYS = {
     onKill: ['heal', 'draw', 'again'], enrage: null, kick: null, ignoreArmor: null, thorns: null, rebirth: null, krtnik: ['turn', 'dmg'], freezeAttacker: null
 };
 
-test('katalog má všech 120 druhů Hnízda a každý má talent (schopnost v duelu)', () => {
-    assert.deepEqual([...K.SPECIES_IDS].sort(), Object.keys(Nest.SPECIES).sort());
+test('katalog má všechny druhy Hnízda a každý má talent (schopnost v duelu), božští mají místo tvora kartu prostředí', () => {
+    assert.deepEqual([...K.SPECIES_IDS].sort(), Object.keys(Nest.SPECIES).filter(sp => !Nest.isDivineSp(sp)).sort());
+    assert.deepEqual(K.DIVINE_IDS.map(id => K.OTHERS[id].divine).sort(), [...Nest.DIVINE_IDS].map(id => (Nest.EGG_SHAPES[id] || { sp: id }).sp).sort());
     assert.equal(K.SPECIES_IDS.length, 121);
     for (const id of K.SPECIES_IDS) assert.ok(Nest.TALENTS[id] && Nest.TALENTS[id].name, `${id}: talent`);
 });

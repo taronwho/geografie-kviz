@@ -18,13 +18,13 @@ const onField = (id, more = {}) => { const s = K.SPECIES[id]; return { id, a: s.
 test('Symboly: každá schopnost, Pomůcka, Prostředí a Lest má symbol a ten má obrázek', () => {
     for (const file of Object.values(Symboly.FILES)) assert.ok(fs.existsSync(path.join(ROOT, `icons/duel/${file}.webp`)), file);
     assert.deepEqual(Object.keys(Symboly.TRAITS).sort(), Object.keys(Texty.TRAITS).sort(), 'všechny vlastnosti');
-    assert.deepEqual(Object.keys(Symboly.CARDS).sort(), [...K.OTHER_IDS].sort(), 'všechny ostatní karty');
+    assert.deepEqual(Object.keys(Symboly.CARDS).sort(), [...K.OTHER_IDS, ...K.DIVINE_IDS].sort(), 'všechny ostatní karty');
     for (const [id, parts] of Object.entries(Texty.EFFECTS)) {
         assert.equal(Symboly.EFFECTS[id].length, parts.length, `${id}: účinky jeden ku jedné`);
         // Bez vlastního symbolu smí být jen lov (terč se bere z katalogu) a druhá věta o tomtéž (Oko)
         Symboly.EFFECTS[id].forEach((x, i) => assert.ok(x || K.SPECIES[id].ab.hunt || (i > 0 && !parts[i].s), `${id} ${i}`));
     }
-    for (const id of [...K.SPECIES_IDS, ...K.OTHER_IDS]) {
+    for (const id of [...K.SPECIES_IDS, ...K.OTHER_IDS, ...K.DIVINE_IDS]) {
         const list = Symboly.list({ id });
         assert.ok(list.length >= 1 && list.length <= 3, `${id}: ${list.map(mark)}`);
         assert.equal(new Set(list.map(mark)).size, list.length, `${id}: žádný symbol dvakrát`);
@@ -42,7 +42,7 @@ test('Symboly: čísla v rohu jsou čísla z katalogu', () => {
         else assert.ok(!list.some(x => x.startsWith('spravne')), id);
     }
     // Číslo v symbolu musí být i ve větě, kterou zastupuje
-    for (const id of [...K.SPECIES_IDS, ...K.OTHER_IDS]) for (const b of Symboly.list({ id })) for (const { n } of b.c) if (b.title && /^\d$/.test(n)) assert.ok(b.title.includes(n), `${id}: ${n} v „${b.title}“`);
+    for (const id of [...K.SPECIES_IDS, ...K.OTHER_IDS, ...K.DIVINE_IDS]) for (const b of Symboly.list({ id })) for (const { n } of b.c) if (b.title && /^\d$/.test(n)) assert.ok(b.title.includes(n), `${id}: ${n} v „${b.title}“`);
 });
 
 test('Symboly: na poli zůstane jen to, co ještě platí', () => {
@@ -79,7 +79,7 @@ test('Symboly na kartě: v ruce pod cenou, na poli nahoře, měsíc jen na poli,
 });
 
 test('Symboly v detailu: u věty je stejný symbol jako na kartě', () => {
-    for (const id of [...K.SPECIES_IDS, ...K.OTHER_IDS]) {
+    for (const id of [...K.SPECIES_IDS, ...K.OTHER_IDS, ...K.DIVINE_IDS]) {
         const html = Karta.detail({ id });
         for (const b of Symboly.list({ id })) {
             const [open, body] = Symboly.one({ ...b, title: '' }).match(/^<span class="[^"]*"( data-ds.*)$/).slice(0, 2);
@@ -92,7 +92,7 @@ test('Symboly: návod vysvětlí každý symbol, krátce a bez zakázaných slov
     const page = Navod.PAGES.find(p => p.id === 'symboly');
     const art = page.art({});
     const known = new Set(Symboly.SYMBOLS.map(s => s.mark.split(' ')[0]));
-    for (const id of [...K.SPECIES_IDS, ...K.OTHER_IDS]) for (const b of Symboly.list({ id })) assert.ok(known.has((b.ne ? '!' : '') + b.sym) || known.has(b.sym), `${id}: ${b.sym}`);
+    for (const id of [...K.SPECIES_IDS, ...K.OTHER_IDS, ...K.DIVINE_IDS]) for (const b of Symboly.list({ id })) assert.ok(known.has((b.ne ? '!' : '') + b.sym) || known.has(b.sym), `${id}: ${b.sym}`);
     for (const { name, text } of Symboly.SYMBOLS) {
         assert.ok(art.includes(`<b>${name}.</b> ${text}`), name);
         assert.match(text, /^\p{Lu}.*\.$/u);
