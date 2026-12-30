@@ -89,6 +89,37 @@
         ['funkcionalismus', 'hightech'], ['funkcionalismus', 'brutalismus'], ['funkcionalismus', 'postmodernismus'],
         ...['novogotika', 'novoromansky', 'novorenesance', 'novobaroko', 'novobyzantsky'].map(key => ['historismus', key])
     ];
+    // Fotky slohu se střídají (přání uživatele 30. 12. 2026): k původní ukázce ručně vybrané známé stavby, na kterých je sloh dobře vidět
+    const EXAMPLES_FROM = '2026-12-31';
+    const EXAMPLES = {
+        recko: ['Erechtheion', 'Parthenón'],
+        rim: ['Pantheon', 'Porta Nigra', 'Amfiteátr Verona'],
+        islamska: ['Mešita sultána Ahmeda', 'Humájúnova hrobka', 'Sulejmanova mešita', 'Bádišáhova mešita'],
+        romansky: ['Katedrála Panny Marie a svatého Štěpána ve Špýru', 'Baptisterium San Giovanni', 'Katedrála Nanebevzetí Panny Marie (Pisa)'],
+        gotika: ['Katedrála svatého Petra v Kolíně nad Rýnem', 'Katedrála Narození Panny Marie v Miláně', 'Katedrála Notre-Dame (Remeš)', 'Katedrála Notre-Dame (Amiens)', 'Katedrála svatého Víta v Praze', 'Sainte-Chapelle'],
+        renesance: ['La Rotonda', 'Zámek Litomyšl', 'Palác Pitti', 'Medicejský palác'],
+        baroko: ['Katedrála svatého Pavla', 'Schönbrunn', 'Belveder (palác)', 'Blenheimský palác', 'Bazilika Panny Marie zdraví'],
+        rokoko: ['Palác Kinských', 'Sanssouci'],
+        klasicismus: ['Bílý dům', 'Kapitol Spojených států amerických', 'Bolšoj těatr', 'Pantheon (Paříž)', 'Altes Museum'],
+        empir: ['Kolonáda na Rajstně'],
+        historismus: ['Neuschwanstein', 'Velká synagoga', 'Zámek Hluboká nad Vltavou'],
+        novogotika: ['Westminsterský palác', 'Tower Bridge', 'Országház', 'Katedrála svatého Patrika (New York)', 'Vídeňská radnice', 'Votivní kostel', 'Zámek Lednice'],
+        novorenesance: ['Vídeňská státní opera', 'Semperova opera', 'Rudolfinum', 'Státní opera Praha'],
+        novobaroko: ['Hanavský pavilon'],
+        secese: ['Casa Milà', 'Obecní dům'],
+        artdeco: ['Chrysler Building', 'Rockefeller Center'],
+        funkcionalismus: ['Vila Tugendhat', 'Müllerova vila', 'Veletržní palác', 'Seagram Building'],
+        brutalismus: ['Kotva'],
+        postmodernismus: ['Tchaj-pej 101']
+    };
+    // key = pořadí možností otázky, usable = fotka smí být v otázce (bez nápisů a rozmazaných míst). Vrátí položku slohu s jinou fotkou
+    const exampleVariant = (item, ctx, key, usable = () => true) => {
+        if (item.c !== 'slohy') return item;
+        const found = (EXAMPLES[item.f.key] || []).map(name => ctx.items.find(other => other.n === name && isBuilding(other) && other.im && other.ih)).filter(other => other && usable(other.im));
+        const pick = core.hashText(`ukazka|${item.q}|${key}`) % (found.length + 1);
+        const building = found[pick - 1];
+        return building ? { ...item, im: building.im, ih: building.ih, f: { ...item.f, ex: building.n } } : item;
+    };
     const isConflict = (a, b) => a === b || CONFLICTS.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 
     const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -544,6 +575,9 @@
         },
         // Ukázka slohu je jen jedna stavba z mnoha (a mívá rysy i jiných slohů): odpověď mezi podobnými slohy musí určit i rozlišující
         // údaj z dat (období, slavné stavby); prvek (vikýř, apsida) fotka ukazuje sám
+        EXAMPLES,
+        EXAMPLES_FROM,
+        exampleVariant,
         exampleImage: (item) => item.c === 'slohy',
         // Obrázek, na který se otázka ptá: stavba, u slohu jeho ukázka
         questionImage: (item) => {

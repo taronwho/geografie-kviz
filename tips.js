@@ -76,9 +76,9 @@
             action: { kind: 'friends', label: 'Najít hráče' }, ready: (u) => num(u.counters.challenges) >= 2, used: (u) => num(u.friends) > 0 },
         { id: 'ligy', icon: 'medal', multi: true, account: true, after: 36, title: 'Ligy', text: 'Za výhry ve výzvách ti roste rating a podle něj postupuješ ligami od Bronzu až po Mistra. Ligu a týdenní žebříček s nejlepšími hráči najdeš na záložce Soupeři v okně Výzvy.',
             action: { kind: 'challenges', label: 'Zobrazit' }, ready: (u) => num(u.counters.challenges) >= 3, used: (u) => num(u.counters.wins) >= 8 },
-        { id: 'obrazek', icon: 'share-2', after: 34, title: 'Sdílej obrázek', text: 'Výsledek Kvízu dne, dnešních otázek, Bleskovky, Přežití i vyhrané výzvy můžeš sdílet jako obrázek s tvým Mudrlantem. Stačí u výsledku klepnout na Sdílet obrázek.',
+        { id: 'obrazek', icon: 'share-2', after: 34, title: 'Sdílej obrázek', text: 'Výsledek Kvízu dne, dnešních otázek, Bleskovky, Přežití i vyhrané výzvy můžeš sdílet jako obrázek se svým Mudrlantem. Stačí u výsledku klepnout na Sdílet obrázek.',
             ready: (u) => num(u.counters.quizDone) + num(u.counters.blitzGames) + num(u.counters.survivalGames) + num(u.counters.dailyCorrect) > 0, used: (u) => num(u.counters.sharedImages) > 0 },
-        { id: 'ochrana', icon: 'shield-check', after: 38, title: 'Ochrana série', text: 'Když vynecháš Kvíz dne, ochrana série se použije sama a série se nepřeruší. U Dnešních otázek ji použiješ ručně: když ti včera nevyšla série tématu, na záložce Dnes se nabídne Zachránit sérii. Máš nejvýš dvě, získáš je za 7 dní v řadě a v Truhle.',
+        { id: 'ochrana', icon: 'shield-check', after: 38, title: 'Ochrana série', text: 'Když vynecháš Kvíz dne, ochrana série se použije sama a série se nepřeruší. U Dnešních otázek ji použiješ ručně: když ti včera nevyšla série tématu, na záložce Dnes se nabídne Zachránit sérii. Mít můžeš nejvýš dvě, získáš je za 7 dní v řadě a v Truhle.',
             ready: (u) => num(u.counters.bestStreak) >= 2 || num(u.counters.quizBestStreak) >= 2 || num(u.freezes) > 0, used: (u) => num(u.counters.freezesUsed) > 0 },
         { id: 'serie-prehled', icon: 'calendar-days', after: 40, title: 'Přehled dnů Kvízu dne', text: 'Ve výsledku Kvízu dne klepni na Moje série. V kalendáři je série vidět jako pás, štít ukáže den zachráněný ochranou a klepnutí na den řekne, kdy byl kvíz dohraný. Den končí o půlnoci.',
             ready: (u) => num(u.counters.quizDone) >= 3, used: (u) => num(u.counters.quizStreakViewed) > 0 },
@@ -124,13 +124,13 @@
         { id: 'dobyvani', icon: 'swords', art: 'dobyvani', multi: true, account: true, after: 20, title: 'Dobývání', text: 'Na záložce Soupeři najdeš Dobývání: s dalšími hráči dobýváte mapu otázkami o stavbách, osobnostech, dílech a místech napadených území a opevňujete svá území. Přidej se k Rychlé hře v Lobby, nebo založ vlastní a pozvi kamarády kódem.',
             action: { kind: 'conquest', label: 'Otevřít Dobývání' }, used: (u) => Boolean(u.visited.conquest) },
         // Dobývání (schéma 23): ztracený hrad stojí tah, upozornění na útoky; pro toho, kdo už Dobývání otevřel (pravidlo je nové pro všechny)
-        { id: 'dobyvani-hrad', icon: 'castle', art: 'hrad-domov', multi: true, account: true, after: 20, title: 'Braň svůj hrad', text: 'V Dobývání se vyplatí opevnit domovský hrad: s každým stupněm roste a Pevnost na něm dává +1 tah za období. Kdo o hrad přijde, má v dalším období o 1 tah méně. Se zapnutými upozorněními ti o útoku dáme vědět.',
+        { id: 'dobyvani-hrad', icon: 'castle', art: 'hrad-domov', multi: true, account: true, after: 20, title: 'Braň svůj hrad', text: 'V Dobývání se vyplatí opevnit domovský hrad: s každým stupněm roste a Pevnost na něm dává +1 tah v každém kole. Kdo o hrad přijde, má v dalším kole o 1 tah méně. Se zapnutými upozorněními ti o útoku dáme vědět.',
             action: { kind: 'conquest', label: 'Otevřít Dobývání' }, ready: (u) => Boolean(u.visited.conquest), used: () => false },
         // Dobývání (schéma 26): rychlé hry a další kolo; pro toho, kdo Dobývání už otevřel
         { id: 'dobyvani-blesk', icon: 'zap', art: 'dobyvani', multi: true, account: true, after: 20, title: 'Dobývání za 20 minut', text: 'Při zakládání hry v Dobývání zvol tempo Blesk: hra trvá 20 minut a kola 5 minut. Když všichni dohrají své tahy dřív, klepnou na Chci další kolo a další začne po odpočtu 10 s.',
             action: { kind: 'conquest', label: 'Otevřít Dobývání' }, ready: (u) => Boolean(u.visited.conquest), used: () => false },
         // Dobývání (schéma 25): bitvy o území; pro toho, kdo Dobývání už otevřel (pravidlo je nové pro všechny)
-        { id: 'dobyvani-bitvy', icon: 'swords', art: 'dobyvani', multi: true, account: true, after: 20, title: 'Bitvy o území', text: 'Když v Dobývání někdo zaútočí na území, se kterým sousedíš, uvidíš na mapě bitvu a můžeš se přidat. Všichni dostanou stejnou otázku a 60 s, území získá nejrychlejší správná odpověď. Riskantní: správně, ale pomaleji znamená tah bez zisku.',
+        { id: 'dobyvani-bitvy', icon: 'swords', art: 'dobyvani', multi: true, account: true, after: 20, title: 'Bitvy o území', text: 'Když v Dobývání někdo zaútočí na území, se kterým sousedíš, uvidíš na mapě bitvu a můžeš se přidat. Všichni dostanou stejnou otázku a 60 s, území získá nejrychlejší správná odpověď. Pozor, za správnou, ale pomalejší odpověď nic nezískáš a o tah přijdeš.',
             action: { kind: 'conquest', label: 'Otevřít Dobývání' }, ready: (u) => Boolean(u.visited.conquest), used: () => false },
         // Dobývání (schéma 30): pomůcky Tah navíc a 50/50 a odkud se berou; pro toho, kdo Dobývání už otevřel
         { id: 'dobyvani-pomucky', icon: 'zap', art: 'dobyvani', multi: true, account: true, after: 20, title: 'Pomůcky do Dobývání', text: 'Za Bosse týdne a 15. stupeň Sezóny dostaneš Tah navíc: o tah víc v jednom kole. Kvíz dne bez chyby, celá Řetězovka nebo výhra v Dobývání dají 50/50: odebere dvě špatné odpovědi. Každou jde v jedné hře použít jen jednou.',
@@ -148,7 +148,7 @@
         { id: 'dobyvani-boti', icon: 'bot', art: 'dobyvani', multi: true, account: true, after: 20, title: 'Boti v Dobývání', text: 'Nemáš s kým hrát? Založ hru v Dobývání a přidej do ní boty: Mudrlátko, Mudrlant, nebo Super Mudrlant. Tahy si rozloží do kola a přidávají se do bitev jako lidé. XP za hru se počítají podle průměru obtížnosti botů.',
             action: { kind: 'conquest', label: 'Otevřít Dobývání' }, ready: (u) => Boolean(u.visited.conquest), used: () => false },
         // Dobývání (schéma 40): sady hradů a jak je získat; pro toho, kdo Dobývání už otevřel
-        { id: 'dobyvani-hrady', icon: 'castle', art: 'hrad-domov', multi: true, account: true, after: 20, title: 'Sady hradů v Dobývání', text: 'Hrad i stavby v Dobývání můžeš mít v jiném stylu: Gotický, Orientální, Japonský, Perníkový, Parostrojní nebo Ledový. Získáš je za úspěchy v Dobývání, Sezóně, Kvízu dne a nad Bossem týdne. Vybereš je v okně Barva a znak.',
+        { id: 'dobyvani-hrady', icon: 'castle', art: 'hrad-domov', multi: true, account: true, after: 20, title: 'Sady hradů v Dobývání', text: 'Hrad i stavby v Dobývání můžeš mít v jiném stylu: Gotický, Orientální, Japonský, Perníkový, Parostrojní nebo Ledový. Získáš je za úspěchy v Dobývání, Sezóně a Kvízu dne a za výhry nad Bossem týdne. Vybereš je v okně Barva a znak.',
             action: { kind: 'conquest', label: 'Otevřít Dobývání' }, ready: (u) => Boolean(u.visited.conquest), used: () => false },
         // Dobývání (schéma 24): pozvánky přátel; pro toho, kdo Dobývání už otevřel a přátele má; kdo přátele už pozval, tip nepotřebuje
         { id: 'dobyvani-pratele', icon: 'user-plus', art: 'dobyvani', multi: true, account: true, after: 20, title: 'Pozvi přátele do Dobývání', text: 'Při zakládání hry v Dobývání klepni na Pozvat přátele a vyber je ze seznamu. Pozvánka jim přijde do aplikace a přidají se i do soukromé hry bez kódu.',
@@ -202,7 +202,7 @@
         { id: 'hnizdo-divocina', icon: 'feather', after: 10, title: 'Vypustit sovu do divočiny', text: 'Sovu v Sovím lese můžeš vypustit do divočiny. Klepni na ni, otevře se její profil, a dole pod Další zvol Vypustit do divočiny. Odletí natrvalo, vzpomínka na ni zůstane a na rozloučenou ti nechá pár peříček.',
             ready: (u) => num(u.nestForest) >= 2, used: () => false },
         // Stěhování sovy na jinou větev (nest.js movePerch): kdo má v Sovím lese aspoň 2 sovy
-        { id: 'hnizdo-vetve', icon: 'map-pin', after: 8, title: 'Sovy na větvích', text: 'Sovy v Sovím lese si můžeš rozsadit, jak chceš. Klepni na sovu a v jejím profilu zvol Přestěhovat. Ukážou se volné větve, i na dalších stránkách (šipky vpravo dole). Klepnutím na jinou sovu si místa vymění.',
+        { id: 'hnizdo-vetve', icon: 'map-pin', after: 8, title: 'Sovy na větvích', text: 'Sovy v Sovím lese si můžeš rozsadit, jak chceš. Klepni na sovu a v jejím profilu zvol Přestěhovat. Ukážou se volné větve, i na dalších stránkách (šipky vpravo dole). Když klepneš na jinou sovu, místa si vymění.',
             ready: (u) => num(u.nestForest) >= 2, used: () => false },
         // Lék přetažením na tvora (nest-ui.js cureDrag): kdo Hnízdo má
         { id: 'hnizdo-lek', icon: 'heart-pulse', after: 5, title: 'Lék přetažením', text: 'Když je sovička nemocná, otevře se pod obrázkem záložka Léky. Chyť lék a přetáhni ho prstem přímo na ni, nebo na něj jen klepni. Lék do ní vletí a hned se jí uleví. Funguje to i s lékárničkou, s vejcem a ve Vánočním krmítku.',
@@ -214,7 +214,7 @@
         { id: 'hnizdo-presun-tazenim', icon: 'trees', after: 9, title: 'Stěhování prstem', text: 'V Sovím lese chyť sovu prstem a přetáhni ji na jinou větev. Volné větve se rozsvítí, na obsazené si místa vymění. Když ji podržíš u kraje obrázku, přepne se další stránka lesa.',
             ready: (u) => num(u.nestForest) >= 2, used: () => false },
         // Uspání s lampičkou či polštářkem, pohrát si a uspat znovu (nest.js care, REPEAT_NEEDS): kdo Hnízdo má
-        { id: 'hnizdo-uspani', icon: 'moon', after: 4, title: 'Uspávání a hraní', text: 'Na první uspání za den potřebuješ věc na spaní, třeba lampičku nebo polštářek. Když žádnou nemáš, dá ti ji denní balíček za Kvíz dne. Pohrát si a uspat pak můžeš kolikrát chceš, zdarma a jen pro radost.',
+        { id: 'hnizdo-uspani', icon: 'moon', after: 4, title: 'Uspávání a hraní', text: 'Na první uspání za den potřebuješ věc na spaní, třeba lampičku nebo polštářek. Když žádnou nemáš, dá ti ji denní balíček za Kvíz dne. Pohrát si s tvorem a uspat ho pak můžeš, kolikrát chceš, zdarma a jen pro radost.',
             action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => Boolean(u.nest), used: () => false },
         // Inventář pod scénou Hnízda (nest-ui.js invHtml, záložky potřeb): kdo Hnízdo má
         { id: 'hnizdo-zasoba', icon: 'archive', after: 7, title: 'Zásoba pod obrázkem', text: 'Řádek Co dnes potřebuje pod obrázkem Hnízda je zároveň zásoba. Záložky Nakrmit, Vykoupat, Pohrát, Napojit a Uspat ukazují zeleným proužkem, jak na tom sovička je. Dole visí nepovinné věci, třeba Uklidit. Při nemoci přibudou nahoře Léky.',
@@ -235,7 +235,7 @@
         { id: 'hnizdo-oblibene', icon: 'heart', after: 7, title: 'Oblíbené jídlo a hračka', text: 'Každý tvor má oblíbené jídlo a hračku. Tučňák třeba rybičky, slepice semínka. Zkoušej různé věci: oblíbená dá peříčko navíc a radost, na kartě se pak objeví srdíčko a Mudrlant prozradí, proč to tvor jí.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Miska s vodou: od verze 6 pátá povinná potřeba (nest.js NEEDS.voda, docs/SOVICKA.md oddíl 22 a 23): kdo Hnízdo má
-        { id: 'hnizdo-voda', icon: 'waves', after: 3, title: 'Miska s vodou', text: 'Mládě v Hnízdě potřebuje každý den i misku s vodou. Je zdarma v záložce Napojit a počítá se do Co dnes potřebuje. Robot nepije, dostává olejíček. Kdo by dlouho neměl vodu, dostane žízeň a pomůže čerstvá voda s minerály.',
+        { id: 'hnizdo-voda', icon: 'waves', after: 3, title: 'Miska s vodou', text: 'Mládě v Hnízdě potřebuje každý den i misku s vodou. Je zdarma na záložce Napojit a počítá se do Co dnes potřebuje. Robot nepije, dostává olejíček. Kdo by dlouho neměl vodu, dostane žízeň a pomůže čerstvá voda s minerály.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Potřeby navíc: učení, úklid, teplo v zimě (nest.js EXTRA_NEEDS, spodní záložky nest-zalozky-ui.js): kdo Hnízdo má
         { id: 'hnizdo-navic', icon: 'star', after: 8, title: 'Potřeby navíc', text: 'Záložky dole v Hnízdě nejsou povinné: Učit se přinese občas zvědavou otázku, Uklidit čeká po pár dnech a Zahřát jen v zimě. Dají peříčka a tvor si zapamatuje, co se naučil. Jen úklid dlouho neodkládej, v nepořádku se zabydlí paraziti.',
@@ -317,7 +317,7 @@
         { id: 'hnizdo-kamaradi', icon: 'send', multi: true, account: true, after: 15, title: 'Dárky a výměny s kamarády', text: 'Na Burze na záložce Kamarádi můžeš kamarádovi darovat vejce ze skladu nebo dospělého tvora ze Sovího lesa a vyměnit s ním tvora nebo kartu. Dar i výměnu najdeš také v profilu tvora pod Další.',
             ready: (u) => u.nest && u.nestTrade && num(u.friends) >= 1, used: () => false },
         // Posilovače (nest.js boost, nest-ui.js SHELVES posily): kdo Hnízdo má; kdo už posilovač dal (c.boost u některého tvora), tip nepotřebuje
-        { id: 'hnizdo-posilovace', icon: 'sparkles', after: 8, title: 'Posilovače', text: 'Teplý kámen vylíhne vejce o den dřív. Vitamíny a zlatý pamlsek přidají mláděti den růstu, takže dospěje o den dřív. Dát jde jeden posilovač za den. Když nějaký máš, čeká v Hnízdě dole v záložce Posílit. Koupit je jde v Tržnici v Lékárně.',
+        { id: 'hnizdo-posilovace', icon: 'sparkles', after: 8, title: 'Posilovače', text: 'Teplý kámen vylíhne vejce o den dřív. Vitamíny a zlatý pamlsek přidají mláděti den růstu, takže dospěje o den dřív. Dát jde jeden posilovač za den. Když nějaký máš, čeká v Hnízdě dole na záložce Posílit. Koupit je jde v Tržnici v Lékárně.',
             ready: (u) => Boolean(u.nest), used: (u) => Boolean(u.nestBoosted) },
         // Výchova (nest-vychova.js, oddíl 135): co jídlo a hraní dělá s tvorem pro Karetní duel
         { id: 'hnizdo-vychova', icon: 'swords', after: 9, title: 'Výchova do duelu', text: 'Maso, ryby a hmyz zvýší tvorovi v Karetním duelu útok, rostliny, semínka a sušenky výdrž. Když jí obojí podobně často, zvýší se od každého trochu. Hračky ho učí schopnost. Jak na tom je, uvidíš v jeho profilu pod Duel.',
@@ -326,7 +326,7 @@
         { id: 'pulnocni-vyzva', icon: 'moon-star', after: 1, title: 'Půlnoční výzva', text: 'Do konce 1. ledna čeká na záložce Dnes Půlnoční výzva: silvestrovský kvíz s 12 otázkami. Za 8 správných odpovědí dostaneš Novoroční vejce, které jinde nezískáš. Pokusů máš, kolik chceš.',
             ready: (u) => Boolean(u.midnight), used: () => false },
         // Můj obor a odškrtávací seznam okruhu (obor.js); kdo stránku Můj obor otevřel, tip nepotřebuje
-        { id: 'obor', icon: 'target', after: 25, title: 'Můj obor', text: 'V Učení si vyber okruh a klepni na Udělat z toho můj obor. Projdeš ho celý popořadě a příště navážeš, kde hra skončila. Seznam ukáže, co už umíš, a za 100 % dostaneš zlatou pečeť.',
+        { id: 'obor', icon: 'target', after: 25, title: 'Můj obor', text: 'V Učení si vyber okruh a klepni na Udělat z toho můj obor. Projdeš ho celý popořadě a příště navážeš tam, kde hra skončila. Seznam ukáže, co už umíš, a za 100 % dostaneš zlatou pečeť.',
             action: { kind: 'learn', label: 'Do Učení' }, used: (u) => Boolean(u.visited.obor) }
     ];
     const BY_ID = new Map(TIPS.map(tip => [tip.id, tip]));

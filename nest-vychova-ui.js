@@ -95,7 +95,7 @@
         return Math.round(low + ((share - from) / (to - from)) * (high - low));
     };
     // Podle čeho se to rozhodne, kolik co dá a co by tvor získal teď
-    const BODY_RULE = 'Co má aspoň dvě třetiny dnů, bude v duelu o 2 vyšší, jinak obojí o 1.';
+    const BODY_RULE = 'Co posílíš aspoň ve dvou třetinách dnů, bude v duelu o 2 vyšší. Jinak bude obojí vyšší o 1.';
     const bodyLine = (v) => (v.body.h + v.body.a ? `Teď by tvor získal <b>${BODY_INFO[v.t].has}</b>.` : `Bez těchto jídel získá <b>${BODY_INFO.h.has}</b>.`);
     // Jen na vyšším displeji: jak se dny počítají
     const BODY_MORE = 'Počítá se první krmení každý den.';

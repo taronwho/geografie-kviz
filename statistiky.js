@@ -502,7 +502,7 @@
                         ? `Průměr ${seconds(t.avg)} · správné ${t.avgCorrect === null ? '–' : seconds(t.avgCorrect)} · nesprávné ${t.avgWrong === null ? '–' : seconds(t.avgWrong)}`
                         : 'Doba odpovědi se zatím neměřila. Počítá se od teď, u každé odpovědi od ukázání otázky.'}</p>
                     ${t.n || t.slow ? `<ul class="flex flex-col gap-2">${timeRows}</ul>` : ''}
-                    ${t.slow ? `<p class="${NOTE}">${answersWord(t.slow)} déle než 2 minuty se do průměru nepočítá (nejspíš pauza).</p>` : ''}
+                    ${t.slow ? `<p class="${NOTE}">Do průměru se ${t.slow >= 2 && t.slow <= 4 ? 'nepočítají' : 'nepočítá'} ${answersWord(t.slow)} s časem nad 2 minuty (nejspíš pauza).</p>` : ''}
                 </div>`)}`;
     };
 

@@ -272,3 +272,25 @@ test('architektura: otázka „Ve kterém století to vzniklo?“ pro Víkendov�
     assert.ok(hints.flatMap(hint => hint.facts || []).every(fact => fact.label !== 'Vznik'));
     assert.deepEqual(hints[hints.length - 1].facts.map(fact => fact.label), ['Sloh']);
 });
+
+test('ukázka slohu se střídá mezi ručně vybranými stavbami, u ostatních položek se nemění nic', () => {
+    const Core = require('../quiz-core.js');
+    const mod = require('../topics/architektura.js');
+    const topicOf = mod.topic || mod;
+    const list = require('../data/architektura.json').items;
+    const context = { topic: topicOf, items: list, byId: new Map(list.map(item => [item.q, item])) };
+    for (const [key, names] of Object.entries(topicOf.EXAMPLES)) {
+        const style = list.find(item => item.c === 'slohy' && item.f.key === key);
+        assert.ok(style, key);
+        for (const name of names) assert.equal(list.filter(item => item.n === name && item.im && item.ih).length, 1, name);
+        const seen = new Set(Array.from({ length: 200 }, (_, i) => topicOf.exampleVariant(style, context, `k${i}`).f.ex));
+        assert.equal(seen.size, names.length + 1, key);
+        const other = topicOf.exampleVariant(style, context, 'k1');
+        assert.deepEqual(topicOf.exampleVariant(style, context, 'k1'), other);
+        assert.equal(topicOf.questionImage(other, context, 'name').file, other.im);
+        assert.equal(topicOf.exampleVariant(style, context, 'k1', () => false), style);
+    }
+    const building = list.find(item => item.c === 'stavby');
+    assert.equal(topicOf.exampleVariant(building, context, 'x'), building);
+    assert.ok(Core.hashText('a') >= 0);
+});

@@ -574,7 +574,7 @@
         const have = rows.filter(row => row.earned).length;
         const share = (row) => (row.needed ? Math.min(1, (row.known || 0) / row.needed) : 0);
         const sheet = (row) => `
-                <li><button type="button" data-diploma="${esc(row.topic.id)}" aria-label="${esc(`${row.title}: ${row.earned ? `získán ${formatDay(row.day)}` : `chybí ${row.missing} poznaných položek`}`)}" title="${esc(row.earned ? row.title : `${row.title}: poznej ještě ${row.missing} položek`)}" class="dip-list ${row.earned ? 'dip-mam' : 'dip-chybi'}">
+                <li><button type="button" data-diploma="${esc(row.topic.id)}" aria-label="${esc(`${row.title}: ${row.earned ? `získán ${formatDay(row.day)}` : `ještě k poznání: ${row.missing}`}`)}" title="${esc(row.earned ? row.title : `${row.title}: poznej ještě ${row.missing} ${row.missing === 1 ? 'položku' : row.missing < 5 ? 'položky' : 'položek'}`)}" class="dip-list ${row.earned ? 'dip-mam' : 'dip-chybi'}">
                     <span class="dip-obraz">${h.topicIcon(row.topic, 'h-9 w-9 short:h-7 short:w-7', '', 'h-6 w-6')}</span>
                     <span class="dip-nazev">${esc(row.topic.shortTitle || row.topic.title || row.title)}</span>
                     ${row.earned ? '<img src="icons/postup/medaile-brand.webp" alt="" class="dip-pecet">' : `<span class="dip-pruh" aria-hidden="true"><span data-progress="${Math.round(share(row) * 100)}"></span></span>`}

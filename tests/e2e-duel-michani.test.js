@@ -211,7 +211,7 @@ test('Míchání před Odvetou: odchod se nejdřív zeptá, soupeř to uvidí a 
     await a.waitForSelector('.dx-mich-cas[data-low="1"]');
     if (SHOTS) await a.screenshot({ path: path.join(SHOTS, 'michani-poslednich-10-360-light.png') });
     await a.waitForSelector(`${WAIT}[data-stav="neprijal"]`, { timeout: 16000 });
-    assert.match(await text(a, WAIT), /Soupeř Odvetu nepřijal\s*Upravený balíček ti zůstane na příště\./);
+    assert.match(await text(a, WAIT), /Soupeř odvetu nepřijal\s*Upravený balíček ti zůstane na příště\./);
     await looks(a, 'michani-neprijal');
     await b.waitForSelector('[data-dx-odveta="pryc"]', { timeout: 8000 });
     await a.click('[data-duel-act="odveta-zpet"]');

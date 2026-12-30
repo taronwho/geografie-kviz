@@ -812,7 +812,7 @@
         if (!signedIn) {
             return `<div data-boss-community="guest" class="flex items-center gap-2 rounded-2xl bg-black/30 px-3 py-2 ring-1 ring-white/15">
                 <i data-lucide="users" class="h-5 w-5 shrink-0 text-gold-300"></i>
-                <p class="min-w-0 flex-1 text-[12px] font-semibold leading-snug text-white/90">${canLogin ? 'Po přihlášení uvidíš, kolik hráčů bosse porazilo, a můžeš získat společný bonus 50 XP.' : 'Hraješ v zařízení, bez společné lišty hráčů.'}</p>
+                <p class="min-w-0 flex-1 text-[12px] font-semibold leading-snug text-white/90">${canLogin ? 'Po přihlášení uvidíš, kolik hráčů bosse porazilo, a můžeš získat společný bonus 50 XP.' : 'Hraješ jen v tomto zařízení, bez společné lišty hráčů.'}</p>
                 ${canLogin ? '<button type="button" data-action="boss-login" class="flex min-h-[2.5rem] shrink-0 items-center gap-1 rounded-xl bg-white px-3 text-[13px] font-black text-slate-900"><i data-lucide="log-in" class="h-4 w-4"></i>Přihlásit</button>' : ''}
             </div>`;
         }
@@ -842,8 +842,8 @@
             ${rule('swords', `${esc(boss.name)} má ${hpForWeek(week)} životů. Čeká tě ${QUESTIONS} těžkých otázek${topicTitle ? ` z tématu ${esc(topicTitle)}` : ''}, stejných pro všechny.`)}
             ${rule('zap', `Správná odpověď ubere bossovi ${BASE_DAMAGE} životů a za rychlost až ${SPEED_BONUS} navíc: plný bonus do ${FULL_BONUS_MS / 1000} s, do ${ZERO_BONUS_MS / 1000} s klesá k nule.`)}
             ${rule('heart', `Máš ${HEARTS} srdce, chyba i vypršený čas jedno ubere. Na odpověď máš ${TIME_MS / 1000}\u00a0s, na psanou ${TYPED_TIME_MS / 1000}\u00a0s, u posledních 3 otázek polovinu.`)}
-            ${rule('eye-off', 'Popis z Wikipedie a nápovědy jako v běžné hře, čas ale běží dál. Bossovy schválnosti: 4. a 8. otázky schová možnosti a odpověď se píše.')}
-            ${rule('sparkles', `Každý týden máš ${ATTEMPTS} pokusy, počítá se nejlepší. Před soubojem si vezmi nejvýš dvě pomůcky; za dohraný souboj dostaneš jednu, za první výhru Další pokus.`)}
+            ${rule('eye-off', 'Popis z Wikipedie a nápovědy jako v běžné hře, čas ale běží dál. Bossovy schválnosti: u 4. a 8. otázky schová možnosti a odpověď se píše.')}
+            ${rule('sparkles', `Každý týden máš ${ATTEMPTS} pokusy, počítá se nejlepší. Před soubojem si vezmi nejvýš dvě pomůcky. Za dohraný souboj dostaneš jednu, za první výhru Další pokus.`)}
             ${rule('trophy', `Za výhru: emblém bosse do Alba a Vitríny, titul „${esc(boss.title)}“ a ${WIN_XP} XP za první výhru v týdnu.`)}
         </ul>`;
     };

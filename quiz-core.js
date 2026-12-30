@@ -2421,7 +2421,7 @@
             rest = kept.join(' ');
         }
         const next = special || !rest ? '' : leakFree(censorText(stripFactSentences(rest, ctx.topic.facts(item, ctx, question.type))));
-        const more = [shortened.left, next].filter(Boolean).join(' ');
+        const more = shortenText([shortened.left, next].filter(Boolean).join(' '), textMax).text;
         // Další věty, ve kterých zakrytá místa tvoří víc než MAX_READABLE_MASK_SHARE slov, nápovědou nejsou (počet míst v delším textu nevadí)
         const moreText = tooManyMasks(more, Infinity) ? '' : more;
         // see = věta úvodu tak, jak ji uvidí hráč (calmerTexts vybírá i věty, které popis neukázal)
@@ -3800,10 +3800,10 @@
         [T(10, 'Denní rutina'), T(50, 'Padesát dnů'), T(100, 'Sto dnešních'), T(250, 'Čtvrt tisíce dnešních'), T(500, 'Pět set dnešních'), T(1000, 'Tisíc dnešních')]);
     addGroup('bez-napovedy', 'Bez nápovědy', 'eye-off', (c) => c.noHint, (g) => `${g} správných odpovědí bez jediné nápovědy.`,
         [T(10, 'Čistá hlava'), T(25, 'Bez nápovědy', 'bez-napovedy'), T(100, 'Sebejistý'), T(500, 'Neprůstřelný'), T(1000, 'Jasnozřivý'), T(2500, 'Jasnovidec')]);
-    addGroup('tezke', 'Těžké otázky', 'pickaxe', (c) => c.hardCorrect, (g) => `${g} správných u těžších, méně známých otázek.`,
+    addGroup('tezke', 'Těžké otázky', 'pickaxe', (c) => c.hardCorrect, (g) => `${g} správných odpovědí na těžší, méně známé otázky.`,
         [T(10, 'Do hloubky', 'do-hloubky'), T(50, 'Hlubinný průzkum'), T(200, 'Král hlubin'), T(500, 'Císař hlubin'), T(1000, 'Hlubinný velmistr')]);
     addGroup('chyby', 'Opravené chyby', 'repeat', (c) => c.fixed, (g) => `Oprav ${g} dřívějších chyb.`,
-        [T(10, 'Poučený'), T(50, 'Pracant na sobě'), T(200, 'Z chyb se člověk učí'), T(500, 'Věčný student'), T(1000, 'Mistr nápravy')]);
+        [T(10, 'Poučený'), T(50, 'Poučení z chyb'), T(200, 'Z chyb se člověk učí'), T(500, 'Věčný student'), T(1000, 'Mistr nápravy')]);
     addGroup('vyzvy', 'Výzvy', 'swords', (c) => c.challenges, (g) => g === 1 ? 'Dohraj první výzvu.' : `Dohraj ${g} výzev.`,
         [T(1, 'Soupeř', 'soupere'), T(5, 'Pravidelný soupeř'), T(25, 'Zkušený bojovník'), T(100, 'Stovka výzev'), T(250, 'Matador výzev'), T(500, 'Legenda arény')]);
     addGroup('vyhry', 'Výhry ve výzvách', 'trophy', (c) => c.wins, (g) => g === 1 ? 'Vyhraj výzvu proti jinému hráči.' : `Vyhraj ${g} výzev.`,
@@ -3821,7 +3821,7 @@
     // Všestrannost: v kolika různých tématech hráč už správně odpověděl; hvězdy mistrovství v nějakém tématu a ve všech tématech
     const starsText = (g) => `${g} ${g === 1 ? 'hvězdu' : g < 5 ? 'hvězdy' : 'hvězd'}`;
     addGroup('vsestrannost', 'Všestrannost', 'globe', (c) => Object.keys(c.topics || {}).length, (g) => `Správná odpověď v ${g} různých tématech.`,
-        [T(3, 'Rozhlížející se'), T(6, 'Všímavý'), T(9, 'Rozhledný'), T(12, 'Znalec mnoha oborů'), T(14, 'Všestranný', 'vsestranny')]);
+        [T(3, 'Zvědavá hlava'), T(6, 'Všímavý'), T(9, 'Hlava s rozhledem'), T(12, 'Znalec mnoha oborů'), T(14, 'Všestranný', 'vsestranny')]);
     addGroup('hvezdy', 'Hvězdy mistrovství', 'star', (c, x) => Math.max(0, ...Object.values(x.topicStars || {})), (g) => `Získej ${starsText(g)} mistrovství v některém tématu.`,
         [T(1, 'První hvězda'), T(2, 'Dvě hvězdy'), T(3, 'Hvězdář', 'hvezdar'), T(4, 'Hvězda první velikosti'), T(5, 'Mistr oboru', 'mistr-oboru')]);
     addGroup('vsechna-temata', 'Mistr všech témat', 'crown', (c, x) => { const stars = Object.values(x.topicStars || {}); return x.topicCount && stars.length >= x.topicCount ? Math.min(...stars) : 0; }, (g) => `Získej ${starsText(g)} mistrovství ve všech tématech.`,
@@ -3855,8 +3855,8 @@
         biologie: ['Pozorovatel', 'Entomolog', 'Zoolog', 'Pán džungle'], geologie: ['Kutil', 'Zlatokop', 'Mineralog', 'Pán podzemí'],
         chemie: ['Míchač', 'Destilatér', 'Nobelista', 'Mendělejev'], fyzika: ['Měřič', 'Teoretik', 'Newton', 'Einstein'],
         umeni: ['Skicář', 'Impresionista', 'Mistr štětce', 'Velikán umění'], architektura: ['Zedník', 'Projektant', 'Hlavní architekt', 'Pán věží'],
-        hudba: ['Zpěvák', 'Kapelník', 'Virtuos', 'Maestro'], literatura: ['Rýmovník', 'Spisovatel', 'Dramatik', 'Laureát'],
-        film: ['Komparzista', 'Herec', 'Scenárista', 'Oscarový'], sport: ['Běžec', 'Závodník', 'Medailista', 'Legenda sportu'],
+        hudba: ['Zpěvák', 'Kapelník', 'Virtuos', 'Maestro'], literatura: ['Veršotepec', 'Spisovatel', 'Dramatik', 'Laureát'],
+        film: ['Komparzista', 'Herec', 'Scenárista', 'Hvězda Oscarů'], sport: ['Běžec', 'Závodník', 'Medailista', 'Legenda sportu'],
         technika: ['Mechanik', 'Strojník', 'Patentový expert', 'Génius techniky'],
         jidlo: ['Kuchtík', 'Kuchař', 'Šéfkuchař', 'Michelinská hvězda']
     };
@@ -4428,6 +4428,10 @@
     const DUEL_TEXT_LENGTH = 220;
     const TEXT_SPARE = 60;
     const MIN_SHORT_WORDS = 8;
+    // Text každé otázky, ať se na telefonu vejde bez posouvání (přání uživatele 30. 12. 2026): otázky dne, výzvy a turnaj od
+    // SHORT_TEXT_FROM, trénink hned. Zbylé věty jsou v nápovědě Další věty, i ta má nejvýš tolik znaků.
+    const SHORT_TEXT_FROM = '2026-12-31';
+    const SCREEN_TEXT_LENGTH = 280;
     const shortenText = (seen, textMax) => {
         const value = String(seen || '');
         if (!textMax || value.length <= textMax) return { text: value, left: '' };
@@ -5004,7 +5008,7 @@
 
 
     return {
-        DUEL_TEXT_LENGTH, shortenText,
+        DUEL_TEXT_LENGTH, SHORT_TEXT_FROM, SCREEN_TEXT_LENGTH, shortenText,
         EMPTY_COUNTERS, BADGES, BADGE_GROUPS, BADGE_BY_ID, earnedBadgeIds, compactBadges, expandBadges, normalizeCounters,
         ALBUM_MILESTONES, ALBUM_SECTION_TITLES, isAlbumBadge,
         // Boss týdne: emblémy poražených bossů (odznaky boss-<id>)

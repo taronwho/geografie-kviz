@@ -50,7 +50,7 @@
         const one = s.n === 1;
         return {
             title: one ? 'Dárek pro tebe' : `${s.n} ${plural(s.n)} pro tebe`,
-            text: one ? `Od: ${s.from} · čeká v Burze` : `Nejnovější od: ${s.from} · čekají v Burze`,
+            text: one ? `Od: ${s.from} · čeká na Burze` : `Nejnovější od: ${s.from} · čekají na Burze`,
             chip: one ? (s.system ? 'Dárek od Mudrlanta' : 'Dárek pro tebe') : `${s.n} ${plural(s.n)}`
         };
     };
@@ -61,7 +61,7 @@
         const n = list.length;
         const boxes = list.every(gift => gift.k === 'balicek');
         const title = n === 1 ? `Mudrlant ti poslal ${boxes ? 'balíček' : 'dárek'}` : `Mudrlant ti poslal ${n} ${boxes ? pluralBox(n) : plural(n)}`;
-        const text = `${n === 1 ? 'Čeká' : 'Čekají'} v Burze mezi dárky. Co je uvnitř, uvidíš po rozbalení.`;
+        const text = `${n === 1 ? 'Čeká' : 'Čekají'} na Burze mezi dárky. Co je uvnitř, uvidíš po rozbalení.`;
         return { n, ids: list.map(gift => gift.id), title, text, note: n === 1 ? list[0].note || '' : '', wrap: list[0].w || '', kind: boxes ? 'balicek' : n === 1 ? list[0].k || 'darek' : 'darky' };
     };
     // ctx: inbox() (Social.nestGiftInbox), userId(), live() (čip a okno: výměny běží, hráč je přihlášený a není ve zkoušce vývojáře),

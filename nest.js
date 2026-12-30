@@ -179,7 +179,7 @@
         husa: { paint: true, name: 'Husa landeská', short: 'Husa', tier: 'bezne', bird: true, g: 'f', wings: true, fact: 'Šedé plemeno domácí husy z francouzského kraje Landes. Jejím předkem je divoká husa velká, která bývá i víc než o polovinu lehčí než velké domácí husy.' },
         labut: { paint: true, name: 'Labuť velká', short: 'Labuť', tier: 'bezne', bird: true, g: 'f', wings: true, fact: 'Jeden z nejtěžších létajících ptáků. Mláďata jsou zpočátku šedohnědá a bílé peří získají až postupně, což inspirovalo pohádku o ošklivém káčátku.' },
         pelikan: { paint: true, name: 'Pelikán bílý', short: 'Pelikán', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Pod dlouhým zobákem má pružný kožní vak, který slouží jako podběrák na ryby. Při lovu se často spojuje do hejna a společně nahání rybky k mělčině.' },
-        kakadu: { paint: true, name: 'Kakadu žlutočečelatý', short: 'Kakadu', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Bílý papoušek z Austrálie a Nové Guineje s výraznou žlutou chocholkou. Chocholku vztyčí, když je nadšený, zvědavý nebo se chce ukázat, a dožívá se vysokého věku.' },
+        kakadu: { paint: true, name: 'Kakadu žlutočečelatý', short: 'Kakadu', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Bílý papoušek z Austrálie a Nové Guineje s výraznou žlutou chocholkou. Chocholku vztyčí, když je nadšený nebo zvědavý anebo když se chce ukázat. Dožívá se vysokého věku.' },
         ara: { paint: true, name: 'Ara ararauna', short: 'Ara', tier: 'vzacne', bird: true, g: 'm', wings: true, sink: [0, 0, 0, 0.06, 0.07, 0.07], dx: [0, 0, -0.04, 0, 0, 0], fact: 'Pestrý jihoamerický papoušek s modrými zády a zlatým bříškem. Silným zobákem snadno rozlouskne i tvrdé ořechy a žije v párech často po celý život.' },
         // Krkavec velký (24. 12. 2026, schéma 108): vzácný pták
         krkavec: { paint: true, name: 'Krkavec velký', short: 'Krkavec', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Největší pěvec světa s rozpětím křídel přes metr a čtvrt. Patří mezi nejchytřejší ptáky: dokáže řešit složité úkoly, používat nástroje i hrát si ve větru. Od havrana ho poznáš podle mohutného zobáku porostlého štětinami a rozčepýřeného peří na hrdle.' },
@@ -187,20 +187,20 @@
         alkoun: { paint: true, name: 'Alkoun úzkozobý', short: 'Alkoun', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Mořský pták severních útesů, který pod vodou doslova létá křídly a potopí se i hlouběji než sto metrů. Nestaví žádné hnízdo: samice klade jediné hruškovité vejce přímo na holou skalní římsu.' },
         drozd: { paint: true, name: 'Drozd stěhovavý', short: 'Drozd', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Nejznámější severoamerický pěvec s cihlově oranžovou hrudí a žlutým zobákem. Často poskakuje po trávnících a poslouchá žížaly pod zemí. Proslavil se čistě tyrkysovými vejci bez jediné tečky.' },
         cetie: { paint: true, name: 'Cetie jižní', short: 'Cetie', tier: 'vzacne', bird: true, g: 'f', wings: true, fact: 'Nenápadný hnědý rákosní pěvec s širokým vztyčeným ocasem, kterého mnohem spíš uslyšíš než uvidíš: z hustého křoví u vody se ozývá pronikavým výbušným zpěvem. Snáší sytě cihlově červená vejce.' },
-        emu: { paint: true, name: 'Emu hnědý', short: 'Emu', tier: 'vzacne', bird: true, g: 'm', wings: false, fact: 'Druhý největší pták na světě po pštrosovi, který pochází z Austrálie. Neumí létat, ale dokáže běžet rychlostí až padesát kilometrů za hodinu. Na jeho obrovských tmavozelených vejcích sedí výhradně samec.' },
+        emu: { paint: true, name: 'Emu hnědý', short: 'Emu', tier: 'vzacne', bird: true, g: 'm', wings: false, fact: 'Po pštrosovi druhý největší pták na světě. Pochází z Austrálie. Neumí létat, ale dokáže běžet rychlostí až padesát kilometrů za hodinu. Na jeho obrovských tmavozelených vejcích sedí výhradně samec.' },
         tinama: { paint: true, name: 'Tinama větší', short: 'Tinama', tier: 'vzacne', bird: true, g: 'f', wings: true, fact: 'Plachý pralesní pták Střední a Jižní Ameriky, který se raději skrývá v podrostu a létá jen v nouzi. Snáší nápadná zářivě tyrkysová vejce tak lesklá, že vypadají jako glazovaný porcelán.' },
         sokol: { paint: true, name: 'Sokol stěhovavý', short: 'Sokol', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Nejrychlejší živočich na planetě: při střemhlavém letu za kořistí přesáhne rychlost tři sta kilometrů za hodinu. Hnízdí na vysokých skalních římsách i věžích měst a poznáš ho podle černé helmy a výrazného vousu pod okem.' },
         kulik: { paint: true, name: 'Kulík zlatý', short: 'Kulík', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Severský bahňák vřesovišť a tundry, který na jaře obléká zlatě skvrnitý svatební šat s černou hrudí a ostrým bílým pruhem. Při tahu uletí tisíce kilometrů a snáší čtyři hruškovitá okrová vejce špičkami k sobě.' },
         vlhovec: { paint: true, name: 'Vlhovec červenokřídlý', short: 'Vlhovec', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Severoamerický obyvatel mokřadů a rákosin. Samce bezpečně poznáš podle sametově černého peří a zářivě šarlatové skvrny se žlutým lemem na křídle, kterou hrdě ukazuje při obhajobě svého území.' },
         dudek: { paint: true, name: 'Dudek chocholatý', short: 'Dudek', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Pestrý pták pastvin a starých sadů, u nás vzácný a nejčastější na jižní Moravě. Chocholku rozevře do vějíře, když přistane nebo se vyleká. Dlouhým zahnutým zobákem vytahuje ze země krtonožky a larvy, hnízdí v dutinách.' },
         vlha: { paint: true, name: 'Vlha pestrá', short: 'Vlha', tier: 'vzacne', bird: true, g: 'f', wings: true, sink: [0, 0, 0, 0.03, 0.03, 0.06], fact: 'Jeden z nejpestřejších ptáků Evropy, který v létě hnízdí i na jižní Moravě. Má tyrkysové břicho, žluté hrdlo s černým límcem a kaštanový hřbet. Hnízdo si vyhrabává jako hlubokou noru v hlinitých a písčitých stěnách.' },
-        modrinka: { paint: true, name: 'Sýkora modřinka', short: 'Modřinka', tier: 'bezne', bird: true, g: 'f', wings: true, sink: [0, 0, 0, 0.04, 0.03, 0.04], fact: 'Drobný a neobyčejně obratný evropský pěvec, který u nás žije po celý rok v parcích, sadech i lesích. Poznáš ji podle kobaltově modré čepičky, bílých tváří s tmavým proužkem přes oko a žlutého bříška. Často visí hlavou dolů na špičkách tenkých větviček.' },
+        modrinka: { paint: true, name: 'Sýkora modřinka', short: 'Modřinka', tier: 'bezne', bird: true, g: 'f', wings: true, sink: [0, 0, 0, 0.04, 0.03, 0.04], fact: 'Drobná a neobyčejně obratná sýkora, která u nás žije po celý rok v parcích, sadech i lesích. Poznáš ji podle kobaltově modré čepičky, bílých tváří s tmavým proužkem přes oko a žlutého bříška. Často visí hlavou dolů na špičkách tenkých větviček.' },
         penkava: { paint: true, name: 'Pěnkava obecná', short: 'Pěnkava', tier: 'bezne', bird: true, g: 'f', wings: true, sink: [0, 0, 0, 0.04, 0.04, 0.04], fact: 'Nejpočetnější pták v Česku: ozývá se znělým voláním „pink pink“ i veselým jarním trylkem skoro v každém lese, parku i zahradě. Samec má modrošedou hlavu a cihlově růžovou hruď, na křídlech vynikají dva bílé pruhy.' },
         parukarka: { paint: true, name: 'Sýkora parukářka', short: 'Parukářka', tier: 'bezne', bird: true, g: 'f', wings: true, fact: 'Obyvatelka našich jehličnatých lesů, kterou si nespleteš díky vysoké špičaté černobíle kropenaté chocholce. Je velmi čilá, často se ozývá drnčivým „cirr-r-r“ a hnízdo si vytesává v tlejícím dřevě starých stromů.' },
         // Vzácný plaz ze vzácného vejce (docs/SOVICKA.md oddíl 56, docs/OBRAZKY.md oddíl 74): první vzácný tvor, který není sova ani pták.
         // Fáze CREATURE_PHASES, texty a hlášky jako tvor, bez křídel. Pohádkové barvy jako vzácní ptáci (paint) a pro původní barvu navíc
         // mění odstín a sytost podle nálady (moodCol, stejně jako skutečný chameleon díky drobným krystalkům v kůži).
-        chameleon: { paint: true, moodCol: true, name: 'Chameleon pardálí', short: 'Chameleon', tier: 'vzacne', reptile: true, g: 'm', wings: false, fact: 'Pestrobarevný chameleon ze severu a východu Madagaskaru. Barvu mění během pár minut hlavně podle nálady, tepla a stresu, ne jen jako maskování: dělají to drobné krystalky v buňkách kůže, které odrážejí různé barvy světla. Očima umí hýbat každým zvlášť a hmyz chytá dlouhým lepkavým jazykem.' },
+        chameleon: { paint: true, moodCol: true, name: 'Chameleon pardálí', short: 'Chameleon', tier: 'vzacne', reptile: true, g: 'm', wings: false, fact: 'Pestrobarevný chameleon ze severu a východu Madagaskaru. Barvu mění během pár minut hlavně podle nálady, tepla a stresu, ne jen jako maskování: dělají to drobné krystalky v buňkách kůže, které odrážejí různé barvy světla. Každým okem umí hýbat zvlášť a hmyz chytá dlouhým lepkavým jazykem.' },
         // Ještěrka obecná (docs/SOVICKA.md oddíl 57, docs/OBRAZKY.md oddíl 75, běžná od 1. 1. 2027, oddíl 184): plaz, ženský rod, bez křídel, pohádkové barvy.
         jesterka: { paint: true, name: 'Ještěrka obecná', short: 'Ještěrka', tier: 'bezne', reptile: true, g: 'f', wings: false, dx: [0, 0, 0, -0.04, -0.04, -0.04], fact: 'Naše nejběžnější ještěrka: žije na slunných loukách, mezích a stráních. Sameček bývá na jaře jasně zelený, samička spíš hnědá. V nebezpečí umí pustit ocas, který jí pak znovu doroste.' },
         // Dva další vzácní plazi (22. 12. 2026, schéma 97, docs/obrazky/97-uzovka-varan-jezura.md): užovka stromová (had, na zídce vedle
@@ -256,13 +256,13 @@
         naga: { name: 'Nága', short: 'Nága', say: 'nága', tier: 'super', kind: 'pohadka', g: 'f', wings: false, fact: 'Bájná vodní bytost z klasické indické a jihovýchodní asijské mytologie, zobrazovaná jako ušlechtilý had s korunkou a kobřím límcem. V pověstech střeží prameny, řeky a poklady. Ve skutečnosti nikdy nežila.' },
         // 4 noví legendární tvorové (20. 12. 2026, schéma 88, Gemini Batch)
         salamandra: { name: 'Ohnivá salamandra', short: 'Salamandra', say: 'salamandra', tier: 'super', kind: 'pohadka', g: 'f', wings: false, dx: [0, 0, -0.04, 0, 0, -0.04], fact: 'Bájný mlok ze středověkých bestiářů, o kterém se věřilo, že dokáže žít uprostřed plamenů a chladit oheň. Ve skutečnosti žije jen obyčejný mlok skvrnitý, který má rád vlhko a stín.' },
-        kokatrice: { name: 'Kokatrice', short: 'Kokatrice', say: 'kokatrice', tier: 'super', kind: 'pohadka', g: 'f', wings: true, dx: [0, 0, 0, 0, 0, 0.05], fact: 'Středověký bájný tvor s hlavou, hřebenem a křídly kohouta a dlouhým hadím ocasem. V erbech symbolizovala ostražitost a statečnost. Ve skutečnosti nikdy nežila.' },
-        wyverna: { name: 'Wyverna', short: 'Wyverna', say: 'wyverna', tier: 'super', kind: 'pohadka', g: 'f', wings: true, fact: 'Ušlechtilý okřídlený drak z evropských středověkých erbů, často s oštěpovým hrotem na konci ocasu. V heraldice znamená sílu a ochranu. Ve skutečnosti nikdy nežila.' },
-        amfisbaena: { name: 'Amfisbaena', short: 'Amfisbaena', say: 'amfisbaena', tier: 'super', kind: 'pohadka', g: 'f', wings: true, fact: 'Prastarý bájný tvor z antických a středověkých bestiářů: má dvě hlavy — jednu vpředu a druhou na konci ocasu — a často se zobrazuje s křídly a silnými nohama. Ve skutečnosti nikdy nežila.' },
+        kokatrice: { name: 'Kokatrice', short: 'Kokatrice', say: 'kokatrice', tier: 'super', kind: 'pohadka', g: 'f', wings: true, dx: [0, 0, 0, 0, 0, 0.05], fact: 'Středověký bájný tvor s hlavou, hřebenem a křídly kohouta a dlouhým hadím ocasem. V erbech symbolizoval ostražitost a statečnost. Ve skutečnosti nikdy nežil.' },
+        wyverna: { name: 'Wyverna', short: 'Wyverna', say: 'wyverna', tier: 'super', kind: 'pohadka', g: 'f', wings: true, fact: 'Ušlechtilý okřídlený drak z evropských středověkých erbů, často s oštěpovým hrotem na konci ocasu. V heraldice znamená sílu a ochranu. Ve skutečnosti nikdy nežil.' },
+        amfisbaena: { name: 'Amfisbaena', short: 'Amfisbaena', say: 'amfisbaena', tier: 'super', kind: 'pohadka', g: 'f', wings: true, fact: 'Prastarý bájný tvor z antických a středověkých bestiářů: má dvě hlavy, jednu vpředu a druhou na konci ocasu, a často se zobrazuje s křídly a silnými nohama. Ve skutečnosti nikdy nežil.' },
         // Tři bájní ptáci (25. 12. 2026, schéma 115, docs/sovicka/120-garuda-aruna-cikavac.md). Garuda a Aruna jsou z jednoho Vejce věků:
         // kdo ho nechá dozrát, dočká se Garudy, kdo mu pomůže ven hned, najde Arunu (nest-zrani.js). Garuda je pro hinduisty i buddhisty
         // posvátný, proto pták z rodu Garudů, čistě zvířecí podoba a uctivý text.
-        garuda: { name: 'Pták z rodu Garudů', short: 'Garuda', say: 'Garuda', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Obří sluneční pták z indických bájí, kterého ctí hinduisté i buddhisté. Podle Mahábháraty se líhl celá staletí a na svět přišel zářivý jako oheň. V buddhistických příbězích jsou garudové celý rod obřích ptáků. Garudu mají ve státním znaku Indonésie i Thajsko.' },
+        garuda: { name: 'Pták z rodu garudů', short: 'Garuda', say: 'Garuda', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Obří sluneční pták z indických bájí, kterého ctí hinduisté i buddhisté. Podle Mahábháraty se líhl celá staletí a na svět přišel zářivý jako oheň. V buddhistických příbězích jsou garudové celý rod obřích ptáků. Garudu mají ve státním znaku Indonésie i Thajsko.' },
         aruna: { name: 'Aruna, pták úsvitu', short: 'Aruna', say: 'Aruna', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'V indických bájích netrpělivá Vinatá po pěti stech letech rozbila jedno ze dvou vajec. Vylíhl se z něj Aruna, který ještě neměl dorostlé nohy. Stal se vozatajem Slunce a jeho záře jsou ranní červánky. Druhé vejce nechala Vinatá v klidu dozrát.' },
         cikavac: { name: 'Cikavac', short: 'Cikavac', say: 'cikavac', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Bájný pták ze srbských pověstí s dlouhým zobákem a vakem jako pelikán. Líhl se z vejce černé slepice, které člověk nosil čtyřicet dní v podpaží. V noci pak svému pánovi nosil med z cizích úlů. Ve skutečnosti nikdy nežil.' },
         // Lochneska a jednorožec (25. 12. 2026, schéma 118, docs/sovicka/121-lochneska-jednorozec.md): první tvorové s třemi vzory
@@ -275,7 +275,7 @@
         tarantule: { paint: true, name: 'Sklípkan barevný', short: 'Tarantule', say: 'tarantule', tier: 'vzacne', bug: true, g: 'f', wings: false, fact: 'Stromový pavouk z karibského ostrova Martinik, proslulý zářivým tyrkysovým, purpurovým a oranžovým zbarvením. Svá vajíčka chrání v měkkém kulatém hedvábném kokonu.' },
         rohac: { paint: true, name: 'Roháč obecný', short: 'Roháč', say: 'roháč', tier: 'vzacne', bug: true, g: 'm', wings: false, fact: 'Největší brouk Evropy. Výrazné „parohy“ samečků jsou ve skutečnosti zvětšená kusadla, kterými se při soubojích snaží soupeře jen zvednout a shodit z větve. Jeho ponravy se vyvíjejí několik let v trouchnivějícím dubovém dřevě.' },
         snek: { paint: true, name: 'Hlemýžď zahradní', short: 'Šnek', say: 'šnek', tier: 'bezne', bug: true, g: 'm', wings: false, fact: 'Náš největší suchozemský plž. Na špičkách dvou delších tykadel má oči a kratšími hmatá kolem sebe. Do vlhké hlíny klade dokonale kulatá perleťově bílá vajíčka.' },
-        rumenice: { paint: true, name: 'Ruměnice pospolná', short: 'Ruměnice', say: 'ruměnice', tier: 'bezne', bug: true, g: 'f', wings: false, fact: 'Nápadná červenočerná ploštice, která se ráda vyhřívá na slunci v celých skupinkách u lípy. Její jasné barvy varují ptáky, že nechutná dobře.' },
+        rumenice: { paint: true, name: 'Ruměnice pospolná', short: 'Ruměnice', say: 'ruměnice', tier: 'bezne', bug: true, g: 'f', wings: false, fact: 'Nápadná červeno-černá ploštice, která se ráda vyhřívá na slunci v celých skupinkách u lípy. Její jasné barvy varují ptáky, že nechutná dobře.' },
         tesarik: { paint: true, name: 'Tesařík alpský', short: 'Tesařík', say: 'tesařík', tier: 'vzacne', bug: true, g: 'm', wings: false, fact: 'Vzácný modrošedý brouk s černými sametovými páskami a mimořádně dlouhými pruhovanými tykadly. Jeho larvy žijí ve starém bukovém dřevě a u nás je přísně chráněný.' },
         golias: { paint: true, name: 'Goliáš obrovský', short: 'Goliáš', say: 'goliáš', tier: 'vzacne', bug: true, g: 'm', wings: false, fact: 'Jeden z nejtěžších a největších brouků světa, který žije v afrických pralesích. Poznáš ho podle černobíle pruhovaného štítu a vínových krovek lemovaných bílou barvou.' },
         // Chobotnice karibská (24. 12. 2026, schéma 108): vzácný mořský bezobratlý (Písečná pláž)
@@ -441,7 +441,7 @@
         krevetky: { name: 'Krevetková kulička', need: 'hlad', tier: 'basic', price: 8, tone: { koralova: 1 }, note: 'Barevný pamlsek: k růžové a korálové.', fact: 'Plameňáci se rodí šedí. Růžoví jsou z potravy: drobní korýši a řasy obsahují karotenoidy, oranžová barviva jako v mrkvi, a ta se ukládají do peří.' },
         orisky: { name: 'Oříšková kulička', need: 'hlad', tier: 'basic', price: 8, tone: { puvodni: 1 }, note: 'Barevný pamlsek: drží přirozenou barvu.', fact: 'Skořápky vlašských ořechů obsahují hnědé barvivo juglon. Dřív se jimi barvila vlna a dřevo do hněda.' },
         // Šest dalších barevných pamlsků (přání hráče 30. 11. 2026), každý k jedné nové běžné barvě
-        kukurice: { name: 'Kukuřičná kulička', need: 'hlad', tier: 'basic', price: 8, tone: { slunecna: 1 }, note: 'Barevný pamlsek: k slunečně žluté.', fact: 'Žlutá kukuřice obsahuje karotenoidy, žlutá a oranžová barviva. Slepice krmené kukuřicí snášejí vejce se sytě žlutým žloutkem a chovatelé kanárů dávají ptákům karotenoidy, aby měli sytější peří.' },
+        kukurice: { name: 'Kukuřičná kulička', need: 'hlad', tier: 'basic', price: 8, tone: { slunecna: 1 }, note: 'Barevný pamlsek: ke slunečně žluté.', fact: 'Žlutá kukuřice obsahuje karotenoidy, žlutá a oranžová barviva. Slepice krmené kukuřicí snášejí vejce se sytě žlutým žloutkem a chovatelé kanárů dávají ptákům karotenoidy, aby měli sytější peří.' },
         mrkev: { name: 'Mrkvová kulička', need: 'hlad', tier: 'basic', price: 8, tone: { mandarinkova: 1 }, note: 'Barevný pamlsek: k mandarinkově oranžové.', fact: 'Mrkev je oranžová díky betakarotenu. Karotenoidy z potravy barví i lososy: jejich maso je růžovooranžové, protože jedí drobné korýše, kteří tato barviva obsahují.' },
         rasy: { name: 'Řasová kulička', need: 'hlad', tier: 'basic', price: 8, tone: { tyrkysova: 1 }, note: 'Barevný pamlsek: k tyrkysové.', fact: 'Spirulina je drobná modrozelená sinice, které se říká řasa. Její modré barvivo se přidává do cukrovinek. Plameňáci malí ji spásají v afrických jezerech a karotenoidy z ní jim barví peří do růžova, skoro jako ohnivému fénixovi.' },
         maliny: { name: 'Malinová kulička', need: 'hlad', tier: 'basic', price: 8, tone: { ruzova: 1 }, note: 'Barevný pamlsek: k růžové.', fact: 'Maliny barví antokyany, stejná skupina barviv jako u borůvek. Antokyany mění barvu podle kyselosti: šťáva z červeného zelí s octem zrůžoví a se sodou zmodrá až zezelená.' },
@@ -481,7 +481,7 @@
         papricka: { name: 'Pálivá paprička', need: 'hlad', tier: 'basic', price: 7, likes: 'pálivé papričky', note: 'Pálivá paprička pro odvážné mlsouny.' },
         datle: { name: 'Datle', need: 'hlad', tier: 'basic', price: 7, likes: 'datle', note: 'Sladké sušené datle.' },
         maso: { name: 'Masíčko', need: 'hlad', tier: 'basic', price: 7, likes: 'masíčko', note: 'Kousek masíčka na posilněnou.' },
-        pampeliska: { name: 'Pampeliška', need: 'hlad', tier: 'basic', price: 6, likes: 'pampelišky', note: 'Žlutý květ pampelišky ke snědku.' },
+        pampeliska: { name: 'Pampeliška', need: 'hlad', tier: 'basic', price: 6, likes: 'pampelišky', note: 'Žlutý květ pampelišky k snědku.' },
         siska: { name: 'Šiška', need: 'nalada', tier: 'basic', price: 6, likes: 'šišku', note: 'Šiška na kutálení a ozobávání.' },
         zrcatko: { name: 'Zrcátko', need: 'nalada', tier: 'basic', price: 6, likes: 'zrcátko', note: 'Zrcátko, ve kterém se dá zkoumat vlastní odraz.' },
         bubliny: { name: 'Bubliny', need: 'nalada', tier: 'basic', price: 6, likes: 'bubliny', note: 'Mýdlové bubliny na chytání.' },
@@ -783,9 +783,9 @@
         blakiston: 'Skutečný výr Blakistonův je hnědý s tmavým čárkováním a má žluté oči.',
         trpaslici: 'Skutečný kulíšek trpasličí je šedohnědý se světlými skvrnkami a bílým obočím.',
         lednacek: 'Skutečný ledňáček září modře a oranžově, a proto se mu říká létající drahokam.',
-        tukan: 'Skutečný tukan je černobílý s obřím oranžovým zobákem.',
+        tukan: 'Skutečný tukan je černo-bílý s obřím oranžovým zobákem.',
         plamenak: 'Skutečný plameňák je růžový z potravy a jeho mláďata jsou šedá.',
-        papuchalk: 'Skutečný papuchalk je černobílý s pestře pruhovaným oranžovožlutým zobákem.',
+        papuchalk: 'Skutečný papuchalk je černo-bílý s pestře pruhovaným oranžovožlutým zobákem.',
         kivi: 'Skutečný kivi má nenápadné hnědé huňaté peří a dlouhý světlý zobák.',
         pav: 'Skutečný páv má modrý krk a zelený vějíř z ocasních per se zářivými oky.',
         kolibrik: 'Skutečný kolibřík rubínový je smaragdově zelený s lesklým červeným hrdlem.',
@@ -808,7 +808,7 @@
         tesarik: 'Skutečný tesařík alpský je modrošedý s černými sametovými skvrnami a má pruhovaná tykadla.',
         golias: 'Skutečný goliáš má černý štít s bílými pruhy a vínově hnědé krovky.',
         sykora: 'Skutečná sýkora koňadra má černou hlavu, bílé tváře, olivově zelená záda a žluté bříško s černým proužkem.',
-        kos: 'Skutečný kos je u samečka celý černý se žlutooranžovým zobákem, samička je hnědá.',
+        kos: 'Sameček skutečného kosa je celý černý se žlutooranžovým zobákem, samička je hnědá.',
         vrabec: 'Skutečný vrabec domácí je hnědý a šedý a sameček má černou náprsenku.',
         cap: 'Skutečný čáp bílý je bílý s černými letkami a má červený zobák i nohy.',
         vlastovka: 'Skutečná vlaštovka je nahoře tmavě modrá s kovovým leskem, má rezavé hrdlo a světlé bříško.',
@@ -816,8 +816,8 @@
         cervenka: 'Skutečná červenka má oranžovou tvář a hruď s modrošedým lemem, olivově hnědá záda a bílé bříško.',
         stehlik: 'Skutečný stehlík má červenou masku, bílé tváře a na černých křídlech široký žlutý pruh.',
         sojka: 'Skutečná sojka je růžovohnědá s modrým pruhovaným polem na křídle a černým vousem.',
-        straka: 'Skutečná straka je černobílá, křídla se lesknou modře a dlouhý ocas zeleně a fialově.',
-        strakapoud: 'Skutečný strakapoud velký je černobílý s červeným podocasím a sameček má červenou skvrnu i v týle.',
+        straka: 'Skutečná straka je černo-bílá, křídla se lesknou modře a dlouhý ocas zeleně a fialově.',
+        strakapoud: 'Skutečný strakapoud velký je černo-bílý s červeným podocasím a sameček má červenou skvrnu i v týle.',
         holub: 'Skutečný hřivnáč je šedomodrý s vínově růžovou hrudí, bílou skvrnou na krku a bílým pruhem v křídle.',
         brhlik: 'Skutečný brhlík má modrošedá záda, černý pruh přes oko a oranžové bříško.',
         postolka: 'Skutečný sameček poštolky má šedomodrou hlavu a ocas a rezavá záda s černými skvrnami, samička je hnědá a pruhovaná.',
@@ -829,7 +829,7 @@
         emu: 'Skutečný emu hnědý má huňaté šedohnědé splývavé peří a jemně modrošedou kůži po stranách krku.',
         tinama: 'Skutečná tinama větší má olivově hnědé vlnkované peří a rezavě kaštanovou čepičku na hlavě.',
         sokol: 'Skutečný sokol stěhovavý má modrošedá záda, černou helmu s vousem, bílé tváře a jemně pruhovanou hruď.',
-        kulik: 'Skutečný kulík zlatý má ve svatebním šatu zlatě černě kropenatá záda, černé břicho a výrazný bílý pruh po stranách.',
+        kulik: 'Skutečný kulík zlatý má ve svatebním šatu záda kropenatá zlatou a černou, černé břicho a výrazný bílý pruh po stranách.',
         vlhovec: 'Skutečný samec vlhovce červenokřídlého je leskle černý se zářivě červenou a žlutě lemovanou skvrnou na křídle.',
         dudek: 'Skutečný dudek chocholatý má skořicové peří, vějířovitou chocholku s černými špičkami a pruhovaná křídla.',
         vlha: 'Skutečná vlha pestrá má tyrkysové břicho, zářivě žluté hrdlo s černým proužkem, kaštanové temeno a zlatozelená křídla.',
@@ -848,13 +848,13 @@
         koi: 'Skutečný kapr koi bývá bílý, červený, oranžový, žlutý, černý i modrošedý a každý má jiné skvrny.'
     };
     // Mudrlant k pamlsku, který ptákovi postrčí pohádkovou barvu (poctivě, jak je to ve skutečnosti)
-    const PAINT_TREAT_FACT = 'Ve skutečnosti barvu peří tomuhle ptákovi určují geny a stavba pírek a jídlem se nezmění. Pohádkové barvy jsou jen ve hře.';
+    const PAINT_TREAT_FACT = 'Ve skutečnosti barvu peří tomuhle ptákovi určují geny a stavba pírek a jídlo ji nezmění. Pohádkové barvy jsou jen ve hře.';
     const PAINT_TREAT_FACTS = {
         plamenak: 'Plameňák je opravdu růžový z potravy, karotenoidů z korýšů a řas. Jiné pohádkové barvy než růžovou mu ale jídlo dát nemůže, ty jsou jen ve hře.',
         chameleon: 'Skutečný chameleon mění barvu podle nálady, tepla a světla díky drobným krystalkům v kůži, ne podle jídla. Pohádkové barvy jsou jen ve hře.',
-        jesterka: 'Skutečné ještěrce barvu kůže určují geny, věk a u samečků i roční období, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
-        uzovka: 'Skutečné užovce barvu šupin určují geny a věk, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
-        varan: 'Skutečnému varanovi barvu šupin určují geny a věk, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
+        jesterka: 'Skutečné ještěrce barvu kůže určují geny, věk a u samečků i roční období, jídlo ji nezmění. Pohádkové barvy jsou jen ve hře.',
+        uzovka: 'Skutečné užovce barvu šupin určují geny a věk, jídlo ji nezmění. Pohádkové barvy jsou jen ve hře.',
+        varan: 'Skutečnému varanovi barvu šupin určují geny a věk, jídlo ji nezmění. Pohádkové barvy jsou jen ve hře.',
         beruska: 'Skutečná beruška vyleze z kukly žlutavá, tečky se objeví až potom a červená sílí postupně. Pohádkové barvy jsou jen ve hře.',
         vazka: 'Skutečné šídlo se po proměně vybarvuje samo několik dní, jídlem barvu nezmění. Pohádkové barvy jsou jen ve hře.',
         svetluska: 'Skutečné světlušce jídlo barvu nezmění, dospělá už skoro nic nejí a žije ze zásob larvy. Pohádkové barvy jsou jen ve hře.',
@@ -862,32 +862,32 @@
         rohac: 'Podle toho, kolik toho snědla larva, je skutečný roháč větší, nebo menší. Barvu mu ale jídlo nezmění, pohádkové barvy jsou jen ve hře.',
         snek: 'Skutečný hlemýžď potřebuje z potravy hlavně vápník na ulitu. Pohádkové barvy mu jídlo dát nemůže, ty jsou jen ve hře.',
         rumenice: 'Skutečná ruměnice saje hlavně semena lípy a slézu a její varovná červená se jídlem nezmění. Pohádkové barvy jsou jen ve hře.',
-        tesarik: 'Skutečného tesaříka barví drobné modrošedé chloupky na krovkách a jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
-        golias: 'Skutečný goliáš má kresbu danou, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
-        havran: 'Skutečnému havranovi barvu peří určují geny, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
-        krkavec: 'Skutečnému krkavci barvu peří určují geny, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
-        alkoun: 'Skutečnému alkounovi barvu peří určují geny a roční období, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
+        tesarik: 'Skutečného tesaříka barví drobné modrošedé chloupky na krovkách a jídlo jeho barvu nezmění. Pohádkové barvy jsou jen ve hře.',
+        golias: 'Kresbu skutečného goliáše jídlo nezmění. Pohádkové barvy jsou jen ve hře.',
+        havran: 'Skutečnému havranovi barvu peří určují geny, jídlo ji nezmění. Pohádkové barvy jsou jen ve hře.',
+        krkavec: 'Skutečnému krkavci barvu peří určují geny, jídlo ji nezmění. Pohádkové barvy jsou jen ve hře.',
+        alkoun: 'Skutečnému alkounovi barvu peří určují geny a roční období, jídlo ji nezmění. Pohádkové barvy jsou jen ve hře.',
         drozd: 'Skutečnému drozdovi barvu peří určují geny a barviva z potravy, pamlsky ve hře jsou jen pohádkové kouzlo.',
-        cetie: 'Skutečná cetie má nenápadné hnědé peří pro ukrytí v rákosí. Pohádkové barvy jsou jen ve hře.',
+        cetie: 'Skutečná cetie má nenápadné hnědé peří, které ji v rákosí ukryje. Pohádkové barvy jsou jen ve hře.',
         emu: 'Skutečnému emu barvu peří určují geny a věk, mláďata jsou pruhovaná. Pohádkové barvy jsou jen ve hře.',
         tinama: 'Skutečnou tinamu v pralese chrání olivově hnědé maskovací peří. Pohádkové barvy jsou jen ve hře.',
         sokol: 'Skutečnému sokolovi barvu peří určují geny a věk: mláďata jsou hnědá, dospělí břidlicově šedí. Pohádkové barvy jsou jen ve hře.',
         kulik: 'Skutečný kulík mění peří podle ročního období, jídlem se nepřebarví. Pohádkové barvy jsou jen ve hře.',
         vlhovec: 'Červené skvrny na křídlech samce vlhovce tvoří karotenoidy z potravy, ostatní barvy tady jsou jen kouzlo hry.',
         dudek: 'Skutečný dudek má vždy skořicové peří a černobíle pruhovaná křídla, jídlem se nepřebarví. Pohádkové barvy jsou jen ve hře.',
-        vlha: 'Skutečná vlha pestrá má své duhové peří dané geny a věkem (mláďata jsou zelenější), jídlem se nepřebarví. Pohádkové barvy jsou jen ve hře.',
+        vlha: 'Duhové peří skutečné vlhy pestré určují geny a věk (mláďata jsou zelenější), jídlo ho nezmění. Pohádkové barvy jsou jen ve hře.',
         modrinka: 'Skutečná sýkora modřinka má modrou čepičku a křídla, bílé tváře a žluté bříško, jídlem se nepřebarví. Pohádkové barvy jsou jen ve hře.',
         penkava: 'Skutečný samec pěnkavy obecné má modrošedou čepičku a růžovohnědou hruď, samička je nenápadně olivově hnědá. Pohádkové barvy jsou jen ve hře.',
         parukarka: 'Skutečná sýkora parukářka má vždy šedohnědý hřbet, bílé tváře a černobíle skvrnitou chocholku. Pohádkové barvy jsou jen ve hře.',
-        kareta: 'Skutečné karetě barvu krunýře určují geny a věk, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
+        kareta: 'Skutečné karetě barvu krunýře určují geny a věk, jídlo ji nezmění. Pohádkové barvy jsou jen ve hře.',
         chobotnice: 'Skutečná chobotnice umí měnit barvu kůže podle okolí a nálady, ne jídlem. Pohádkové barvy jsou jen ve hře.',
         konik: 'Skutečný mořský koník přizpůsobuje odstín chaluhám kolem sebe, ne podle jídla. Pohádkové barvy jsou jen ve hře.',
         mlok: 'Skutečnému mlokovi skvrnitému tvar i barvu skvrn určují geny a zůstávají mu celý život. Pohádkové barvy jsou jen ve hře.',
         strasna: 'Pralesnička strašná má z drobných broučků jen jed, její varovnou barvu určují geny. Pohádkové barvy jsou jen ve hře.',
-        dvoubarva: 'Pralesničce dvoubarevné barvu kůže určují geny, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
-        barvirska: 'Pralesnička barvířská má v přírodě desítky různých oblastních forem, ale každé žabce ji určují geny. Pohádkové barvy jsou jen ve hře.',
+        dvoubarva: 'Pralesničce dvoubarevné barvu kůže určují geny, jídlo ji nezmění. Pohádkové barvy jsou jen ve hře.',
+        barvirska: 'Pralesnička barvířská má v přírodě desítky různých oblastních forem, ale tu svou má každá žabka od genů. Pohádkové barvy jsou jen ve hře.',
         trojbarva: 'Pralesničce trojbarvé dávají její červenou barvu a pruhy geny, ne jídlo. Pohádkové barvy jsou jen ve hře.',
-        rohatka: 'Rohatce Boieově určují maskovací barvy geny, aby splynula se spadaným listím. Pohádkové barvy jsou jen ve hře.',
+        rohatka: 'Maskovací barvy má rohatka Boieova od genů. Díky nim splyne se spadaným listím. Pohádkové barvy jsou jen ve hře.',
         koi: 'Červenou barvu skutečnému kaprovi koi opravdu posílí jídlo s karotenoidy, třeba řasa spirulina. Ostatní pohádkové barvy jsou jen ve hře.'
     };
     const COLOR_IDS = Object.keys(COLORS);
@@ -915,7 +915,7 @@
     const OWL_TREAT_FACT = 'Ve skutečnosti barevnou formu sovy určují geny od rodičů a jídlem se změnit nedá. Ve hře ji ale určí hlavně pamlsky.';
     // Pravdivé věty o formách (oddíl 27, každý údaj ze dvou zdrojů): druh|forma, u druhů bez forem druh|puvodni
     const FORM_FACTS = {
-        'pustik|puvodni': 'Šedohnědý puštík je přechod mezi šedou a rezavou formou. U nás ho má asi pětina puštíků.',
+        'pustik|puvodni': 'Šedohnědý puštík je přechod mezi šedou a rezavou formou. U nás takhle vypadá asi pětina puštíků.',
         'pustik|seda': 'Puštíci mají šedou a rezavou formu. U nás je šedá nejčastější, na Zlínsku ji měli asi čtyři puštíci z deseti.',
         'pustik|rezava': 'Rezavá forma puštíka je teple rezavohnědá. U nás ji má asi třetina puštíků, v Británii převládá.',
         'vyrecek|puvodni': 'Výrečci mají šedou, rezavou a přechodnou hnědošedou formu. Přechodnou má asi třetina výrečků.',
@@ -946,7 +946,7 @@
         'tukan|puvodni': 'Tukani obrovští barevné formy nemají. Mladí tukani mají kratší a bledší zobák než dospělí.',
         'plamenak|puvodni': 'Plameňáci barevné formy nemají. Jak moc jsou růžoví, záleží na potravě: v zoo jim do krmení přidávají barviva, jinak by vybledli.',
         'lednacek|mesicni': 'Měsíční ledňáček je vymyšlený, jen ve hře. Skutečný ledňáček září modře a oranžově, a proto se mu říká létající drahokam.',
-        'tukan|mesicni': 'Měsíční tukan je vymyšlený, jen ve hře. Skutečný tukan je černobílý s obřím oranžovým zobákem.',
+        'tukan|mesicni': 'Měsíční tukan je vymyšlený, jen ve hře. Skutečný tukan je černo-bílý s obřím oranžovým zobákem.',
         'plamenak|mesicni': 'Měsíční plameňák je vymyšlený, jen ve hře. Skutečně bledý bývá plameňák, kterému v potravě chybí karotenoidy.',
         'papuchalk|puvodni': 'Papuchalkové barevné formy nemají. V zimě ale barevný kryt zobáku shodí a jejich zobák je pak menší a šedý.',
         'papuchalk|mesicni': 'Měsíční papuchalk je vymyšlený, jen ve hře. Skutečný papuchalk má v létě pestrý pruhovaný zobák a bílé bříško.',
@@ -1001,7 +1001,7 @@
         'vlastovka|puvodni': 'Vlaštovky barevné formy nemají. Samička má jen o něco kratší krajní ocasní pera než sameček.',
         'kachna|puvodni': 'Kachny divoké barevné formy nemají. Kačer ale v létě na pár týdnů přepeří do hnědého a vypadá skoro jako samička.',
         'sykora|mesicni': 'Měsíční sýkora je vymyšlená, jen ve hře. Skutečná sýkora koňadra má žluté bříško a černou hlavu s bílými tvářemi.',
-        'kos|mesicni': 'Měsíční kos je vymyšlený, jen ve hře. Skutečný kos je u samečka celý černý se žlutooranžovým zobákem.',
+        'kos|mesicni': 'Měsíční kos je vymyšlený, jen ve hře. Sameček skutečného kosa je celý černý se žlutooranžovým zobákem.',
         'vrabec|mesicni': 'Měsíční vrabec je vymyšlený, jen ve hře. Skutečný vrabec domácí je hnědý a šedý.',
         'cap|mesicni': 'Měsíční čáp je vymyšlený, jen ve hře. Skutečný čáp bílý je bílý s černými letkami.',
         'vlastovka|mesicni': 'Měsíční vlaštovka je vymyšlená, jen ve hře. Skutečná vlaštovka je tmavě modrá s rezavým hrdlem.',
@@ -1018,8 +1018,8 @@
         'cervenka|mesicni': 'Měsíční červenka je vymyšlená, jen ve hře. Skutečná červenka má oranžovou tvář a hruď.',
         'stehlik|mesicni': 'Měsíční stehlík je vymyšlený, jen ve hře. Skutečný stehlík má červenou masku a žlutý pruh na křídle.',
         'sojka|mesicni': 'Měsíční sojka je vymyšlená, jen ve hře. Skutečná sojka je růžovohnědá s modrým polem na křídle.',
-        'straka|mesicni': 'Měsíční straka je vymyšlená, jen ve hře. Skutečná straka je černobílá s modrým leskem.',
-        'strakapoud|mesicni': 'Měsíční strakapoud je vymyšlený, jen ve hře. Skutečný strakapoud velký je černobílý s červeným podocasím.',
+        'straka|mesicni': 'Měsíční straka je vymyšlená, jen ve hře. Skutečná straka je černo-bílá s modrým leskem.',
+        'strakapoud|mesicni': 'Měsíční strakapoud je vymyšlený, jen ve hře. Skutečný strakapoud velký je černo-bílý s červeným podocasím.',
         'holub|mesicni': 'Měsíční hřivnáč je vymyšlený, jen ve hře. Skutečný hřivnáč je šedomodrý s bílou skvrnou na krku.',
         'brhlik|mesicni': 'Měsíční brhlík je vymyšlený, jen ve hře. Skutečný brhlík má modrošedá záda a oranžové bříško.',
         'postolka|mesicni': 'Měsíční poštolka je vymyšlená, jen ve hře. Skutečná poštolka má rezavá záda s černými skvrnami.',
@@ -1044,7 +1044,7 @@
         'trojbarva|puvodni': 'Pralesnička trojbarvá je vínově červená s nápadnými žlutozelenými pruhy, které varují dravce.',
         'trojbarva|mesicni': 'Měsíční pralesnička trojbarvá je vymyšlená, jen ve hře. Skutečná je vínově červená se světlými pruhy.',
         'rohatka|puvodni': 'Rohatky Boieovy mívají různě hnědé, okrové až olivové vzory, díky nimž dokonale splynou s pralesním listím.',
-        'rohatka|mesicni': 'Měsíční rohatka je vymyšlená, jen ve hře. Skutečná rohatka Boieova je maskovaně hnědá jako suchý list.',
+        'rohatka|mesicni': 'Měsíční rohatka je vymyšlená, jen ve hře. Skutečná rohatka Boieova je hnědá jako suchý list.',
         'koi|puvodni': 'Chovatelé třídí kapry koi podle barev a skvrn. Ke známým patří kohaku, bílý s červenými skvrnami.',
         'koi|mesicni': 'Měsíční kapr koi je vymyšlený, jen ve hře. Skutečný kapr koi bývá bílý, červený, žlutý i černý.',
         mesicni: 'Měsíční sova je vymyšlená, jen ve hře. Skutečné sovy jsou zbarvené tak, aby splynuly s kůrou, listím nebo sněhem.'
@@ -1868,8 +1868,8 @@
     const treatNote = (c, itemId) => {
         const item = ITEMS[itemId];
         if (!c || !c.hatched || !hasColors(c.sp)) return 'Barevný pamlsek, téhle sově jen chutná.';
-        if (!treatWorks(itemId, c.sp)) return isBirdSp(c.sp) ? `Tenhle ${SPECIES[c.sp].short.toLowerCase()} barevné formy nemá, pamlsek mu jen chutná.` : isOwlSp(c.sp) ? (formsOf(c.sp).length ? 'Barvu téhle sovy nepostrčí, jen jí chutná.' : 'Tahle sova barevné formy nemá, pamlsek jí jen chutná.') : 'Barevný pamlsek, teď jen chutná.';
-        if (!TREAT_PHASES.includes(phaseOf(c))) return phaseOf(c) < 2 ? 'Barvu postrčí až mláděti. Teď jen chutná.' : 'Barva je ustálená, teď jen chutná.';
+        if (!treatWorks(itemId, c.sp)) return isBirdSp(c.sp) ? `Tenhle ${SPECIES[c.sp].short.toLowerCase()} barevné formy nemá, pamlsek mu jen chutná.` : isOwlSp(c.sp) ? (formsOf(c.sp).length ? 'Barvu téhle sovy neovlivní, jen jí chutná.' : 'Tahle sova barevné formy nemá, pamlsek jí jen chutná.') : 'Barevný pamlsek, teď jen chutná.';
+        if (!TREAT_PHASES.includes(phaseOf(c))) return phaseOf(c) < 2 ? 'Barvu ovlivní až mláděti. Teď jen chutná.' : 'Barva je ustálená, teď jen chutná.';
         // Barvu dospělého předem zvolil Mudrlant (oddíl 34b, presetCol): pamlsek ji nezmění
         if (presetCol(c)) return 'Barvu už vybral Mudrlant, teď jen chutná.';
         if (!isOwlSp(c.sp)) return item.note;
@@ -2413,10 +2413,10 @@
         const id = homeId(state, place);
         const c = id ? state.c[id] : null;
         const item = ITEMS[itemId];
-        if (!c || !item || !item.boost) return fail(input, 'Tohle není urychlovač.');
+        if (!c || !item || !item.boost) return fail(input, 'Tohle není posilovač.');
         if (!c.hatched && isDivineEgg(c.eg)) return fail(input, Bozske.TEXTS.warm);
         if (item.boost === 'egg' ? c.hatched || hatchReady(c) : !c.hatched || phaseOf(c) >= 5) return fail(input, item.boost === 'egg' ? 'Teplý kámen pomůže jen vejci.' : isCreatureSp(c.sp) ? 'Tohle pomůže jen vylíhnutému mláděti.' : 'Tohle pomůže jen vylíhnuté sovičce.');
-        if (c.boost.includes(today)) return fail(input, !c.hatched ? 'Dnes už vejce jeden posilovač dostalo.' : isMasc(c) ? 'Dnes už dostal jeden urychlovač.' : 'Dnes už dostala jeden urychlovač.');
+        if (c.boost.includes(today)) return fail(input, !c.hatched ? 'Dnes už vejce jeden posilovač dostalo.' : isMasc(c) ? 'Dnes už dostal jeden posilovač.' : 'Dnes už dostala jeden posilovač.');
         if (sickList(c).length) return fail(input, !c.hatched || isMasc(c) ? 'Nejdřív ho vyléč.' : 'Nejdřív ji vyléč.');
         if (!(balance(state).items[itemId] > 0)) return fail(input, 'Tenhle předmět nemáš.');
         useItem(state, itemId);
@@ -3701,7 +3701,7 @@
     // První (nejstarší) obyvatel lesa, který bydlí v place (sova do hnízda, Vánoční tvor do krmítka)
     const devFromForest = (input, today, now = Date.now(), place = 'nest') => {
         const id = forest(input).find(f => canPlace(input, input.c[f], place));
-        const result = id ? bringHome(input, id, today, now, place) : fail(input, place === 'krmitko' ? 'V lese není Vánoční tvor.' : 'Soví les je prázdný.');
+        const result = id ? bringHome(input, id, today, now, place) : fail(input, place === 'krmitko' ? 'V lese není vánoční tvor.' : 'Soví les je prázdný.');
         return result.ok ? devDone(result.state, today, now) : result;
     };
     // Stavba (oddíl 25): postavit rozestavěné hnízdo celé hned (všechny zbylé kroky bez materiálu), nebo ho zbourat ('' = poslední
@@ -3820,7 +3820,7 @@
         alkoun: { hlad: 'rybicka', nalada: 'bubliny', fact: 'Alkoun úzkozobý se potápí za malými rybkami, hlavně smáčky a sledi, a pod vodou kormidluje křídly.' },
         drozd: { hlad: 'zizalky', nalada: 'zvonecek', fact: 'Drozd stěhovavý rád hledá po ránu žížaly na trávnících a odpoledne zobá bobule a ovoce.' },
         cetie: { hlad: 'brouci', nalada: 'pericko-na-proutku', fact: 'Cetie jižní sbírá drobné broučky, mušky a pavoučky v hustém křoví podél potoků a rákosin.' },
-        emu: { hlad: 'pampeliska', nalada: 'klubicko', fact: 'Emu je všežravec: spásá výhonky, květy, semena a plody a zobne i hmyz; pro lepší trávení polyká drobné kamínky.' },
+        emu: { hlad: 'pampeliska', nalada: 'klubicko', fact: 'Emu je všežravec: spásá výhonky, květy, semena a plody a zobne i hmyz. Pro lepší trávení polyká drobné kamínky.' },
         tinama: { hlad: 'seminka', nalada: 'siska', fact: 'Tinama větší sbírá na zemi v pralese spadané plody, semena, bobule a občas i drobný hmyz.' },
         sokol: { hlad: 'maso', nalada: 'pericko-na-proutku', fact: 'Sokol stěhovavý loví středně velké ptáky přímo v letu po strmém střemhlavém útoku shora.' },
         kulik: { hlad: 'zizalky', nalada: 'micek-z-peri', fact: 'Kulík zlatý sbírá na vřesovištích a vlhkých loukách žížaly, brouky, larvy a na podzim i bobule.' },
@@ -3861,7 +3861,7 @@
         hipogryf: { hlad: 'pampeliska', nalada: 'zvonecek', fact: 'Koně jsou býložravci a pampelišky jim chutnají. Na pastvě se pasou i 15 hodin denně, protože tráva má málo živin.' },
         krtnik: { hlad: 'zizalky', nalada: 'bubliny', fact: 'Žížaly žijí v podzemních chodbičkách a v noci zatahují pod zem spadané listí. Půdu tím provzdušňují a hnojí.' },
         beruska: { hlad: 'brouci', nalada: 'bubliny', fact: 'Slunéčko sedmitečné je užitečný dravec: i jako maličká larva spořádá spoustu mšic, které škodí rostlinám na zahradě.' },
-        naga: { hlad: 'rybicka', nalada: 'zrcatko', fact: 'V indických a thajských bájích střeží nágové vodní prameny, jezera a chrámové schody — proto jsou často zdobení motivy vln a lotosů.' },
+        naga: { hlad: 'rybicka', nalada: 'zrcatko', fact: 'V indických a thajských bájích střeží nágové vodní prameny, jezera a chrámové schody, a proto jsou často zdobení motivy vln a lotosů.' },
         salamandra: { hlad: 'brouci', nalada: 'bubliny', fact: 'Skutečný mlok skvrnitý se dožívá přes dvacet let a na kůži má jasně žluté skvrny, které varují predátory.' },
         kokatrice: { hlad: 'seminka', nalada: 'zrcatko', fact: 'Středověké erby často zdobila kokatrice jako symbol bystrého zraku a strážkyně královských pokladů.' },
         wyverna: { hlad: 'rybicka', nalada: 'micek-z-peri', fact: 'V heraldických erbech se wyverna objevuje už od 12. století jako symbol síly, odvahy a ochrany hradů.' },
@@ -4424,7 +4424,7 @@
         pterodaktyl: { name: 'Rybář z mělčin', text: 'Prolétne nad vodou a přinese mláděti rybičku.', brings: 'rybičku', gift: { i: { rybicka: 1 } } },
         albatros: { name: 'Dalekoletec', text: 'Z dalekých letů nad mořem přinese 4 peříčka.', brings: '4 peříčka', gift: { f: 4 } },
         slepice: { name: 'Kvočna', text: 'Jednou za vejce přinese teplý kámen: vejce se vylíhne o den dřív.', brings: 'teplý kámen na rychlejší líhnutí', gift: { i: { 'teply-kamen': 1 } }, egg: true },
-        pstros: { name: 'Obří krok', text: 'Doběhne pro semínka pro mládě.', brings: 'semínka', gift: { i: { seminka: 1 } } },
+        pstros: { name: 'Obří krok', text: 'Doběhne mláděti pro semínka.', brings: 'semínka', gift: { i: { seminka: 1 } } },
         ptakopysk: { name: 'Noční potápěč', text: 'Pod vodou najde krevetky: přinese krevetkovou kuličku.', brings: 'krevetkovou kuličku', gift: { i: { krevetky: 1 } } },
         hyl: { name: 'Zimní zpěváček', text: 'Ze smrku přinese mláděti šišku na hraní.', brings: 'šišku', gift: { i: { siska: 1 } } },
         zelvicka: { name: 'Pro štěstí', text: 'Najde čtyřlístek pro štěstí a s ním 6 peříček.', brings: 'čtyřlístek a 6 peříček', gift: { f: 6 } },
