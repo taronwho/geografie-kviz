@@ -27,7 +27,7 @@
     const PHONE = names(`variant sound reviewOn tutorial tips account news schemaSeen errors cas casRekl history dnesHry hrajDal mapGap
         fakt wiki pohyb misto zvukTurnaj zvukHry conquestZvuky hnizdo-predem duelZarizeni cq.lite mystery-zare nestAlbumBig nestBurzaDruh nestProfileTab nestSpinTip nestPetTip nestUkazatele zazitekRady zazitekLite
         hadejCo.pravidla vahy.pravidla quizSkipIntro tourPromo turnajPripominka startZnovu
-        prenos prenosZapis prenosKod prenosMisto prenosZkouska`);
+        vstup prenos prenosZapis prenosKod prenosMisto prenosZkouska`);
     const WAIT = names('pendingChallenge pendingConquest pendingGroup referral nickPending quizLogin weekendLogin');
     const TEST = names('dev avatarTest faktTest framesTest giftPopupTest newsTest');
     const SIGN = names('auth nav accountDeleted prihlaseni');
@@ -53,7 +53,7 @@
     };
     const some = (value) => (value.length ? value : null);
     const MANY = Object.fromEntries(Object.entries({
-        giftSeen: map, pushOffer: map, tourXpClaim: map, conquestPaid: map, nickAsked: ids, avatarAsked: ids,
+        giftSeen: map, pushOffer: map, tourXpClaim: map, conquestPaid: map, nickAsked: ids, avatarAsked: ids, vstupUcty: map,
         // Vyrovnané sázky: součty podle účtu. Kódy už ukázaných výsledků účet nenesou, zůstávají telefonu
         bets: {
             mine: (value, id) => { const users = map.mine(obj(value).users, id); return users ? { users } : null; },

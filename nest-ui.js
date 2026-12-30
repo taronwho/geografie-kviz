@@ -80,6 +80,10 @@
     const ZazitekUi = typeof module === 'object' && module.exports ? require('./nest-zazitek-ui.js') : root.MudrlantNestZazitekUi;
     // Nepořádek podle tvora a místa (scéna, karta úklidu a její hláška; nest-neporadek-ui.js, docs/sovicka/90-neporadek.md)
     const NeporadekUi = typeof module === 'object' && module.exports ? require('./nest-neporadek-ui.js') : root.MudrlantNestNeporadekUi;
+    // Sníh v krmítku a na kře (nest-snih.js, docs/sovicka/200-snih.md)
+    const Snih = typeof module === 'object' && module.exports ? require('./nest-snih.js') : root.MudrlantNestSnih;
+    // Kapky a kruhy na hladině (nest-voda.js, docs/sovicka/199-hladina.md)
+    const Voda = typeof module === 'object' && module.exports ? require('./nest-voda.js') : root.MudrlantNestVoda;
     // Záložky péče nahoře a dole pod scénou (nest-zalozky-ui.js, docs/sovicka/131-zalozky-pece.md)
     const ZalozkyUi = typeof module === 'object' && module.exports ? require('./nest-zalozky-ui.js') : root.MudrlantNestZalozkyUi;
     // Ukazatele potřeb, které ubývají podle hodin (nest-ukazatele-ui.js, docs/sovicka/132-ukazatele-potreb.md)
@@ -315,7 +319,7 @@
     // ----- Vánoční ozdoby (1. 12.–6. 1. podle pražského dne, Nest.isChristmas): padající sníh a blikající řetězy světýlek po větvích.
     // Jen vrstva přes obrázek (obrázky scén zůstávají stejné), souřadnice v obrázku pozadí (0–1): Hnízdo (hnizdo-*), Vánoční krmítko
     // (krmitko-*, výřez) a Soví les (sovi-les*, celý obrázek 9 : 16). Řetěz = lomená čára kotev, mezi kotvami se drát lehce prověsí;
-    // žárovky jsou po celé délce v pravidelných rozestupech. Animuje se jen transform a opacity (src/input.css .hn-flake, .hn-bulb),
+    // žárovky jsou po celé délce v pravidelných rozestupech. Animuje se jen transform a opacity (src/input.css .hn-bulb),
     // při „omezit pohyb“ sníh stojí na místě a světýlka svítí bez blikání. Vrstva má třídu hn-amb, takže ji přechod do lesa ve
     // vrstvách kamery vynechá (v kopii výchozí obrazovky zůstane). -----
     const LIGHTS = {
@@ -367,18 +371,19 @@
         }
         return out;
     };
-    // Vločky: x v obrázku a varianta (velikost, rychlost, zpoždění, výchozí výška při „omezit pohyb“ – src/input.css .hn-f0–.hn-f8)
-    const FLAKES = [0.04, 0.13, 0.21, 0.29, 0.36, 0.44, 0.52, 0.6, 0.67, 0.74, 0.81, 0.88, 0.95, 0.09, 0.33, 0.56, 0.78, 0.98];
+    // Sníh padá jen tam, kde na obrázku opravdu leží (nest-snih.js, hráč 30. 12. 2026): o Vánocích v krmítku a po celý rok na Ledové
+    // kře (nest-domovy-ui.js SCENE). Jinde zůstávají jen světýlka
     const decorHtml = (kind) => {
-        // Domov bez vlastních obrázků je skalní výklenek: světýlka jako ve skále; s obrázky domova jen sníh
+        // Domov bez vlastních obrázků je skalní výklenek: světýlka jako ve skále; s obrázky domova nic
         const lines = LIGHTS[kind] || (Nest.isDomov(kind) && !Nest.domovArtReady(kind) ? LIGHTS.skala : []);
         const strands = lines.map(strand);
         const wire = strands.map(pts => `<polyline class="hn-wire" vector-effect="non-scaling-stroke" points="${pts.map(([x, y]) => `${(x * 900).toFixed(1)},${(y * 1600).toFixed(1)}`).join(' ')}"></polyline>`).join('');
         let n = 0;
         const bulbs = strands.flatMap(bulbsOn).map(([x, y]) => `<span class="hn-bulb hn-b${n % 5} hn-t${(n++ * 3) % 7} absolute" ${at(x.toFixed(4), y.toFixed(4))}></span>`).join('');
-        const flakes = FLAKES.slice(0, kind === 'les' ? 15 : 18).map((x, i) => `<span class="hn-flake hn-f${i % 9} absolute" ${at(x, 0, 0, 1)}><span></span></span>`).join('');
+        const snow = Snih.PLACES.includes(kind) ? '<canvas class="hn-snih pointer-events-none absolute inset-0 h-full w-full"></canvas>' : '';
+        if (!lines.length && !snow) return '';
         return `<div data-nest-decor="${kind}" aria-hidden="true" class="hn-amb hn-xmas pointer-events-none absolute ${kind === 'les' ? 'inset-x-0 top-[-7.143%] h-[114.286%]' : 'left-0 top-0 h-full w-full'}">
-            <svg class="hn-wires absolute inset-0 h-full w-full" viewBox="0 0 900 1600" preserveAspectRatio="none" aria-hidden="true" focusable="false">${wire}</svg>${bulbs}${flakes}</div>`;
+            <svg class="hn-wires absolute inset-0 h-full w-full" viewBox="0 0 900 1600" preserveAspectRatio="none" aria-hidden="true" focusable="false">${wire}</svg>${bulbs}${snow}</div>`;
     };
     // Rozmístění: procenta z data-at, výřez z pozadí přes velikost a polohu obrázku pozadí (CSSOM, ne inline styl v HTML)
     const placeScene = (scope) => {
@@ -624,10 +629,10 @@
             stageRo.disconnect();
             stageRo.observe(stage);
         };
-        // Vánoční ozdoby běží podle společných hodin dokumentu (startTime 0, pak už jen zpoždění vločky): kopie obrazovky v přechodu
-        // do lesa či do krmítka má vločky a světýlka přesně tam, kde byly, takže na začátku přechodu nic neposkočí. Kopie přechodu
+        // Vánoční ozdoby běží podle společných hodin dokumentu (startTime 0, pak už jen zpoždění žárovky): kopie obrazovky v přechodu
+        // do lesa či do krmítka má světýlka přesně tam, kde byly, takže na začátku přechodu nic neposkočí. Kopie přechodu
         // do lesa se srovnají, jakmile se jeho vrstva objeví v dokumentu (přechod samotný se tím nemění).
-        const DECOR_ANIM = '[data-nest-decor] .hn-flake, [data-nest-decor] .hn-flake > span, [data-nest-decor] .hn-bulb';
+        const DECOR_ANIM = '[data-nest-decor] .hn-bulb';
         const syncDecor = (scope) => {
             if (!scope || !scope.querySelectorAll) return;
             scope.querySelectorAll(DECOR_ANIM).forEach(el => {
@@ -854,6 +859,8 @@
             // Vánoční ozdoby i živé prostředí (listy, paprsky, prach…) sedí na obrázku pozadí: listy jsou výřezy z pozadí a na nesrovnané
             // vrstvě by ukázaly zmáčknutý kus obrázku (světlá skvrna kolem listu); přední okraj hnízda (front) zůstává, jak byl
             fitScene(wrap, '[data-nest-decor], [data-nest-layer], .hn-amb[data-nest-scene]');
+            Voda.attach(wrap, calm());
+            Snih.attach(wrap, calm());
             if (isHome(name)) setTimeout(preloadSwitch, 500);
             // Rozběhnutá animace zážitku překreslení přečká, na jiné obrazovce skončí. Obrázky k ní se stáhnou předem
             zazitek.keep(isHome(name) ? name : '');
@@ -1394,10 +1401,11 @@
             // Super vzácné vejce má v nadpisu své jméno (Šupinaté vejce…)
             const title = esc(v.c.hatched ? v.name : v.egg.tier === 'super' ? Nest.eggName(v.c) : 'Vejce');
             // Dospělá v hnízdě nic nepotřebuje; do Sovího lesa ji pošle jen hráč (s potvrzením)
+            const divine = Nest.isDivineSp(v.c.sp);
             const adultPanel = v.adult && !sit ? `
                 <section data-nest-adult aria-label="${esc(adultWord(v.c))}" class="hn-panel flex shrink-0 flex-col gap-1.5 rounded-2xl px-3 py-2">
-                    <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(adultWord(v.c))} nic nepotřebuje a nikdy ne${Nest.partWord(v.c.sp, 'ted')}. Může zůstat tady, nebo se přestěhovat do Sovího lesa. ${krm ? 'Pak bude krmítko volné pro další vánoční vejce.' : domov ? 'Pak se tu uvolní místo pro dalšího tvora.' : 'Pak bude hnízdo volné pro nové vejce.'}</p>
-                    <button type="button" data-action="nest-send" data-id="${esc(id)}" class="${BTN} w-full"><i data-lucide="trees" class="h-4 w-4"></i>Poslat do Sovího lesa</button>
+                    <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(adultWord(v.c))} nic nepotřebuje a nikdy ne${Nest.partWord(v.c.sp, 'ted')}. ${divine ? 'Tenhle domov má jen pro sebe a zůstane v něm napořád.' : `Může zůstat tady, nebo se přestěhovat do Sovího lesa. ${krm ? 'Pak bude krmítko volné pro další vánoční vejce.' : domov ? 'Pak se tu uvolní místo pro dalšího tvora.' : 'Pak bude hnízdo volné pro nové vejce.'}`}</p>
+                    ${divine ? '' : `<button type="button" data-action="nest-send" data-id="${esc(id)}" class="${BTN} w-full"><i data-lucide="trees" class="h-4 w-4"></i>Poslat do Sovího lesa</button>`}
                 </section>` : '';
             // Babička sova hlídá: místo zásoby jen zpráva; jinak inventář se záložkami potřeb (invHtml)
             const checklist = sit ? `
@@ -1624,7 +1632,7 @@
             // skupiny a hosté. Z hnízda na stromě jde vložit i vejce do Tajemného hnízda (oddíl 72): po klepnutí se ukáže tam
             const domov = Nest.isDomov(place);
             const tajne = !krm && !domov;
-            const ids = [...Nest.waiting(state), ...Nest.stored(state)].filter(id => Nest.canPlace(state, state.c[id], place) || (tajne && !state.c[id].hatched && Nest.placeFor(state, state.c[id]) === Nest.CROWN) || (tajne && (Nest.luckyEgg(state.c[id]) ? Nest.placeFor(state, state.c[id]) : Nest.kindFor(state.c[id]) === 'tajne' && Nest.freeTajne(state, state.c[id]))));
+            const ids = [...Nest.waiting(state), ...Nest.stored(state)].filter(id => Nest.canPlace(state, state.c[id], place) || (tajne && !state.c[id].hatched && Nest.placeFor(state, state.c[id]) === Nest.CROWN) || (tajne && (Nest.ownHomeEgg(state.c[id]) ? Nest.placeFor(state, state.c[id]) : Nest.kindFor(state.c[id]) === 'tajne' && Nest.freeTajne(state, state.c[id]))));
             const rows = ids.map(id => {
                 const c = state.c[id];
                 const left = c.w === 'sklad' ? Nest.storeLeft(state, c, t) : null;

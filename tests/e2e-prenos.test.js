@@ -207,6 +207,8 @@ test('převod hry na novou adresu', { skip: !chromium && 'Playwright není nains
         assert.match(flat(await fresh.innerText('#dialog-overlay')), /Přihlas se stejným účtem.*účtem Jana/);
         // Jiný účet
         one.net.login = B;
+        // Věk a podmínky (vstup-ucet.js) zkouší tests/e2e-vstup.test.js, tady jsou v zařízení už potvrzené
+        await fresh.evaluate(v => localStorage.setItem('mudrlant.vstupUcty', JSON.stringify({ x: v })), require('../vstup-ucet.js').VERSION);
         await fresh.click('[data-prenos-login]');
         await fresh.waitForFunction(id => { const auth = JSON.parse(localStorage.getItem('mudrlant.auth')); return auth && auth.user && auth.user.id === id; }, B);
         await fresh.waitForSelector('#prenos-prihlaseni', { timeout: 30000 });

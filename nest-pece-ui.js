@@ -15,6 +15,8 @@
     const UceniUi = typeof module === 'object' && module.exports ? require('./nest-uceni-ui.js') : root.MudrlantNestUceniUi;
     // Okna událostí po návratu: co se stalo, po sobě a v jednom přehledu (nest-udalosti-ui.js)
     const UdalostiUi = typeof module === 'object' && module.exports ? require('./nest-udalosti-ui.js') : root.MudrlantNestUdalostiUi;
+    // Hlášky při klepání a svěření po dlouhém klepání (nest-hovor.js, oddíl 201)
+    const Hovor = typeof module === 'object' && module.exports ? require('./nest-hovor.js') : root.MudrlantNestHovor;
     const create = (ctx) => {
         const {
             adultWord, ART, BTN, BTN_SOFT, bozske, calm, cap, CARE_FX, deps, dialog, esc, EXTRA_FX, feather, fem, here, hereId, img, kindWord,
@@ -415,27 +417,40 @@
         // Bublina s naučenou větou nad tvorem (6,5 s, delší věta déle, jen prolnutí); při otevření Hnízda občas (SAY_CHANCE) a hned po naučení
         const SAY_CHANCE = 0.35;
         const SAY_LIFE = 6500;
-        const sayLater = (text, delay) => {
+        // who = jiný nadpis (svěření po dlouhém klepání, nest-hovor.js), box = scéna v Sovím lese
+        const sayLater = (text, delay, { who = '', box = null, by = null } = {}) => {
             const place = here();
             setTimeout(() => {
-                const wrap = root();
+                const wrap = box || root();
                 // Jen když je hráč pořád u téhož tvora (Hnízdo, nebo krmítko); obrazovka se mezitím smí překreslit
                 // (ani když ve scéně mluví Mudrlant, nest-bublina-ui.js)
-                if (!wrap || wrap.dataset.nestScreen !== place || here() !== place || !text || wrap.querySelector('[data-nest-bublina]')) return;
+                if (!wrap || !wrap.isConnected || (!box && (wrap.dataset.nestScreen !== place || here() !== place)) || !text || wrap.querySelector('[data-nest-bublina]')) return;
                 const fx = wrap.querySelector('[data-nest-fx]');
                 if (!fx) return;
                 fx.querySelectorAll('[data-nest-say]').forEach(el => el.remove());
                 // Bublina vlevo nahoře ve scéně, vpravo nechá místo cedulkám hnízd; spící tvor mumlá ze spaní (jiný nadpis, kurzíva)
-                const asleep = Boolean(wrap.querySelector('[data-nest-creature].hn-asleep'));
+                const asleep = !who && Boolean(wrap.querySelector('[data-nest-creature].hn-asleep'));
                 const say = document.createElement('span');
                 say.className = `hn-say pointer-events-none absolute${wrap.querySelector('[data-place-switch]') ? ' hn-say-side' : ''}${asleep ? ' hn-say-sleep' : ''}`;
                 say.dataset.nestSay = asleep ? 'sleep' : '1';
                 say.setAttribute('role', 'status');
-                say.innerHTML = `<span class="hn-say-who block">${asleep ? 'Ze spaní mumlá, co si pamatuje:' : 'Pamatuju si:'}</span><span class="hn-say-text block">${esc(text)}</span>`;
+                say.innerHTML = `<span class="hn-say-who block">${who || (asleep ? 'Ze spaní mumlá, co si pamatuje:' : 'Pamatuju si:')}</span><span class="hn-say-text block">${esc(text)}</span>`;
                 // Pod štítky (nemoc, varování, hlídání) vlevo nahoře, ať je nic nezakryje
                 const tags = wrap.querySelector('[data-nest-tags]');
                 if (tags && tags.children.length) say.style.top = `${tags.getBoundingClientRect().bottom - fx.getBoundingClientRect().top + 6}px`;
                 fx.appendChild(say);
+                // Svěření: bublina u toho, kdo mluví, ať mu nezakryje hlavu: nad ním, a když se tam nevejde, pod ním (ocásek nahoru)
+                const speaker = by && (by.isConnected ? by : wrap.querySelector('[data-nest-creature="owl"]'));
+                if (speaker) {
+                    const area = fx.getBoundingClientRect(), owl = speaker.getBoundingClientRect();
+                    const w = say.offsetWidth, h = say.offsetHeight, mid = owl.left + owl.width / 2 - area.left;
+                    const above = owl.top - area.top - h - 8, left = Math.max(8, Math.min(area.width - w - 8, mid - w / 2));
+                    if (above < 6) say.classList.add('hn-say-pod');
+                    // Dole nechá místo tlačítkům scény
+                    say.style.setProperty('top', `${above < 6 ? Math.min(owl.bottom - area.top + 10, area.height - h - 62) : above}px`);
+                    say.style.setProperty('left', `${left}px`);
+                    say.style.setProperty('--hn-say-tail', `${Math.max(16, Math.min(w - 16, mid - left))}px`);
+                }
                 // Delší věta zůstane déle (asi 60 ms na znak), ať se dá v klidu dočíst; prolnutí trvá stejně dlouho (--hn-say-life)
                 const life = Math.max(SAY_LIFE, 2500 + text.length * 60);
                 say.style.setProperty('--hn-say-life', `${life}ms`);
@@ -922,6 +937,7 @@
             }
         };
         // Klepnutí (nebo podržení) na sovu: počítadlo, výběr reakce, provedení. Vrací reakci (pro testy a zvuk).
+        const heard = new Map(), grump = new Map();
         const petOwl = (target, { hold = false } = {}) => {
             const cutEl = target && target.isConnected && target.querySelector('.hn-live');
             if (!cutEl || typeof document === 'undefined') return null;
@@ -931,13 +947,29 @@
             const t = hold ? nowMs() : tapMs();
             const combo = hold ? (combos.get(id) || { n: 0, at: t }) : Nest.petCombo(combos.get(id), t);
             combos.set(id, combo);
-            const [sp, phaseText] = cutEl.dataset.owl.split('|');
+            const [look, phaseText] = cutEl.dataset.owl.split('|');
+            // data-owl je vzhled (druh~barva), hlášky a zvuky patří druhu
+            const sp = look.split('~')[0];
             const phase = Number(phaseText) || 1;
             // Smutná nebo nemocná sova se jen tiše raduje (srdíčka, šťastné oči), nerozjaří se ani neotráví
             const low = target.classList.contains('hn-low');
             const tv = String(target.dataset.traits || '').split(',').map(Number);
             const traits = tv.length === 4 && tv.every(n => n >= 1) ? Object.fromEntries(Nest.TRAITS.map((t, i) => [t, tv[i]])) : null;
-            const r = Nest.petReaction({ n: low ? Math.min(combo.n, 2) : combo.n, hold, asleep: target.classList.contains('hn-asleep'), phase, sp, pers: target.dataset.pers || '', last: lastPet.get(id) || '', traits });
+            let r = Nest.petReaction({ n: low ? Math.min(combo.n, 2) : combo.n, hold, asleep: target.classList.contains('hn-asleep'), phase, sp, pers: target.dataset.pers || '', last: lastPet.get(id) || '', traits });
+            // Co tvor říká (nest-hovor.js): pestřejší hlášky a po šestém otráveném klepnutí se svěří a zase zjihne
+            if (!heard.has(id)) heard.set(id, []);
+            if (r.id === 'hu' && r.bubble !== 'Mňam?') r.bubble = Hovor.call(Nest, sp, r.bubble, heard.get(id));
+            grump.set(id, r.id === 'otravena' ? (grump.get(id) || 0) + 1 : 0);
+            // (když ve scéně zrovna mluví Mudrlant, počká, až domluví)
+            if (grump.get(id) >= Hovor.CONFIDE_AFTER && !(root() && root().querySelector('[data-nest-bublina]'))) {
+                const told = Hovor.confide(Nest, sp, { pers: phase >= Nest.PERSONALITY_FROM ? target.dataset.pers || '' : '', seen: heard.get(id) });
+                if (told) {
+                    sayLater(told.text, 350, { who: told.who, box: target.closest('[data-forest-box]'), by: target });
+                    r = { id: 'srdicka', tier: 1, bubble: '' };
+                    grump.set(id, 0);
+                    combos.set(id, { n: 1, at: t });
+                }
+            }
             // Moudrost 4–5: občas řekne naučenou větu (jen v hnízdě a krmítku, kde je bublina)
             if (r.say && target.dataset.nestCreature === 'owl') { const st = load(); const facts = Nest.learnedFacts(st.c[hereId(st)]); if (facts.length) sayLater(facts[Math.floor(Math.random() * facts.length)], 500); }
             lastPet.set(id, r.id);

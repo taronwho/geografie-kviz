@@ -133,6 +133,40 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
         await tab.waitForFunction(() => !document.querySelector('#dialog-overlay [data-places-all]'));
         return { context, tab, problems, asked };
     };
+
+    // Svěření po dlouhém klepání (nest-hovor.js, oddíl 201): bublina celá ve scéně, tvora v lese nezakryje
+    const klepej = async (tab, sel) => {
+        for (let i = 0; i < 40 && !(await tab.$('[data-nest-say]')); i++) { await tab.evaluate((sel) => document.querySelector(sel).click(), sel); await tab.waitForTimeout(110); }
+        await tab.waitForSelector('[data-nest-say]', { timeout: 3000 });
+        return tab.evaluate((sel) => {
+            const say = document.querySelector('[data-nest-say]'), r = say.getBoundingClientRect(), o = document.querySelector(sel).getBoundingClientRect(), box = say.closest('[data-nest-fx]').getBoundingClientRect();
+            return { text: say.textContent, inside: r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1, head: r.top < o.top + o.height * 0.5 && r.bottom > o.top + 2 && r.left < o.right && r.right > o.left, prani: [...document.querySelectorAll('.hn-prani')].some(el => { const p = el.getBoundingClientRect(); return getComputedStyle(el).visibility === 'visible' && p.width && p.top < r.bottom && p.bottom > r.top; }), over: r.top < o.bottom - 2 && r.bottom > o.top + 2 && r.left < o.right && r.right > o.left };
+        }, sel);
+    };
+    await t.test('po dlouhém klepání se tvor svěří doma i v lese', async () => {
+        const home = await open({ state: seen(born(fresh(), 'tucnak', 50, 5)), viewport: { width: 360, height: 640 } });
+        await home.tab.click(`[data-action="nest-switch"][data-to="${Nest.homeOf('tucnak')}"]`);
+        await home.tab.waitForSelector(`[data-nest-screen="${Nest.homeOf('tucnak')}"] [data-nest-creature="owl"]`);
+        // Mudrlantova bublina má přednost, zavřít ji
+        await home.tab.waitForSelector('[data-nest-bublina]', { timeout: 4000 }).then(() => home.tab.click('[data-nest-bublina] [data-bublina-close]')).catch(() => {});
+        await home.tab.waitForFunction(() => !document.querySelector('[data-nest-bublina]'));
+        const said = await klepej(home.tab, '[data-nest-creature="owl"]');
+        assert.match(said.text, /^Tak já (se ti svěřím|ti něco řeknu o svém druhu):/);
+        assert.ok(said.inside && !said.head && !said.prani, JSON.stringify(said));
+        assert.deepEqual(home.problems, []);
+        await home.context.close();
+        const grown = born(fresh(), 'tucnak', 50, 5);
+        const id = Object.keys(grown.c).find(key => grown.c[key].sp === 'tucnak');
+        const les = await open({ state: seen(Nest.sendToForest(grown, id, DAY, 60).state), viewport: { width: 390, height: 780 } });
+        await les.tab.click('[data-action="nest-forest"]');
+        await les.tab.waitForSelector('[data-action="nest-owl"]');
+        await les.tab.waitForTimeout(500);
+        const told = await klepej(les.tab, '[data-action="nest-owl"]');
+        assert.match(told.text, /^Tak já/);
+        assert.ok(told.inside && !told.over, JSON.stringify(told));
+        assert.deepEqual(les.problems, []);
+        await les.context.close();
+    });
     const fits = (tab) => tab.evaluate(() => {
         const main = document.getElementById('app-content');
         const overlay = document.getElementById('dialog-overlay');

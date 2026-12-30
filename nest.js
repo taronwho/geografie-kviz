@@ -318,7 +318,7 @@
         bazilisek: { name: 'Bazilišek', short: 'Bazilišek', say: 'bazilišek', tier: 'super', kind: 'pohadka', g: 'm', wings: false, fact: 'Král hadů ze středověkých knih o zvířatech. Jeho jméno znamená v řečtině „malý král“ a na hlavě nosí něco jako korunku. Lidé věřili, že jeho pohled je smrtící a že se bojí lasičky. Ve skutečnosti nikdy nežil.' },
         // Pětice legendárních tvorů (29. 12. 2026, schéma 132, docs/sovicka/178-pet-legendarnich.md): sad, vodopád a ostrovní les jsou nové domovy,
         // Bennu bydlí v oáze a origami ptáček v dílně. Dodo je skutečný vyhynulý pták, proto nemá kind
-        ohnivak: { name: 'Pták Ohnivák', short: 'Ohnivák', say: 'pták Ohnivák', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Pták ze slovanských pohádek, kterému září zlaté peří. V pohádce Karla Jaromíra Erbena Pták Ohnivák a liška Ryška chodí do královské zahrady na zlatá jablka. Ve skutečnosti nikdy nežil.' },
+        ohnivak: { name: 'Pták Ohnivák', short: 'Ohnivák', say: 'pták Ohnivák', tier: 'super', kind: 'pohadka', g: 'm', wings: true, dx: [0, 0, 0, -0.1, -0.14, -0.14], fact: 'Pták ze slovanských pohádek, kterému září zlaté peří. V pohádce Karla Jaromíra Erbena Pták Ohnivák a liška Ryška chodí do královské zahrady na zlatá jablka. Ve skutečnosti nikdy nežil.' },
         cinskydrak: { name: 'Čínský drak', short: 'Čínský drak', say: 'čínský drak', tier: 'super', kind: 'pohadka', g: 'm', wings: false, fact: 'Dlouhý drak z čínských bájí. Létá i bez křídel, patří k vodě a dešti a nosí štěstí. Podle pověsti se v draka promění kapr, který na Žluté řece přeskočí vodopád zvaný Dračí brána. Ve skutečnosti nikdy nežil.' },
         bennu: { name: 'Bennu', short: 'Bennu', say: 'Bennu', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Pták z bájí starého Egypta. Malíři ho kreslili jako šedou volavku se dvěma dlouhými pery na hlavě. Možná právě podle něj vznikla pověst o fénixovi. Ve skutečnosti nikdy nežil.' },
         dodo: { name: 'Blboun nejapný', short: 'Dodo', say: 'dodo', tier: 'super', g: 'm', wings: false, fact: 'Velký nelétavý pták z ostrova Mauricius, říká se mu dodo nebo dronte mauricijský. Patří mezi holuby. Naposledy ho lidé spolehlivě viděli kolem roku 1662 a dnes je vyhynulý.' },
@@ -374,7 +374,13 @@
     const isPaintSp = (sp) => Boolean(SPECIES[sp] && SPECIES[sp].paint);
     // Fáze ptáků, kteří nejsou sovy (holátko jako u sov, dál jako tvorové)
     const BIRD_PHASES = ['Vejce', 'Holátko', 'Mládě', 'Odrostlé mládě', 'Dospívající', 'Dospělý'];
-    const phaseNames = (sp) => (isBirdSp(sp) ? BIRD_PHASES : (isSuperSp(sp) || isReptileSp(sp) || isBugSp(sp) || isFishSp(sp)) ? CREATURE_PHASES.map((name, i) => (i === 5 && SPECIES[sp].g === 'f' ? 'Dospělá' : name)) : PHASES);
+    const basePhases = (sp) => (isBirdSp(sp) ? BIRD_PHASES : (isSuperSp(sp) || isReptileSp(sp) || isBugSp(sp) || isFishSp(sp)) ? CREATURE_PHASES.map((name, i) => (i === 5 && SPECIES[sp].g === 'f' ? 'Dospělá' : name)) : PHASES);
+    // Larva, kukla, pulec, káčátko: druhy, které dospívají jinak, mají vlastní názvy fází 1 až 4 (nest-skupiny.js FAZE)
+    const phaseNames = (sp) => {
+        const base = basePhases(sp);
+        const own = Skupiny.FAZE[sp];
+        return own ? [base[0], ...own, base[5]] : base;
+    };
     // Názvy fází konkrétního tvora: dospělost podle jeho pohlaví („Dospělý“ u samečka sovy, „Dospělá“ u samičky dráčka)
     const phaseNamesOf = (c) => {
         // Vejce jen podle vzhledu (super vzácné „Mláďátko“, ostatní „Holátko“): podle druhu by napovědělo, kdo se vylíhne
@@ -2163,7 +2169,7 @@
     };
     const keepRaised = (state) => { const keys = raised(state); if (Object.keys(keys).length) state.dch = keys; };
     const { DIVINE_IDS, DIVINE_STARS, DIVINE_TEXTS, divineCard, divineGoals, divineNews, divineWaits, isDivine, isDivineEgg, isDivineSp, lightStars, settleDivine, starsOf } = Bozske.create({
-        addCreature, AUTO_AT, EGG_SHAPES, freeTajne: (...args) => freeTajne(...args), grant, growOf, growth, has, isBugSp, isFeathered, isSuperSp, newCreature, raised, SPECIES, wasSuper
+        addCreature, AUTO_AT, EGG_SHAPES, eggPlace: (...args) => eggPlace(...args), grant, growOf, growth, has, isBugSp, isFeathered, isSuperSp, newCreature, raised, SPECIES, wasSuper
     });
     // Správná odpověď v kterékoli hře: hvězda dne na božských vejcích. Vrací { state, ids } (ids prázdné = beze změny)
     const divineStar = (input, today) => {
@@ -2672,7 +2678,9 @@
         krevetka: ['Cvrnk!', 'Šup za kámen!', 'Mňam, řasy!', 'Bublinka!']
     };
     const petCall = (sp, rnd = Math.random) => {
-        const list = PET_CALLS[isCreatureSp(sp) ? sp : 'sova'] || PET_CALLS.sova;
+        // sp může být i vzhled s barvou (druh~barva): barevný kapr nesmí houkat (hráč 30. 12. 2026)
+        const kind = String(sp || '').split('~')[0];
+        const list = PET_CALLS[isCreatureSp(kind) ? kind : 'sova'] || PET_CALLS.sova;
         return list[Math.min(list.length - 1, Math.floor(rnd() * list.length))];
     };
     const petCombo = (prev, now) => (prev && now >= prev.at && now - prev.at <= PET_DECAY ? { n: prev.n + 1, at: now } : { n: 1, at: now });
@@ -2914,7 +2922,7 @@
         return home;
     };
     // Dečky k vejci: Vánoční vejce vždy (jako dřív), vejce, které šlo rovnou do Tajemného hnízda, taky (hráč ho tam nevkládal sám)
-    const warmGift = (c, home) => Boolean(c) && (placeOf(c) === 'krmitko' || Domovy.luckyEgg(c) || (isTajne(home.place) && home.place === c.w));
+    const warmGift = (c, home) => Boolean(c) && (placeOf(c) === 'krmitko' || Domovy.ownHomeEgg(c) || (isTajne(home.place) && home.place === c.w));
     const deliverEgg = (state, id, today, now) => {
         const c = state.c[id];
         if (!c || c.w !== 'sklad') return { place: c ? c.w : '', moved: '' };
@@ -2924,7 +2932,7 @@
             return { place: c.w, moved: '' };
         }
         const own = placeOf(c);
-        if (own !== 'krmitko' && !Domovy.luckyEgg(c)) return { place: c.w, moved: '' };
+        if (own !== 'krmitko' && !Domovy.ownHomeEgg(c)) return { place: c.w, moved: '' };
         const cur = homeId(state, own);
         if (cur && !isAdult(state.c[cur])) return { place: 'sklad', moved: '' };
         if (cur) { const o = state.c[cur]; o.w = 'forest'; o.at = bump(o.at, now); o.pe = -1; o.peAt = bump(o.peAt, now); o.adult = o.adult || today; }
@@ -3113,7 +3121,7 @@
         builtNests: (...args) => builtNests(...args), cleanDayTopics: (...args) => cleanDayTopics(...args),
         cleanFact: (...args) => cleanFact(...args), cleanLearned: (...args) => cleanLearned(...args), matPick: (...args) => matPick(...args),
         siteBuilt: (...args) => siteBuilt(...args), get TOPIC_IDS() { return TOPIC_IDS; }, get WISDOM_CAP() { return WISDOM_CAP; },
-        canPlace: (...args) => canPlace(...args), hostDomovy: Domovy.hostDomovy, isDomov, homeDrop: (...args) => homeDrop(...args), withDrop: (...args) => withDrop(...args)
+        canPlace: (...args) => canPlace(...args), hostDomovy: Domovy.hostDomovy, isDomov, homeDrop: (...args) => homeDrop(...args), withDrop: (...args) => withDrop(...args), isDivineSp
     });
     // Pořadí přesunů tvora mezi hráči (docs/sovicka/104-kontrola-vymen.md; nest-presuny.js)
     const { cameBack, cleanPresun, isFinal, isGone, leaves, mergePresun, returns, rowTime, sendOnce, stamp, turnOf } = Presuny.create({
@@ -5247,7 +5255,7 @@
         // Oddíl 42: jednorázové nápovědy (průvodce Hnízdem, karta K čemu jsou)
         HINT_IDS, FACT_RE, hintSeen, seeHint, guideFor, dragHintFor, burzaNewsFor,
         sitInfo, startSit, endSit, storeLeft, marketEggs, buyItem, BUY_MAX, buyLimit, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
-        merge, creatureView, homeView, owlArt, moodArt, eggArt, lookArt, offerLook, realOf, eggLayers, itemArt, wingArt, hasLeg, mouthArt, sinkOf, dxOf, placeCls, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
+        merge, creatureView, homeView, owlArt, moodArt, eggArt, lookArt, offerLook, realOf, eggLayers, itemArt, wingArt, hasLeg, mouthArt, sinkOf, dxOf, placeCls, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PERSONALITY_FROM, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,
         CREATURE_PHASES, BIRD_PHASES, phaseNames, phaseNamesOf, isSuperSp, isLegendSp, isLegendEgg, DIVINE_IDS, DIVINE_STARS, DIVINE_TEXTS, divineCard, divineGoals, divineNews, divineStar, isDivine, isDivineEgg, isDivineSp, starsOf, rankMark, COMMON_FROM, NOW_COMMON, tierOn, isBirdSp, isReptileSp, isBugSp, isFishSp, isWaterSp, isFeathered, careGroup, illOf, needOf, partWord, isMoodColSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, LIVE_SUPER, BUG_FROM, wasSuper, rankOf, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
         STREAK_AGAIN_FROM, STREAK_EGGS, STREAK_RARE, STREAK_RARE_SUPER, streakEggs, streakEggText, streakFuture, streakWaits, streakWaitText, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
@@ -5265,7 +5273,7 @@
         // Oddíl 25: další hnízda ze stavby
         SITES, NESTS, SITE_INFO, MATERIALS, STAGES, STAGE_COUNT, MAT_DAY_CAP, MAT_ODDS, kindOf, stagesDone, siteBuilt, builtNests, buildSite, building, freeHome,
         homeFor, matsOn, matsToday, addMats, careMats, buildInfo, buildStage, devBuild, devBuildHome, devUnbuild, stageNeed, stepKey, MAT_SOURCE_CAP,
-        CROWN: DomovStavba.CROWN, crownEgg: DomovStavba.crownEgg, LUCKY: Domovy.LUCKY, luckyEgg: Domovy.luckyEgg, HOME_MATS: DomovStavba.HOME_MATS, STAVBY: DomovStavba.STAVBY, STAVBY_IDS: DomovStavba.STAVBY_IDS, HOME_STEPS: DomovStavba.HOME_STEPS, HOME_DAY_CAP: DomovStavba.HOME_DAY_CAP,
+        CROWN: DomovStavba.CROWN, crownEgg: DomovStavba.crownEgg, LUCKY: Domovy.LUCKY, luckyEgg: Domovy.luckyEgg, ownHomeEgg: Domovy.ownHomeEgg, HOME_MATS: DomovStavba.HOME_MATS, STAVBY: DomovStavba.STAVBY, STAVBY_IDS: DomovStavba.STAVBY_IDS, HOME_STEPS: DomovStavba.HOME_STEPS, HOME_DAY_CAP: DomovStavba.HOME_DAY_CAP,
         homeBuilt: DomovStavba.homeBuilt, homesFor: DomovStavba.homesFor, whyHome: DomovStavba.whyHome, homeWanted, homesToBuild, homeMatsOn, homeDrop, homeInfo, buildHome,
         COLORS, COLOR_IDS, COLOR_TIERS, COLOR_CHANCE, COMMON_COLORS, EGG_LEAN, TREAT_IDS, TREAT_PHASES, TREAT_CHANCE, TREAT_PULL, TREAT_HALF, EGG_PULL,
         hasColors, isOwlSp, isPaintSp, PAINT_CHANCE, PAINT_NATURAL, PAINT_REAL, PAINT_TREAT_FACT, PAINT_TREAT_FACTS, OWL_IDS, OWL_FORMS, OWL_MOON, OWL_TONE, OWL_PULL, OWL_TREAT_FACT, FORM_FACTS, formFact, formsOf, treatWorks, treatTargets, treatShares, drawColor, TREAT_SURE, treatsFor, treatNote, treatFact, factKey, artSp, artEgg, colorReady, colorsFor, eggTone, colorWeights, leanOf, colorChances, rollColor, colorOf, lookOf, parseLook, colorInfo, fateOf, noteFates, omenOf, presetCol, presetCard, presetPose, growStep, markGrown, album, albumKeys, maskArt,

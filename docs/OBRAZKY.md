@@ -157,3 +157,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [147. Hnízdo – malované vzory na vejce, 14 archů (854 kreditů), prompty](obrazky/147-malovane-vzory.md)
 - [148. Hnízdo – kvesal chocholatý, mandelík fialovoprsý a kachnička mandarinská, 21 obrázků (1 281 kreditů), prompty](obrazky/148-tri-ptaci.md)
 - [150. Hnízdo – zvonek zelený, čížek lesní a dlask tlustozobý (ptáci z ČR): fáze 1–5, roztažená křídla a přírodní vejce (41 obrázků přes Gemini Batch API, ~16 Kč)](obrazky/150-zvonek-cizek-dlask.md)
+- [154. Hnízdo – obloha a hvězdy u božského vejce, Muse Image 2 (427 kreditů), prompty](obrazky/154-hvezdna-obloha.md)

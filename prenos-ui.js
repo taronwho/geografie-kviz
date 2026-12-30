@@ -528,7 +528,7 @@
                 if (event.target.closest('[data-prenos-zustat]')) { patch(env, { jiny: user.id }); ctx.closeDialog(); ctx.paint(); return; }
                 if (!event.target.closest('[data-prenos-login]')) return;
                 ctx.closeDialog();
-                Promise.all([settled(), user ? ctx.logout() : null]).then(() => win.MudrlantAuth.login());
+                Promise.all([settled(), user ? ctx.logout() : null]).then(() => ctx.login());
             } });
         };
         const deskWindow = () => {

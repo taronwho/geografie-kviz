@@ -9,6 +9,7 @@ const http = require('node:http');
 const path = require('node:path');
 const nav = require('./nav.js');
 const Nest = require('../nest.js');
+const { BED_X } = require('../nest-domovy-ui.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -298,8 +299,8 @@ test('Hnízdo: rychlá stavba domova', { skip: !chromium && 'Playwright není na
             if (!await tab.$('[data-nest-screen="koruna"]')) await tab.click('[data-action="nest-switch"][data-to="koruna"]');
             await tab.waitForSelector('[data-nest-screen="koruna"] [data-nest-creature]');
             await tab.waitForTimeout(process.env.REAL ? 900 : 100);
-            const off = await tab.evaluate(() => { const c = document.querySelector('[data-nest-screen="koruna"] [data-nest-creature]').getBoundingClientRect(); const s = document.querySelector('[data-nest-stage]').getBoundingClientRect(); return Math.abs((c.left + c.width / 2) - (s.left + s.width / 2)); });
-            assert.ok(off <= 2, `${tod} ${what}: ${off} bodů od středu`);
+            const off = await tab.evaluate((bed) => { const c = document.querySelector('[data-nest-screen="koruna"] [data-nest-creature]').getBoundingClientRect(); const s = document.querySelector('[data-nest-stage]').getBoundingClientRect(); return Math.abs((c.left + c.width / 2) - (s.left + s.width / 2) - bed * Math.max(s.width / 1080, s.height / 1912)); }, BED_X.koruna);
+            assert.ok(off <= 2, `${tod} ${what}: ${off} bodů od středu hnízda`);
             await fitOk(tab, `${tod} ${what}`);
             await shot(tab, `vetve-scena-${tod}-${what}`);
             assert.deepEqual(problems, []);

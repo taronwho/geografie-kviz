@@ -298,7 +298,7 @@
         const alpha = (el) => { let a = 1; for (let n = el; n && n !== stage; n = n.parentElement) a *= Number(root.getComputedStyle(n).opacity); return a; };
         const shown = (el) => { const cs = root.getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden'; };
         const maskOf = (cs) => { const m = cs.maskImage || cs.webkitMaskImage || ''; return /gradient\(/.test(m) ? m : ''; };
-        // Prvek jako obrázek, výřez z pozadí, přechod nebo barevná tečka (světýlko, prach, vločka)
+        // Prvek jako obrázek, výřez z pozadí, přechod nebo barevná tečka (světýlko, prach)
         const add = (el) => {
             if (!shown(el)) return;
             const cs = root.getComputedStyle(el);
@@ -308,6 +308,7 @@
             if (r.w < 0.5 || r.h < 0.5) return;
             const base = { rect: r, opacity, blend: BLENDS[cs.mixBlendMode] || 'source-over', mask: maskOf(cs) };
             if (el.tagName === 'IMG') { items.push({ ...base, kind: 'img', src: el.getAttribute('src'), fit: cs.objectFit, pos: cs.objectPosition }); return; }
+            if (el.tagName === 'CANVAS') { items.push({ ...base, kind: 'canvas', el }); return; }
             if (el.dataset.bg) {
                 // Výřez z pozadí (list, přední okraj mechu): nepootočený box kolem středu, velikost a poloha obrázku z background-*
                 const w = el.offsetWidth || r.w;
@@ -355,7 +356,7 @@
                     items.push({ kind: 'line', points, stroke: pcs.stroke, width: parseFloat(pcs.strokeWidth) || 1, opacity: alpha(line) });
                 });
             }
-            decor.querySelectorAll('.hn-bulb, .hn-flake > span').forEach(add);
+            decor.querySelectorAll('.hn-bulb, canvas').forEach(add);
         }
         return { w: S.width, h: S.height, items };
     };
@@ -390,6 +391,8 @@
             ctx.restore();
         };
         for (const it of snap.items) {
+            // Sníh a vlny na hladině: plátno tak, jak je právě na obrazovce
+            if (it.kind === 'canvas') { if (it.el.width && it.el.height) put(it.el, box(it.rect), it); continue; }
             if (it.kind === 'line') {
                 ctx.save();
                 ctx.globalAlpha = it.opacity ?? 1;

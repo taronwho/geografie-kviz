@@ -156,9 +156,9 @@ test('Liga duelu: záložka Lidé, okno ligy, žebříček, nápověda, Já a pr
     // Profil přítele: dvě ligy a dvě bilance
     await friendProfile(tab);
     await tab.waitForSelector('[data-duel-chip]');
-    await tab.waitForSelector('[data-duel-balance]');
+    await tab.waitForSelector('[data-versus-row="duel"]');
     assert.equal(await textOf(tab, '#player-league'), 'Výzvy Zlato · 1290 Duel Zlato · 1264');
-    assert.equal(await textOf(tab, '[data-duel-balance]'), 'Duel 3 výhry 0 remíz 1 prohra');
+    assert.match(await tab.getAttribute('[data-versus-row="duel"]', 'aria-label'), /^Karetní duel: ty 3 výhry, .+ 1 výhra, 0 remíz$/);
     await looks(tab, 'profil', dialogFits(tab));
     assert.deepEqual(problems, []);
 });

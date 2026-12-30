@@ -20,7 +20,7 @@ test('druhy: běžné vejce, ptačí fáze, pohádkové barvy a všechny tabulky
         assert.ok(s.fact.length > 60, `${sp}: fakt`);
         assert.ok(Nest.isBirdSp(sp) && Nest.isCreatureSp(sp) && Nest.isPaintSp(sp) && Nest.isReadySp(sp), sp);
         assert.ok(!Nest.isSuperSp(sp), sp);
-        assert.deepEqual(Nest.phaseNames(sp), ['Vejce', 'Holátko', 'Mládě', 'Odrostlé mládě', 'Dospívající', 'Dospělý']);
+        assert.deepEqual(Nest.phaseNames(sp), sp === 'kachna' ? ['Vejce', 'Káčátko', 'Větší káčátko', 'Mladá kachna', 'Dospívající', 'Dospělý'] : ['Vejce', 'Holátko', 'Mládě', 'Odrostlé mládě', 'Dospívající', 'Dospělý']);
         assert.deepEqual(Nest.colorsFor(sp), Nest.colorsFor('tukan'), `${sp}: barvy jako vzácní ptáci`);
         assert.match(Nest.formFact(sp, 'puvodni'), /formy nemají/);
         assert.match(Nest.formFact(sp, 'mesicni'), /vymyšlen/);

@@ -49,7 +49,7 @@ test('Božské vejce: okno za cíl, hvězdy místo zásoby a Atlas vajec', { ski
         await tab.click('#dialog-overlay [data-close].w-full, #dialog-overlay [data-event-next]');
         await closeAll(tab);
         const place = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')).c.bozske1.w);
-        assert.ok(Nest.isTajne(place), place);
+        assert.equal(place, 'hvezdnykruh', 'vejce je rovnou v domově svého tvora');
         await goTo(tab, place);
         await tab.waitForTimeout(600);
         await closeAll(tab);
@@ -107,6 +107,52 @@ test('Božský tvor: profil bez výchovy a karta prostředí v přípravě duelu
         await tab.waitForTimeout(500);
         await shot(tab, `duel-karta-${width}`);
         assert.deepEqual(problems, [], label);
+        await context.close();
+    }
+});
+
+test('Panel s hvězdami: každé vejce má svou oblohu, souhvězdí a nic se nepřekrývá', { skip, timeout: 300000 }, async (t) => {
+    const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    t.after(() => browser.close());
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague' }).format(new Date());
+    const style = Nest.Cards.eggStylesIn('obycejna')[0];
+    const EGGS = [['bozske1', 'pchanku', 'hvezdnykruh', 6, false], ['bozske2', 'kejhal', 'pahorek', 13, true], ['bozske3', 'cheprer', 'duny', 21, true]];
+    for (const [width, height, scheme] of VIEWS) {
+        const nest = P.nestWith(['kos']);
+        nest.g = nest.g || {};
+        for (const [id, sp, w, n, lit] of EGGS) {
+            const grown = Array.from({ length: n }, (_, i) => Nest.addDays(today, -i - (lit ? 0 : 1)));
+            nest.c[id] = { sp, w, got: Nest.addDays(today, -40), eg: { s: id, c: 'kremova' }, warm: [], grown, at: 5, ke: { e: { d: Nest.addDays(today, -40), s: style, t: Nest.Cards.tierOf(style), v: 1 } } };
+            nest.g[`bozske|${id}`] = { d: Nest.addDays(today, -40), f: 0, i: {} };
+            nest.nap = { ...(nest.nap || {}), [id]: Nest.addDays(today, -39) };
+        }
+        const { context, tab, problems } = await P.open(browser, { viewport: { width, height }, deviceScaleFactor: 2, colorScheme: scheme, reducedMotion: 'reduce', nest });
+        await openNest(tab);
+        // Okna po vstupu (průvodce, novinky) se zavřou, ať je panel vidět
+        for (let i = 0, calm = 0; i < 12 && calm < 2; i++) { await tab.waitForTimeout(900); if (await tab.$('#dialog-overlay')) { calm = 0; await closeAll(tab); } else calm++; }
+        for (const [id, , w, n, lit] of EGGS) {
+            await closeAll(tab);
+            await goTo(tab, w);
+            await tab.waitForSelector(`[data-nest-stars="${n}"]`);
+            await tab.waitForTimeout(1500);
+            await closeAll(tab);
+            assert.equal(await tab.$('#dialog-overlay'), null);
+            const seen = await tab.$eval('[data-nest-stars]', el => {
+                const box = el.getBoundingClientRect();
+                const stars = [...el.querySelectorAll('image:not(.hn-bz-now)')].map(x => x.getBoundingClientRect());
+                const texts = [...el.querySelectorAll('p')].map(x => x.getBoundingClientRect());
+                const near = Math.min(...stars.flatMap((a, i) => stars.slice(i + 1).map(b => Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2))));
+                return { bg: el.querySelector('.hn-bz-bg').naturalWidth > 0, bgSrc: el.querySelector('.hn-bz-bg').getAttribute('src'), stars: stars.length, on: el.querySelectorAll('.hn-bz-halo').length, now: el.querySelectorAll('image.hn-bz-now').length,
+                    out: stars.filter(r => r.left < box.left || r.right > box.right || r.top < box.top || r.bottom > box.bottom).length, text: stars.filter(r => texts.some(q => r.top < q.bottom - 3 && r.bottom > q.top + 3 && r.left < q.right && r.right > q.left)).length, near };
+            });
+            const label = `${id} ${width}×${height}`;
+            assert.ok(seen.bg && seen.bgSrc.includes(id), label);
+            assert.deepEqual([seen.stars, seen.on, seen.now, seen.out, seen.text], [21, n, lit || n >= 21 ? 0 : 1, 0, 0], label);
+            assert.ok(seen.near > 20, `${label}: hvězdy se nepřekrývají (${seen.near})`);
+            assert.deepEqual(await fits(tab), FIT, label);
+            await shot(tab, `obloha-${id}-${width}`);
+        }
+        assert.deepEqual(problems, []);
         await context.close();
     }
 });

@@ -231,7 +231,7 @@
         const favRow = !fav || (ro && !favs.length) ? '' : infoRow('heart', 'Má nejradši', favs.length
             ? `<p data-nest-favs class="hn-ink flex flex-wrap items-center gap-x-1 text-[13px] font-black leading-snug">${favs.map(item => `<span class="inline-flex items-center gap-0.5">${img(Nest.itemArt(item), 'h-6 w-6 -my-1 shrink-0 object-contain')}${esc(Nest.likesOf(item))}</span>`).join('<span class="hn-ink-2 font-bold">a</span>')}</p>${favs.length < total && !ro ? note('Ještě něco objevíš. Zkoušej jídlo a hračky.') : ''}`
             : note('Co má nejradši? Zkoušej jídlo a hračky, objevíš to.', 'data-nest-favs'));
-        const later = Nest.phaseNames(c.sp)[Nest.PERSONALITY_FROM] === 'Mladá sova' ? 'bude mladou sovou' : 'bude odrostlým mládětem';
+        const later = Nest.phaseNames(c.sp)[Nest.PERSONALITY_FROM].toLowerCase();
         const egg = c.re && c.re.u ? 'z kukaččího vejce' : Nest.isDivineEgg(c.eg) ? 'z božského vejce' : Nest.isLegendEgg(c.eg) ? 'z legendárního vejce' : v.egg.tier === 'super' ? 'ze super vzácného vejce' : v.egg.tier === 'vzacne' ? 'ze vzácného vejce' : 'z běžného vejce';
         // Oddíl 41: rodné jméno (když se liší od současného) a zvykání dospělého na nové jméno; na nízkém displeji místo věty o druhu.
         // Jen pro čtení (profil z Burzy): rodné jméno ano, když ho tvor nese, zvykání ne (zůstává starému majiteli)
@@ -244,7 +244,7 @@
             <p data-profile-about class="${nameRow ? 'hn-pf-hide-short ' : ''}hn-ink-2 px-0.5 text-[12px] font-semibold leading-snug">${esc(v.species ? v.species.fact : '')}${color}</p>
             <div class="hn-panel rounded-2xl px-3 py-0.5">
                 ${wisdom}
-                ${infoRow('sparkles', 'Povaha', v.personality ? val(`${esc(v.personality.name)} <span class="hn-ink-2 font-bold">· ${esc(v.personality.text.toLowerCase().replace(/\.$/, ''))}</span>`, 'data-nest-personality') : note(esc(`Ukáže se, až ${later}.`), 'data-nest-personality'))}
+                ${infoRow('sparkles', 'Povaha', v.personality ? val(`${esc(v.personality.name)} <span class="hn-ink-2 font-bold">· ${esc(v.personality.text.toLowerCase().replace(/\.$/, ''))}</span>`, 'data-nest-personality') : note(esc(`Ukáže se ve fázi ${later}.`), 'data-nest-personality'))}
                 ${favRow}
                 ${opts.vychova || ''}
                 ${nameRow}
@@ -261,6 +261,7 @@
         return !v.adult ? `Roste každý den, kdy se o ${fem(c, 'ni', 'něj')} postaráš.`
             : c.w === 'forest' && role ? `Jako ${role} roste pomaleji, asi jednou týdně, když hraješ.`
                 : c.w === 'forest' ? `V lese už neroste. Vyber ${fem(c, 'ji', 'ho')} za parťáka nebo strážce a bude se dál zlepšovat.`
+                    : Nest.isDivineSp(c.sp) ? 'Dospělý božský tvor už neroste.'
                     : `${fem(c, 'Dospělá', 'Dospělý')} už neroste. Pošli ${fem(c, 'ji', 'ho')} do lesa a vyber za parťáka nebo strážce.`;
     };
     const skillsHtml = (state, id, today, opts = {}) => {
@@ -423,7 +424,7 @@
             const krm = Nest.kindFor(c) === 'krmitko';
             const lucky = Nest.luckyEgg(c);
             // Mládě speciálního tvora či hosta, které půjde do domova (oddíl 72). Vejce vždy Do hnízda (i Tajemného), jen Vánoční do krmítka
-            if (c.hatched && Nest.isDomov(Nest.placeFor(state, c) || Nest.placeOf(c))) list.push(actBtn('data-profile-act="nest"', 'house', 'Do domova', { primary: true }));
+            if ((Nest.ownHomeEgg(c) && !lucky) || (c.hatched && Nest.isDomov(Nest.placeFor(state, c) || Nest.placeOf(c)))) list.push(actBtn('data-profile-act="nest"', 'house', 'Do domova', { primary: true }));
             else list.push(actBtn('data-profile-act="nest"', krm ? 'bell' : lucky ? 'clover' : icon('do-hnizda', img(`${ART}/ikona-hnizdo.webp`, 'h-6 w-6 -my-0.5 object-contain'), 'h-7 w-7 -my-1'), krm ? 'Do krmítka' : lucky ? 'Na louku' : 'Do hnízda', { primary: true }));
         } else if (!inDuel && c.w === 'forest' && c.hatched) {
             const sk = Nest.skillsView(state, id, today);

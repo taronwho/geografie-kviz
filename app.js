@@ -261,7 +261,7 @@
     // 132 = pět legendárních tvorů v katalogu Hnízda, domovy Sad, Vodopád a Ostrovní les.
     // 136 = domov Čtyřlístková louka pro želvičku z Novoročního vejce, dospělá za 22 dní.
     // 137 = husa, labuť, drozd, ještěrka, šnek a ruměnice jsou běžní, Fénix a Dráček legendární (katalog Hnízda).
-    const REQUIRED_SCHEMA = 141;
+    const REQUIRED_SCHEMA = 142;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -1331,6 +1331,7 @@
     let meNote = '';
     // Okno Moje data a soukromí: '' (nabídka), 'confirm' (čeká na potvrzení smazání), 'busy' (probíhá)
     let privacyState = '';
+    let privacyKeep = false; // smazání účtu z okna o věku: postup v telefonu zůstane jako hra bez účtu
     // Vývojářský režim: ?vyvojar v adrese ho zapne (a uloží); v Nastavení pak jdou nastavit úroveň a odznaky, ať je vidět, jak vypadá
     // hra s nimi. Původní postup se zazálohuje, vrací se tlačítkem a při vývojářském postupu se nic neukládá do účtu.
     const DEV_KEY = 'mudrlant.dev';
@@ -2084,6 +2085,14 @@
             return `<button type="button" data-pick-avatar="${emoji}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}" aria-pressed="${on}" class="${AVATAR_TILE} ${on ? AVATAR_ON : AVATAR_OFF}">${avatarArt(emoji, 'h-[92%] w-[92%]') || emoji}</button>`;
         }).join('');
     };
+    // Jméno vybraného obrázku pod mřížkou
+    const pictureTitle = (avatar) => {
+        const animal = Social.animalArt ? Social.animalArt(avatar) : null;
+        const item = !animal && Look && Look.avatarItem ? Look.avatarItem(avatar) : null;
+        return animal ? animal.title : item ? item.title : '';
+    };
+    const pictureName = () => !meDraft.owl ? pictureTitle(meDraft.avatar)
+        : meDraft.pose && Look && Look.findPose(meDraft.pose) ? `Sova titulu ${tierTitles(Look.findPose(meDraft.pose).tier)[0]}` : 'Sova Mudrlant';
     // Barvy pozadí profilovky (pojmenované) a jejich odstín pro posuvník všech barev
     const BG_TITLES = { emerald: 'Smaragdová', sky: 'Nebeská', violet: 'Fialová', rose: 'Růžová', amber: 'Jantarová', teal: 'Mořská', orange: 'Oranžová', indigo: 'Indigová', cerna: 'Černá' };
     const BG_HUES = { emerald: 160, sky: 200, violet: 260, rose: 350, amber: 40, teal: 175, orange: 25, indigo: 240, cerna: 225 };
@@ -2154,7 +2163,7 @@
         worker: { ok: false, tone: 'error', short: 'Nespustila se část aplikace pro upozornění (service worker)', advice: 'Obnov stránku (aplikaci na ploše zavři a znovu otevři) a zkus to znovu.' },
         network: { ok: false, tone: 'error', short: 'Bez spojení se serverem', advice: 'Zkontroluj internet a zkus to znovu. Odběr v prohlížeči se zrušil, nic nezůstalo napůl.' },
         auth: { ok: false, tone: 'error', short: 'Přihlášení vypršelo', advice: 'Odhlas se a znovu se přihlas, pak upozornění zapni.' },
-        missing: { ok: false, tone: 'error', short: 'Databáze nemá funkce upozornění', advice: 'Správce musí v Supabase znovu spustit supabase/schema.sql. Odběr v prohlížeči se zrušil.' },
+        missing: { ok: false, tone: 'error', short: 'Databáze nemá funkce upozornění', advice: 'Upozornění teď nefungují. Napiš nám na podpora@mudrlant.eu.' },
         incomplete: { ok: false, tone: 'error', short: 'Prohlížeč vrátil neúplné předplatné', advice: 'Zkus to znovu, případně v jiném prohlížeči (Chrome, Firefox, Edge).' },
         unsupported: { ok: false, tone: 'error', short: 'Tenhle prohlížeč upozornění neumí', advice: '' }
     };
@@ -2637,7 +2646,7 @@
         if (meTab === 'owl' || meTab === 'profile') touchTip('look');
         if ((!user || !Social) && meTab === 'profile') meTab = 'game';
         if (user && Social && !meDraft) {
-            const base = myProfile || knownProfile(user) || { id: user.id, display_name: user.name, avatar: '🦊', color: 'emerald' };
+            const base = myProfile || knownProfile(user) || { id: user.id, display_name: 'Hráč', avatar: '🦊', color: 'emerald' };
             // Staré emoji odměny se v rozpracovaném profilu rovnou ukáže jako postavička, která ho nahradila (a tak se i uloží)
             const avatar = Look && Look.avatarCode && Look.avatarCode(base.avatar) ? Look.avatarCode(base.avatar) : base.avatar;
             meDraft = { name: base.display_name, avatar, color: base.color, owl: Boolean(base.owl && Owl), pose: base.owl && Owl && Look ? myPose() : null };
@@ -2658,10 +2667,12 @@
         const pictureScroll = oldStrip && overlay.dataset.stripTab === meTab ? { group: oldStrip.dataset.group, top: oldStrip.scrollTop } : null;
         if (!overlay) overlay = createSettingsOverlay();
         const state = Auth ? Auth.getState() : { configured: false };
-        const profile = user ? (myProfile || { id: user.id, display_name: user.name, avatar: '🦊', color: 'emerald' }) : null;
+        const profile = user ? (myProfile || { id: user.id, display_name: 'Hráč', avatar: '🦊', color: 'emerald' }) : null;
         const shown = profile && meTab === 'profile' && meDraft ? { ...profile, ...{ avatar: meDraft.avatar, color: meDraft.color, owl: meDraft.owl ? ownOwlText(meDraft.pose) : null, draft: true } } : profile;
         const level = levelProgress(loadProgress().xp);
         const noteText = note || meNote;
+        // Klepnutí na zamčený obrázek: jeho jméno a cesta k němu stojí hned pod mřížkou, poznámka dole zůstane jen pro čtečky
+        const lockedNote = note && String(focusSelector || '').startsWith('[data-locked-') ? note : '';
         const tabList = SETTINGS_TABS.filter(([id]) => (id !== 'profile' || (user && Social)) && (id !== 'owl' || Owl));
         const tabs = `
             <div role="tablist" class="mt-3 flex gap-1 rounded-2xl bg-slate-200/70 p-1 short:mt-1.5 dark:bg-slate-800">
@@ -2707,7 +2718,8 @@
             <form id="profile-form" class="flex flex-col gap-2 short:gap-1.5" autocomplete="off">
                 <section data-picture aria-label="Profilový obrázek" class="flex min-w-0 flex-col gap-1.5 rounded-2xl bg-white p-1.5 shadow-sm dark:bg-slate-800">
                     <div role="tablist" aria-label="Profilový obrázek" class="grid ${pictureGroups().length > 4 ? 'grid-cols-5' : pictureGroups().length > 3 ? 'grid-cols-4' : 'grid-cols-3'} gap-0.5 rounded-xl bg-slate-100 p-0.5 dark:bg-slate-900/60">${pictureGroups().map(([id, label]) => `<button type="button" role="tab" data-pic-group="${id}" aria-selected="${group === id}" class="min-h-[2.25rem] min-w-0 wrap-anywhere rounded-[0.6rem] leading-tight ${pictureGroups().length > 4 ? 'px-0.5 text-[11px]' : 'px-1 text-[12px] max-[380px]:px-0.5 max-[380px]:text-[11.5px]'} font-black ${group === id ? 'bg-white text-brand-800 shadow-sm ring-1 ring-slate-200 dark:bg-slate-700 dark:text-white dark:ring-slate-600' : 'text-slate-600 dark:text-slate-300'}">${label}</button>`).join('')}</div>
-                    <div data-avatar-strip data-group="${group}" class="grid max-h-[14.25rem] short:max-h-[11.5rem] min-h-[7.75rem] grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] content-start justify-items-center gap-0.5 overflow-y-auto overscroll-contain">${pictureTiles(group)}</div>
+                    <div data-avatar-strip data-group="${group}" class="grid max-h-[14.25rem] short:max-h-[9.4rem] min-h-[7.75rem] grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] content-start justify-items-center gap-0.5 overflow-y-auto overscroll-contain">${pictureTiles(group)}</div>
+                    <p data-picture-name class="flex min-h-[1.75rem] items-center justify-center text-balance px-1 text-center font-black leading-tight ${lockedNote ? 'text-[12px] text-slate-600 dark:text-slate-300' : 'text-[15px] text-slate-800 dark:text-slate-100'}">${escapeHtml(lockedNote || pictureName())}</p>
                     ${pictureColors()}
                 </section>
                 ${lookSections('profile', { ...lookContext(), profile: shown })}
@@ -2732,7 +2744,7 @@
                 </div>
                 ${tabs}
                 <div class="mt-3 short:mt-1.5">${meTab === 'profile' && profileBody ? profileBody : meTab === 'owl' ? owlBody : gameBody}</div>
-                <p id="settings-note" class="${noteText ? 'mt-2 ' : ''}text-xs font-semibold ${noteText.startsWith('Uloženo') || !meNote ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-400'}" role="status">${escapeHtml(noteText)}</p>
+                <p id="settings-note" class="${lockedNote ? 'sr-only ' : noteText ? 'mt-2 ' : ''}text-xs font-semibold ${noteText.startsWith('Uloženo') || !meNote ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-400'}" role="status">${escapeHtml(noteText)}</p>
                 ${renderSchemaBanner()}
                 ${meTab === 'game' ? `
                 <div class="mt-1 flex flex-wrap items-center justify-center gap-x-0.5 text-xs text-slate-500 short:mt-0.5 dark:text-slate-400">
@@ -2858,18 +2870,18 @@
         if (!Social || !signedUser()) return;
         const busy = privacyState === 'busy';
         const body = `
-            <p class="text-sm text-slate-600 dark:text-slate-300">Co o tobě aplikace ukládá, najdeš v <a href="soukromi.html" class="font-bold underline">Zásadách ochrany osobních údajů</a>.</p>
+            <p class="text-sm text-slate-600 dark:text-slate-300">Co o tobě aplikace ukládá, najdeš na stránce <a href="soukromi.html" class="font-bold underline">Ochrana osobních údajů a podmínky použití</a>.</p>
             ${privacyState ? `
             <div class="mt-3 rounded-xl border-2 border-rose-300 bg-rose-50 p-3 dark:border-rose-800 dark:bg-rose-950/40" role="alertdialog" aria-labelledby="del-title" aria-describedby="del-text">
                 <p id="del-title" class="text-sm font-black text-rose-800 dark:text-rose-200">Opravdu smazat účet?</p>
-                <p id="del-text" class="mt-1 text-xs leading-snug text-rose-900 dark:text-rose-100">Smaže se profil, úroveň, odznaky, rating, výzvy, výsledky a účast v turnajích. Zmizí i postup uložený v tomto zařízení a aplikace tě odhlásí.${postup && postup.bundles().some(id => id !== 'host') ? ' Ostatní účty, které tu hrají, zůstanou.' : postup && postup.bundles().length ? ' Hra bez účtu, která tu čeká, zůstane.' : ''} Nejde to vrátit. Chceš si předtím data stáhnout, použij „Stáhnout moje data“.</p>
+                <p id="del-text" class="mt-1 text-xs leading-snug text-rose-900 dark:text-rose-100">Smaže se profil, postup, odznaky, Hnízdo s tvory a kartami, přátelé, výzvy, výsledky a turnaje. ${privacyKeep ? 'Postup v tomto zařízení zůstane a můžeš hrát dál bez účtu.' : 'Zmizí i postup v tomto zařízení a aplikace tě odhlásí.'}${!privacyKeep && postup && postup.bundles().some(id => id !== 'host') ? ' Ostatní účty, které tu hrají, zůstanou.' : postup && postup.bundles().length ? ' Hra bez účtu, která tu čeká, zůstane.' : ''} Nejde to vrátit. Jestli si chceš data nejdřív stáhnout, klepni na Zrušit a pak na Stáhnout moje data.</p>
                 <div class="mt-3 grid grid-cols-2 gap-2">
                     <button type="button" data-delete-cancel ${busy ? 'disabled' : ''} class="${SECONDARY_BUTTON} !py-2 text-sm">Zrušit</button>
                     <button type="button" data-delete-confirm ${busy ? 'disabled' : ''} class="${DANGER_CONFIRM} !px-3 !py-2 !text-sm">${busy ? 'Mažu' : 'Ano, smazat navždy'}</button>
                 </div>
             </div>` : `
             <div class="mt-3 grid gap-2">
-                <button type="button" data-export-data class="${SECONDARY_BUTTON}"><i data-lucide="download" class="h-5 w-5"></i> Stáhnout moje data (JSON)</button>
+                <button type="button" data-export-data class="${SECONDARY_BUTTON}"><i data-lucide="download" class="h-5 w-5"></i> Stáhnout moje data</button>
                 <button type="button" data-delete-account class="${DANGER_BUTTON}"><i data-lucide="trash-2" class="h-5 w-5"></i> Smazat účet a data</button>
             </div>`}
             <p id="privacy-note" class="mt-2 text-xs font-semibold text-slate-600 empty:hidden dark:text-slate-300" role="status">${escapeHtml(note)}</p>
@@ -2910,8 +2922,8 @@
         }
         // Server je smazaný: odhlásit, vymazat data zařízení a načíst aplikaci znovu (čistý start); o výsledku řekne okno po načtení
         try { await Auth.logout(); } catch (e) { /* odhlášení v zařízení se vymaže stejně */ }
-        wipeLocalData(id);
-        try { sessionStorage.setItem(DELETED_FLAG, complete ? 'full' : 'partial'); } catch (e) { /* bez úložiště se okno neukáže */ }
+        if (!privacyKeep) wipeLocalData(id);
+        try { sessionStorage.setItem(DELETED_FLAG, `${complete ? 'full' : 'partial'}${privacyKeep ? '-hra' : ''}`); } catch (e) { /* bez úložiště se okno neukáže */ }
         window.location.reload();
     };
     // Účty se nevystřídaly, protože v úložišti prohlížeče není místo na další postup (postup-ucty.js stuck), nebo postup nešel připravit
@@ -2928,8 +2940,10 @@
         let flag = null;
         try { flag = sessionStorage.getItem(DELETED_FLAG); sessionStorage.removeItem(DELETED_FLAG); } catch (e) { return; }
         if (!flag) return;
+        const full = flag.startsWith('full');
+        const rest = flag.endsWith('-hra') ? 'Postup v tomto zařízení zůstal a můžeš hrát dál bez účtu.' : 'Postup v tomto zařízení je pryč.';
         showDialog('Účet je smazaný', `
-            <p class="text-sm text-slate-600 dark:text-slate-300">${flag === 'full' ? 'Tvůj účet a všechna data k němu jsou smazaná a data v tomto zařízení vymazaná.' : 'Data tvého účtu jsou smazaná a data v tomto zařízení vymazaná. Přihlašovací záznam u poskytovatele přihlášení je potřeba smazat ručně: napiš na kontakt v Zásadách ochrany osobních údajů.'}</p>
+            <p class="text-sm text-slate-600 dark:text-slate-300">${full ? `Tvůj účet i jeho data jsme smazali. ${rest} V zálohách může účet zůstat nejdéle rok.` : `Data tvého účtu jsme smazali. ${rest} Zbývá přihlašovací záznam, který se hned smazat nepodařilo. Napiš nám na podpora@mudrlant.eu a smažeme ho.`}</p>
             <button type="button" data-close class="${PRIMARY_BUTTON} mt-4">Rozumím</button>`, { onClick: (event) => { if (event.target.closest('[data-close]')) closeDialog(); } });
     };
     const createSettingsOverlay = () => {
@@ -3061,7 +3075,7 @@
             if (event.target.closest('[data-open-showcase]')) { fromSettings(openShowcase); return; }
             if (event.target.closest('[data-open-accept]')) { fromSettings(openAccepted); return; }
             if (event.target.closest('[data-open-blocked]')) { fromSettings(openBlockedList); return; }
-            if (event.target.closest('[data-open-privacy]')) { if (privacyState !== 'busy') privacyState = ''; fromSettings(() => openPrivacy()); return; }
+            if (event.target.closest('[data-open-privacy]')) { if (privacyState !== 'busy') privacyState = ''; privacyKeep = false; fromSettings(() => openPrivacy()); return; }
             const devButton = event.target.closest('[data-dev]');
             if (devButton && devButton.dataset.dev.startsWith('tour-')) { devTournamentAction(devButton.dataset.dev); return; }
             if (devButton && devButton.dataset.dev === 'sp-create') { closeSettings(); openSpecialTournamentCreate(); return; }
@@ -6010,9 +6024,9 @@
         // Sázka vyrovnaná na pozadí (po načtení výzev): výhra oslavou, prohra a remíza krátkou zprávou
         notify: (result) => {
             const f = result.unit === 'f';
-            if (result.delta > 0) showCelebration('vitez', 'Sázka je tvoje!', `${Bets.formatDelta(result.delta, result.unit)} za vyhranou sázku`, 'sazky-vyhra');
-            else if (result.outcome === 'loss') showToast(f ? `Sázka nevyšla: ${Bets.formatDelta(result.delta, 'f')}.` : result.delta ? `Sázka nevyšla: ${Bets.formatDelta(result.delta)}. Úroveň zůstává.` : 'Sázka nevyšla, ale úroveň je v bezpečí.');
-            else if (result.outcome === 'draw') showToast(f ? 'Sázka skončila remízou, peříčka zůstávají.' : 'Sázka skončila remízou, XP zůstávají.');
+            if (result.delta > 0) showCelebration('vitez', 'Výzva je tvoje!', `${Bets.formatDelta(result.delta, result.unit)} za vyhranou výzvu`, 'sazky-vyhra');
+            else if (result.outcome === 'loss') showToast(f ? `Výzva nevyšla: ${Bets.formatDelta(result.delta, 'f')}.` : result.delta ? `Výzva nevyšla: ${Bets.formatDelta(result.delta)}. Úroveň zůstává.` : 'Výzva nevyšla, ale úroveň je v bezpečí.');
+            else if (result.outcome === 'draw') showToast(f ? 'Výzva skončila remízou, peříčka zůstávají.' : 'Výzva skončila remízou, XP zůstávají.');
         },
         // Sázka o peříčka (docs/sovicka/55-sazka-o-pericka.md): úschova, výhra a prohra do Hnízda
         nest: (rows, all) => { if (nestCtl && nestCtl.stakes) nestCtl.stakes(rows, all); }
@@ -6031,9 +6045,9 @@
     const openBetsHelp = () => {
         if (!Bets) return;
         touchTip('bets');
-        const draw = () => showDialog('Kamarádské sázky', `${Bets.helpHtml(BetsCtl ? BetsCtl.overview() : null, betHelpers())}${dialogTrail.length ? dialogBackButton('mt-3') : ''}`);
+        const draw = () => showDialog('Výzvy o XP a peříčka', `${Bets.helpHtml(BetsCtl ? BetsCtl.overview() : null, betHelpers())}${dialogTrail.length ? dialogBackButton('mt-3') : ''}`);
         draw();
-        if (betsOn()) BetsCtl.refresh().then(() => { const overlay = document.getElementById('dialog-overlay'); if (overlay && overlay.dataset.title === 'Kamarádské sázky') draw(); });
+        if (betsOn()) BetsCtl.refresh().then(() => { const overlay = document.getElementById('dialog-overlay'); if (overlay && overlay.dataset.title === 'Výzvy o XP a peříčka') draw(); });
     };
     // Okno Vyzvat: sázka jen u výzvy konkrétnímu hráči (ne náhodnému, ne přes odkaz, ne skupině)
     // Přehled sázek se načetl: databáze sázky zná (bez něj se volba sázky ani tip neukážou)
@@ -6068,7 +6082,7 @@
             if (row) { BetsCtl.remember(row); betNest(row); if (Sound) Sound.play('sazky-vklad'); }
             return row;
         } catch (error) {
-            showToast(`${error && error.message ? error.message : 'Sázku se nepodařilo nabídnout.'} Hraje se bez sázky.`);
+            showToast(`${error && error.message ? error.message : 'Vklad se nepodařilo nabídnout.'} Hraje se jen tak.`);
             return null;
         }
     };
@@ -6117,7 +6131,7 @@
             if (row) { BetsCtl.remember(row); betNest(row); if (accept && Sound) Sound.play('sazky-vklad'); }
             return null;
         } catch (error) {
-            return error && error.message ? error.message : 'Sázku se nepodařilo potvrdit. Zkus to znovu.';
+            return error && error.message ? error.message : 'Vklad se nepodařilo potvrdit. Zkus to znovu.';
         }
     };
 
@@ -7333,7 +7347,7 @@
         const saved = loadRewards().name;
         if (saved) return saved;
         const user = signedUser();
-        return (myProfile && myProfile.display_name) || (user && user.name) || '';
+        return (myProfile && myProfile.display_name) || '';
     };
     const diplomaInput = (row, name) => ({
         kind: 'diploma', topic: { id: row.topic.id, title: row.topic.title, color: row.topic.color }, title: row.title, name, day: row.day,
@@ -9925,7 +9939,7 @@
         profileRetries = 0;
         clearTimeout(profileRetryTimer);
         // Nový účet bez řádku v profiles (běžně ho založí databáze při registraci): výchozí obrázek
-        myProfile = loaded || { id: user.id, display_name: user.name, avatar: '🦊', color: 'emerald' };
+        myProfile = loaded || { id: user.id, display_name: 'Hráč', avatar: '🦊', color: 'emerald' };
         const savedColor = readJson(AVATAR_COLOR_KEY);
         if (Social.customHue(savedColor) !== null && Social.nearestColor(savedColor) === myProfile.color) myProfile = { ...myProfile, color: savedColor };
         if (readJson(OWL_AVATAR_KEY) === true && !myProfile.owl && Owl) myProfile = { ...myProfile, owl: myOwlText() };
@@ -9936,7 +9950,9 @@
         // Odkaz od kamaráda (…?pritel=KÓD) otevřený před přihlášením: kód se použije teď (jen nový účet)
         if (pendingReferral()) joinReferral(pendingReferral().code);
         checkSchemaVersion(user);
-        scheduleNicknameOffer(user, !loaded);
+        // Nejdřív věk a podmínky (vstup-ucet.js), pak teprve přezdívka
+        if (vstup) vstup.check(user).then(ok => { if (ok) scheduleNicknameOffer(user, !loaded); });
+        else scheduleNicknameOffer(user, !loaded);
         // Jen s řádkem profilu ze serveru (bez něj by se náhodný obrázek neměl kam uložit)
         if (profilovka && loaded) profilovka.afterLoad(user);
         if (myBlocked === null) Social.getAccepts(user.id).then(accepts => { if (!signedUser() || signedUser().id !== user.id || myBlocked !== null) return; adoptAccepts(accepts); paintChallenges(); });
@@ -9951,24 +9967,35 @@
     const markNickAsked = (id) => { const list = readJson(NICK_ASKED_KEY); writeJson(NICK_ASKED_KEY, [...(Array.isArray(list) ? list : []), id].slice(-20)); };
     // Přihlášení přes Google: značka, že se hráč právě přihlašuje (po návratu z Googlu se pak nabídne přezdívka)
     const NICK_PENDING_KEY = 'mudrlant.nickPending';
-    const startLogin = () => { writeJson(NICK_PENDING_KEY, Date.now()); if (Auth) Auth.login(); };
+    const goLogin = () => { writeJson(NICK_PENDING_KEY, Date.now()); if (Auth) Auth.login(); };
+    // Účet je od 16 let: před přihlášením věk a souhlas s podmínkami (vstup-ucet.js)
+    const vstup = window.MudrlantVstupUcet && Auth && Social ? window.MudrlantVstupUcet.create({
+        readJson, writeJson, signedUser, terms: () => Social.myTerms(), accept: (version) => Social.acceptTerms(version),
+        showDialog: (title, body, options) => showDialog(title, body, options), closeDialog: () => closeDialog(), blocked: () => pushOfferBlocked(),
+        logout: () => signOut(), openDelete: (back) => { privacyKeep = true; openChild('Zpět', back, () => openPrivacy()); },
+        primary: () => PRIMARY_BUTTON, secondary: () => SECONDARY_BUTTON, note: (text) => DIALOG_NOTE(text)
+    }) : null;
+    const startLogin = () => (vstup ? vstup.login(goLogin) : goLogin());
+    // Přezdívka, kterou dal server při registraci (handle_new_user), ne hráč
+    const autoName = (name) => /^Hráč (\d{4}|[0-9a-f]{8})( ?\d{1,3})?$/.test(String(name || ''));
     let nickTimer = null;
     const scheduleNicknameOffer = (user, fresh, tries = 0) => {
         clearTimeout(nickTimer);
         const pending = readJson(NICK_PENDING_KEY);
-        // Jen hned po přihlášení přes Google (nejvýš 30 minut od klepnutí), ne při každém načtení profilu
-        if (!Number.isFinite(pending) || Date.now() - pending > 30 * 60 * 1000) return;
         if (!user || !Social || !myProfile) return;
-        if (nickAsked(user.id)) { writeJson(NICK_PENDING_KEY, null); return; }
+        // Bez vlastní přezdívky se okno ptá, dokud si ji hráč nevybere. Jinak jen hned po přihlášení přes Google (nejvýš 30 minut od klepnutí)
+        const auto = autoName(myProfile.display_name);
+        if (!auto && (!Number.isFinite(pending) || Date.now() - pending > 30 * 60 * 1000)) return;
+        if (!auto && nickAsked(user.id)) { writeJson(NICK_PENDING_KEY, null); return; }
         const googleName = String(user.name || '').trim();
-        if (!fresh && myProfile.display_name !== googleName) { markNickAsked(user.id); writeJson(NICK_PENDING_KEY, null); return; }
+        if (!auto && !fresh && myProfile.display_name !== googleName) { markNickAsked(user.id); writeJson(NICK_PENDING_KEY, null); return; }
         if (pushOfferBlocked()) { if (tries < 40) nickTimer = setTimeout(() => scheduleNicknameOffer(user, fresh, tries + 1), 3000); return; }
         markNickAsked(user.id);
         writeJson(NICK_PENDING_KEY, null);
         openNicknameOffer(user);
     };
     // Výběr profilového obrázku (profilovka-vyzva.js): počká i na nabídku přezdívky, ta má přednost
-    const nickOfferWaiting = () => { const pending = readJson(NICK_PENDING_KEY); return Number.isFinite(pending) && Date.now() - pending <= 30 * 60 * 1000; };
+    const nickOfferWaiting = () => { const pending = readJson(NICK_PENDING_KEY); return Boolean(vstup && vstup.waiting()) || Boolean(myProfile && autoName(myProfile.display_name)) || Number.isFinite(pending) && Date.now() - pending <= 30 * 60 * 1000; };
     const profilovka = ProfilovkaVyzva && Social ? ProfilovkaVyzva.create({
         Social, readJson, writeJson, signedUser, escapeHtml,
         getProfile: () => myProfile,
@@ -9979,19 +10006,16 @@
         primary: () => PRIMARY_BUTTON, secondary: () => SECONDARY_BUTTON, note: (text) => DIALOG_NOTE(text), showToast: (text) => showToast(text)
     }) : null;
     const openNicknameOffer = (user) => {
-        // Návrh: křestní jméno z Googlu, když projde pravidly přezdívky
-        const first = String(user.name || '').trim().split(/\s+/)[0] || '';
-        const draft = { name: Social.isValidName && Social.isValidName(first) && !(window.MudrlantSlova && window.MudrlantSlova.bad(first)) ? first : '', note: '', busy: false };
+        const draft = { name: '', note: '', busy: false };
         const render = () => {
             showDialog('Jak ti mají ostatní říkat?', `
                 <form id="nick-offer" class="flex flex-col gap-3" autocomplete="off">
-                    <p class="text-sm text-slate-600 dark:text-slate-300">Vyber si přezdívku. Uvidí ji ostatní hráči ve výzvách, žebříčcích a skupinách – tvé celé jméno z Googlu ne. Změnit ji jde kdykoli v Nastavení → Profil.</p>
+                    <p class="text-sm text-slate-600 dark:text-slate-300">Vyber si přezdívku. Uvidí ji ostatní hráči ve výzvách, žebříčcích a skupinách. Tvoje jméno z Googlu neuvidí. Přezdívku jde kdykoli změnit v Nastavení → Profil.</p>
                     <label for="nick-input" class="sr-only">Přezdívka</label>
                     <input id="nick-input" data-autofocus type="text" maxlength="${Social.NAME_MAX || 24}" value="${escapeHtml(draft.name)}" placeholder="Přezdívka" class="w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2.5 text-base font-bold text-slate-800 focus:border-brand-600 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
                     ${draft.note ? DIALOG_NOTE(draft.note) : ''}
                     <button type="submit" ${draft.busy ? 'disabled' : ''} class="${PRIMARY_BUTTON}">${draft.busy ? 'Ukládám' : 'Uložit přezdívku'}</button>
-                    <button type="button" data-close class="${SECONDARY_BUTTON}">Teď ne</button>
-                </form>`, {
+                </form>`, { lock: true,
                 onInput: (event) => { if (event.target.id === 'nick-input') draft.name = event.target.value; },
                 onSubmit: async () => {
                     if (draft.busy) return;
@@ -10186,6 +10210,7 @@
     // Vitrína = nejvýš 3 trofeje (odznak, diplom, ligová sezóna), které ostatní uvidí v Profilu hráče. Se starší databází se nic z toho neukáže.
     const LeagueSeasons = window.MudrlantLeagueSeasons || null;
     const DuelLiga = window.MudrlantDuelLiga || null;
+    const ProfilHraceUI = window.ProfilHraceUI;
     // Název rámečku ligy duelu, nebo '' (rámeček v aplikaci není)
     const duelFrameTitle = (frame) => { const item = Look && Look.find('frames', frame); return item ? item.title : ''; };
     const Showcase = window.MudrlantShowcase || null;
@@ -10401,7 +10426,7 @@
             </div>
             <div class="flex max-w-full items-center justify-center gap-1.5">
                 <button type="button" data-action="open-accept" title="Změnit, z jakých témat přijímám výzvy" class="${CHIP_TAP} !shrink max-w-full">${uiArt('vyzva', 'h-6 w-6 -my-1 -ml-1')}<span class="min-w-0 wrap-anywhere font-bold text-slate-500 dark:text-slate-400">Přijímám výzvy z: <b class="font-black text-slate-700 dark:text-slate-200">${escapeHtml(acceptSummary())}</b></span><i data-lucide="pencil" class="h-3.5 w-3.5 shrink-0 text-slate-400"></i></button>
-                ${Bets && betsReady() ? `<button type="button" data-action="bets-help" title="Kamarádské sázky: pravidla a moje bilance" class="${CHIP_TAP}"><img src="icons/topics/mince.webp" alt="" class="-my-1 -ml-1 h-5 w-5 object-contain">Sázky</button>` : ''}
+                ${Bets && betsReady() ? `<button type="button" data-action="bets-help" title="Výzvy o XP a peříčka: pravidla a moje bilance" class="${CHIP_TAP}"><img src="icons/topics/mince.webp" alt="" class="-my-1 -ml-1 h-5 w-5 object-contain">O XP a peříčka</button>` : ''}
             </div>
         </div>`;
     // Poslední výzvy: jen tři nejnovější, Zobrazit vše rozbalí zbytek
@@ -10671,7 +10696,7 @@
         try {
             if (accept) await Social.acceptFriend(user.id, otherId); else await Social.removeFriend(user.id, otherId);
             friendRows = (friendRows || []).map(item => item.id === otherId ? (accept ? { ...item, status: 'accepted' } : null) : item).filter(Boolean);
-            showToast(accept ? `${playerName(friendById(otherId) || knownPlayers.get(otherId))} je teď tvůj přítel.` : 'Žádost odmítnuta.');
+            showToast(accept ? `Ty a ${playerName(friendById(otherId) || knownPlayers.get(otherId))} jste teď přátelé.` : 'Žádost odmítnuta.');
         } catch (error) {
             showToast(error && error.message ? error.message : 'Nepodařilo se. Zkus to znovu.');
         }
@@ -10826,7 +10851,7 @@
             // Než se načte profil ze serveru, ukáže se poslední známý z tohoto zařízení (jinak by chvíli svítil výchozí obrázek)
             if (myProfile && myProfile.id === user.id) writeJson(PROFILE_SNAPSHOT_KEY, myProfile);
             const snapshot = myProfile ? null : readJson(PROFILE_SNAPSHOT_KEY);
-            const profile = myProfile || (snapshot && snapshot.id === user.id ? snapshot : null) || { id: user.id, display_name: user.name, avatar: '🦊', color: 'emerald' };
+            const profile = myProfile || (snapshot && snapshot.id === user.id ? snapshot : null) || { id: user.id, display_name: 'Hráč', avatar: '🦊', color: 'emerald' };
             button.className = 'shrink-0 rounded-full shadow-md ring-2 ring-white transition-all active:scale-95 dark:ring-slate-700';
             button.innerHTML = avatarHtml(profile, 'h-11 w-11 text-2xl');
             button.setAttribute('aria-label', `Nastavení: ${playerName(profile)}`);
@@ -10840,11 +10865,13 @@
             renderIcons(button);
         }
     };
+    const loginLaw = '<p class="text-center text-xs text-slate-500 dark:text-slate-400"><a href="soukromi.html" class="inline-block px-1.5 py-2 font-bold underline underline-offset-2">Ochrana osobních údajů a podmínky použití</a></p>';
     const openLoginDialog = () => showDialog('Účet', `
         <div class="flex flex-col gap-4">
             ${owlLogo('mx-auto flex drop-shadow-lg', 'h-24 w-auto')}
             <p class="text-sm text-slate-600 dark:text-slate-300">S účtem Google si vybereš přezdívku a obrázek, můžeš vyzývat kamarády nebo náhodné hráče a porovnat s nimi výsledky. Hra dál funguje i bez přihlášení.</p>
             <button type="button" data-auth-login-dialog class="${PRIMARY_BUTTON}"><i data-lucide="log-in" class="h-5 w-5"></i> Přihlásit se přes Google</button>
+            ${loginLaw}
         </div>`, { onClick: (event) => { if (event.target.closest('[data-auth-login-dialog]')) startLogin(); } });
 
     // Úvod (jednou, dokud hráč nezvolí): přihlášení přes Google jako hlavní volba, méně výrazně hraní bez účtu
@@ -10916,7 +10943,9 @@
         if (overlay && entry.scroll && overlay.dataset.title === entry.title) overlay.firstElementChild.scrollTop = entry.scroll;
     };
     // Křížek (a Escape, Zpět na mobilu): nejdřív krok zpět uvnitř okna, pak do rodičovského okna, jinak zavřít
+    const dialogLocked = () => { const overlay = document.getElementById('dialog-overlay'); return Boolean(overlay && overlay.hasAttribute('data-lock')); };
     const dialogStepBack = () => {
+        if (dialogLocked()) return;
         const overlay = document.getElementById('dialog-overlay');
         const local = overlay && overlay.querySelector('[data-x-back]');
         if (local) local.click();
@@ -10925,6 +10954,7 @@
     // Zpět v telefonu: jako křížek, navíc o krok v oknech Hnízda (nest-zpet-ui.js: záložka, vybraná karta či věc,
     // okno otevřené z jiného okna Hnízda), ať Zpět nezavře všechno najednou (přání hráče 13. 12. 2026)
     const dialogPhoneBack = () => {
+        if (dialogLocked()) return;
         const overlay = document.getElementById('dialog-overlay');
         // Poslední označený krok je nejvnitřnější (zvětšená karta se přidá na konec okna)
         const marks = overlay ? overlay.querySelectorAll('[data-x-back]') : [];
@@ -10935,9 +10965,10 @@
     // Tlačítko zpět do rodičovského okna; bez rodiče nic (okno se zavírá křížkem)
     const backLabel = () => (dialogTrail.length ? dialogTrail[dialogTrail.length - 1].label : '');
     const dialogBackButton = (extra = '') => (dialogTrail.length ? `<button type="button" data-dialog-back class="${SECONDARY_BUTTON} !py-2.5 text-sm ${extra}"><i data-lucide="chevron-left" class="h-4 w-4"></i> ${escapeHtml(backLabel())}</button>` : '');
+    // lock = okno bez křížku, zavře ho jen jeho vlastní tlačítko (věk a podmínky účtu, první přezdívka)
     // aside = drobný údaj v záhlaví vedle nadpisu (Můj postup: celkové XP)
     // sheet = okno zespodu přes celou šířku se zaoblenými horními rohy a úchytem (Všechny hry dne na záložce Dnes)
-    const showDialog = (title, body, { onClick = null, onSubmit = null, onInput = null, aside = '', sheet = false } = {}) => {
+    const showDialog = (title, body, { onClick = null, onSubmit = null, onInput = null, aside = '', sheet = false, lock = false } = {}) => {
         closeChooser();
         closeSettings();
         let overlay = document.getElementById('dialog-overlay');
@@ -10951,7 +10982,7 @@
             overlay.setAttribute('aria-labelledby', 'dialog-title');
             overlay.className = 'fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 p-4 backdrop-blur-sm sm:items-center';
             overlay.addEventListener('click', (event) => {
-                if (event.target === overlay) { closeDialog(); return; }
+                if (event.target === overlay) { if (!dialogLocked()) closeDialog(); return; }
                 if (event.target.closest('[data-close]')) { dialogStepBack(); return; }
                 if (event.target.closest('[data-dialog-back]')) { dialogBack(); return; }
                 if (dialogHandler) dialogHandler(event);
@@ -10965,6 +10996,7 @@
         dialogSubmit = onSubmit;
         dialogInput = onInput;
         overlay.classList.toggle('dialog-sheet', Boolean(sheet));
+        overlay.toggleAttribute('data-lock', Boolean(lock));
         const scroll = overlay.firstElementChild ? overlay.firstElementChild.scrollTop : 0;
         // Překreslení po klepnutí nesmí hodit okno nahoru: zachová se posun i zaměřené pole
         const activeId = !created && overlay.contains(document.activeElement) ? document.activeElement.id : '';
@@ -10977,7 +11009,7 @@
                 <div data-dialog-head class="sticky -top-5 z-20 -mx-5 -mt-5 mb-2 flex items-center justify-between bg-slate-50 px-5 pb-2 pt-5 dark:bg-slate-900">
                     <h2 id="dialog-title" class="text-lg font-black text-slate-800 dark:text-slate-100">${escapeHtml(title)}</h2>
                     ${aside ? `<span class="ml-auto mr-1 shrink-0">${aside}</span>` : ''}
-                    <button type="button" data-close aria-label="Zavřít" class="-m-1 rounded-xl p-3 text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800"><i data-lucide="x" class="h-5 w-5"></i></button>
+                    ${lock ? '' : '<button type="button" data-close aria-label="Zavřít" class="-m-1 rounded-xl p-3 text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800"><i data-lucide="x" class="h-5 w-5"></i></button>'}
                 </div>
                 ${body}
             </div>`;
@@ -11829,7 +11861,7 @@
     }) : null;
     // Převod hry na novou adresu (prenos-ui.js, docs/sovicka/158-prevod-na-novou-adresu.md), stupeň zapnutí je v config.js
     const prenos = window.MudrlantPrenosUi ? window.MudrlantPrenosUi.create({
-        win: window, showDialog, closeDialog, showToast, uiArt, user: signedUser, calm: () => giftPopupCalm(), flush: () => (navigator.onLine === false ? null : sendWaiting()), logout: signOut,
+        win: window, showDialog, closeDialog, showToast, uiArt, user: signedUser, calm: () => giftPopupCalm(), flush: () => (navigator.onLine === false ? null : sendWaiting()), logout: signOut, login: () => startLogin(),
         paint: () => { if (navTab === 'dnes' || navTab === 'ja') paintTab(); }, offerPush: () => showPushOffer('prenos'), dropPush: (endpoint) => (Push ? Push.drop(endpoint) : null)
     }) : null;
     const jaSymbol = (name) => `<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-brand-500 to-brand-700 text-white shadow-[0_3px_0_0_rgb(var(--brand-900))] short:h-9 short:w-9 tiny:h-8 tiny:w-8"><svg viewBox="0 0 24 24" class="h-7 w-7 short:h-6 short:w-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${JA_SYMBOL_PATHS[name]}</svg></span>`;
@@ -11859,7 +11891,7 @@
     const renderJa = () => {
         const state = Auth ? Auth.getState() : { configured: false };
         const user = multiOn() ? signedUser() : null;
-        const profile = user ? (myProfile || { id: user.id, display_name: user.name, avatar: '🦊', color: 'emerald' }) : null;
+        const profile = user ? (myProfile || { id: user.id, display_name: 'Hráč', avatar: '🦊', color: 'emerald' }) : null;
         const level = prestigeView();
         const league = user && Rating && myRating ? Rating.leagueFor(myRating.rating) : null;
         // Liga duelu, až v ní hráč odehraje první hru (jen účet, který smí hrát proti lidem)
@@ -11920,7 +11952,7 @@
             const child = (open) => openChild('Zpět na Účet', openAccount, open);
             if (event.target.closest('[data-open-accept]')) { child(openAccepted); return; }
             if (event.target.closest('[data-open-blocked]')) { child(openBlockedList); return; }
-            if (event.target.closest('[data-open-privacy]')) { if (privacyState !== 'busy') privacyState = ''; child(() => openPrivacy()); return; }
+            if (event.target.closest('[data-open-privacy]')) { if (privacyState !== 'busy') privacyState = ''; privacyKeep = false; child(() => openPrivacy()); return; }
             if (event.target.closest('[data-auth-logout]')) {
                 // Odhlášený hráč nesmí na tomhle zařízení dál dostávat upozornění: odběr se smaže ještě za přihlášení
                 closeDialog();
@@ -12517,21 +12549,21 @@
             if (!Friends || !signedUser()) return '';
             if (view === 'block') return Friends.blockConfirm(playerName(player), friendBusy);
             const relation = Friends.relation(friendRows, playerId);
-            // Bez tabulky přátel v databázi (friendRows === null) se tlačítko neukáže; menu ⋯ zůstává
-            const button = friendRows === null ? '' : Friends.friendButton(relation, { busy: friendBusy, blocked: isBlocked() });
-            const friend = friendById(playerId);
-            const balance = friend && friend.status === 'accepted' ? Friends.balanceText(friend) : '';
-            const act = friend ? Friends.activity(friend.last_seen) : { text: '' };
-            // Přátelství a poslední reakce drobně pod tlačítky (jméno hráče je v hlavičce, u emoji v popisku)
-            const info = [
-                friend && friend.status === 'accepted' && (act.text || balance) ? `<span>${[act.text ? `Přítel · ${escapeHtml(act.text)}` : 'Přítel', balance ? `bilance ${escapeHtml(balance)}` : ''].filter(Boolean).join(' · ')}</span>` : '',
-                lastReaction && lastReaction.emoji ? `<span class="inline-flex items-center gap-1" data-last-reaction>Poslední reakce: ${Friends.reactionBadge(lastReaction.emoji, playerName(player), Boolean(lastReaction.match_id))} ${escapeHtml(Friends.reactionLabel(lastReaction.emoji, Boolean(lastReaction.match_id)))}</span>` : ''
+            // Bez tabulky přátel v databázi (friendRows === null) se tlačítko neukáže. Přítel ho má v nabídce ⋯, ať „Odebrat“ nesvítí nahoře
+            const button = friendRows === null || isBlocked() ? '' : Friends.friendButton(relation, { busy: friendBusy });
+            const parts = [
+                isBlocked() ? Friends.blockedNote(playerName(player)) : '',
+                button && (relation !== 'friend' || menuOpen) ? `<div class="flex">${button}</div>` : '',
+                menuOpen ? Friends.moreMenu(isBlocked()) : ''
             ].filter(Boolean);
-            return `<div class="flex flex-col gap-1.5">
-                <div class="flex items-center gap-2">${isBlocked() ? `<div class="min-w-0 flex-1">${Friends.blockedNote(playerName(player))}</div>` : button}${Friends.moreButton(menuOpen)}</div>
-                ${menuOpen ? Friends.moreMenu(isBlocked()) : ''}
-                ${info.length ? `<p class="flex flex-col items-center gap-0.5 text-center text-[11px] font-semibold leading-snug text-slate-500 dark:text-slate-400">${info.join('')}</p>` : ''}
-            </div>`;
+            return parts.length ? `<div class="flex flex-col gap-1.5">${parts.join('')}</div>` : '';
+        };
+        // Řádek pod jménem: přátelství a kdy tu hráč naposledy byl
+        const friendStatus = () => {
+            const friend = Friends && friendById(playerId);
+            if (!friend || friend.status !== 'accepted' || isBlocked()) return '';
+            const act = Friends.activity(friend.last_seen);
+            return act.text ? `Přítel · ${act.text}` : 'Přítel';
         };
         const friendAction = async (action) => {
             if (friendBusy || !Friends) return;
@@ -12544,7 +12576,7 @@
                 else await Social.removeFriend(user.id, playerId);
                 friendRows = (await Social.friendsList().catch(() => friendRows)) || friendRows;
                 const now = Friends.relation(friendRows, playerId);
-                if (action === 'add' || action === 'accept') note = now === 'friend' ? `${playerName(player)} je teď tvůj přítel.` : 'Žádost odeslána.';
+                if (action === 'add' || action === 'accept') note = now === 'friend' ? `Ty a ${playerName(player)} jste teď přátelé.` : 'Žádost odeslána.';
                 paintChallenges();
             } catch (error) {
                 note = error && error.message ? error.message : 'Nepodařilo se. Zkus to znovu.';
@@ -12566,7 +12598,7 @@
                     await Social.blockPlayer(user.id, playerId);
                     myBlocks = [...(myBlocks || []), { id: playerId, created_at: new Date().toISOString(), player }];
                     friendRows = (friendRows || []).filter(row => row.id !== playerId);
-                    note = `${playerName(player)} je zablokovaný.`;
+                    note = `Hráč ${playerName(player)} je zablokovaný.`;
                     paintChallenges();
                 }
             } catch (error) {
@@ -12620,10 +12652,6 @@
             const toggle = fold ? `<button type="button" data-profile-badges aria-expanded="${badgesOpen}" aria-label="${badgesOpen ? 'Méně odznaků' : `Všechny odznaky (${earned.length})`}" class="flex h-10 min-w-[2.5rem] shrink-0 items-center justify-center rounded-full bg-slate-200 px-2.5 text-[12px] font-black text-slate-700 active:scale-95 dark:bg-slate-700 dark:text-slate-200">${badgesOpen ? '<i data-lucide="chevron-down" class="h-4 w-4 rotate-180"></i>' : `+${earned.length - BADGES_SHOWN}`}</button>` : '';
             return `<div class="flex ${badgesOpen ? 'flex-wrap' : 'flex-nowrap overflow-hidden'} items-center justify-center gap-1.5" aria-label="Odznaky" data-profile-badge-row>${shown.map(medal).join('')}${toggle}</div>`;
         };
-        // Statistiky z výzev a vzájemná bilance v jedné kartě: tři čísla v řádku, pod nimi bilance jako čipy (s otevřenou nabídkou ⋯ nebo
-        // potvrzením blokování se bilance na nízkém displeji skryje, ať se okno vejde; bilanci přátel ukazuje i řádek pod nabídkou)
-        const stat = (label, value) => `<div class="px-1 text-center"><p class="text-lg font-black leading-tight text-slate-800 dark:text-slate-100">${value}</p><p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${label}</p></div>`;
-        const chip = (label, tone) => `<span class="rounded-lg px-2 py-0.5 text-[12px] font-black ${tone}">${escapeHtml(label)}</span>`;
         const render = () => {
             if (opened && !isOpen()) return;
             opened = true;
@@ -12631,28 +12659,23 @@
             if (failed) body = '<p class="text-sm font-semibold text-rose-700 dark:text-rose-400">Profil se nepodařilo načíst. Zkontroluj připojení.</p>';
             else if (!stats) body = '<p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám</p>';
             else {
-                const percent = stats.answered ? `${Math.round(stats.correct / stats.answered * 100)} %` : '–';
-                const record = (label, x, attr = '') => `<div class="flex flex-wrap items-center justify-center gap-1.5"${attr}><p class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">${label}</p>${chip(plural(x.wins, 'výhra', 'výhry', 'výher'), 'bg-emerald-700 text-white')}${chip(plural(x.draws, 'remíza', 'remízy', 'remíz'), 'bg-slate-500 text-white')}${chip(plural(x.losses, 'prohra', 'prohry', 'proher'), 'bg-rose-700 text-white')}</div>`;
-                const played = stats.versus && (stats.versus.wins + stats.versus.draws + stats.versus.losses);
-                // Hráli spolu i Karetní duel: bilance výzev a duelu pod sebou, každá se jménem hry
-                const duels = theirDuel && theirDuel.balance;
-                const versus = duels ? `<div class="flex flex-col gap-1.5">${played ? record('Výzvy', stats.versus) : ''}${record('Duel', duels, ' data-duel-balance')}</div>`
-                    : played ? record('<span class="max-[380px]:sr-only">Vaše </span>bilance', stats.versus)
-                        : '<p class="text-center text-xs text-slate-500 dark:text-slate-400">Ještě jste spolu nehráli.</p>';
+                // S otevřenou nabídkou ⋯ nebo potvrzením blokování se na nízkém displeji zápasy a sázky skryjí, ať se okno vejde; při blokování se nenabízí výzva
+                const hidden = menuOpen || view === 'block';
+                const league = theirRating ? leagueChip(theirRating.rating) : '';
+                const leagues = theirDuel ? `<span id="player-league" class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">${DuelLiga.profileChips(league, theirDuel)}</span>` : league ? `<span id="player-league">${league}</span>` : '';
+                const reaction = lastReaction && lastReaction.emoji ? `<span class="inline-flex items-center gap-1" data-last-reaction>Poslední reakce: ${Friends.reactionBadge(lastReaction.emoji, playerName(player), Boolean(lastReaction.match_id))} ${escapeHtml(Friends.reactionLabel(lastReaction.emoji, Boolean(lastReaction.match_id)))}</span>` : '';
+                const rows = [stats.versus && { id: 'vyzvy', label: 'Výzvy', ...stats.versus }, theirDuel && theirDuel.balance && { id: 'duel', label: 'Karetní duel', ...theirDuel.balance }].filter(Boolean);
                 const same = stats.last ? `${challengeTopicTitle(stats.last.topic)} · ${Social.COUNTS.includes(stats.last.count) ? stats.last.count : 10} otázek` : 'Mix · 10 otázek';
                 body = `
-                    <div class="rounded-2xl bg-white p-2 shadow-sm dark:bg-slate-800" data-player-stats>
-                        <div class="grid grid-cols-3 divide-x divide-slate-200 dark:divide-slate-700">${stat('Výzvy', stats.games)}${stat('Úspěšnost', percent)}${stat('Nejlepší', stats.best ? `${stats.best.correct}/${stats.best.count}` : '–')}</div>
-                        <div class="mt-2 border-t border-slate-200 pt-2 short:mt-1.5 short:pt-1.5 dark:border-slate-700${menuOpen || view === 'block' ? ' short:hidden' : ''}">${versus}</div>
-                        ${theirBets && theirBets.bets ? `<div class="mt-2 border-t border-slate-200 pt-2 dark:border-slate-700${menuOpen || view === 'block' ? ' short:hidden' : ''}">${Bets.balanceHtml(theirBets, betHelpers())}</div>` : ''}
-                    </div>
-                    <div>
+                    ${ProfilHraceUI.stats(stats, { leagues, bets: theirBets && theirBets.bets ? Bets.balanceHtml(theirBets, betHelpers()) : '', hideBets: hidden })}
+                    ${ProfilHraceUI.versus(playerName(player), rows, { reaction, hidden })}
+                    ${view === 'block' ? '' : `<div>
                         <button type="button" data-rematch ${busy ? 'disabled' : ''} class="${PRIMARY_BUTTON}">${uiArt('vyzva', 'h-7 w-7')} ${busy ? 'Zakládám' : stats.last ? 'Vyzvat k odvetě' : 'Vyzvat'}</button>
                         <div class="mt-1 flex items-center gap-2">
                             <p class="min-w-0 flex-1 text-xs leading-snug text-slate-500 dark:text-slate-400">${stats.last ? 'Stejné nastavení jako naposledy' : 'První výzva'}: ${escapeHtml(same)}</p>
                             <button type="button" data-edit-challenge ${busy ? 'disabled' : ''} class="flex min-h-[2.5rem] shrink-0 items-center gap-1 rounded-xl px-2 text-[13px] font-black text-brand-700 hover:bg-slate-200 disabled:opacity-50 dark:text-cream dark:hover:bg-slate-800"><i data-lucide="settings-2" class="h-4 w-4"></i> Upravit<span class="sr-only"> nastavení výzvy</span></button>
                         </div>
-                    </div>`;
+                    </div>`}`;
             }
             if (view === 'report' && Friends) {
                 body = Friends.reportBody(Social.REPORT_REASONS, reportReason, reportNote, { busy: reportBusy }) + `<button type="button" data-report-back data-x-back class="mt-2 flex min-h-[2.5rem] w-full items-center justify-center gap-1.5 rounded-2xl px-3 py-2 text-[13px] font-black text-slate-600 dark:text-slate-300"><i data-lucide="chevron-left" class="h-4 w-4"></i> Zpět na profil</button>`;
@@ -12665,9 +12688,11 @@
             const headPlayer = theirPrestige && theirPrestige.prestige !== undefined ? { ...player, prestige: theirPrestige.prestige } : player;
             showDialog(view === 'report' ? 'Nahlásit hráče' : 'Profil hráče', `
                 <div class="flex flex-col gap-3${showcaseRow ? ' short:gap-2' : ''}">
-                    <div class="flex items-center gap-3" data-profile-head>${prestigeGlow(headPlayer, avatarHtml(headPlayer, 'h-16 w-16 text-4xl'))}
-                        <div class="min-w-0 flex-1"><p class="wrap-anywhere text-xl font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(playerName(player))}</p>${theirProgress ? titleLine({ ...theirProgress, ...(theirPrestige || {}) }) : ''}${theirRating || look || theirDuel ? `<p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">${theirDuel ? `<span id="player-league" class="flex flex-wrap items-center gap-x-3 gap-y-0.5">${DuelLiga.profileChips(theirRating ? leagueChip(theirRating.rating) : '', theirDuel)}</span>` : theirRating ? `<span id="player-league">${leagueChip(theirRating.rating)}</span>` : ''}${look ? Owl.lookTagHtml(look) : ''}</p>` : ''}</div>
-                    </div>
+                    ${ProfilHraceUI.head({
+                        avatar: prestigeGlow(headPlayer, avatarHtml(headPlayer, 'h-20 w-20 text-5xl short:h-16 short:w-16 short:text-4xl')), picture: player.owl ? 'Mudrlant' : pictureTitle(player.avatar),
+                        name: playerName(player), title: theirProgress ? titleLine({ ...theirProgress, ...(theirPrestige || {}) }) : '', tag: look ? Owl.lookTagHtml(look) : '', status: friendStatus(),
+                        more: Friends && view === 'profile' ? Friends.moreButton(menuOpen) : ''
+                    })}
                     ${showcaseRow}
                     ${theirProgress && view !== 'report' && badgesRow(theirProgress) ? (showcaseRow ? `<div class="short:hidden">${badgesRow(theirProgress)}</div>` : badgesRow(theirProgress)) : ''}
                     ${view === 'report' ? '' : socialRow()}
@@ -12716,27 +12741,32 @@
             });
         };
         render();
+        // Doplňky (liga, titul, vitrína, sázky) se vykreslí naráz se statistikami, ať okno po otevření neposkakuje: čeká se na ně nejvýš
+        // půl vteřiny, pozdější odpověď se doplní sama
+        const extras = [];
+        const wait = (promise, take) => { extras.push(promise.then(value => { take(value); if (stats && isOpen()) render(); }).catch(() => {})); };
         // Přátelé, moji zablokovaní a poslední reakce od hráče (databáze bez nich vrátí null, nic se neukáže)
         if (Friends) {
-            const open = () => { const overlay = document.getElementById('dialog-overlay'); return Boolean(overlay && /^(Profil hráče|Nahlásit hráče)$/.test(overlay.dataset.title)); };
-            if (friendRows === null) Social.friendsList().then(rows => { if (rows) { friendRows = rows; if (open()) render(); } }).catch(() => {});
-            if (myBlocks === null) Social.blockedPlayers(user.id).then(rows => { if (rows) { myBlocks = rows; if (open()) render(); } }).catch(() => {});
-            Social.lastReactionFrom(user.id, playerId).then(row => { if (row) { lastReaction = row; if (open()) render(); } }).catch(() => {});
+            if (friendRows === null) wait(Social.friendsList(), rows => { if (rows) friendRows = rows; });
+            if (myBlocks === null) wait(Social.blockedPlayers(user.id), rows => { if (rows) myBlocks = rows; });
+            wait(Social.lastReactionFrom(user.id, playerId), row => { lastReaction = row; });
         }
-        // Úroveň a odznaky hráče (bez nových sloupců v databázi se prostě nezobrazí)
-        if (Rating) Social.getRating(playerId).then(value => { theirRating = value; if (document.getElementById('dialog-overlay')) render(); }).catch(() => {});
+        if (Rating) wait(Social.getRating(playerId), value => { theirRating = value; });
         // Liga duelu a vzájemná bilance (jen když já smím hrát proti lidem a hráč už v lize hrál)
-        if (duelLiga) duelLiga.player(playerId).then(value => { theirDuel = value; if (value && stats && isOpen()) render(); }).catch(() => {});
-        Social.getProgress(playerId).then(value => { theirProgress = value; if (stats && document.getElementById('dialog-overlay')) render(); }).catch(() => {});
-        if (Prestige && Social.getPrestige) Social.getPrestige(playerId).then(value => { theirPrestige = value; if (value && value.prestige && stats && isOpen()) render(); }).catch(() => {});
-        if (betsOn()) BetsApi.stats(playerId).then(value => { theirBets = value; if (stats && value && value.bets && isOpen()) render(); }).catch(() => {});
-        if (Showcase && Social.getShowcase) Social.getShowcase(playerId).then(value => { theirShowcase = value; if (value && value.length && document.getElementById('dialog-overlay')) render(); }).catch(() => {});
+        if (duelLiga) wait(duelLiga.player(playerId), value => { theirDuel = value; });
+        // Úroveň a odznaky hráče (bez nových sloupců v databázi se prostě nezobrazí)
+        wait(Social.getProgress(playerId), value => { theirProgress = value; });
+        if (Prestige && Social.getPrestige) wait(Social.getPrestige(playerId), value => { theirPrestige = value; });
+        if (betsOn()) wait(BetsApi.stats(playerId), value => { theirBets = value; });
+        if (Showcase && Social.getShowcase) wait(Social.getShowcase(playerId), value => { theirShowcase = value; });
         try {
-            stats = await Social.playerStats(user.id, playerId);
+            const loaded = await Social.playerStats(user.id, playerId);
+            await Promise.race([Promise.all(extras), new Promise(resolve => setTimeout(resolve, 500))]);
+            stats = loaded;
         } catch (error) {
             failed = true;
         }
-        if (document.getElementById('dialog-overlay')) render();
+        if (isOpen()) render();
     };
     // Nastavení → Profil: seznam zablokovaných hráčů s odblokováním (friends.js)
     const openBlockedList = async () => {
@@ -12837,7 +12867,8 @@
             writeJson(KEYS.pendingChallenge, code);
             showDialog('Výzva', `
                 <p class="mb-4 text-sm text-slate-600 dark:text-slate-300">Někdo tě vyzval. Nejdřív se přihlas, výzva se pak hned otevře.</p>
-                <button type="button" data-auth-login-dialog class="${PRIMARY_BUTTON}"><i data-lucide="log-in" class="h-5 w-5"></i> Přihlásit se přes Google</button>`,
+                <button type="button" data-auth-login-dialog class="${PRIMARY_BUTTON}"><i data-lucide="log-in" class="h-5 w-5"></i> Přihlásit se přes Google</button>
+                <div class="mt-2">${loginLaw}</div>`,
             { onClick: (event) => { if (event.target.closest('[data-auth-login-dialog]')) startLogin(); } });
             return;
         }
@@ -12883,8 +12914,8 @@
             else startChallenge({ ...def, group, synced: Array.isArray(progress) ? 0 : -1 }, 0, []);
         };
         const betButtons = () => `<div class="flex flex-col gap-2" data-stake-buttons>
-                <button type="button" data-stake-answer="yes" ${betBusy ? 'disabled' : ''} class="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-gradient-to-b from-gold-400 to-gold-600 px-4 py-3 text-base font-black text-brand-950 disabled:opacity-60">${Bets.coinHtml('h-6 w-6', bet.unit)} ${betBusy ? 'Potvrzuji' : 'Přijmout sázku'}</button>
-                <button type="button" data-stake-answer="no" ${betBusy ? 'disabled' : ''} class="${SECONDARY_BUTTON} disabled:opacity-60"><i data-lucide="play" class="h-5 w-5"></i> Hrát bez sázky</button>
+                <button type="button" data-stake-answer="yes" ${betBusy ? 'disabled' : ''} class="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-gradient-to-b from-gold-400 to-gold-600 px-4 py-3 text-base font-black text-brand-950 disabled:opacity-60">${Bets.coinHtml('h-6 w-6', bet.unit)} ${betBusy ? 'Potvrzuji' : `Hrát o ${Bets.amountText(bet.stake, bet.unit)}`}</button>
+                <button type="button" data-stake-answer="no" ${betBusy ? 'disabled' : ''} class="${SECONDARY_BUTTON} disabled:opacity-60"><i data-lucide="play" class="h-5 w-5"></i> Hrát jen tak</button>
                 ${betNote ? `<p data-stake-error class="text-sm font-semibold leading-snug text-rose-700 dark:text-rose-400" role="status">${escapeHtml(betNote)}</p>` : ''}
             </div>`;
         const draw = () => showDialog(own ? 'Tvoje výzva' : 'Výzva', `
@@ -16718,7 +16749,7 @@
             writeJson(Referral.KEY, null);
             if (!data) return false;
             const name = data.inviter && data.inviter.display_name ? data.inviter.display_name : '';
-            referralNote = name ? `Pozvánka přijata: ${name} je teď tvůj přítel ve hře. Zahraj si a oba dostanete odměnu.` : 'Pozvánka přijata.';
+            referralNote = name ? `Pozvánka přijata. Ty a ${name} jste teď přátelé. Zahraj si a oba dostanete odměnu.` : 'Pozvánka přijata.';
             if (!quiet) showToast(referralNote);
             friendRows = null;
             await refreshReferral(user);

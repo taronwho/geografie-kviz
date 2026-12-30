@@ -34,7 +34,9 @@
             const fairy = col && col !== 'puvodni' && Nest.isPaintSp && Nest.isPaintSp(c.sp);
             return { title: `Je z ${masc ? 'něj' : 'ní'} ${who}!`, sub: tier === 'bezne' ? (fairy ? 'Pohádková barva' : '') : tier === 'vzacne' ? (fairy ? 'Vzácná pohádková barva' : 'Vzácná barva') : tier === 'forma' ? 'Přirozená barevná forma' : fairy ? 'Super vzácná pohádková barva' : 'Super vzácné' };
         }
-        return { title: masc ? 'Povyrostl!' : 'Povyrostla!', sub: Nest.phaseNamesOf ? Nest.phaseNamesOf(c)[to] : '' };
+        const sub = Nest.phaseNamesOf ? Nest.phaseNamesOf(c)[to] : '';
+        if (sub === 'Kukla') return { title: masc ? 'Zakuklil se!' : 'Zakuklila se!', sub };
+        return { title: masc ? 'Povyrostl!' : 'Povyrostla!', sub };
     };
 
     // Stará podoba tvora (fáze p, nádech té fáze) ve scéně: maska scény, světlo denní doby (.hn-shade, .hn-rim jako nest-ui.js cut)

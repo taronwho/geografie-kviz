@@ -72,7 +72,7 @@
         const D = DomovyUi();
         const domov = Boolean(N && N.isDomov && N.isDomov(place));
         const ready = domov && N.domovArtReady && N.domovArtReady(place);
-        if (domov && ready && D) return { bed: D.bedPx(place) || 0, bedX: D.bedX(place) || 0, front: D.frontBox(place), layer: true };
+        if (domov && ready && D) return { bed: D.bedPx(place) || 0, bedX: D.bedX(place) || 0, bedY: D.bedY(place) || 0, front: D.frontBox(place), layer: true };
         if (place === 'krmitko') {
             const [x0, y0, x1, y1] = KRM_FRONT;
             return { bed: 0, bedX: 0, front: [x0 / BG.w, y0 / BG.h, (x1 - x0) / BG.w, (y1 - y0) / BG.h], layer: true };
@@ -111,12 +111,13 @@
         const front = { x: bg.x + ax * bg.w, y: bg.y + ay * bg.h, w: aw * bg.w, h: ah * bg.h, layer: spot.layer, src: [ax * BG.w, ay * BG.h, aw * BG.w, ah * BG.h] };
         // Usazený tvor má nohy v pelíšku (dospělý o bed níž, menší úměrně velikosti). Přední řada stojí na předním okraji pelíšku
         // (lip), stejně tak tvor vedle pelíšku (floor: kde je vedle pelíšku zem, v krmítku prkénko níž než hnízdo).
-        const ground = fy(BG.h * FEET);
-        const lip = fy((ay + ah * 0.75) * BG.h);
+                const lip = fy((ay + ah * 0.75) * BG.h);
         const floor = has(FLOOR, place) ? fy(FLOOR[place] * BG.h) : lip;
         // Pelíšek: tvor v něm sedí, jen když má nohy (prostředních 40 % těla) ve vnitřních třech čtvrtinách předního okraje
         const pel = { cx: front.x + front.w / 2, half: front.w / 2 * 0.75 };
         const calm = ch * (CALM + CALM_GAP);
+        // Na široké tapetě by vysoko položený pelíšek (zídka) vyšel do klidné třetiny, tvor pak stojí o kousek níž
+        const ground = Math.max(fy(BG.h * FEET + (spot.bedY || 0)), calm + cw * 0.05);
         const list = normalize(creatures);
         const n = list.length;
         // Největší uprostřed, pak střídavě vpravo a vlevo; rank = vzdálenost od středu (0 uprostřed). Od tří tvorů stojí střed vpředu.

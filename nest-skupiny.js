@@ -49,6 +49,40 @@
     // Odchod od hráče: kdo má křídla, odletí, ostatní odejdou. Tvary: ted (odletí), ona, on, ony, oni (víc tvorů naráz)
     const ODCHOD = { leti: { ted: 'odletí', ona: 'odletěla', on: 'odletěl', ony: 'odletěly', oni: 'odletěli' }, jde: { ted: 'odejde', ona: 'odešla', on: 'odešel', ony: 'odešly', oni: 'odešli' } };
 
+    // Názvy fází 1 až 4 podle toho, co je na obrázku a jak druh opravdu dospívá (docs/sovicka/197-nazvy-fazi.md). Fáze 0 je vždy Vejce
+    // a fáze 5 Dospělý či Dospělá podle pohlaví. Druh, který tu není, má obecné názvy (nest.js PHASES, BIRD_PHASES, CREATURE_PHASES).
+    // Vejce ukazuje jen obecné názvy, aby neprozradilo, kdo se vylíhne (nest.js phaseNamesOf)
+    const BROUK = ['Malá larva', 'Velká larva', 'Kukla', 'Mladý brouk'];
+    const ZABA = ['Pulec', 'Pulec s nohama', 'Žabka s ocáskem', 'Mladá žába'];
+    const KURATKO = ['Kuřátko', 'Větší kuřátko', 'Odrostlé kuře', 'Dospívající'];
+    const KACATKO = ['Káčátko', 'Větší káčátko', 'Mladá kachna', 'Dospívající'];
+    const HOUSATKO = ['Housátko', 'Větší housátko', 'Mladá husa', 'Dospívající'];
+    const DRACE = ['Dráčátko', 'Dráče', 'Odrostlé dráče', 'Dospívající'];
+    const FAZE = {
+        beruska: BROUK, svetluska: BROUK, rohac: BROUK, tesarik: BROUK, golias: BROUK, cheprer: BROUK,
+        motyl: ['Malá housenka', 'Velká housenka', 'Kukla', 'Mladý motýl'],
+        // Šídlo a ruměnice kuklu nemají: z nymfy se svléká rovnou dospělý hmyz
+        vazka: ['Malá nymfa', 'Velká nymfa', 'Vylíhlé šídlo', 'Mladé šídlo'],
+        rumenice: ['Malá nymfa', 'Větší nymfa', 'Velká nymfa', 'Mladá ruměnice'],
+        tarantule: ['Pavoučátko', 'Malý sklípkan', 'Větší sklípkan', 'Dospívající'],
+        snek: ['Hlemýždík', 'Malý hlemýžď', 'Větší hlemýžď', 'Dospívající'],
+        krevetka: ['Krevetička', 'Malá krevetka', 'Větší krevetka', 'Dospívající'],
+        chobotnice: ['Chobotnička', 'Malá chobotnice', 'Větší chobotnice', 'Dospívající'],
+        konik: ['Koníček', 'Malý koník', 'Větší koník', 'Dospívající'],
+        koi: ['Plůdek', 'Rybka', 'Mladý kapr', 'Dospívající'],
+        mlok: ['Malá larva', 'Velká larva', 'Mladý mlok', 'Dospívající'],
+        strasna: ZABA, dvoubarva: ZABA, barvirska: ZABA, trojbarva: ZABA, rohatka: ZABA,
+        slepice: ['Kuřátko', 'Větší kuřátko', 'Kuřička', 'Mladá slepice'],
+        kokatrice: KURATKO, pav: KURATKO, kivi: KURATKO, emu: KURATKO, pstros: KURATKO, kulik: KURATKO, tinama: KURATKO,
+        kachna: KACATKO, mandarinka: KACATKO, husa: HOUSATKO, kejhal: HOUSATKO,
+        dracek: DRACE, wyverna: DRACE,
+        // Čínský drak začíná jako kapr z pověsti o Dračí bráně
+        cinskydrak: ['Kapřík', 'Dráče', 'Odrostlé dráče', 'Dospívající'],
+        jednorozec: ['Hříbátko', 'Hříbě', 'Odrostlé hříbě', 'Dospívající'],
+        robot: ['Robůtek', 'Malý robot', 'Větší robot', 'Skoro hotový robot'],
+        origami: ['První přehyby', 'Papírové ptáče', 'Papírový ptáček', 'Skoro hotový ptáček']
+    };
+
     const create = ({ ILLS, SPECIES }) => {
         const info = (sp) => SPECIES[sp] || {};
         const isWaterSp = (sp) => Boolean(info(sp).water);
@@ -63,5 +97,5 @@
         const partWord = (sp, forma) => ODCHOD[info(sp).wings === false ? 'jde' : 'leti'][forma];
         return { groupOf, illOf, isFeathered, isWaterSp, needOf, partWord, winterWhy };
     };
-    return { create, PEROVI, SKUPINY_ILLS, SKUPINY_NEEDS };
+    return { create, FAZE, PEROVI, SKUPINY_ILLS, SKUPINY_NEEDS };
 });

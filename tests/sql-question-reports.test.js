@@ -30,6 +30,7 @@ do $$ begin
 end $$;
 create schema auth;
 create table auth.users (id uuid primary key default gen_random_uuid(), email text, raw_user_meta_data jsonb default '{}'::jsonb);
+${require('./sql-jmena.js')}
 create function auth.uid() returns uuid language sql stable as $f$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $f$;
 grant usage on schema auth, public to anon, authenticated;
 grant execute on function auth.uid() to anon, authenticated;
@@ -72,7 +73,7 @@ test('SQL: hlášení chyb v otázkách (RLS, délky, denní limit)', { skip: !a
     await t.test('nejvýš 20 hlášení za 24 hodin na hráče, jiný hráč není dotčen', () => {
         const have = Number(q(`select count(*) from question_reports where user_id = '${A}'`));
         for (let i = have; i < 20; i++) ok(asUser(A, report(A)));
-        assert.match(denied(asUser(A, report(A)), '21. hlášení').trim(), /Dnes už jsi poslal hodně hlášení/);
+        assert.match(denied(asUser(A, report(A)), '21. hlášení').trim(), /Dnes už od tebe přišlo hodně hlášení/);
         ok(asUser(B, report(B)));
         // hlášení starší než 24 hodin se do limitu nepočítají
         q(`update question_reports set created_at = now() - interval '2 days' where user_id = '${A}'`);

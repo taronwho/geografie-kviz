@@ -31,13 +31,18 @@ test('počítání cílů: kdo platí a kdo ne', () => {
     assert.deepEqual(have(['pchanku', 'kejhal', 'cheprer']), { bozske1: 0, bozske2: 0, bozske3: 0 });
 });
 
-test('splněný cíl dá vejce jednou, napořád a do Tajemného hnízda', () => {
+test('splněný cíl dá vejce jednou, napořád a do domova svého tvora', () => {
     let state = settle(withRaised(['fenix']));
     assert.equal(state.c.bozske1, undefined);
     state = settle(withRaised(['fenix', 'axolotl']));
     const egg = state.c.bozske1;
     assert.ok(egg, 'vejce přišlo');
-    assert.ok(Nest.isTajne(egg.w) || egg.w === 'sklad', egg.w);
+    assert.equal(egg.w, 'hvezdnykruh');
+    // Vejce ze starší verze leží v Tajemném hnízdě: samo se přestěhuje a hvězdy mu zůstanou
+    const old = JSON.parse(JSON.stringify(state));
+    Object.assign(old.c.bozske1, { w: 'tajne1', grown: ['2027-02-28'] });
+    const moved = settle(Nest.parse(old)).c.bozske1;
+    assert.deepEqual([moved.w, moved.grown], ['hvezdnykruh', ['2027-02-28']]);
     assert.equal(Nest.eggName(egg), 'Vejce chaosu');
     assert.equal(Nest.eggTierName(egg), 'Božské vejce');
     assert.deepEqual(Nest.divineNews(state), ['bozske1']);
@@ -125,4 +130,17 @@ test('dospělý božský tvor: karta prostředí místo výchovy a karty tvora v
     assert.deepEqual(Nest.vychovaWaits(c), { t: false, s: false }, 'žádná volba výchovy');
     assert.equal(Nest.itemTeaches({ ...c, grown: c.grown.slice(0, 22) }, 'klubicko'), null, 'hračka nic do duelu neučí');
     assert.equal(Hnizdo.entryOf({ c: { x: c } }, 'x'), null);
+});
+
+test('dospělý božský tvor zůstává doma, do Sovího lesa nejde', () => {
+    const state = withRaised([]);
+    state.c.a = { sp: 'pchanku', w: 'hvezdnykruh', hatched: '2026-10-01', got: '2026-09-01', eg: { s: 'bozske1', c: 'puvodni' }, warm: [], gn: 200, grown: [], at: 1 };
+    state.c.b = { sp: 'kos', w: 'nest', hatched: '2026-10-01', got: '2026-09-01', eg: { s: 'ovalne-kropenate', c: 'bila' }, warm: [], gn: 200, grown: [], at: 1 };
+    const s = Nest.parse(state);
+    assert.ok(Nest.isAdult(s.c.a) && Nest.isAdult(s.c.b));
+    const kept = Nest.sendToForest(s, 'a', NOW);
+    assert.equal(kept.ok, false);
+    assert.equal(kept.state.c.a.w, 'hvezdnykruh');
+    assert.equal(Nest.sendToForest(s, 'b', NOW).ok, true);
+    assert.equal(settle(s).c.a.w, 'hvezdnykruh');
 });

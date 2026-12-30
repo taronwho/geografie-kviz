@@ -10,13 +10,15 @@
     const {
         bump, clone, eggTier, ensureSeed, fail, GAME_ITEMS, grant, has, homeId, HOMES, inHome, isAdult, isCreatureSp, kindOf, lastCare, MAX_PERCH,
         pickWeighted, placeOf, rand, settle, addAct, addMats, builtNests, cleanDayTopics, cleanFact, cleanLearned, matPick, siteBuilt,
-        canPlace, hostDomovy, isDomov, homeDrop, withDrop
+        canPlace, hostDomovy, isDomov, homeDrop, withDrop, isDivineSp
     } = ctx;
     // Dospělá z hnízda do Sovího lesa (hnízdo pak zůstane prázdné) a zpátky do prázdného hnízda (nebo výměnou za dospělou v hnízdě)
     const sendToForest = (input, id, now = Date.now()) => {
         const state = clone(input);
         const c = state.c[id];
         if (!c || !inHome(c) || !isAdult(c)) return fail(input, c && isCreatureSp(c.sp) ? 'Do Sovího lesa může jen dospělý tvor.' : 'Do Sovího lesa může jen dospělá sova.');
+        // Božský tvor má svůj domov jen pro sebe, do lesa neodchází (přání uživatele 30. 12. 2026, oddíl 198)
+        if (isDivineSp(c.sp)) return fail(input, 'Božský tvor zůstává ve svém domově.');
         c.w = 'forest'; c.at = bump(c.at, now); c.pe = -1; c.peAt = bump(c.peAt, now);
         return { state, ok: true };
     };
