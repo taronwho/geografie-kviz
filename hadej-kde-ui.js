@@ -224,7 +224,7 @@
             if (img.complete) { if (img.naturalWidth) settle(); else fail(); }
         });
     };
-    const timeText = (ms) => { const s = Math.max(1, Math.round(ms / 1000)); return s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s} s`; };
+    const timeText = (ms) => { const s = Math.max(1, Math.round(ms / 1000)); return s >= 60 ? `${Math.floor(s / 60)}\u00a0min ${s % 60}\u00a0s` : `${s}\u00a0s`; };
     const verdictHtml = (round, ui) => {
         const good = round.won && round.points <= Kde.BONUS_GUESSES;
         const art = !round.won ? 'sova-premysleni' : round.points === 1 ? 'sova-vitez' : 'sova-radost';
@@ -244,10 +244,12 @@
             </div>
         </div>`;
     };
-    // Výsledek: vlevo tlačítko Mapa tipů (hadej-kde-vysledek-ui.js), vedle něj posuvný řádek tipů
+    // Výsledek: tlačítka Mapa tipů (hadej-kde-vysledek-ui.js) a Nápovědy vedle sebe. Tipy se vzdáleností a směrem jsou v okně mapy, bez mapy
+    // je místo ní řádek tipů. Nápovědy byly dřív seznam ve zbylém místě: zbyl z něj proužek, který se posouval sám (hráč 30. 12. 2026)
     const tipsRow = (round, list, ui) => {
         const map = Vysledek.mapButton(round, list, ui.data);
-        return map ? `<div class="flex min-w-0 shrink-0 items-center gap-2">${map}<div class="min-w-0 flex-1">${guessesHtml(list)}</div></div>` : guessesHtml(list);
+        const hints = '<button type="button" data-action="hadej-kde-napovedy" class="hadej-mapa-btn btn-3d-light"><i data-lucide="lightbulb" class="h-4 w-4 shrink-0"></i> Nápovědy</button>';
+        return `<div data-hadej-okna class="hadej-okna flex min-w-0 shrink-0 items-center gap-2">${map}${hints}${map || !list.some(tip => !tip.right) ? '' : `<div class="min-w-0 flex-1">${guessesHtml(list)}</div>`}</div>`;
     };
     const doneHtml = (round, list, ui) => `
         <div data-hadej="done" data-hadej-game="${ID}" class="fade-in flex h-full min-h-full w-full flex-col gap-2 bg-slate-50 p-3 short:gap-1.5 short:py-2 dark:bg-slate-900">
@@ -255,9 +257,8 @@
             ${postcardHtml(round, ui)}
             ${verdictHtml(round, ui)}
             ${round.mode === 'daily' && ui.rankHtml ? ui.rankHtml : ''}
-            ${hintsHtml(round, { all: true })}
             ${tipsRow(round, list, ui)}
-            <div class="flex shrink-0 gap-2">
+            <div class="mt-auto flex shrink-0 gap-2">
                 ${round.archive ? `<button type="button" data-action="archiv-back" data-archiv-day="${esc(round.day)}" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="calendar-range" class="h-5 w-5"></i> Archiv</button>`
                     : `<button type="button" data-action="${ID}-intro" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="compass" class="h-5 w-5"></i> Výběr</button>`}
                 ${Vysledek.shareButton(round)}
@@ -509,6 +510,12 @@
                 render({ focus: `[data-level="${button.dataset.level}"]`, top: false });
             },
             [`${ID}-giveup`]: () => giveUpNow(),
+            // Všechny nápovědy hádanky v okně, stejné lístky jako ve hře
+            [`${ID}-napovedy`]: () => {
+                if (view !== 'done' || !round || !deps.showDialog) return;
+                const shown = deps.showDialog('Nápovědy', `<div class="hadej-okno flex flex-col" data-hadej-game="${ID}">${hintsHtml(round, { all: true })}</div>`);
+                if (shown) watchEdges(shown.querySelector('[data-hadej-hints]'), 'y');
+            },
             ...result.actions
         };
         return {
