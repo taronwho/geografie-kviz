@@ -713,7 +713,7 @@ Kde byly děje ověřené (28. 12. 2026):
 | `navsteva-u-jonela` | Návštěva u Ionela | Podle I. L. Caragialeho | Vizită… (1901). https://ro.wikisource.org/wiki/Vizită... Předloha je psaná v první osobě. |
 | `kocouri-mlyn` | Kocouří mlýn | Podle Kārlise Skalbeho | Kaķīša dzirnavas (1913). https://purr-n-fur.org.uk/fabled/watermill.html |
 | `kluk-a-vysvedceni` | Kluk a vysvědčení | Podle Frigyese Karinthyho | Magyarázom a bizonyítványom, Tanár úr kérem (1916). https://mek.oszk.hu/00700/00719/00719.htm |
-| `maly-hermes` | Malý Hermés | Podle Homéra | Homérský hymnus na Herma (4). https://courses.lumenlearning.com/suny-classicreadings/chapter/hymn-4-to-hermes/. Hymny se Homérovi jen tradičně připisují. Hermés v předloze říká, že krávy zná jen z doslechu. |
+| `maly-hermes` | Malý Hermes | Podle Homéra | Homérský hymnus na Herma (4). https://courses.lumenlearning.com/suny-classicreadings/chapter/hymn-4-to-hermes/. Hymny se Homérovi jen tradičně připisují. Hermes v předloze říká, že krávy zná jen z doslechu. |
 | `mravenec-s-niti` | Mravenec s nití | Podle Apollodóra | Knihovna, Epitomé 1, 14. https://www.perseus.tufts.edu/hopper/text?doc=Apollod.%20Epit.%201.14. Vynechána pozdější smrt Mínóa. Závěrečná věta je převyprávěný děj (Mínós podle nitě pozná, že tam Daidalos je). |
 | `dva-plaste` | Velký a malý plášť | Podle Xenofónta | Kýrova výchova I, 3, 17. https://www.perseus.tufts.edu/hopper/text?doc=Xen.%20Cyrop.%201.3.17 |
 | `tancici-kone` | Tančící koně | Podle Ailiana | O zvířatech XVI, 23. https://qcurtius.com/2022/12/03/the-horses-of-sybaris/. Zničení města vynecháno. |

@@ -1024,12 +1024,12 @@
             robe, url, appName
         };
     };
-    // Text ke sdílenému obrázku (bez rodu): „Boss týdne v Mudrlantu: Profesor Ampér poražen, 9 z 9 správně, 950 poškození. Zvládneš to taky?“
+    // Text ke sdílenému obrázku (bez rodu): „Boss týdne v Mudrlantovi: Profesor Ampér poražen, 9 z 9 správně, 950 poškození. Zvládneš to taky?“
     const shareText = (card, url = '') => {
         const score = `${card.correct} z ${card.answered} správně, ${card.damage} poškození`;
         const text = card.won
-            ? `Boss týdne v Mudrlantu: ${card.bossName} poražen, ${score}. Zvládneš to taky?`
-            : `Boss týdne v Mudrlantu: ${card.bossName} vydržel s ${card.percent} % životů, ${score}. Zvládneš víc?`;
+            ? `Boss týdne v Mudrlantovi: ${card.bossName} poražen, ${score}. Zvládneš to taky?`
+            : `Boss týdne v Mudrlantovi: ${card.bossName} vydržel s ${card.percent} % životů, ${score}. Zvládneš víc?`;
         return `${text}${url ? `\n${url}` : ''}`;
     };
     // Síň bossů (vejde se bez posouvání i na 360×640): nahoře větší karta bosse tohoto týdne (jméno, téma, povaha, stav a titul), pod ní

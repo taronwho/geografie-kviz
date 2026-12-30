@@ -19,7 +19,7 @@
         buildHints: CoreBuildHints, planRound
     } = window.MudrlantCore;
     // Sestavení otázky z textu s jednoznačností (quiz-core.js composeRound): rozlišující údaj, výměna nesprávných možností
-    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, STARS_FROM, PLACES_FROM, SHORT_FORM_FROM, PEOPLE_FROM, withLegacyPeople, roundWeakness, DUEL_TEXT_LENGTH } = window.MudrlantCore;
+    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, STARS_FROM, PLACES_FROM, SHORT_FORM_FROM, PEOPLE_FROM, withLegacyPeople, roundWeakness, DUEL_TEXT_LENGTH, SHORT_TEXT_FROM, SCREEN_TEXT_LENGTH } = window.MudrlantCore;
     // Psaná odpověď: položka otázky, položky tématu a jejich další názvy zapnou pojistky kratších tvarů a dalších názvů z textu
     // (quiz-core.js checkAnswer: „guláš“ u Gulášové polévky ne, když je v tématu Guláš)
     const typedScope = (ctx, item) => item && ctx ? { item, items: ctx.items, aliases: ctx.topic && ctx.topic.nameAliases ? (other) => ctx.topic.nameAliases(other, ctx) : null } : null;

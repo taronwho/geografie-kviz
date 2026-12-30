@@ -1,5 +1,5 @@
 // Hnízdo, oddíl 34 (docs/SOVICKA.md) v prohlížeči: burza s falešným Supabase (context.route). Prodej hře je zrušený (v Další ani ve
-// skladu není). Se zapnutým vypínačem (Nest.TRADE_ON, jako vývojářský přepínač) profil tvora nabídne v Další „Nabídnout na burze“:
+// skladu není). Se zapnutým vypínačem (Nest.TRADE_ON, jako vývojářský přepínač) profil tvora nabídne v Další „Nabídnout na Burze“:
 // cena naklikaná krokovači (peříčka a věci ze zásoby), potvrzení, odeslání na server a teprve pak úschova („Na burze“). Okno Burza
 // (Víc): nabídky ostatních po 2 s filtrem vzácnosti, koupě s potvrzením (platí se až po potvrzení serveru), nedostatek peříček,
 // chyba serveru, moje nabídky (stažení, vystavení ze seznamu). Telefon 360×640 a 390×780, světle i tmavě, bez posouvání, bez tří
@@ -36,7 +36,7 @@ const serveFile = (pathname) => {
 const base = { grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0 };
 const adult = (extra = {}) => ({ ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'kalous', got: ago(90), hatched: ago(83), gn: 70, name: 'Hůhů', nameAt: 1, w: 'forest', at: 2, adult: ago(13), col: 'puvodni', ...extra });
 const egg = (extra = {}) => ({ ...base, eg: { s: 'ovalne-kropenate', c: 'modra' }, sp: '', got: ago(3), hatched: '', st: ago(3), w: 'sklad', at: 3, ...extra });
-// V lese kalous Hůhů, ve skladu běžné a super vzácné vejce, na burze moje vejce (otevřená nabídka); v zásobě 200 peříček a 20 větviček
+// V lese kalous Hůhů, ve skladu běžné a super vzácné vejce, na Burze moje vejce (otevřená nabídka); v zásobě 200 peříček a 20 větviček
 const seeded = () => ({
     v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' }, nap: { novinkaBurza: ago(1) },
     c: {
@@ -233,7 +233,7 @@ test('Hnízdo oddíl 34: burza', { skip: !chromium && 'Playwright není nainstal
             const { context, tab, problems, db } = await open({ viewport, colorScheme });
             await kalProfile(tab);
             await openMore(tab);
-            assert.match(await tab.textContent('#dialog-overlay [data-profile-menu="market"]'), /Nabídnout na burze/);
+            assert.match(await tab.textContent('#dialog-overlay [data-profile-menu="market"]'), /Nabídnout na Burze/);
             await assertFits(tab, `${label}: Další s burzou`);
             await tab.click('#dialog-overlay [data-profile-menu="market"]');
             await tab.waitForSelector('#dialog-overlay [data-mkt="price"][data-mkt-id="kal"]');

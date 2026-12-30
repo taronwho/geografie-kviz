@@ -36,7 +36,7 @@
     // Do dlaždice volby a do posuvníku jen o kolik, celou větu má řádek pod dlaždicemi
     const BODY_SHORT = { a: 'o 2 vyšší', h: 'o 2 vyšší', V: 'o 1 vyšší' };
     // Slovo „tělo“ hráč nikde neuvidí, píše se rovnou útok a výdrž (přání uživatele 27. 12. 2026, hlídá test)
-    const HINT = 'Jídlo posiluje útok, nebo výdrž do Karetního duelu. Hraní učí schopnost. Jak na tom tvor je, uvidíš v jeho profilu pod Duel.';
+    const HINT = 'Jídlo posiluje útok, nebo výdrž pro Karetní duel. Hraní učí schopnost. Jak na tom tvor je, uvidíš v jeho profilu pod Duel.';
     const TITLE = 'Výchova do duelu';
 
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));

@@ -130,7 +130,7 @@ test('SQL: naplánovaný dárek od Mudrlanta (blok 104)', { skip: !available && 
         const rows = inbox(id(2)).in;
         assert.deepEqual(rows.map(r => [r.id, r.from, r.system, r.note, r.wrap]), [[g.id, 'Mudrlant', true, 'Veselé Vánoce', 'vanoce']]);
         assert.equal(Date.parse(rows[0].created_at), Date.parse(JSON.parse(at)));
-        assert.equal(push(id(2)), `Máš dárek v Hnízdě|Od: Mudrlant. Přijmeš ho v Burze mezi dárky.|gift:new:${id(2)}:${g.id}`, '3 dny upozornění běží od doručení, ne od zadání');
+        assert.equal(push(id(2)), `Máš dárek v Hnízdě|Od: Mudrlant. Přijmeš ho na Burze mezi dárky.|gift:new:${id(2)}:${g.id}`, '3 dny upozornění běží od doručení, ne od zadání');
         const out = json(as(id(2), 'select export_my_data()')).hnizdo_od_mudrlanta;
         assert.deepEqual([out.length, Date.parse(out[0].created_at), 'admin_id' in out[0]], [1, Date.parse(JSON.parse(at)), false]);
         const claimed = json(as(id(2), `select nest_gift_claim('${g.id}')`));

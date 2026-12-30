@@ -197,7 +197,7 @@ test('srovnání se serverem: úschova, karta od kamaráda, návrat a přijaté 
     assert.equal(again.changed, false);
 });
 
-test('karta na burze nejde do výměny a karta ve výměně nejde na burzu (úschovy se navzájem vidí)', () => {
+test('karta na Burze nejde do výměny a karta ve výměně nejde na burzu (úschovy se navzájem vidí)', () => {
     const s = alice();
     // Na burze: karta ze sbírky (state.sbb) i styl karty tvora (c.kr.b)
     const m1 = Nest.prepareCardMarket(s, { sb: 'liga|2026-10#0' }, DAY, { f: 50 });
@@ -206,10 +206,10 @@ test('karta na burze nejde do výměny a karta ve výměně nejde na burzu (úsc
     st = Nest.cardOut(st, { card: m2.card, key: m2.key }, DAY).state;
     assert.equal(Nest.sbOnMarket(st, 'liga|2026-10#0'), true);
     assert.equal(Nest.styleOnMarket(st.c.kal, 'akvarel'), true);
-    assert.match(Nest.canCardTrade(st, 'sb:liga|2026-10#0', DAY).reason, /na burze/);
-    assert.match(Nest.canCardTrade(st, 'kr:kal:akvarel', DAY).reason, /na burze/);
+    assert.match(Nest.canCardTrade(st, 'sb:liga|2026-10#0', DAY).reason, /na Burze/);
+    assert.match(Nest.canCardTrade(st, 'kr:kal:akvarel', DAY).reason, /na Burze/);
     const refs = Nest.cardTradeable(st, DAY, 'trade').map(v => v.ref);
-    assert.ok(!refs.includes('sb:liga|2026-10#0') && !refs.includes('kr:kal:akvarel'), 'karty na burze se k výměně nenabídnou');
+    assert.ok(!refs.includes('sb:liga|2026-10#0') && !refs.includes('kr:kal:akvarel'), 'karty na Burze se k výměně nenabídnou');
     assert.ok(refs.includes('sb:liga|2026-10#1') && refs.includes('kr:kal:folie'));
     // Ve výměně: karta ze sbírky (state.kx) i styl karty tvora (c.kr.g)
     const t1 = Nest.prepareCardTrade(st, 'sb:liga|2026-10#1', DAY);

@@ -367,7 +367,7 @@ test('nápověda nesmí opakovat, co hráč vidí v zadání nebo popisu', () =>
 });
 
 test('osa bez letopočtů: žádné roky na ose ani u událostí, širší okolí', () => {
-    const spec = { spans: [], points: [1420], anchors: [[1348, 'založení Karlovy univerzity', 1], [1415, 'upálení Jana Husa', 1], [1492, 'objevení Ameriky']] };
+    const spec = { spans: [], points: [1420], anchors: [[1348, 'založení Univerzity Karlovy', 1], [1415, 'upálení Jana Husa', 1], [1492, 'objevení Ameriky']] };
     const blind = core.buildTimeline({ ...spec, blind: true }, 340);
     assert.equal(blind.ticks.length, 0);
     assert.ok(blind.anchors.length >= 2);
@@ -436,7 +436,7 @@ test('století: kladná i před naším letopočtem, popisek', () => {
 });
 
 test('časová osa: pruhy uvnitř šířky, rozumné značky, známé události bez vlastních roků a jmen', () => {
-    const anchors = [[1348, 'založení Karlovy univerzity', 1], [1415, 'upálení Jana Husa', 1], [1306, 'vymření Přemyslovců', 1], [1347, 'morová epidemie'], [1453, 'pád Konstantinopole'], [1066, 'bitva u Hastingsu']];
+    const anchors = [[1348, 'založení Univerzity Karlovy', 1], [1415, 'upálení Jana Husa', 1], [1306, 'vymření Přemyslovců', 1], [1347, 'morová epidemie'], [1453, 'pád Konstantinopole'], [1066, 'bitva u Hastingsu']];
     const layout = core.buildTimeline({ spans: [{ kind: 'life', from: 1316, to: 1378 }, { kind: 'reign', from: 1346, to: 1378 }], points: [], hide: 'Karel IV.', anchors }, 400);
     assert.ok(layout.start < 1316 && layout.end > 1378);
     for (const bar of layout.bars) assert.ok(bar.x >= 0 && bar.x + bar.width <= 400);
@@ -446,7 +446,7 @@ test('časová osa: pruhy uvnitř šířky, rozumné značky, známé události 
     assert.ok(layout.ticks.every(tick => tick.x >= 0 && tick.x <= 400));
     assert.ok(layout.anchors.length <= 3);
     assert.ok(layout.anchors.every(anchor => anchor.year < layout.start || anchor.year > layout.end ? false : true));
-    // Založení Karlovy univerzity by prozradilo Karla IV.
+    // Založení Univerzity Karlovy by prozradilo Karla IV.
     assert.ok(!layout.anchors.some(anchor => /Karl/.test(anchor.label)));
     // Blízké dějiny mají přednost, světové doplní volné místo (popisky ve dvou řádcích se nepřekrývají), události mimo osu se nevyberou
     assert.deepEqual(layout.anchors.map(anchor => anchor.year), [1306, 1347, 1415]);

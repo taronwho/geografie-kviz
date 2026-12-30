@@ -75,7 +75,7 @@ test('SQL: upozornění na dárek v Hnízdě (nest_gift_push_items, push_due, pu
         assert.deepEqual(giftRows(), [], 'bez dárků nic');
         grant(1, id(1), 5);
         const rows = giftRows();
-        assert.deepEqual(rows, [{ user: id(1), endpoint: endpointOf(1), kind: 'gift', title: 'Máš dárek v Hnízdě', body: 'Od: Mudrlant. Přijmeš ho v Burze mezi dárky.', url: './?hnizdo=dary', key: `gift:new:${id(1)}:${gid(1)}` }]);
+        assert.deepEqual(rows, [{ user: id(1), endpoint: endpointOf(1), kind: 'gift', title: 'Máš dárek v Hnízdě', body: 'Od: Mudrlant. Přijmeš ho na Burze mezi dárky.', url: './?hnizdo=dary', key: `gift:new:${id(1)}:${gid(1)}` }]);
         mark([rows[0].key]);
         assert.equal(q(`select kind || '|' || user_id from push_sent where dedupe_key = '${rows[0].key}'`), `gift|${id(1)}`, 'push_mark pozná druh a hráče');
         assert.deepEqual(giftRows(), [], 'odeslané se neopakuje');
@@ -85,7 +85,7 @@ test('SQL: upozornění na dárek v Hnízdě (nest_gift_push_items, push_due, pu
         grant(2, id(2), 30);
         gift(3, id(3), id(2), 10);
         const rows = giftRows();
-        assert.deepEqual(rows.map(r => [r.user, r.title, r.body, r.key]), [[id(2), 'Máš 2 dárky v Hnízdě', 'Čekají v Burze mezi dárky. Nejnovější od: Hráč 3.', `gift:new:${id(2)}:${gid(3)}`]]);
+        assert.deepEqual(rows.map(r => [r.user, r.title, r.body, r.key]), [[id(2), 'Máš 2 dárky v Hnízdě', 'Čekají na Burze mezi dárky. Nejnovější od: Hráč 3.', `gift:new:${id(2)}:${gid(3)}`]]);
         for (let n = 4; n <= 6; n++) gift(n, id(4), id(2), 20 + n);
         assert.equal(giftRows()[0].title, 'Máš 5 dárků v Hnízdě');
     });
@@ -93,13 +93,13 @@ test('SQL: upozornění na dárek v Hnízdě (nest_gift_push_items, push_due, pu
     await t.test('dárek od kamaráda: přezdívka odesílatele; nový dárek po odeslaném upozorní znovu až po hodinovém limitu', () => {
         gift(7, id(5), id(3), 1);
         const first = giftRows().filter(r => r.user === id(3));
-        assert.deepEqual(first.map(r => [r.title, r.body]), [['Máš dárek v Hnízdě', 'Od: Hráč 5. Přijmeš ho v Burze mezi dárky.']]);
+        assert.deepEqual(first.map(r => [r.title, r.body]), [['Máš dárek v Hnízdě', 'Od: Hráč 5. Přijmeš ho na Burze mezi dárky.']]);
         mark([first[0].key]);
         grant(8, id(3), 0);
         assert.deepEqual(giftRows().filter(r => r.user === id(3)), [], 'hodinový limit druhu');
         q(`update push_sent set sent_at = now() - interval '2 hours' where kind = 'gift' and user_id = '${id(3)}'`);
         const again = giftRows().filter(r => r.user === id(3));
-        assert.deepEqual(again.map(r => [r.title, r.body, r.key]), [['Máš 2 dárky v Hnízdě', 'Čekají v Burze mezi dárky. Nejnovější od: Mudrlant.', `gift:new:${id(3)}:${gid(8)}`]]);
+        assert.deepEqual(again.map(r => [r.title, r.body, r.key]), [['Máš 2 dárky v Hnízdě', 'Čekají na Burze mezi dárky. Nejnovější od: Mudrlant.', `gift:new:${id(3)}:${gid(8)}`]]);
     });
 
     await t.test('přijatý, odmítnutý, stažený a starší než 3 dny nic; předvolba push_hnizdo; bez odběru nic', () => {

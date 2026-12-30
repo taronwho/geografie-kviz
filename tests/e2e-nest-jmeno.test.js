@@ -142,7 +142,7 @@ test('Hnízdo oddíl 41: rodné jméno a zvykání na nové jméno', { skip: !ch
             await tab.click('#dialog-overlay [data-profile-rename]');
             await tab.waitForSelector('#dialog-overlay [data-name-form="dospely"] [data-name-zvyka="Luna"][data-name-left="9"]');
             assert.match(await tab.textContent('#dialog-overlay [data-name-zvyka]'), /^\s*Zvyká si na jméno Luna, ještě 9 dní\.\s*Zrušit nové jméno\s*$/);
-            assert.equal((await tab.textContent('#dialog-overlay [data-name-note]')).trim(), 'Jiné jméno začne zvykání znovu, zase na 14 dní.');
+            assert.equal((await tab.textContent('#dialog-overlay [data-name-note]')).trim(), 'S jiným jménem začne zvykání znovu, zase na 14 dní.');
             assert.equal(await tab.inputValue('#nest-name'), 'Luna');
             assert.equal(await tab.$('#dialog-overlay [data-name-dev]'), null, 'nástroj vývojáře jen ve vývojářském režimu');
             await assertFits(tab, `${label} okno jména`);

@@ -4436,12 +4436,14 @@
         const value = String(seen || '');
         if (!textMax || value.length <= textMax) return { text: value, left: '' };
         const sentences = joinedSentences(value);
-        const cuts = sentences.slice(1).map((_, index) => ({ text: sentences.slice(0, index + 1).join(' '), left: sentences.slice(index + 1).join(' ') }))
-            .filter(({ text }) => !isScantText(text) && countRealWords(text) >= MIN_SHORT_WORDS && (isSpecificText(text) || !isSpecificText(value)));
+        const all = sentences.slice(1).map((_, index) => ({ text: sentences.slice(0, index + 1).join(' '), left: sentences.slice(index + 1).join(' ') }));
+        const cuts = all.filter(({ text }) => !isScantText(text) && countRealWords(text) >= MIN_SHORT_WORDS && (isSpecificText(text) || !isSpecificText(value)));
         // Nejdelší text do textMax, jinak nejkratší delší. Text s méně než MIN_DESCRIPTION_WORDS slovy (chudý popis) jen místo hodně dlouhého
         const rich = cuts.filter(({ text }) => countRealWords(text) >= MIN_DESCRIPTION_WORDS);
         const best = (list) => list.filter(({ text }) => text.length <= textMax).pop() || list.find(({ text }) => text.length <= textMax + TEXT_SPARE);
-        return best(rich) || (value.length > textMax + TEXT_SPARE ? best(cuts) || rich[0] || cuts[0] : null) || { text: value, left: '' };
+        // Konkrétní údaj (jméno, číslo) až v pozdější větě: hodně dlouhý text se zkrátí i bez něj, zůstane v nápovědě Další věty
+        const plain = () => best(all.filter(({ text }) => !isScantText(text) && countRealWords(text) >= MIN_DESCRIPTION_WORDS));
+        return best(rich) || (value.length > textMax + TEXT_SPARE ? best(cuts) || plain() || rich[0] || cuts[0] : null) || { text: value, left: '' };
     };
     const joinedSentences = (value) => { const list = value.split(SEEN_SENTENCES).filter(Boolean); return Popis ? Popis.joinOrdinals(list) : list; };
 

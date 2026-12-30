@@ -1,4 +1,4 @@
-# 190. Kratší texty otázek, víc fotek u slohů a korektura češtiny (30. 12. 2026)
+## 190. Kratší texty otázek, víc fotek u slohů a korektura češtiny (30. 12. 2026)
 
 Přání uživatele z 30. 12. 2026 po hraní Dnešních otázek a Tajemné otázky.
 

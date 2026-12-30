@@ -132,7 +132,7 @@
                 ...Object.keys(R.BODY_FROM_NEST).map(t => [t === 'V' ? `<span class="nv-lamps nv-lamps-two">${lamp('stat-vydrz')}${lamp('stat-utok')}</span>` : lamp(t === 'a' ? 'stat-utok' : 'stat-vydrz'), Texty.bodyName(t), Texty.bodyText(t)]),
                 [lamp('sym-spravne'), 'Schopnost', 'Něco navíc, když tvora zahraješ po správné odpovědi. Co která umí, je na další stránce.']
             ].map(([art, name, text]) => icon(art, `<b>${esc(name)}.</b> ${esc(text)}`)).join('')}</ul>`,
-            lines: ['Jídlo posiluje útok, nebo výdrž. Maso, ryby a hmyz posilují útok, rostliny, semínka a sušenky výdrž.', 'Když tvor aspoň dvě třetiny dnů jí na jednu stranu, posílí se jen ta, jinak obojí. Hraní učí schopnost.', 'Posílení má tvor, až dospívá, schopnost až v dospělosti.']
+            lines: ['Jídlo posiluje útok, nebo výdrž. Maso, ryby a hmyz posilují útok, rostliny, semínka a sušenky výdrž.', 'Převaha jedné strany (dvě třetiny dnů) posílí jen ji, jinak obojí. Hraní učí schopnost, každá hračka jednu.', 'Posílení má tvor, až dospívá, schopnost až v dospělosti.']
         },
         {
             id: 'schopnosti', title: 'Schopnosti z hraní', alt: '',

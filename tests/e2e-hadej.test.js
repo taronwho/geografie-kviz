@@ -146,7 +146,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         await assertFits(tab, 'začátek hádanky');
         await shot(tab, 'co-hra-zacatek-svetly-360');
 
-        // Co jsi zač? prozradí druh a odemkne otázky k němu
+        // „Co jsi zač?“ prozradí druh a odemkne otázky k němu
         await tab.click('[data-q="zaco"]');
         await tab.waitForSelector('[data-hadej-kind]');
         round = Co.ask(round, 'zaco');
@@ -333,7 +333,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
                 await tab.click(`[data-hadej-offer] [data-q="${leading.id}"]`);
                 await tab.waitForFunction(() => document.querySelectorAll('[data-hadej-clues] .hadej-clue').length === 3);
                 round = Co.ask(round, leading.id);
-                assert.equal(await points(tab), 7, 'navádějící za 2 body');
+                assert.equal(await points(tab), 7, 'návodná za 2 body');
             }
             await assertFits(tab, `po Co jsi zač? po stupních ${colorScheme}`);
             await shot(tab, `co-stupne-hra-${colorScheme}-360`);
