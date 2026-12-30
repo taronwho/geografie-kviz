@@ -108,13 +108,13 @@ test('Rozměry: voda uprostřed záběru, pozadí kryje scénu, tvor celý v zá
 
 test('Přesun k vodě a zpět: ptáci a vážka letí a mávají, mládě bez křídel skočí, ostatní jdou nízko při zemi', () => {
     const body = { l: 0.12, t: 0.1, r: 0.88, b: 0.9 };
-    const LETI = ['alkoun', 'kachna', 'labut', 'plamenak', 'vazka'];
+    const LETI = ['alkoun', 'tlustozoby', 'kachna', 'labut', 'mandarinka', 'plamenak', 'vazka'];
     for (const [sp, , z] of all.filter(([, , x]) => Z.TYPY[x.typ].voda)) for (const kridla of [true, false]) {
         const leti = LETI.includes(sp), plan = Z.planOf(z, 'cela', { peri: leti, kridla: leti && kridla }), label = `${sp} ${kridla}`;
         assert.equal(Boolean(z.leti), leti, sp);
         assert.equal(plan.cesty[0].druh, !leti ? 'skluz' : kridla ? 'let' : 'skok', label);
         // Mládě alkouna z moře na útes nevyskočí, všichni ostatní se vrátí stejnou cestou
-        assert.equal(plan.cesty.length, sp === 'alkoun' && !kridla ? 1 : 2, label);
+        assert.equal(plan.cesty.length, ['alkoun', 'tlustozoby'].includes(sp) && !kridla ? 1 : 2, label);
         for (const c of plan.cesty) {
             const times = plan.tvor.map(([t]) => t);
             assert.equal(times.indexOf(c.do), times.indexOf(c.od) + 1, `${label}: přesun je mezi dvěma sousedními polohami`);
