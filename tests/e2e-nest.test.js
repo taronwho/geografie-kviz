@@ -1382,7 +1382,7 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
         const text = await tab.textContent('#dialog-overlay');
         assert.match(text, /Z vejce se vyklubalo mládě!/);
         assert.match(text, /Je to dráček!/);
-        assert.match(text, /Super vzácný tvor/);
+        assert.match(text, /Legendární tvor/);
         await tab.fill('#nest-name', 'Plamínek');
         await tab.click('#dialog-overlay button[type="submit"]');
         await tab.waitForSelector(`[data-nest-screen="${screenOf('dracek', { phase: 1 })}"][data-nest-phase="1"]`);

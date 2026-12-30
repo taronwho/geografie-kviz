@@ -13,7 +13,7 @@ const img = (src, cls, alt = '') => `<img src="${src}" alt="${alt}" class="${cls
 const h = { Nest, esc, img, BalickyUi, feather: (cls) => img('pericko', cls), thumb: (c, cls) => img(c.hatched ? `tvor-${c.sp}` : `vejce-${c.eg.s}`, cls), cardThumb: (key, card, cls) => img(`karta-${card.sp}`, cls) };
 const base = { grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0 };
 const egg = (s, sp = 'dracek') => ({ ...base, eg: { s, c: 'kremova' }, sp, got: '2026-12-24', hatched: '', w: 'sklad', col: 'astralni' });
-const got = { f: 55, i: { mech: 35, vetvicky: 40, rybicka: 4 }, u: { serie: 1, attempt: 1, chain_rescue: 1 }, e: [{ id: 'a', c: egg('safirove') }, { id: 'b', c: egg('supinate') }] };
+const got = { f: 55, i: { mech: 35, vetvicky: 40, rybicka: 4 }, u: { serie: 1, attempt: 1, chain_rescue: 1 }, e: [{ id: 'a', c: egg('safirove') }, { id: 'b', c: egg('vodni', 'axolotl') }] };
 const clean = (html) => { assert.doesNotMatch(html, /…|\.\.\.|style="/, 'bez tří teček a inline stylů'); return html; };
 
 test('scéna: jen Vánoční obal, obrázky existují, obrázek obalu jako záloha', () => {
