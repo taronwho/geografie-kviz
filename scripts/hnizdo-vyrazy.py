@@ -589,6 +589,21 @@ for _n, _base, _eyes in (
     ('mlynarik-5', {**_KOI, 'w': 5.0, 'grow': 6, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [
         {'ell': (550.5, 487.0, 22.0, 18.5), 'in': 1},
         {'ell': (647.5, 480.0, 7.5, 16.5), 'in': -1, 'skin_tol': 45, 'tear': None, 'sparks': []}]),
+    ('zvonek-1', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (564.5, 628.0, 19.0, 18.5)}]),
+    ('zvonek-2', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (577.0, 549.0, 19.5, 18.5)}]),
+    ('zvonek-3', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (598.5, 505.5, 20.0, 19.0)}]),
+    ('zvonek-4', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (608.0, 458.0, 20.5, 19.5)}]),
+    ('zvonek-5', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (582.0, 429.0, 22.5, 20.5)}]),
+    ('cizek-1', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (562.0, 624.0, 20.5, 19.5)}]),
+    ('cizek-2', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (590.0, 556.5, 18.5, 17.0)}]),
+    ('cizek-3', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (592.0, 507.0, 18.5, 17.5)}]),
+    ('cizek-4', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (612.0, 471.5, 19.5, 18.0), 'kuze': (585, 468)}]),
+    ('cizek-5', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (617.0, 429.5, 17.5, 16.5), 'kuze': (592, 422)}]),
+    ('dlask-1', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (563.0, 629.0, 25.5, 24.5)}]),
+    ('dlask-2', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [{'ell': (585.0, 557.0, 14.5, 13.0), 'kuze': (562, 545)}]),
+    ('dlask-3', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [{'ell': (595.0, 513.0, 15.0, 13.5), 'kuze': (575, 534)}]),
+    ('dlask-4', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [{'ell': (612.5, 470.0, 16.5, 15.0), 'kuze': (590, 492)}]),
+    ('dlask-5', {**_KOI, 'w': 4.5, 'grow': 5, 'bulge': 0, 'skin_tol': 200, 'line': (62, 24, 34)}, [{'ell': (620.5, 437.5, 17.0, 15.5), 'kuze': (598, 459)}]),
 ):
     EYES[f'hnizdo-{_n}'] = {'make': VSE, 'base': _base, 'eyes': _eyes}
 # Modřinka: víčko pokračuje v tmavém pruhu přes oko, prstenec kolem oka je ale hlavně obrys oka a světlé tváře. Místo je kousek pruhu
@@ -599,6 +614,8 @@ for _n, _p in (('1', (532, 495)), ('2', (580, 425)), ('3', (605, 309)), ('4', (5
 # kotouč. Místo ke srovnání je šedé peří mezi okem a pruhem
 for _n, _p in (('2', (512, 497)), ('3', (513, 444)), ('4', (513, 406)), ('5', (524, 399))):
     EYES[f'hnizdo-parukarka-{_n}']['kuze_z'] = [(_p, 'šedý okraj tmavého pruhu u oka, víčko je jeho pokračování')]
+for _n, _p in ((4, (585, 468)), (5, (588, 426))):
+    EYES[f'hnizdo-cizek-{_n}']['kuze_z'] = [(_p, 'olivové peří tváře u oka, víčko je jeho pokračování')]
 # Hydra a bazilišek (29. 12. 2026, docs/obrazky/136-hydra-bazilisek.md): všechny výrazy z vlastního těla. Mnohoúhelník je změřený obrys
 # oka proti kůži kolem. Hydra má výraz ve všech hlavách naráz (1, 2, 3, 5 a 7 očí), slzičku jen nejvyšší hlava. Hvězda ve velkém oku
 # stojí mimo vlastní odlesk
@@ -1341,6 +1358,8 @@ SPECKS_KEEP = [
     ('hnizdo-mlynarik-5', 326, 322, 26, 'jemná kresba peří na bílé hrudi'),
     ('hnizdo-mlynarik-5', 299, 370, 18, 'jemná kresba peří na bílém břiše'),
     ('hnizdo-mlynarik-5', 324, 240, 16, 'vzdálené oko na okraji bílé hlavy'),
+    ('hnizdo-cizek-2', 312, 335, 22, 'jemná kresba peří na světlé hrudi'),
+    ('hnizdo-zvonek-2', 305, 355, 18, 'jemná kresba peří na světlé hrudi'),
 ]
 
 
