@@ -3316,12 +3316,16 @@ button.pas-odkaz { text-decoration: underline; text-decoration-color: rgb(110 76
    --hn-bed nastaví nest-ui.js fitScene v px scény podle DomovyUi.BED_PX (pixely pozadí), jinde je 0.
    Mládě a vejce se zanoří úměrně své velikosti: box tvora podle --hn-bed-k (fitScene), box efektů podle své --hn-scale.
    --hn-bed-y (DomovyUi.BED_Y) posune všechny stejně, když plocha leží jinde než mech v dubu (zídka: horní deska kamene) */
-[data-nest-stage] .hn-spot { top: calc(5.4% + var(--hn-bed-y, 0px) + var(--hn-bed, 0px) * var(--hn-bed-k, 1)); }
-[data-nest-stage] .hn-fxbox { top: calc(5.4% + var(--hn-bed-y, 0px) + var(--hn-bed, 0px) * var(--hn-scale, 1)); }
+:is([data-nest-stage], .hn-ride) .hn-spot { top: calc(5.4% + var(--hn-bed-y, 0px) + var(--hn-bed, 0px) * var(--hn-bed-k, 1)); }
+:is([data-nest-stage], .hn-ride) .hn-fxbox { top: calc(5.4% + var(--hn-bed-y, 0px) + var(--hn-bed, 0px) * var(--hn-scale, 1)); }
 /* Pelíšek mimo střed scény (potok, jezírko): tvor, vejce i efekty o --hn-bed-x vodorovně (fitScene podle DomovyUi.BED_X) */
-[data-nest-stage] .hn-spot, [data-nest-stage] .hn-fxbox { left: calc(50% + var(--hn-bed-x, 0px)); }
+:is([data-nest-stage], .hn-ride) .hn-spot, :is([data-nest-stage], .hn-ride) .hn-fxbox { left: calc(50% + var(--hn-bed-x, 0px)); }
 [data-nest-place="krmitko"] .hn-spot, [data-nest-place="krmitko"] .hn-fxbox { top: 13.62%; height: 52.7%; }
 .hn-due { background: #f0b43c; box-shadow: 0 0 0 1.5px #3a2817, 0 0 6px rgb(255 200 90 / 0.8); }
+/* Sklad vajec ve scéně (nest-sklad-ui.js): kulička u nového vejce zlehka pulzuje */
+@media (prefers-reduced-motion: no-preference) { .hn-sklad-new { animation: hn-sklad-new 1.8s ease-in-out infinite; } }
+@keyframes hn-sklad-new { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.28); } }
+.hn-sklad-tag { color: #3a2407; background-color: #f0b43c; }
 .hn-star-warm { background: #ffe6b8; box-shadow: 0 0 4px 1px rgb(255 190 120 / 0.75); }
 /* Posun Hnízdo ↔ Vánoční krmítko (nest-ui.js switchTo): vlastní vrstva nad obsahem (pod okny) s kopiemi obou obrazovek vedle sebe;
    animuje se jen transform. Nesouvisí s přechodem do Sovího lesa (.hn-trip). */

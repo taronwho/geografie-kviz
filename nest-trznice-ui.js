@@ -13,7 +13,7 @@
     const create = (ctx) => {
         const {
             Album, ART, BTN, BTN_SOFT, burzaChip, cap, CHIP, current, daysText, deps, eggImg, esc, feather, fem, H1, here, hereId, HINT, homeChip, img,
-            kindWord, load, MARKET_CATS, Nest, now, plural, ROOT, save, shortDate, sound, SUB, thumb, today, dialog, react, render
+            kindWord, load, MARKET_CATS, Nest, now, plural, ROOT, save, shortDate, sklad, sound, SUB, thumb, today, dialog, react, render
         } = ctx;
         const ZasobaUi = typeof module === 'object' && module.exports ? require('./nest-zasoba-ui.js') : root.MudrlantNestZasobaUi;
         // ----- Tržnice -----
@@ -99,7 +99,7 @@
                     <div data-stored="${esc(id)}" class="hn-panel${Nest.isSuperEgg(c.eg) && !c.hatched ? ' hn-super-row' : ''} flex shrink-0 items-center gap-2 rounded-2xl px-2.5 py-1">
                         <button type="button" data-action="nest-profile" data-id="${esc(id)}" aria-label="${esc(`Profil: ${c.hatched ? c.name : Nest.eggName(c)}`)}" class="flex min-h-[2.75rem] min-w-0 flex-1 items-center gap-2 rounded-xl text-left">
                         ${thumb(c, 'hn-egg-pick h-11 w-11 shrink-0 short:h-10 short:w-10')}
-                        <span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[13px] font-black leading-tight">${esc(c.hatched ? c.name : Nest.isSuperEgg(c.eg) ? Nest.eggName(c) : Nest.EGG_TIERS[Nest.eggTier(c)])}</span><span class="${Nest.isSuperEgg(c.eg) && !c.hatched ? 'hn-super-text' : 'hn-ink-2'} block text-[11px] font-semibold leading-tight">${c.w === 'wait' ? 'Čeká u babičky sovy' : Nest.storeKeeps(c) ? 'Nikdy nevychladne' : `Vychladne za ${daysText(left)}`}</span></span>
+                        <span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[13px] font-black leading-tight">${esc(c.hatched ? c.name : Nest.isSuperEgg(c.eg) ? Nest.eggName(c) : Nest.EGG_TIERS[Nest.eggTier(c)])}${sklad.tag(id)}</span><span class="${Nest.isSuperEgg(c.eg) && !c.hatched ? 'hn-super-text' : 'hn-ink-2'} block text-[11px] font-semibold leading-tight">${c.w === 'wait' ? 'Čeká u babičky sovy' : Nest.storeKeeps(c) ? 'Nikdy nevychladne' : `Vychladne za ${daysText(left)}`}</span></span>
                         </button>
                         <button type="button" data-action="nest-sell" data-id="${esc(id)}" aria-label="Předat do dobrých rukou" class="${BTN_SOFT} !px-2 shrink-0">${feather('h-4 w-4')}${Nest.sellPrice(c)}</button>
                         <button type="button" data-action="nest-to-nest" data-id="${esc(id)}" class="${BTN} !px-2.5 shrink-0">${Nest.kindFor(c) === 'krmitko' ? 'Do krmítka' : Nest.luckyEgg(c) ? 'Na louku' : Nest.ownHomeEgg(c) ? 'Do domova' : c.hatched && Nest.isDomov(Nest.placeFor(state, c) || Nest.placeOf(c)) ? 'Do domova' : 'Do hnízda'}</button>
@@ -116,7 +116,7 @@
                         <span data-nest-feathers class="${CHIP}">${feather('h-6 w-6 -my-1')}<span class="tabular-nums">${bal.feathers}</span></span>
                         ${burzaChip()}
                     </div>
-                    <div role="tablist" class="hn-tabs grid shrink-0 grid-cols-4 gap-1 rounded-2xl p-1">${tabs.map(([id, label]) => `<button type="button" role="tab" data-action="nest-market-tab" data-tab="${id}" aria-selected="${ctx.marketTab === id}" class="min-h-[2.5rem] min-w-0 rounded-xl px-0.5 text-[11.5px] font-black leading-tight ${ctx.marketTab === id ? 'hn-tab-on' : 'hn-tab'}">${esc(label)}</button>`).join('')}</div>
+                    <div role="tablist" class="hn-tabs grid shrink-0 grid-cols-4 gap-1 rounded-2xl p-1">${tabs.map(([id, label]) => `<button type="button" role="tab" data-action="nest-market-tab" data-tab="${id}" aria-selected="${ctx.marketTab === id}" class="relative min-h-[2.5rem] min-w-0 rounded-xl px-0.5 text-[11.5px] font-black leading-tight ${ctx.marketTab === id ? 'hn-tab-on' : 'hn-tab'}">${esc(label)}${id === 'sklad' ? sklad.dot(state) : ''}</button>`).join('')}</div>
                     ${body}
                 </div>`;
         };

@@ -95,13 +95,11 @@ def hnizda():
                 if t != 'den':
                     if i == n: a = rz(rd(I + (f'{h}-{t}' if os.path.exists(I + f'{h}-{t}.webp') else f'domov-{h}-{t}') + '.webp'), W, H)
                     elif os.path.exists(B + 'vrstvy/' + nm.replace('.webp', f'-{t}.webp')): a = rz(rd(B + 'vrstvy/' + nm.replace('.webp', f'-{t}.webp')), W, H)  # přesvětlený originál
-                    elif h == 'lipa' and i == n - 1: a = apply(lut(t, dvojice=[(I + 'lipa', 1)]), a)  # strom zblízka se stmívá jako hnízdo samo
+                    elif (h == 'lipa' and i == n - 1) or (h == 'krmitko' and i >= n - 2): a = apply(lut(t, dvojice=[(I + h, 1)]), a)  # strom zblízka se stmívá jako hnízdo samo
                     else: a = nocni(a, t)
-                    if h == 'lipa' and i == 1:  # háj kolem lípy má i večer a v noci stejné světlo jako hnízdo, do krajiny přechází zvolna
-                        yy, xx = np.mgrid[0:H, 0:W]; r = np.hypot((xx / W - .5) / .5, (yy / H - .53) / .3)
-                        a = a + (apply(lut(t, dvojice=[(I + 'lipa', 1)]), src[..., :3]) - a) * (1 - sm(.3, 1, r))[..., None]
                     znam = e < .05; cil = vyrez(prev, x, y, w, W, H)
-                    if i == n - 1 and h != 'krmitko':  # dovnitř ladí s hnízdem v téže denní době (krmítko má jiné, rozostřené pozadí)
+                    if h == 'lipa' and i == n - 1: znam = e < 0  # přidává se přes celou obrazovku naráz, s krajinou kolem se neladí
+                    if i == n - 1:  # dovnitř ladí s hnízdem v téže denní době
                         _, cx, cy, cw = ls[n]; hn = rz(rd(I + (f'{h}-{t}' if os.path.exists(I + f'{h}-{t}.webp') else f'domov-{h}-{t}') + '.webp'), round(cw * W), round(cw * H))
                         x0, y0 = round(cx * W), round(cy * H); cil = cil.copy(); cil[y0:y0 + hn.shape[0], x0:x0 + hn.shape[1]] = hn[:H - y0, :W - x0]
                         u = np.zeros((H, W), bool); p = round(.04 * W); u[y0:y0 + hn.shape[0], x0:x0 + hn.shape[1]] = True; u[y0 + p:y0 + hn.shape[0] - p, x0 + p:x0 + hn.shape[1] - p] = False
@@ -111,6 +109,16 @@ def hnizda():
                 save(f'let-{h}-{i}-{t}', a, al, q=78)
                 full = vyrez(prev, x, y, w, W, H); prev = a * al[..., None] + full * (1 - al[..., None])
         print(h, flush=True)
+def zima():
+    # Lípa pod sněhem: stejný obraz jako předposlední vrstva letu (let-lipa-2), jen zasněžený, uprostřed ladí se zasněženou scénou
+    W, H = 1080, 1920; x, y, w = json.load(open(ROOT + '/scripts/krajina-pokus/lety/vrstvy.json'))['lipa'][-1][1:]
+    a = rd(B + 'vrstvy/lipa-zima.webp'); e = kraj(W, H)
+    for t in TODS:
+        b = a if t == 'den' else apply(lut(t, dvojice=[(I + 'zima-lipa', 1)]), a)
+        hn = rz(rd(I + f'zima-lipa-{t}.webp'), round(w * W), round(w * H)); x0, y0 = round(x * W), round(y * H)
+        cil = b.copy(); cil[y0:y0 + hn.shape[0], x0:x0 + hn.shape[1]] = hn
+        u = np.zeros((H, W), bool); p = round(.04 * W); u[y0:y0 + hn.shape[0], x0:x0 + hn.shape[1]] = True; u[y0 + p:y0 + hn.shape[0] - p, x0 + p:x0 + hn.shape[1] - p] = False
+        save(f'let-lipa-zima-{t}', srovnej(b, cil, u | (e < .02)), sm(.004, .05, e), q=78)
 def les():
     Z = lambda n: Image.open(B + 'vrstvy/' + n + '.webp').convert('RGBA')
     for nm, w in (('brana', 1080), ('brana2', 1080), ('nitro', 1080), ('oblouk', 1080)):

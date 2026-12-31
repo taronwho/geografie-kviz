@@ -152,6 +152,37 @@ test('Krajina z dálky: značky, let na místo a k hnízdu, obyvatelé, dárky',
         await context.close();
     });
 
+    await t.test('let do hnízda: tvor sedí v pelíšku celou cestu, na konci neposkočí', async () => {
+        const c = { tri: adult('triceratops', 'pravek', 8, 'Tery'), hyl: adult('hyl', 'krmitko', 9, 'Hýlek'), ber: adult('beruska', 'louka', 10, 'Bera') };
+        const { context, tab, problems } = await open({ state: seeded(c), reducedMotion: 'no-preference', viewport: { width: 390, height: 780 } });
+        await enter(tab);
+        await tab.evaluate(() => { window.__mudrlantLet = true; });
+        await tab.click('[data-action="nest-forest"]');
+        await screen(tab, 'forest');
+        for (const home of ['pravek', 'krmitko', 'louka', 'stit']) {
+            await tab.click('[data-action="nest-land-open"]');
+            await tab.waitForFunction(() => window.__mudrlantLet && window.__mudrlantLet.draw);
+            await tab.evaluate(() => { window.__mudrlantLet.end(); window.__mudrlantLet = true; });
+            await screen(tab, 'krajina');
+            await tab.evaluate((id) => document.querySelector(`.hn-land-pin[data-home="${id}"]`).click(), home);
+            await tab.evaluate((id) => document.querySelector(`.hn-land-pin[data-home="${id}"]`).click(), home);
+            await tab.waitForFunction(() => window.__mudrlantLet && window.__mudrlantLet.draw);
+            const off = await tab.evaluate(() => {
+                window.__mudrlantLet.draw(1);
+                const box = (el) => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.width]; };
+                const real = [...document.querySelectorAll('[data-nest-stage] .hn-spot')].filter(el => !el.closest('.hn-trip')).map(box);
+                const copy = [...document.querySelectorAll('.hn-ride .hn-spot')].map(box);
+                window.__mudrlantLet.end();
+                window.__mudrlantLet = true;
+                return { n: [real.length, copy.length], d: Math.max(...real.flatMap((r, i) => r.map((v, j) => Math.abs(v - copy[i][j])))) };
+            });
+            assert.ok(off.n[0] > 0 && off.n[0] === off.n[1], `${home}: ${off.n}`);
+            assert.ok(off.d < 1.5, `${home}: tvor na konci letu poskočí o ${off.d} px`);
+        }
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
     await t.test('obyvatelé: ze seznamu rovnou k tvorovi; Zpět vede do krajiny a do hnízda', async () => {
         const { context, tab, problems } = await open();
         await enter(tab);

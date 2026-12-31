@@ -338,7 +338,8 @@ test('Hnízdo oddíl 24: 215 stylů karty, odhalení, šance a pojistka, styly k
         await tab.waitForSelector('#dialog-overlay [data-card-reveal][data-open]');
         await tab.waitForTimeout(1200);
         const info = await tab.textContent('#dialog-overlay [data-reveal-info]');
-        assert.match(info, /Šance na tuto vzácnost byla \d[\d,]* %/);
+        const sance = await tab.$eval('#dialog-overlay [data-card-reveal]', el => !['zakladni', 'obycejna'].includes(el.dataset.cardReveal));
+        assert.equal(/Šance na tuto vzácnost byla \d[\d,]* %/.test(info), sance, 'věta o šanci až od Neobvyklé');
         assert.doesNotMatch(await tab.textContent('#dialog-overlay'), /Mudrlant/);
         const roll = Nest.parse(await nestState(tab)).c.tvor.kr.r.find(r => r.k === 'd');
         assert.equal(roll.s, 'zlato');
@@ -513,7 +514,7 @@ test('Hnízdo oddíl 30: karty vzácných vajec a karty fází', { skip: !chromi
             assert.equal(roll.v, 1, 'odhalení se zapíše');
             const info = await tab.textContent('#dialog-overlay [data-reveal-info]');
             assert.match(info, new RegExp(Cards.tierName(roll.t)));
-            assert.match(info, /Šance na tuto vzácnost byla \d/);
+            assert.equal(/Šance na tuto vzácnost byla \d/.test(info), !['zakladni', 'obycejna'].includes(roll.t), 'věta o šanci až od Neobvyklé');
             await assertFits(tab, `${label}: odhalená karta vejce`);
             await shot(tab, `vejce-odhaleni-${viewport.width}-${colorScheme}`);
             // Okno karty vejce: náhled, stažení, sdílení, šance

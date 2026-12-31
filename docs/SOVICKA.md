@@ -216,3 +216,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [206. Křivka obecná, brkoslav severní a králíček obecný (30. 12. 2026, schéma 143)](sovicka/206-krivka-brkoslav-kralicek.md)
 - [207. Přehlednější Tržnice (30. 12. 2026)](sovicka/207-prehledna-trznice.md)
 - [208. Zasněžený dub, lípa a skála (30. 12. 2026)](sovicka/208-zasnezena-hnizda.md)
+- [209. Sklad vajec přímo v hnízdě (31. 12. 2026)](sovicka/209-sklad-vajec-v-hnizde.md)

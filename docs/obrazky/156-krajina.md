@@ -93,12 +93,25 @@ Rozmazaný okraj krajiny, jiné světlo kolem hnízd a obloha u berušky. Vše `
 | Svah z výšky (25 %, 30 %, šířka 50 % obrazu svahu) | `9SKSo9vjM7SksoS0DG6Q` | podklad dalšího řádku |
 | Svah s loukou vcelku | `EIgWhxj2LyTViecVdUBv` | použitý |
 | Louka zblízka bez kostkatých keřů | `Zfhenjf7yijdy4qGkSac` | použitý |
-| Lípa v prosluněném háji | `NnonQOVCr16T4l6xH0An` | použitý |
-| Krmítko v tmavých větvích | `dGjMKkaWkObFNXfks9DP` | použitý |
+| Lípa v prosluněném háji | `NnonQOVCr16T4l6xH0An` | nahrazený |
+| Krmítko v tmavých větvích | `dGjMKkaWkObFNXfks9DP` | nahrazený |
 | Pravěká mýtina z výšky | `HfTWfyoLHqSpiygcgnUh` | použitý |
 | Nepoužité pokusy o svah | `oOO6zJByG738DZ7qvpfH`, `AduXp1XYL5Lhv52vJZ6j` (`muse-image-2`, 61 kr.) | první louku přiblížil, druhý vymazal květy |
 
 Celkem 12 obrazů po 859 kr. a jeden za 61 kr., asi 10 400 kr. Denní vrstvy a scénu louky z nich skládá `scripts/krajina-pokus/lety/opravy.py`. Jeden let se přegeneruje `JEN=louka python3 scripts/krajina-vrstvy.py hnizda`. Lípa se stmívá podle vlastní scény, okolí listu má vlastní soumrak a noc.
 
+### Světlo krmítka a lípy (31. 12. 2026 odpoledne)
+Uživatel: „U krmítka i u lípy je pořád divný přechod těch světel.“ Vše `gemini-nano-banana-3` 4K, 9:16, 859 kr. za obraz, ve stejném flow.
+
+| Obraz | Generace | Předloha |
+|---|---|---|
+| Krmítko o pár kroků dál, stejný světlý zimní les | `2KA4b4XQoG7mT4AH0o4Y` | scéna krmítka uprostřed plátna |
+| Celý smrk s krmítkem | `ypQU6bH3uh7yxoeBuzdL` | předchozí obraz uprostřed plátna |
+| Zasněžený svah s tímto smrkem | `JlOP4FMCevNoM3jXZfjY` | svah s vloženým předchozím obrazem |
+| Lípa ve světle krajiny | `NtiBEmPFXvSXXXatHBZE` | lípa v prosluněném háji |
+| Okolí lípy pod sněhem | `33PUyywd9UFASAowzt0W` | lípa zblízka s vloženou zasněženou scénou |
+
+Pokyn ve všech: prostřední malba zůstává přesně na místě, okolí pokračuje ve stejném světle, žádný viditelný rámeček. Navíc nepoužitá ikona přepravky `2wCwGky8cMpUQoSkNGYY` (`muse-image-2`, 61 kr.), hra už lepší měla. Celkem 4 356 kr. Zimní vrstvu udělá `python3 scripts/krajina-vrstvy.py zima`.
+
 ### Soubory pro aplikaci
-`python3 scripts/krajina-vrstvy.py [krajina|mista|hnizda|les]` udělá ze zdrojů v `branding/krajina/` soubory `icons/hnizdo/krajina/` (WebP, 121 souborů, asi 25 MB, stahují se jen potřebné): krajina, místa s měkkým průhledným okrajem, vrstvy letů `let-<hnízdo>-<krok>` a vrstvy vjezdu do lesa `les-*`, vše pro den, soumrak a noc.
+`python3 scripts/krajina-vrstvy.py [krajina|mista|hnizda|les]` udělá ze zdrojů v `branding/krajina/` soubory `icons/hnizdo/krajina/` (WebP, 124 souborů, asi 25 MB, stahují se jen potřebné): krajina, místa s měkkým průhledným okrajem, vrstvy letů `let-<hnízdo>-<krok>` a vrstvy vjezdu do lesa `les-*`, vše pro den, soumrak a noc.
