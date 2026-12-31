@@ -174,42 +174,23 @@
             }
         };
         // Krajina se vším, co hráč má: místa s obyvateli a hnízda (jen ta, která má postavená). deep = { home | kraj } cíl letu, kreslí se celý
-        const tmpOf = (s) => {
-            const T = s.tmp || (s.tmp = canvas(s.c.width, s.c.height));
-            if (T.width !== s.c.width || T.height !== s.c.height) { T.width = s.c.width; T.height = s.c.height; }
-            return T;
-        };
-        // Plocha mimo krajinu (širší displej a začátek letu): rozostřené pokračování krajiny, které do ní měkce přechází
+        // Plocha mimo krajinu (začátek a konec letu, širší displej): krajina tam pokračuje panoramatem, ve kterém leží přesně uprostřed.
+        // Úplně za ním (hodně široké okno) je jeho rozostřená zmenšenina
+        const PANO = { x: -1 / 3, y: -A / 3, w: 5 / 3 };
         const sides = (s, cam, t) => {
-            const list = mips(art('krajina', t));
-            const y1 = cam.y + cam.k * A;
-            if (!list || (cam.x <= 0 && cam.x + cam.k >= s.W && cam.y <= 0 && y1 >= s.H)) return;
-            const T = tmpOf(s);
-            const g = pen(T);
-            g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, T.width, T.height); g.setTransform(s.r, 0, 0, s.r, 0, 0);
-            const m = list[list.length - 1];
-            const w = Math.max(s.W, s.H / A) * 1.05;
-            g.drawImage(m, (s.W - w) / 2, (s.H - w * A) / 2, w, w * A);
-            g.fillStyle = 'rgb(13 26 18 / 0.3)'; g.fillRect(0, 0, s.W, s.H);
-            // Vyříznout krajinu s měkkým okrajem na těch stranách, kde za ní něco je
-            const e = cam.k * 0.07;
-            const soft = (a, b, vertical) => { const G = vertical ? g.createLinearGradient(0, a, 0, b) : g.createLinearGradient(a, 0, b, 0); return G; };
-            const H = canvas(T.width, T.height);
-            const h = pen(H); h.setTransform(s.r, 0, 0, s.r, 0, 0);
-            h.fillStyle = '#000'; h.fillRect(cam.x, cam.y, cam.k, cam.k * A);
-            h.globalCompositeOperation = 'destination-in';
-            const band = (from, to, vertical, lo, hi) => {
-                const G = soft(from, to, vertical);
-                const n = e / (to - from);
-                G.addColorStop(0, lo ? 'rgba(0,0,0,0)' : '#000'); if (lo) { G.addColorStop(n * 0.5, 'rgba(0,0,0,0.5)'); G.addColorStop(n, '#000'); }
-                if (hi) { G.addColorStop(1 - n, '#000'); G.addColorStop(1 - n * 0.5, 'rgba(0,0,0,0.5)'); }
-                G.addColorStop(1, hi ? 'rgba(0,0,0,0)' : '#000');
-                h.fillStyle = G; h.fillRect(0, 0, s.W, s.H);
-            };
-            if (cam.x > 0 || cam.x + cam.k < s.W) band(cam.x, cam.x + cam.k, false, cam.x > 0, cam.x + cam.k < s.W);
-            if (cam.y > 0 || y1 < s.H) band(cam.y, y1, true, cam.y > 0, y1 < s.H);
-            g.globalCompositeOperation = 'destination-out'; g.drawImage(H, 0, 0, s.W, s.H); g.globalCompositeOperation = 'source-over';
-            s.g.globalAlpha = 1; s.g.drawImage(T, 0, 0, s.W, s.H);
+            const inside = (x, y, w) => x <= 0 && y <= 0 && x + w >= s.W && y + w * A >= s.H;
+            const pano = art('krajina-pano', t);
+            const list = mips(pano);
+            if (!list || inside(cam.x, cam.y, cam.k)) return;
+            if (!inside(cam.x + PANO.x * cam.k, cam.y + PANO.y * cam.k, PANO.w * cam.k)) {
+                const w = Math.max(s.W, s.H / A) * 1.05;
+                s.g.globalAlpha = 1;
+                s.g.drawImage(list[list.length - 1], (s.W - w) / 2, (s.H - w * A) / 2, w, w * A);
+                s.g.fillStyle = 'rgb(13 26 18 / 0.3)'; s.g.fillRect(0, 0, s.W, s.H);
+                inCam(s, cam, soften(pano, 0.06), PANO);
+                return;
+            }
+            inCam(s, cam, pano, PANO);
         };
         const LAST = (1912 / 1080); // obraz hnízda je o vlásek nižší než 16 : 9
         const drawLand = (s, cam, world, deep = {}, pom = 0) => {
@@ -223,6 +204,7 @@
             const krajL = deep.kraj && deep.kraj !== 'les' ? world.kraje[deep.kraj] : null;
             const covered = krajL && wrapped(krajL, 0.06);
             if (from < 0 && !covered) {
+                sides(s, cam, t);
                 inCam(s, cam, art('krajina', t), { x: 0, y: 0, w: 1 });
                 for (const [kraj, l] of Object.entries(world.kraje)) if (kraj !== deep.kraj) inCam(s, cam, art(kraj === 'prales' ? 'prales-dalka' : kraj, t), l);
                 for (const [home, ls] of Object.entries(world.homes)) if (home !== deep.home) inCam(s, cam, art(`let-${home}-1`, t), ls[0]);
@@ -232,39 +214,21 @@
                 else inCam(s, cam, art(deep.kraj, t), krajL);
             }
             if (!covered) drawFolk(s, cam, world.folk, t, deep.ghost ? deep.kraj : '');
-            sides(s, cam, t);
             if (!layers) return;
             const n = layers.length;
-            // Lípa: bližší obraz má za kmenem prosluněný les, zdálky by kolem stromu svítil. Dokud je malý, stačí strom namalovaný
-            // v obrazu pod ním (stejný tvar na stejném místě), bližší se přidává až s přiblížením
-            const near = (l, i) => (deep.home === 'lipa' && i ? sm(0.5, 1, l.w * cam.k / s.W) : 1);
+            // Bližší obraz, který by zdálky vypadal jako vlepený (jiný úhel pohledu nebo jiné světlo), se přidává až s přiblížením. Do té doby
+            // stačí to, co je na stejném místě namalované v obrazu pod ním: [vrstva, od, do] v podílu šířky obrazovky
+            const [nearAt, near0, near1] = { krmitko: [n - 1, 0.62, 1], louka: [2, 0.55, 1.25], pravek: [1, 0.55, 1.25] }[deep.home] || [n, 0, 1];
+            const near = (i) => (i >= nearAt ? sm(near0, near1, layers[nearAt].w * cam.k / s.W) : 1);
             for (let i = Math.max(0, from); i < n - 1; i++) {
                 const l = layers[i];
-                inCam(s, cam, art(`let-${deep.home}-${i + 1}`, t), l, near(l, i));
-                if (deep.home === 'louka' && i === 1) inCam(s, cam, art('let-louka-2dalka', t), l, sm(1.1, 3, pom * layers[n - 1].w / l.w));
+                inCam(s, cam, art(`let-${deep.home}-${i + 1}`, t), l, near(i));
             }
             const l = layers[n - 1];
             const whole = deep.scene; // obraz hnízda, jak je na obrazovce (v zimě zasněžený)
             const X = cam.x + l.x * cam.k, Y = cam.y + l.y * cam.k, pw = l.w * cam.k, ph = pw * LAST;
-            if (deep.home === 'louka' && pom < 1.8 && mips(whole)) {
-                // Sklopení kamery: obloha s kopci odjede nahoru, pod obzorem se otevře louka
-                const w = s.W, h = s.H, up = sm(1, 1.42, pom), d = Math.max(Y - deep.y, up * 0.62 * h);
-                const T = tmpOf(s);
-                const tg = pen(T);
-                const belt = (a0, a1) => { const G = tg.createLinearGradient(0, a0, 0, a1); G.addColorStop(0, 'rgba(0,0,0,0)'); G.addColorStop(1, '#000'); tg.globalCompositeOperation = 'destination-in'; tg.globalAlpha = 1; tg.fillStyle = G; tg.fillRect(0, 0, w, h); tg.globalCompositeOperation = 'source-over'; };
-                const clear = () => { tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, T.width, T.height); tg.setTransform(s.r, 0, 0, s.r, 0, 0); tg.globalAlpha = 1; };
-                clear(); tg.drawImage(s.c, 0, 0, w, h); belt(Y + 0.235 * ph - d, Y + 0.33 * ph - d);
-                const im = cache.get(soften(whole, 0.07)).image, grow = 1 + 0.12 * up;
-                g.globalAlpha = 1;
-                g.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight * 0.6, w / 2 - (w / 2 - X) * grow, Y - d, pw * grow, ph * 0.6);
-                g.drawImage(T, 0, 0, w, h);
-                const al = 1 - sm(1.02, 1.3, pom);
-                if (al > 0) { clear(); tg.drawImage(im, X, Y, pw, ph); belt(Y + 0.235 * ph, Y + 0.33 * ph); g.globalAlpha = al; g.drawImage(T, 0, 0, w, h); }
-                inCam(s, cam, art('let-louka-3bez', t), l, 1, LAST);
-                return;
-            }
-            inCam(s, cam, art(deep.home === 'louka' ? 'let-louka-3bez' : `let-${deep.home}-${n}`, t), l, near(l, n - 1), LAST);
-            if (deep.home !== 'louka') put(s, soften(whole, 0.07), X, Y, pw, ph, 1 - sm(1, deep.snow ? 1.9 : 1.045, pom));
+            inCam(s, cam, art(`let-${deep.home}-${n}`, t), l, near(n - 1), LAST);
+            put(s, soften(whole, 0.07), X, Y, pw, ph, 1 - sm(1, deep.snow ? 1.9 : 1.045, pom));
         };
         // Krajina s otvorem v bráně lesa (skrz něj je vidět dovnitř)
         const holed = (world) => {
@@ -346,7 +310,7 @@
             kraje: Object.fromEntries(Nest.krajList(state).filter(k => k.id !== 'les').map(k => { const [x, y, w] = Kraje.KRAJE[k.id].at; return [k.id, { x, y: y * A, w }]; })),
             homes: Object.fromEntries(homes(state).filter(place => Kraje.LETY[place]).map(place => [place, chain(Kraje.LETY[place])]))
         });
-        const landFiles = (w) => [art('krajina', w.tod), ...Object.keys(w.kraje).map(k => art(k === 'prales' ? 'prales-dalka' : k, w.tod)), ...Object.keys(w.homes).map(h => art(`let-${h}-1`, w.tod)), ...w.folk.flatMap(f => [Nest.owlArt(f.look, 5), Nest.maskArt(Nest.owlArt(f.look, 5))])];
+        const landFiles = (w) => [art('krajina', w.tod), art('krajina-pano', w.tod), ...Object.keys(w.kraje).map(k => art(k === 'prales' ? 'prales-dalka' : k, w.tod)), ...Object.keys(w.homes).map(h => art(`let-${h}-1`, w.tod)), ...w.folk.flatMap(f => [Nest.owlArt(f.look, 5), Nest.maskArt(Nest.owlArt(f.look, 5))])];
         const LES_FILES = ['les-nitro', 'les-oblouk', 'les-stromy', 'les-siroky', 'les-zavoj', 'les-brana', 'les-brana2'];
         const goalFiles = (goal, t) => {
             if (goal.kraj === 'les') return [...LES_FILES.map(n => art(n, t)), `${DIR}/les-dira.webp`, lesBg(t), lesExt(t)];
@@ -354,8 +318,8 @@
             if (!goal.home) return [];
             const scene = Nest.sceneArt(goal.home, t);
             if (goal.home === 'nest') return [...LES_FILES.map(n => art(n, t)), `${DIR}/les-dira.webp`, scene];
-            const steps = (Kraje.LETY[goal.home] || []).map((_, i) => art(`let-${goal.home}-${i + 1}`, t)).filter(src => !/let-louka-3-/.test(src));
-            return [...steps, ...(goal.home === 'louka' ? [art('let-louka-2dalka', t), art('let-louka-3bez', t)] : []), scene];
+            const steps = (Kraje.LETY[goal.home] || []).map((_, i) => art(`let-${goal.home}-${i + 1}`, t));
+            return [...steps, scene];
         };
         const ready = (list) => Promise.all([...new Set(list)].map(load1)).then(all => all.every(Boolean));
 

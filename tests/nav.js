@@ -142,8 +142,12 @@ const landTo = async (page, id) => {
     if (!await page.$('[data-nest-screen="krajina"]')) { await still(); await page.click('[data-action="nest-land-open"]'); }
     await page.waitForSelector('[data-nest-screen="krajina"] [data-krajina-canvas][data-ready]', { timeout: 15000 });
     await still();
-    await page.evaluate((id) => document.querySelector(`.hn-land-pin[data-kraj="${id}"], .hn-land-pin[data-home="${id}"]`).click(), id);
-    await page.click('[data-krajina-card] [data-action="nest-land"]');
+    // Hlavní dub na mapě značku nemá, vede k němu Zpět do hnízda
+    if (id === 'nest') await page.click('[data-nest-screen="krajina"] [data-action="nest-home"]');
+    else {
+        await page.evaluate((id) => document.querySelector(`.hn-land-pin[data-kraj="${id}"], .hn-land-pin[data-home="${id}"]`).click(), id);
+        await page.click('[data-krajina-card] [data-action="nest-land"]');
+    }
     await page.waitForSelector('[data-nest-screen="krajina"]', { state: 'detached', timeout: 15000 });
     await still();
 };

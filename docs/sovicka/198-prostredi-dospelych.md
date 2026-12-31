@@ -91,7 +91,7 @@ Uživatel: „tam na té mapě žádná hnízda nejsou, jak to bude udělané, a
 - Nejdřív lípa jako zkouška, po schválení ostatní základní hnízda a pak domovy.
 - 31. 12. 2026 hotové lety z krmítka, louky, Nebeské terasy, pravěké mýtiny, dračí sluje a skalního štítu (nejdřív místa tvorů, které hráči mají). Výchozí poloha v krajině je v `scripts/krajina-pokus/mapa-hnizd.py`, přesná v `scripts/krajina-pokus/lety/vrstvy.json`.
 - Hnízdo má v krajině **skutečnou velikost** vůči stromům: krmítko je jako krabice od bot a visí na velkém smrku, list na louce se z dálky ztratí mezi květinami.
-- Z louky se kamera napřed skloní: obzor s oblohou odjede nahoru a pod ním se otevře louka.
+- Louka je od 31. 12. 2026 bez oblohy (přání uživatele), takže se od ní letí rovnou, bez sklápění kamery.
 
 ### 198.8 Hotovo v aplikaci (31. 12. 2026)
 - Data: `nest-kraje.js` (kdo kam patří, body tvorů, jejich velikost, poloha hnízd a kroky letů). Ve stavu hry se nic nemění, dospělý venku má dál `w = 'forest'` a kraj se pozná z druhu. Dárky, učení, parťák, strážce i páry fungují všude stejně.
@@ -99,4 +99,6 @@ Uživatel: „tam na té mapě žádná hnízda nejsou, jak to bude udělané, a
 - **Mapa zůstává volná** (uživatel 31. 12. 2026: „Popisky tam takhle být nemůžou mapa není. Vůbec vidět“). Na místech jsou jen malé značky, větší s ikonou pro místa s obyvateli (s dárkem v rohu) a menší tečky pro hnízda. Klepnutí na značku ukáže název a kdo tam bydlí na místě spodních tlačítek, letí se tlačítkem Letět nebo druhým klepnutím.
 - Na mapě jsou jen místa, kde někdo bydlí, a hnízda s tvorem nebo vejcem. Tajemná hnízda na ní nejsou.
 - Hnízda s vlastním letem: lípa, krmítko, louka, Nebeská terasa, Pravěká mýtina, Dračí sluj, Skalní štít. Ostatní se zatím v krajině měkce rozplynou.
+- **Žádný rozmazaný rámeček** (uživatel 31. 12. 2026: „Hlavně je vždycky nějaký rozmazaný rámeček dokola“). Za okraji krajiny je panorama `krajina-pano-<doba>`, na kterém krajina leží přesně uprostřed. Rozostřené zůstává jen úplně za ním ve velmi širokém okně.
+- **Stejné světlo hnízda a okolí** (uživatel: „jiná osvětlení těsně kolem toho hnízda než v okolí“). Lípa stojí v prosluněném háji, krmítko visí v tmavých větvích, Pravěká mýtina je z výšky skutečná mýtina a svah s loukou je jeden obraz. Obraz s jiným úhlem pohledu nebo pozadím se přidává až při přiblížení (`near` v `nest-krajina-ui.js`).
 - Zatím není zasněžená krajina.
