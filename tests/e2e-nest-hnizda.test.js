@@ -835,6 +835,8 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
             assert.ok(info.r[0] >= info.S[0] && info.r[1] >= info.S[1] && info.r[2] <= info.S[2] && info.r[3] <= info.S[3], `${label}: bublina celá ve scéně ${JSON.stringify(info)}`);
             const overlap = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
             for (const block of info.blocks) assert.equal(overlap(info.r, block), 0, `${label}: bublina nezakrytá ${JSON.stringify(block)}`);
+            // Tečky nebo počítadlo hnízd pod tvorem po dobu bubliny ustoupí (31. 12. 2026)
+            assert.equal(await tab.$eval('#nest-lipa [data-place-dots]', el => getComputedStyle(el).opacity), '0', `${label}: počítadlo hnízd ustoupí bublině`);
             assert.match(info.text, /Premier League je nejvyšší anglická fotbalová ligová soutěž\./);
             // Žádný prázdný pruh: části bubliny nemají vlastní pozadí
             assert.ok(info.kids.every(bg => /rgba\(0, 0, 0, 0\)|transparent/.test(bg)), `${label}: části bubliny bez vlastního pozadí ${info.kids}`);

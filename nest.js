@@ -136,7 +136,7 @@
         // stejná pravidla jako ostatní běžné sovy, dělí se s nimi o běžné vejce. Výreček americký má i přirozenou šedou formu.
         kralici: { name: 'Sýček králičí', short: 'Sýček králičí', tier: 'bezne', fact: 'Malá sova na dlouhých nohách z amerických plání. Bydlí pod zemí v noře, často po psounech, a venku běhá i ve dne. Když někdo leze do nory, mláďata zasyčí jako chřestýš.' },
         virginsky: { name: 'Výr virginský', short: 'Výr virginský', tier: 'bezne', fact: 'Silná sova s velkými oušky ze Severní, Střední i Jižní Ameriky. Patří k mála lovcům, kteří si troufnou i na skunka. Ouška jsou jen pera, opravdové uši má schované v peří.' },
-        brylaty: { name: 'Puštík brýlatý', short: 'Puštík brýlatý', tier: 'bezne', fact: 'Sova z tropických lesů od Mexika po Argentinu s bílými brýlemi kolem očí. Mláďata vypadají obráceně: jsou celá bílá s tmavou maskou. Místo houkání jako by klepala, v Brazílii se jí proto říká klepající sova.' },
+        brylaty: { name: 'Puštík brýlatý', short: 'Puštík brýlatý', tier: 'bezne', fact: 'Sova z tropických lesů od Mexika po Argentinu s bílými brýlemi kolem očí. Mláďata vypadají obráceně: jsou celá bílá s tmavou maskou. Místo houkání jako by klepal, v Brazílii se mu proto říká klepající sova.' },
         americky: { name: 'Výreček americký', short: 'Výreček americký', tier: 'bezne', fact: 'Malá ouškatá sova z východu Severní Ameriky, bydlí i v parcích a zahradách. Bývá rezavá, nebo šedá. V Texasu nosí do hnízda živé hady slepany, kteří v něm vyjídají larvy hmyzu.' },
         // Běžní ptáci z běžných vajec (docs/SOVICKA.md oddíl 61, obrázky docs/OBRAZKY.md oddíl 78, Gemini, 20. 12. 2026): skuteční ptáci,
         // kteří nejsou sovy (bird), s pohádkovými barvami jako vzácní ptáci (paint). Dělí se o běžné vejce se sovami, šance na vzácné
@@ -164,7 +164,7 @@
         krahujova: { name: 'Sovice krahujová', short: 'Sovice krahujová', tier: 'vzacne', fact: 'Dlouhým ocasem a pruhovanou hrudí připomíná jestřába. Loví i za bílého dne.' },
         snezna: { name: 'Sovice sněžná', short: 'Sovice sněžná', tier: 'vzacne', fact: 'Sněhově bílá sova arktické tundry. Za polárního dne loví i ve světle.' },
         bradaty: { name: 'Puštík bradatý', short: 'Puštík bradatý', tier: 'vzacne', fact: 'Obrovský obličej s kruhy a černá „bradka“. Myši slyší i pod vrstvou sněhu.' },
-        vyr: { name: 'Výr velký', short: 'Výr', tier: 'vzacne', fact: 'Největší sova Evropy s oranžovýma očima a velkými oušky. Jeho hluboké „hú-ó“ je slyšet daleko.' },
+        vyr: { name: 'Výr velký', short: 'Výr', tier: 'vzacne', fact: 'Největší sova Evropy s oranžovýma očima a velkými oušky. Její hluboké „hú-ó“ je slyšet daleko.' },
         // Další skuteční ptáci ze vzácných vajec (docs/SOVICKA.md oddíl 29, každý údaj ze dvou zdrojů): dvě sovy jako ostatní sovy a tři
         // ptáci, kteří nejsou sovy (bird: texty, fáze a hlášky jako u tvorů, g rod, wings křídla). Skutečné barevné formy nemají; paint:
         // od 1. 12. 2026 pohádkové barvy jako super tvorové (rozhodnutí hráče, PAINT_CHANCE), fakt o skutečném zbarvení zůstane. Obrázky
@@ -172,7 +172,7 @@
         blakiston: { paint: true, name: 'Výr Blakistonův', short: 'Výr Blakistonův', tier: 'vzacne', fact: 'Největší sova světa: váží až 4,6 kilogramu a rozpětí křídel má skoro 2 metry. Žije u řek na Dálném východě, v Japonsku a Rusku, a loví hlavně ryby. Pro rybu se vrhne z břehu do mělké vody, nebo do ní rovnou vejde.' },
         trpaslici: { paint: true, name: 'Kulíšek trpasličí', short: 'Kulíšek trpasličí', tier: 'vzacne', fact: 'Nejmenší sova světa: měří asi 14 centimetrů a váží kolem 40 gramů. Hnízdí na pouštích na jihu USA a v Mexiku, často v dutinách, které do obřích kaktusů saguaro vyklovali datlové. Anglicky se jmenuje elf owl, sova skřítek.' },
         lednacek: { paint: true, name: 'Ledňáček říční', short: 'Ledňáček', tier: 'vzacne', bird: true, g: 'm', wings: true, sink: [0, 0, 0.05, 0.03, 0.04, 0.02], fact: 'Žije i u nás u čistých řek a rybníků. Číhá na větvi nad vodou a pro rybičku skočí střemhlav, hlavou napřed. Modré peří nebarví barvivo: dělá ho drobounká stavba pírek, která odráží hlavně modré světlo.' },
-        tukan: { paint: true, name: 'Tukan obrovský', short: 'Tukan', tier: 'vzacne', bird: true, g: 'm', wings: true, sink: [0, 0, 0.1, 0.1, 0.1, 0.13], fact: 'Největší tukan, žije v Jižní Americe. Jeho obří oranžový zobák je uvnitř dutý a lehký. Když je horko, odvádí z těla teplo, a ve spánku si ho tukan schová pod křídlo.' },
+        tukan: { paint: true, name: 'Tukan obrovský', short: 'Tukan', tier: 'vzacne', bird: true, g: 'm', wings: true, sink: [0, 0, 0.1, 0.1, 0.1, 0.13], fact: 'Největší tukan, žije v Jižní Americe. Jeho obří oranžový zobák je uvnitř dutý a lehký. Když je horko, tukan se zobákem ochlazuje, a ve spánku si ho schová pod křídlo.' },
         plamenak: { paint: true, name: 'Plameňák růžový', short: 'Plameňák', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Mláďata plameňáků jsou šedá. Růžový je plameňák z potravy: drobní korýši a řasy, které cedí zobákem z vody, obsahují karotenoidy, oranžová barviva jako v mrkvi.' },
         // 9 dalších skutečných ptáků ze vzácných vajec (20. 12. 2026, schéma 83)
         papuchalk: { paint: true, name: 'Papuchalk severní', short: 'Papuchalk', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Severský mořský pták z Atlantiku. Pestře pruhovaný zobák má jen v době hnízdění, na zimu jeho vnější barevné destičky odpadnou a zobák zešedne. V zobáku unese i víc než deset rybiček najednou.' },
@@ -190,13 +190,13 @@
         alkoun: { paint: true, name: 'Alkoun úzkozobý', short: 'Alkoun', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Mořský pták severních útesů, který pod vodou doslova létá křídly a potopí se i hlouběji než sto metrů. Nestaví žádné hnízdo: samice klade jediné hruškovité vejce přímo na holou skalní římsu.' },
         tlustozoby: { paint: true, name: 'Alkoun tlustozobý', short: 'Tlustozobý', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Pták arktických útesů s krátkým silným zobákem, podél kterého vede bílá linka. Hnízdí v obrovských koloniích. Mládě asi ve třech týdnech skočí z útesu do moře a tatínek se o ně na vodě ještě několik týdnů stará.' },
         // Tři vzácní ptáci (30. 12. 2026, schéma 140, docs/sovicka/193-gekon-a-agama.md): kvesal i mandarinka jsou nakreslení jako sameček
-        kvesal: { paint: true, name: 'Kvesal chocholatý', short: 'Kvesal', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Pták z horských mlžných lesů Střední Ameriky a státní symbol Guatemaly, kde se po něm jmenují i peníze. Samečkovi rostou nad ocasem závojová pera dlouhá i přes půl metru. Dorůstají mu celé tři roky.' },
+        kvesal: { paint: true, name: 'Kvesal chocholatý', short: 'Kvesal', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Pták z horských mlžných lesů Střední Ameriky a státní symbol Guatemaly, kde se po něm jmenují i peníze. Samečkovi rostou nad ocasem závojová pera dlouhá i přes půl metru. Závojová pera nad ocasem dorůstají kvesalovi celé tři roky.' },
         mandelik: { paint: true, name: 'Mandelík fialovoprsý', short: 'Mandelík', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Pestrý pták afrických savan. Když se předvádí, vyletí vysoko nad stromy, složí křídla a padá dolů. Přitom se převaluje ze strany na stranu a hlasitě křičí. Sameček i samička vypadají stejně.' },
         mandarinka: { paint: true, name: 'Kachnička mandarinská', short: 'Mandarinka', tier: 'vzacne', bird: true, g: 'f', wings: true, fact: 'Kachnička z východní Asie, která hnízdí v dutinách stromů. Sameček má na zádech dvě oranžová pera zdvižená jako plachty. V Číně je pár mandarinek symbolem věrné lásky.' },
         drozd: { paint: true, name: 'Drozd stěhovavý', short: 'Drozd', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Nejznámější severoamerický pěvec s cihlově oranžovou hrudí a žlutým zobákem. Často poskakuje po trávnících a poslouchá žížaly pod zemí. Proslavil se čistě tyrkysovými vejci bez jediné tečky.' },
-        cetie: { paint: true, name: 'Cetie jižní', short: 'Cetie', tier: 'vzacne', bird: true, g: 'f', wings: true, fact: 'Nenápadný hnědý rákosní pěvec s širokým vztyčeným ocasem, kterého mnohem spíš uslyšíš než uvidíš: z hustého křoví u vody se ozývá pronikavým výbušným zpěvem. Snáší sytě cihlově červená vejce.' },
+        cetie: { paint: true, name: 'Cetie jižní', short: 'Cetie', tier: 'vzacne', bird: true, g: 'f', wings: true, fact: 'Nenápadný hnědý rákosní pěvec s širokým vztyčeným ocasem, kterého mnohem spíš uslyšíš, než uvidíš: z hustého křoví u vody se ozývá pronikavým výbušným zpěvem. Snáší sytě cihlově červená vejce.' },
         emu: { paint: true, name: 'Emu hnědý', short: 'Emu', tier: 'vzacne', bird: true, g: 'm', wings: false, fact: 'Po pštrosovi druhý největší pták na světě. Pochází z Austrálie. Neumí létat, ale dokáže běžet rychlostí až padesát kilometrů za hodinu. Na jeho obrovských tmavozelených vejcích sedí výhradně samec.' },
-        tinama: { paint: true, name: 'Tinama větší', short: 'Tinama', tier: 'vzacne', bird: true, g: 'f', wings: true, fact: 'Plachý pralesní pták Střední a Jižní Ameriky, který se raději skrývá v podrostu a létá jen v nouzi. Snáší nápadná zářivě tyrkysová vejce tak lesklá, že vypadají jako glazovaný porcelán.' },
+        tinama: { paint: true, name: 'Tinama větší', short: 'Tinama', tier: 'vzacne', bird: true, g: 'f', wings: true, fact: 'Plachý pralesní pták Střední a Jižní Ameriky, který se raději skrývá v podrostu a létá jen v nouzi. Snáší nápadná, zářivě tyrkysová vejce, tak lesklá, že vypadají jako glazovaný porcelán.' },
         sokol: { paint: true, name: 'Sokol stěhovavý', short: 'Sokol', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Nejrychlejší živočich na planetě: při střemhlavém letu za kořistí přesáhne rychlost tři sta kilometrů za hodinu. Hnízdí na vysokých skalních římsách i věžích měst a poznáš ho podle černé helmy a výrazného vousu pod okem.' },
         kulik: { paint: true, name: 'Kulík zlatý', short: 'Kulík', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Severský bahňák vřesovišť a tundry, který na jaře obléká zlatě skvrnitý svatební šat s černou hrudí a ostrým bílým pruhem. Při tahu uletí tisíce kilometrů a snáší čtyři hruškovitá okrová vejce špičkami k sobě.' },
         vlhovec: { paint: true, name: 'Vlhovec červenokřídlý', short: 'Vlhovec', tier: 'vzacne', bird: true, g: 'm', wings: true, fact: 'Severoamerický obyvatel mokřadů a rákosin. Samce bezpečně poznáš podle sametově černého peří a zářivě šarlatové skvrny se žlutým lemem na křídle, kterou hrdě ukazuje při obhajobě svého území.' },
@@ -204,14 +204,14 @@
         vlha: { paint: true, name: 'Vlha pestrá', short: 'Vlha', tier: 'vzacne', bird: true, g: 'f', wings: true, sink: [0, 0, 0, 0.03, 0.03, 0.06], fact: 'Jeden z nejpestřejších ptáků Evropy, který v létě hnízdí i na jižní Moravě. Má tyrkysové břicho, žluté hrdlo s černým límcem a kaštanový hřbet. Hnízdo si vyhrabává jako hlubokou noru v hlinitých a písčitých stěnách.' },
         modrinka: { paint: true, name: 'Sýkora modřinka', short: 'Modřinka', tier: 'bezne', bird: true, g: 'f', wings: true, sink: [0, 0, 0, 0.04, 0.03, 0.04], fact: 'Drobná a neobyčejně obratná sýkora, která u nás žije po celý rok v parcích, sadech i lesích. Poznáš ji podle kobaltově modré čepičky, bílých tváří s tmavým proužkem přes oko a žlutého bříška. Často visí hlavou dolů na špičkách tenkých větviček.' },
         penkava: { paint: true, name: 'Pěnkava obecná', short: 'Pěnkava', tier: 'bezne', bird: true, g: 'f', wings: true, sink: [0, 0, 0, 0.04, 0.04, 0.04], fact: 'Nejpočetnější pták v Česku: ozývá se znělým voláním „pink pink“ i veselým jarním trylkem skoro v každém lese, parku i zahradě. Samec má modrošedou hlavu a cihlově růžovou hruď, na křídlech vynikají dva bílé pruhy.' },
-        parukarka: { paint: true, name: 'Sýkora parukářka', short: 'Parukářka', tier: 'bezne', bird: true, g: 'f', wings: true, fact: 'Obyvatelka našich jehličnatých lesů, kterou si nespleteš díky vysoké špičaté černobíle kropenaté chocholce. Je velmi čilá, často se ozývá drnčivým „cirr-r-r“ a hnízdo si vytesává v tlejícím dřevě starých stromů.' },
-        mlynarik: { paint: true, name: 'Mlynařík dlouhoocasý', short: 'Mlynařík', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Maličký načechraný ptáček podobný bílé růžově šmrncnuté kuličce s mimořádně dlouhým stupňovitým ocasem. Mimo hnízdění létá v družných hejnech a na jaře si splétá kulovité mechové hnízdo pokryté lišejníkem a pavučinami.' },
-        zvonek: { paint: true, name: 'Zvonek zelený', short: 'Zvonek', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Zavalitý olivově zelený pěvec se zářivě žlutým lemem na složených křídlech a bocích vykrojeného ocasu. Ozývá se typickým táhlým „džüüü“ a na krmítku patří k častým návštěvníkům, kde silným zobákem louská slunečnicová semínka.' },
+        parukarka: { paint: true, name: 'Sýkora parukářka', short: 'Parukářka', tier: 'bezne', bird: true, g: 'f', wings: true, fact: 'Obyvatelka našich jehličnatých lesů, kterou si nespleteš díky vysoké, špičaté a černobíle kropenaté chocholce. Je velmi čilá, často se ozývá drnčivým „cirr-r-r“ a hnízdo si vytesává v tlejícím dřevě starých stromů.' },
+        mlynarik: { paint: true, name: 'Mlynařík dlouhoocasý', short: 'Mlynařík', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Maličký načechraný ptáček podobný bílé, růžově šmrncnuté kuličce s mimořádně dlouhým stupňovitým ocasem. Mimo hnízdění létá v družných hejnech a na jaře si splétá kulovité mechové hnízdo pokryté lišejníkem a pavučinami.' },
+        zvonek: { paint: true, name: 'Zvonek zelený', short: 'Zvonek', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Zavalitý olivově zelený pěvec se zářivě žlutým lemem na složených křídlech a bocích vykrojeného ocasu. Ozývá se typickým táhlým „džüüü“ a často navštěvuje krmítka, kde silným zobákem louská slunečnicová semínka.' },
         cizek: { paint: true, name: 'Čížek lesní', short: 'Čížek', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Drobný neposedný žlutozelený pěvec s černou čepičkou a malou skvrnkou pod zobákem. Často se věší i hlavou dolů na jehličnany, olše a břízy, aby ze šištiček a jehněd vybral drobná semínka.' },
-        dlask: { paint: true, name: 'Dlask tlustozobý', short: 'Dlask', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Největší z našich pěnkavovitých ptáků s nápadně mohutným ocelově šedomodrým zobákem. Dokáže jím bez námahy rozlousknout tvrdé pecky třešní a švestek, ale je plachý a většinou se drží vysoko v korunách stromů.' },
+        dlask: { paint: true, name: 'Dlask tlustozobý', short: 'Dlask', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Největší z našich pěnkavovitých ptáků s nápadně mohutným ocelově šedomodrým zobákem. Zobákem dokáže bez námahy rozlousknout tvrdé pecky třešní a švestek, ale je plachý a většinou se drží vysoko v korunách stromů.' },
         krivka: { paint: true, name: 'Křivka obecná', short: 'Křivka', tier: 'bezne', bird: true, g: 'f', wings: true, fact: 'Typický obyvatel smrkových lesů se zkříženými špičkami zobáku, kterými jako kleštěmi rozevírá šišky a vybírá semínka. Když je úroda šišek velká, dokáže hnízdit klidně uprostřed zimy.' },
         brkoslav: { paint: true, name: 'Brkoslav severní', short: 'Brkoslav', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Elegantní severský pěvec s výraznou chocholkou, černou maskou, žlutým koncem ocasu a červenými voskovými špičkami na křídlech. K nám přilétá v zimě ve velkých hejnech na jeřabiny a šípky.' },
-        kralicek: { paint: true, name: 'Králíček obecný', short: 'Králíček', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Nejmenší pták Evropy, váží jen kolem pěti gramů jako kostka cukru. Na temeni má zářivý zlatožlutý proužek lemovaný černou linkou a téměř neustále poletuje mezi smrkovými větvičkami.' },
+        kralicek: { paint: true, name: 'Králíček obecný', short: 'Králíček', tier: 'bezne', bird: true, g: 'm', wings: true, fact: 'Nejmenší pták Evropy, váží jen kolem pěti gramů, asi jako kostka cukru. Na temeni má zářivý zlatožlutý proužek lemovaný černou linkou a téměř neustále poletuje mezi smrkovými větvičkami.' },
         // Vzácný plaz ze vzácného vejce (docs/SOVICKA.md oddíl 56, docs/OBRAZKY.md oddíl 74): první vzácný tvor, který není sova ani pták.
         // Fáze CREATURE_PHASES, texty a hlášky jako tvor, bez křídel. Pohádkové barvy jako vzácní ptáci (paint) a pro původní barvu navíc
         // mění odstín a sytost podle nálady (moodCol, stejně jako skutečný chameleon díky drobným krystalkům v kůži).
@@ -220,7 +220,7 @@
         jesterka: { paint: true, name: 'Ještěrka obecná', short: 'Ještěrka', tier: 'bezne', reptile: true, g: 'f', wings: false, dx: [0, 0, 0, -0.04, -0.04, -0.04], fact: 'Naše nejběžnější ještěrka: žije na slunných loukách, mezích a stráních. Sameček bývá na jaře jasně zelený, samička spíš hnědá. V nebezpečí umí pustit ocas, který jí pak znovu doroste.' },
         // Dva další vzácní plazi (22. 12. 2026, schéma 97, docs/obrazky/97-uzovka-varan-jezura.md): užovka stromová (had, na zídce vedle
         // ještěrky) a varan krajkový (Austrálie, od schématu 98 v blahovičníkovém háji). Bez křídel, pohádkové barvy jako ještěrka.
-        uzovka: { paint: true, name: 'Užovka stromová', short: 'Užovka', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Nejvzácnější had Česka, žije jen na pár teplých místech, třeba v Poohří a v Podyjí. Bývá dlouhá přes metr, výborně šplhá po stromech a není jedovatá. Právě ona se ovíjí kolem hole řeckého boha lékařství Asklépia, která je dodnes znakem lékařů.' },
+        uzovka: { paint: true, name: 'Užovka stromová', short: 'Užovka', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Nejvzácnější had Česka, žije jen na pár teplých místech, třeba v Poohří a v Podyjí. Bývá dlouhá přes metr, výborně šplhá po stromech a není jedovatá. Právě užovka stromová se ovíjí kolem hole řeckého boha lékařství Asklépia, která je dodnes znakem lékařů.' },
         varan: { paint: true, name: 'Varan krajkový', short: 'Varan', tier: 'vzacne', reptile: true, g: 'm', wings: false, dx: [0, 0, 0, 0, 0, -0.04], fact: 'Velký ještěr z východní Austrálie, dorůstá až dvou metrů. Ostrými drápy vyšplhá na strom a vybírá ptačí hnízda. Vejce klade do termitiště: termiti díru zalepí a uvnitř je celou dobu teplo.' },
         // Kareta obrovská (24. 12. 2026, schéma 108): vzácný mořský plaz (Písečná pláž)
         kareta: { paint: true, name: 'Kareta obrovská', short: 'Kareta', say: 'kareta', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Velká mořská želva teplých oceánů, která dokáže urazit tisíce kilometrů. Samička se po letech vrací naklást kulatá kožovitá vejce přesně na tu písečnou pláž, na které se sama vylíhla. Dospělé karety se živí hlavně mořskou trávou a řasami.' },
@@ -230,7 +230,7 @@
         // Super vzácní tvorové (docs/SOVICKA.md, kolo 5): líhnou se jen ze svého tematického (nebo svátečního) vejce, nikdy z Tržnice.
         // kind: pohádkový / pravěký tvor (štítek v okně), g: rod (texty „vyrostl“ / „vyrostla“), wings: snímek protřepání křídel
         // (bez křídel se protřepe kódem jako holátko), say: jak zní v „Je to …!“ (jinak name malými písmeny)
-        dracek: { name: 'Dráček', short: 'Dráček', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Pohádkový tvor: skuteční draci nikdy nežili. Největší žijící ještěr, varan komodský, se ale komodský drak opravdu jmenuje.' },
+        dracek: { name: 'Dráček', short: 'Dráček', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Pohádkový tvor: skuteční draci nikdy nežili. Největšímu žijícímu ještěrovi, varanu komodskému, se ale opravdu říká komodský drak.' },
         // sink: o kolik (podíl boxu) tvora ve scéně posunout dolů, když mu pod nohama visí dlouhý ocas (fénix od fáze 3 má nohy asi
         // v 70 % obrázku a ocas až dole): nohy pak sedí na mechu či bidýlku a ocas leží přes okraj, nevznáší se. Od 21. 12. 2026 i tukan,
         // kolibřík, ara, ledňáček, vlaštovka, sýkora, kos, vrabec a puštík bělavý: sink fáze = (spodek samolepky − spodek nižší nohy) / 512
@@ -268,7 +268,7 @@
         // Beruška / slunéčko sedmitečné (docs/SOVICKA.md oddíl 59, obrázky docs/OBRAZKY.md oddíl 76, Gemini Batch), od 24. 12. 2026
         // ze vzácného vejce jako ostatní bezobratlí (bug, docs/sovicka/97-bezobratli-vzacni.md):
         // věrná proměna přes 5 fází (malá larva → větší larva → kukla → čerstvá žlutá bez teček → dospělá červená se 7 tečkami).
-        beruska: { paint: true, name: 'Slunéčko sedmitečné', short: 'Beruška', say: 'beruška', tier: 'vzacne', bug: true, g: 'f', wings: false, fact: 'Náš nejznámější brouk, lidově beruška. Z drobného žlutého vajíčka se vylíhne larva podobná maličkému tmavému krokodýlkovi, pak se zakuklí a čerstvě vylíhnutá beruška je zpočátku žlutooranžová bez teček. Počet teček neurčuje její stáří, ale druh.' },
+        beruska: { paint: true, name: 'Slunéčko sedmitečné', short: 'Beruška', say: 'beruška', tier: 'vzacne', bug: true, g: 'f', wings: false, fact: 'Náš nejznámější brouk, lidově beruška. Z drobného žlutého vajíčka se vylíhne larva podobná maličkému tmavému krokodýlkovi, pak se zakuklí a čerstvě vylíhnutá beruška je zpočátku žlutooranžová bez teček. Počet teček neprozradí stáří berušky, ale její druh.' },
         // Legendární Nága (docs/SOVICKA.md oddíl 60, obrázky docs/OBRAZKY.md oddíl 77, Gemini Batch):
         // bájný had s korunkou z indické a jihovýchodní asijské mytologie, čistě zvířecí podoba, z Nefritového vejce.
         naga: { name: 'Nága', short: 'Nága', say: 'nága', tier: 'super', kind: 'pohadka', g: 'f', wings: false, fact: 'Bájná vodní bytost z klasické indické a jihovýchodní asijské mytologie, zobrazovaná jako ušlechtilý had s korunkou a kobřím límcem. V pověstech střeží prameny, řeky a poklady. Ve skutečnosti nikdy nežila.' },
@@ -281,14 +281,14 @@
         // kdo ho nechá dozrát, dočká se Garudy, kdo mu pomůže ven hned, najde Arunu (nest-zrani.js). Garuda je pro hinduisty i buddhisty
         // posvátný, proto pták z rodu Garudů, čistě zvířecí podoba a uctivý text.
         garuda: { name: 'Pták z rodu garudů', short: 'Garuda', say: 'Garuda', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Obří sluneční pták z indických bájí, kterého ctí hinduisté i buddhisté. Podle Mahábháraty se líhl celá staletí a na svět přišel zářivý jako oheň. V buddhistických příbězích jsou garudové celý rod obřích ptáků. Garudu mají ve státním znaku Indonésie i Thajsko.' },
-        aruna: { name: 'Aruna, pták úsvitu', short: 'Aruna', say: 'Aruna', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'V indických bájích netrpělivá Vinatá po pěti stech letech rozbila jedno ze dvou vajec. Vylíhl se z něj Aruna, který ještě neměl dorostlé nohy. Stal se vozatajem Slunce a jeho záře jsou ranní červánky. Druhé vejce nechala Vinatá v klidu dozrát.' },
-        cikavac: { name: 'Cikavac', short: 'Cikavac', say: 'cikavac', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Bájný pták ze srbských pověstí s dlouhým zobákem a vakem jako pelikán. Líhl se z vejce černé slepice, které člověk nosil čtyřicet dní v podpaží. V noci pak svému pánovi nosil med z cizích úlů. Ve skutečnosti nikdy nežil.' },
+        aruna: { name: 'Aruna, pták úsvitu', short: 'Aruna', say: 'Aruna', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'V indických bájích netrpělivá Vinatá po pěti stech letech rozbila jedno ze dvou vajec. Vylíhl se z něj Aruna, který ještě neměl dorostlé nohy. Stal se vozatajem Slunce a jeho záře jsou ranní červánky. Arunova matka Vinatá nechala své druhé vejce v klidu dozrát.' },
+        cikavac: { name: 'Cikavac', short: 'Cikavac', say: 'cikavac', tier: 'super', kind: 'pohadka', g: 'm', wings: true, fact: 'Bájný pták ze srbských pověstí s dlouhým zobákem a vakem jako pelikán. Líhl se z vejce černé slepice, které člověk nosil čtyřicet dní v podpaží. V noci nosil cikavac svému pánovi med z cizích úlů. Ve skutečnosti nikdy nežil.' },
         // Lochneska a jednorožec (25. 12. 2026, schéma 118, docs/sovicka/121-lochneska-jednorozec.md): první tvorové s třemi vzory
-        lochneska: { name: 'Lochneská příšera', short: 'Lochneska', say: 'Lochneska', tier: 'super', kind: 'pohadka', g: 'f', wings: false, fact: 'Bájná obyvatelka skotského jezera Loch Ness, říká se jí Nessie. Slavná je od roku 1933. Nejznámější snímek z roku 1934 byl podvrh: krk s hlavou stál na hračce ponorky. Skutečnou příšeru v jezeře nikdo nenašel.' },
+        lochneska: { name: 'Lochneská příšera', short: 'Lochneska', say: 'Lochneska', tier: 'super', kind: 'pohadka', g: 'f', wings: false, fact: 'Bájná obyvatelka skotského jezera Loch Ness, říká se jí Nessie. Slavná je od roku 1933. Nejznámější snímek z roku 1934 byl podvrh: krk s hlavou stál na hračkové ponorce. Skutečnou příšeru v jezeře nikdo nenašel.' },
         jednorozec: { name: 'Jednorožec', short: 'Jednorožec', say: 'jednorožec', tier: 'super', kind: 'pohadka', g: 'm', wings: false, fact: 'Bájný kůň s jedním rohem na čele. Ve středověku lidé věřili, že jeho roh očistí vodu od jedu, a místo něj kupovali kly narvalů. Jednorožec je národní zvíře Skotska. Ve skutečnosti nikdy nežil.' },
         // 8 bezobratlých (21. 12. 2026, schéma 93, Gemini Batch): do 24. 12. 2026 super vzácní z vlastních vajec, teď ze vzácného vejce
         // s pohádkovými barvami (bug, docs/sovicka/97-bezobratli-vzacni.md). Anax imperator je česky šídlo královské.
-        vazka: { paint: true, name: 'Šídlo královské', short: 'Vážka', say: 'vážka', tier: 'vzacne', bug: true, g: 'f', wings: true, fact: 'Jedna z našich největších a nejobratnějších vážek. Jako larva žije pod vodou i dva roky a teprve pak se promění v bleskurychlého letce. Umí létat i pozpátku a její složené oči zabírají skoro celou hlavu.' },
+        vazka: { paint: true, name: 'Šídlo královské', short: 'Vážka', say: 'vážka', tier: 'vzacne', bug: true, g: 'f', wings: true, fact: 'Jedna z našich největších a nejobratnějších vážek. Jako larva žije pod vodou i dva roky a teprve pak se promění v bleskurychlého letce. Šídlo umí létat i pozpátku a složené oči mu zabírají skoro celou hlavu.' },
         svetluska: { paint: true, name: 'Světluška větší', short: 'Světluška', say: 'světluška', tier: 'vzacne', bug: true, g: 'f', wings: false, fact: 'Brouk známý svým jemným studeným světlem na konci zadečku, které vytváří chemická látka luciferin. Zářit dokážou už její larvy i malá kulatá vajíčka.' },
         tarantule: { paint: true, name: 'Sklípkan barevný', short: 'Tarantule', say: 'tarantule', tier: 'vzacne', bug: true, g: 'f', wings: false, fact: 'Stromový pavouk z karibského ostrova Martinik, proslulý zářivým tyrkysovým, purpurovým a oranžovým zbarvením. Svá vajíčka chrání v měkkém kulatém hedvábném kokonu.' },
         rohac: { paint: true, name: 'Roháč obecný', short: 'Roháč', say: 'roháč', tier: 'vzacne', bug: true, g: 'm', wings: false, fact: 'Největší brouk Evropy. Výrazné „parohy“ samečků jsou ve skutečnosti zvětšená kusadla, kterými se při soubojích snaží soupeře jen zvednout a shodit z větve. Jeho ponravy se vyvíjejí několik let v trouchnivějícím dubovém dřevě.' },
@@ -2561,9 +2561,9 @@
         dracek: ['Fff!', 'Pfff, jiskra!', 'Grrr!', 'Uf, to hřeje!'],
         fenix: ['Fíí!', 'Žhnu!', 'Plápol!', 'Fíu-fíu!'],
         axolotl: ['Blub!', 'Blub-blub!', 'Šplouch!', 'Bublinka!'],
-        tucnak: ['Kvak-kvak!', 'Klouzačka!', 'Brr, zima!', 'Ťap-ťap!'],
+        tucnak: ['Trú-trú!', 'Klouzačka!', 'Brr, zima!', 'Ťap-ťap!'],
         robot: ['Píp-píp!', 'Bzzz!', 'Píp-bup!', 'Cvak-cvak!'],
-        raptor: ['Rrrr!', 'Rawr!', 'Ťap-ťap!', 'Skřek!'],
+        raptor: ['Rrrr!', 'Rawr!', 'Ťap-ťap!', 'Skríí!'],
         pterodaktyl: ['Kraa!', 'Kra-kra!', 'Vžum!', 'Šup nahoru!'],
         albatros: ['Kjá!', 'Kjá-kjá!', 'Fiuu!', 'Vlnka!'],
         slepice: ['Kokoko!', 'Kokodák!', 'Ko?', 'Pí-pí!'],
@@ -2591,17 +2591,17 @@
         holub: ['Vrkú!', 'Vrkú-vrkú!', 'Plesk!', 'Zrníčko!'],
         brhlik: ['Tvít-tvít!', 'Tuit!', 'Vi-vi-vi!', 'Hlavou dolů!'],
         postolka: ['Kli-kli-kli!', 'Kí-kí!', 'Ví!', 'Mám tě, myško!'],
-        havran: ['Krá-krá!', 'Krák!', 'Na pole!', 'Chytrý tah!'],
+        havran: ['Krá-krá!', 'Krák!', 'Na pole!', 'Kde je ořech?'],
         krkavec: ['Krók!', 'Krá-krá!', 'Nad skály!', 'Všechno vidím!'],
         alkoun: ['Árr-árr!', 'Šup do hlubin!', 'Rybka čeká!', 'Na útes!'],
         tlustozoby: ['Orr-orr!', 'Voda je akorát!', 'Skočím první!', 'Na římsu!'],
         kvesal: ['Kíu, kíu!', 'Pozor na ocas!', 'Nad mraky!', 'Avokádko!'],
-        mandelik: ['Rak-rak-rak!', 'Kááá!', 'Koukej na pád!', 'Výš na větev!'],
+        mandelik: ['Rak-rak-rak!', 'Kááá!', 'Koukej, salto!', 'Výš na větev!'],
         mandarinka: ['Víb-víb!', 'Čvacht!', 'Plachty nahoru!', 'Všechno ladí!'],
         drozd: ['Čír-líp!', 'Čír-li!', 'Jaro je tu!', 'Kde je žížalka?'],
-        cetie: ['Čit! Či-či-čit!', 'Kví-kví!', 'Jsem v rákosí!', 'Z rákosí zním!'],
+        cetie: ['Čit! Či-či-čit!', 'Kví-kví!', 'Jsem v rákosí!', 'Slyšíš mě?'],
         emu: ['Bum-bum!', 'Dup-dup!', 'Závodíme!', 'Běžíme!'],
-        tinama: ['Fíí-tú!', 'Tí-tí!', 'V pralese!', 'Šeptám si!'],
+        tinama: ['Fíí-tú!', 'Tí-tí!', 'Do pralesa!', 'Šeptám si!'],
         sokol: ['Kjak-kjak!', 'Kí-kjak!', 'Jak blesk!', 'Vysoko v nebi!'],
         kulik: ['Tlý-í!', 'Plí-í!', 'Zlatá pírka!', 'Vítr ze severu!'],
         vlhovec: ['Konk-la-ríí!', 'Čak-čak!', 'Můj rákos!', 'Červená pírka!'],
@@ -2613,25 +2613,25 @@
         mlynarik: ['Sí-sí-sí!', 'Cirr-cirr!', 'Dlouhý ocásek!', 'Hejno za mnou!'],
         zvonek: ['Cvr-cvr!', 'Zvoní jaro!', 'Džüüü!', 'Slunečnice!'],
         cizek: ['Číž-číž!', 'Tli-tli!', 'Na olši!', 'Vysoko ve smrku!'],
-        dlask: ['Cik-cik!', 'Křup pecku!', 'Silný zobák!', 'Třešňový sad!'],
-        krivka: ['Gip-gip!', 'Vůně šišek!', 'Zimní hnízdo!', 'Smrkový les!'],
+        dlask: ['Cik-cik!', 'Křupnu pecku!', 'Silný zobák!', 'Kde je třešeň?'],
+        krivka: ['Gip-gip!', 'Voní šišky!', 'Hnízdím v zimě!', 'Smrkový les!'],
         brkoslav: ['Sirrr!', 'Jeřabiny!', 'Zimní host!', 'Chocholka!'],
-        kralicek: ['Sí-sí-sí!', 'Zlatá korunka!', 'Na smrku!', 'Pět gramů!'],
+        kralicek: ['Sí-sí-sí!', 'Zlatá korunka!', 'Na smrku!', 'Vážím pět gramů!'],
         papuchalk: ['Ááá-rr!', 'Šup do vln!', 'Rybička!', 'Brum!'],
         kivi: ['Kii-vii!', 'Šňup-šňup!', 'Křup!', 'Písk!'],
-        pav: ['Le-ón!', 'Krásný ocas!', 'Víí-á!', 'Třpyt!'],
+        pav: ['Le-ón!', 'Krásný ocas!', 'Víí-á!', 'Koukej, vějíř!'],
         kolibrik: ['Bzzz!', 'Cip-cip!', 'Šup ke květu!', 'Frr-frr!'],
-        husa: ['Gá-gá!', 'Ke-ke!', 'Do véčka!', 'Honk!'],
+        husa: ['Gá-gá!', 'Ke-ke!', 'Kde je tráva?', 'Kejhy-kejhy!'],
         labut: ['Sss!', 'Klidná voda!', 'Bílé peří!', 'Vlnka!'],
-        pelikan: ['Klap-klap!', 'Do vaku!', 'Šplouch!', 'Krá!'],
-        kakadu: ['Ká-ká!', 'Chocholka!', 'Ahoj!', 'Skřek!'],
+        pelikan: ['Klap-klap!', 'Do vaku!', 'Šplouch!', 'Hrrk!'],
+        kakadu: ['Ká-ká!', 'Chocholka!', 'Ahoj!', 'Kríí!'],
         ara: ['Ráá-á!', 'Krásný den!', 'Ahoj!', 'Krrr!'],
         noh: ['Krííí!', 'Šup do mraků!', 'Fíí-ú!', 'Mávnu a letím!'],
         hipogryf: ['Íhahá!', 'Klap-klap!', 'Krííí!', 'Cval do oblak!'],
         // Krtník (Červená tráva): ve vodě udělá plop a je citlivý na přesný čas
         krtnik: ['Plop!', 'Tik-tak!', 'Přesně na čas!', 'Vrt-vrt!'],
         // Vzácný chameleon pardálí (oddíl 56): tiché zvuky a proměny
-        chameleon: ['Pst!', 'Šup-šup!', 'Mmm-pohoda!', 'Hops!'],
+        chameleon: ['Pst!', 'Šup-šup!', 'Mmm, pohoda!', 'Hops!'],
         // Vzácná ještěrka obecná (oddíl 57)
         jesterka: ['Šust-šust!', 'Na sluníčko!', 'Pst!', 'Šup do trávy!'],
         // Vzácná užovka stromová a varan krajkový (22. 12. 2026)
@@ -2643,25 +2643,25 @@
         // Super vzácná beruška / slunéčko sedmitečné (oddíl 59)
         beruska: ['Bzzz!', 'Ťap-ťap!', 'Na lístek!', 'Šimr-šimr!'],
         // Legendární Nága (oddíl 60)
-        naga: ['Sss-cink!', 'Moudrý klid!', 'Šust-šust!', 'Zlaté prameny!'],
+        naga: ['Sss-cink!', 'Hlídám poklad!', 'Šust-šust!', 'K prameni!'],
         // 4 noví legendární tvorové (20. 12. 2026)
-        salamandra: ['Prsk-jisk!', 'Teplý kámen!', 'Ššš!', 'Žhavé uhlíky!'],
+        salamandra: ['Prsk, jiskra!', 'Teplý kámen!', 'Ššš!', 'Žhavé uhlíky!'],
         kokatrice: ['Kykyry-sss!', 'Zlatý hřeben!', 'Šust!', 'Na stráži!'],
         wyverna: ['Rrr-hů!', 'K oblakům!', 'Šup k nebi!', 'Křídla vzhůru!'],
-        amfisbaena: ['Sss-ss!', 'Dvě hlavy!', 'Dva směry!', 'Klid a síla!'],
+        amfisbaena: ['Sss-ss!', 'Dvě hlavy!', 'Tam i zpátky!', 'Ahoj, ahoj!'],
         garuda: ['Kííí-á!', 'K slunci!', 'Vzhůru!', 'Mám čas!'],
         aruna: ['Tjú-lí!', 'Už svítá!', 'Dobré ráno!', 'Na obláček!'],
         cikavac: ['Cik-cik!', 'Med!', 'Mňam!', 'Šup do úlu!'],
         lochneska: ['Blub!', 'Žbluňk!', 'Skok do vody!', 'Kdo mě fotí?'],
-        jednorozec: ['Íhaha!', 'Cink!', 'Na paseku!', 'Zář!'],
-        vazka: ['Bzzz!', 'Nad rákosem!', 'Vzhůru!', 'Rychlý let!'],
-        svetluska: ['Blik-blik!', 'Malé světlo!', 'Tichá noc!', 'Jemná záře!'],
-        tarantule: ['Ťap-ťap!', 'Měkký kokon!', 'Pst!', 'Osm nožek!'],
+        jednorozec: ['Íhaha!', 'Cink!', 'Na paseku!', 'Zářím!'],
+        vazka: ['Bzzz!', 'Nad rákosem!', 'Vzhůru!', 'Nechytíš mě!'],
+        svetluska: ['Blik-blik!', 'Svítím ti!', 'Tichá noc!', 'Zhasni, svítím!'],
+        tarantule: ['Ťap-ťap!', 'Soukám vlákno!', 'Pst!', 'Osm nožek!'],
         rohac: ['Bzz-cvak!', 'Silné rohy!', 'Na dub!', 'Šust-šust!'],
         snek: ['Pomalu!', 'Mokrá tráva!', 'Kuk z ulity!', 'Šup-šup!'],
-        rumenice: ['Ťap-ťap!', 'Na sluníčko!', 'K lipě!', 'V teple!'],
+        rumenice: ['Ťap-ťap!', 'Na sluníčko!', 'K lipě!', 'Tady je teplo!'],
         tesarik: ['Cvak-cvak!', 'Dlouhá tykadla!', 'Na buk!', 'Pst!'],
-        golias: ['Brum!', 'Velká síla!', 'Šup na strom!', 'Pevný krok!'],
+        golias: ['Brum!', 'Mám sílu!', 'Šup na strom!', 'Uhni, jdu!'],
         chobotnice: ['Šplouch!', 'Osm ramen!', 'Kuk z útesu!', 'Měním barvu!'],
         // Super vzácná ježura (22. 12. 2026): funí, hrabe a svine se
         jezura: ['Fuň-fuň!', 'Hrab-hrab!', 'Mlask!', 'Kulička!'],
@@ -2669,11 +2669,11 @@
         konik: ['Blub!', 'Cvak-cvak!', 'Do chaluh!', 'Šplouch!'],
         mlok: ['Šust-šust!', 'Po dešti!', 'Kap-kap!', 'K potůčku!'],
         strasna: ['Píp-trrr!', 'Hop-hop!', 'Na lístek!', 'Zářím!'],
-        dvoubarva: ['Cvrk-cvrk!', 'Hop!', 'Pod list!', 'V pralese!'],
-        barvirska: ['Krr-krr!', 'Hop-hop!', 'K tůňce!', 'Modrý skok!'],
+        dvoubarva: ['Cvrk-cvrk!', 'Hop!', 'Pod list!', 'Do pralesa!'],
+        barvirska: ['Krr-krr!', 'Hop-hop!', 'K tůňce!', 'Jsem do modra!'],
         trojbarva: ['Tví-tví!', 'Píp-píp!', 'Hop!', 'Do rosy!'],
-        rohatka: ['Kvák-brum!', 'V listí!', 'Hops!', 'Pst!'],
-        yatagarasu: ['Krók-kó!', 'Ke slunci!', 'Tři kroky!', 'Zlatý let!'],
+        rohatka: ['Kvák-brum!', 'Jsem v listí!', 'Hops!', 'Pst!'],
+        yatagarasu: ['Krók-kó!', 'Ke slunci!', 'Mám tři nohy!', 'Letím napřed!'],
         hydra: ['Sss-sss-sss!', 'Žbluňk!', 'Která hlava?', 'Víc hlav víc ví!'],
         bazilisek: ['Sss!', 'Cink!', 'Korunku vzhůru!', 'Na hradby!'],
         ohnivak: ['Fíu-fí!', 'Zlaté jablko!', 'Zářím!', 'Frrr!'],
@@ -2684,7 +2684,7 @@
         pchanku: ['Hou!', 'Držím nebe!', 'Buch!', 'Ještě výš!'],
         kejhal: ['Kejhák!', 'Ga-gá!', 'Svítá!', 'Kejhy!'],
         cheprer: ['Bzum!', 'Kutálím!', 'Slunce, jedeme!', 'Cvrk!'],
-        motyl: ['Frr!', 'Třpyt!', 'Letím k ohni!', 'Pozor, hrana!'],
+        motyl: ['Frr!', 'Třpytím se!', 'Letím k ohni!', 'Pozor, hrana!'],
         // Pravěcí tvorové a tvorové pod vodou (oddíl 150)
         triceratops: ['Dup-dup!', 'Frrk!', 'Mám tři rohy!', 'Jé, kapradí!'],
         stegosaurus: ['Dup!', 'Švih ocasem!', 'Chroup-chroup!', 'Na sluníčko!'],
