@@ -394,7 +394,8 @@ SCENE_REACH = 19   # kam nejdál od průhledného okolí sahá krémový okraj (
 # Křídla cetie ve fázi 2 mají krémový okraj samolepky dvojnásobně široký
 SCENE_REACH_OF = {
                   # Žluva, špaček a střízlík: šířka krémového okraje se liší podle fáze (oddíl 157)
-                  **{f'hnizdo-{n}{k}': v for n, v in {'zluva-1': 26, 'zluva-2': 28, 'spacek-1': 23, 'spacek-2': 26, 'strizlik-1': 34, 'strizlik-2': 34, 'strizlik-3': 30, 'strizlik-4': 34, 'strizlik-5': 28}.items() for k in ('', '-kridla')},
+                  **{f'hnizdo-{n}{k}': v for n, v in {'zluva-1': 26, 'zluva-2': 28, 'spacek-1': 23, 'spacek-2': 26, 'strizlik-1': 34, 'strizlik-2': 34, 'strizlik-3': 30, 'strizlik-4': 34, 'strizlik-5': 28,
+                                                       **{f'{n}-{i}': 15 for n in ('kane', 'orel', 'leguan') for i in range(1, 6)}}.items() for k in ('', '-kridla')},
                   'hnizdo-jednorozec-4': 14, 'hnizdo-cetie-2-kridla': 36, 'vejce-achatove': 14,
                   'hnizdo-koi-1': 13, 'hnizdo-koi-2': 13, 'hnizdo-koi-3': 13, 'hnizdo-koi-4': 15, 'hnizdo-koi-5': 13,
                   'hnizdo-ohnivak-1': 30, 'hnizdo-ohnivak-2': 30, 'hnizdo-ohnivak-2-kridla': 30,
@@ -1319,7 +1320,7 @@ def wing_layer(base, body):
     da = base in DARK_OUTLINE
     fine = any(f'-{sp}-' in f'{base}-' for sp in WING_FINE)
     scene_b = scene_alpha(body[..., :3], body[..., 3], cream=cream, dark_any=da, pockets=CREAM_POCKETS.get(base, ()), seals=OUTLINE_SEALS.get(base, ()),
-                          limit=LIGHT_OUTLINE.get(base, 120))   # vyčištěné tělo, stejně jako save_scene
+                          limit=LIGHT_OUTLINE.get(base, 120), dosah=SCENE_REACH_OF.get(base, SCENE_REACH))   # vyčištěné tělo, stejně jako save_scene
     scene_f = scene_alpha(frame_rgb, frame[..., 3], cream=cream_flood(name), dark_any=da or fine, pockets=CREAM_POCKETS.get(base, ()), seals=OUTLINE_SEALS.get(f'{base}-kridla', OUTLINE_SEALS.get(base, ())), limit=LIGHT_OUTLINE.get(base, 120), dosah=SCENE_REACH_OF.get(name, SCENE_REACH))
     folds = any(f'-{sp}-' in f'{base}-' for sp in WING_FOLDS)
     m = wing_mask(body_rgb, frame_rgb, body[..., 3], frame[..., 3], face, WING_FORCE.get(name),
@@ -1403,7 +1404,8 @@ DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-kolibrik-3', 'hnizdo-kolibrik-4', '
                 'hnizdo-barvirska-1', 'hnizdo-barvirska-2', 'hnizdo-barvirska-3', 'hnizdo-barvirska-4', 'hnizdo-barvirska-5')
 # Světlejší obrys, než bere podmínka (největší složka barvy do 120): růžový obrys ploutve axolotla a hlava dospělé želvičky
 # prosvícená prskavkou, u achátového vejce obrys vedle odlesku. Hodnota = nová mez pro druh a fázi
-LIGHT_OUTLINE = {'hnizdo-axolotl-2': 215, 'hnizdo-axolotl-3': 215, 'hnizdo-axolotl-4': 195, 'hnizdo-axolotl-5': 195, 'hnizdo-zelvicka-5': 160, 'vejce-achatove': 160,
+LIGHT_OUTLINE = {**{f'hnizdo-{n}-{i}': 170 for n in ('kane', 'orel', 'leguan') for i in range(1, 6)},
+                 'hnizdo-axolotl-2': 215, 'hnizdo-axolotl-3': 215, 'hnizdo-axolotl-4': 195, 'hnizdo-axolotl-5': 195, 'hnizdo-zelvicka-5': 160, 'vejce-achatove': 160,
                  # kapr koi: ploutve mají obrys světlejší, hnědorůžový, a tenký, maska je bez toho okousala
                  'hnizdo-koi-1': 205, 'hnizdo-koi-2': 205, 'hnizdo-koi-3': 205, 'hnizdo-koi-4': 225, 'hnizdo-koi-5': 205,
                  # zvonek, čížek a dlask (30. 12. 2026): teplý hnědavý obrys světlejší než 120
