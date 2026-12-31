@@ -80,3 +80,11 @@ Souřadnice všech hnízd a domovů jsou v `scripts/krajina-pokus/mapa-hnizd.py`
 - Na telefonu je vidět jen střed obrazu, proto žádné hnízdo neleží u kraje.
 - V krajině jsou vidět jen hnízda, která hráč má, a nic nenaznačuje, že existují další.
 - Tajemné hnízdo v krajině své místo nemá, aby poloha neprozradila, kdo se vylíhne.
+
+### 198.7 Plynulý odlet z hnízda (návrh 31. 12. 2026, nejdřív zkouška na lípě)
+Uživatel: „tam na té mapě žádná hnízda nejsou, jak to bude udělané, aby to vypadalo plynule?“ Mapa zatím jen určuje polohu. Platí stejné pravidlo jako u Sovího lesa: hnízdo stojí na svém místě po celý let.
+- Každé hnízdo dostane jeden **spojovací obraz**: uprostřed přesně dnešní obrázek hnízda, okolo domalované okolí, které na okrajích přechází do krajiny v daném místě.
+- Při odletu kamera couvá: hnízdo se zmenšuje, kolem se odkrývá jeho okolí, potom celá krajina. V krajině zůstane jako drobný strom, zřícenina nebo oáza. Zpátky stejná cesta obráceně.
+- Domov uvnitř (kurník, dílna, jeskyně, sluj) opustí kamera dveřmi, oknem nebo ústím jeskyně. V krajině je vidět chaloupka nebo otvor ve skále. Z Podvodní zahrady se vynoří nad hladinu.
+- Drobný obrázek hnízda se do krajiny kreslí jako samostatná vrstva jen tomu, kdo ho má.
+- Nejdřív lípa jako zkouška, po schválení ostatní základní hnízda a pak domovy.
