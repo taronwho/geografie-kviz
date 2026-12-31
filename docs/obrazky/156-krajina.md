@@ -67,3 +67,20 @@ Výřez krajiny (uzel `eleven_image_transform`, zdarma) → `gemini-nano-banana-
 | Prales pod vodopádem | 55 %, 14 %, 24 % | `NsZEZodYqzKBp7OC1IN7` | `zNNb9FOpQqEzyL18xzTR` | tropické stromy, mýtina, dvě větve, balvan, velké listy |
 
 Prales má navíc podobu z dálky bez velkých větví a listů, aby v krajině nepůsobily jako obří.
+
+### Noc a soumrak (31. 12. 2026)
+Vstup je denní obraz, `gemini-nano-banana-3` 4K, 859 kr. za kus. Pokyn: „Relight this exact landscape as a clear moonlit night / warm dusk just after sunset. Change ONLY the light and colors. Everything must stay EXACTLY in the same place with the same shape and size. No moon/sun disc, no lights, no buildings, no animals, no people, no text.“ Shoda obrysů s dnem 0,94 až 0,996.
+
+| obraz | noc | soumrak |
+| --- | --- | --- |
+| Krajina | `ZXmebfVDChsF405aqqT2` | `RxuIs8QvxehtHZglSLfQ` |
+| Hory v oblacích | `9dDSAr935PgfaZuNleHt` (první `qeMoM6qQOLXX3QM8VwhU` byla vadná, chyběl štít) | `IMmlMVN2FxQLvB1HdkLh` |
+| Louka a rybník | `04H9NBrS4TSsAlIaBkKi` | `IncmYZ0ioLFPliBiTjza` |
+| Pobřeží | `NiQ6MF5qpD8mEOwFxAK3` | `D5uW2lEwFG00moeQDJNW` |
+| Savana a poušť | `krFLCwA6MF3TsP99TjrJ` | `R1ENcbOIpMteBnZE3lCn` |
+| Prales pod vodopádem | `Tc1QFK6vEOLf9klFT0hx` | `s6GcqNLg63JyALGReLgj` |
+
+Prales z dálky (bez velkých větví a listů): `pdWWqgSGQFSDzQd0r1VN`, 859 kr., noc a soumrak se z něj dopočítají podle pralesa.
+
+### Soubory pro aplikaci
+`python3 scripts/krajina-vrstvy.py [krajina|mista|hnizda|les]` udělá ze zdrojů v `branding/krajina/` soubory `icons/hnizdo/krajina/` (WebP, 115 souborů, asi 22 MB, stahují se jen potřebné): krajina, místa s měkkým průhledným okrajem, vrstvy letů `let-<hnízdo>-<krok>` a vrstvy vjezdu do lesa `les-*`, vše pro den, soumrak a noc.
