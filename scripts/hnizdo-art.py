@@ -393,7 +393,7 @@ SCENE_REACH = 19   # kam nejdál od průhledného okolí sahá krémový okraj (
 # Tenký obrys (jednorožec ve fázi 4, asi 5 px, achátové vejce asi 6 px): výplň s plným dosahem ho drobnou mezerou u kopyt obešla a obrys zmizel
 # Křídla cetie ve fázi 2 mají krémový okraj samolepky dvojnásobně široký
 SCENE_REACH_OF = {
-                  # Žluva, špaček a střízlík: šířka krémového okraje se liší podle fáze (oddíl 157)
+                  # Žluva, špaček a střízlík: šířka krémového okraje se liší podle fáze (oddíl 158)
                   **{f'hnizdo-{n}{k}': v for n, v in {'zluva-1': 26, 'zluva-2': 28, 'spacek-1': 23, 'spacek-2': 26, 'strizlik-1': 34, 'strizlik-2': 34, 'strizlik-3': 30, 'strizlik-4': 34, 'strizlik-5': 28,
                                                        **{f'{n}-{i}': 15 for n in ('kane', 'orel', 'leguan') for i in range(1, 6)}}.items() for k in ('', '-kridla')},
                   'hnizdo-jednorozec-4': 14, 'hnizdo-cetie-2-kridla': 36, 'vejce-achatove': 14,
@@ -1193,7 +1193,7 @@ def eye_region(body_rgb, base):
 # protřepání jde vždy se šťastnýma očima
 WING_SMILE = ('hnizdo-slepice-3', 'hnizdo-papuchalk-4')
 # Totéž pro jedno místo: čára brady velké hlavy amfisbaeny 3, kterou trochu mění i zavřené oči. Kruhy (x, y, poloměr) ve zdroji 1024²
-WING_FACE = {'hnizdo-amfisbaena-3': [(323, 538, 14)], 'hnizdo-parukarka-5': [(534, 232, 34), (534, 286, 36)],
+WING_FACE = {'hnizdo-kane-2': [(592, 552, 46)], 'hnizdo-amfisbaena-3': [(323, 538, 14)], 'hnizdo-parukarka-5': [(534, 232, 34), (534, 286, 36)],
              'hnizdo-mlynarik-2': [(620, 570, 22)], 'hnizdo-mlynarik-5': [(648, 480, 26)]}
 
 

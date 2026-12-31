@@ -26,7 +26,7 @@
         // pírko, rybí kostra, krunýř krevety a rybí šupina
         rybar: ['cap', 'lednacek', 'papuchalk', 'pelikan', 'plamenak', 'albatros', 'tucnak', 'chobotnice', 'alkoun', 'tlustozoby', 'konik', 'bennu'],
         // svlečená kůže a šupiny
-        plaz: ['chameleon', 'jesterka', 'zelvicka', 'naga', 'amfisbaena', 'uzovka', 'varan', 'gekon', 'agama', 'kareta', 'lochneska', 'hydra', 'bazilisek', 'cinskydrak'],
+        plaz: ['chameleon', 'jesterka', 'zelvicka', 'naga', 'amfisbaena', 'uzovka', 'varan', 'gekon', 'agama', 'leguan', 'kareta', 'lochneska', 'hydra', 'bazilisek', 'cinskydrak'],
         // průsvitné kousky svlečené kůže
         mlok: ['axolotl', 'salamandra', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'krevetka'],
         // šupiny a prachová pírka

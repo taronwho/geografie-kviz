@@ -139,13 +139,13 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 - [x] **Křivka obecná** (*Loxia curvirostra*) — zkřížené špičky zobáku na vybírání semen ze šišek *(přidáno 30. 12. 2026, schéma 143, oddíl 206)*
 - [x] **Brkoslav severní** (*Bombycilla garrulus*) — elegantní chocholka a červené špičky letek, zimní host *(přidáno 30. 12. 2026, schéma 143, oddíl 206)*
 - [x] **Králíček obecný** (*Regulus regulus*) — nejmenší pták Evropy se zlatožlutým proužkem na temeni *(přidáno 30. 12. 2026, schéma 143, oddíl 206)*
-- [ ] **Střízlík obecný** (*Troglodytes troglodytes*) — drobný hnědý ptáček s kolmo vztyčeným ocáskem
+- [x] **Střízlík obecný** (*Troglodytes troglodytes*) — drobný hnědý ptáček s kolmo vztyčeným ocáskem *(přidáno 31. 12. 2026, oddíl 211)*
 - [ ] **Rehek domácí** (*Phoenicurus ochruros*) — tmavě šedý s rezavým ocáskem, hnízdí u domů
 - [ ] **Konipas bílý** (*Motacilla alba*) — černobílý štíhlý ptáček, neustále pohupuje dlouhým ocasem
 - [ ] **Skřivan polní** (*Alauda arvensis*) — symbol jara a polí, zpívá vysoko v letu
 - [ ] **Slavík obecný** (*Luscinia megarhynchos*) — nenápadný hnědý pěvec, proslulý zpěvák
-- [ ] **Žluva hajní** (*Oriolus oriolus*) — zářivě žlutý samec s černými křídly v korunách stromů
-- [ ] **Špaček obecný** (*Sturnus vulgaris*) — kovově lesklý s bílými perličkami, skvělý imitátor hlasů
+- [x] **Žluva hajní** (*Oriolus oriolus*) — zářivě žlutý samec s černými křídly v korunách stromů *(přidáno 31. 12. 2026, oddíl 211)*
+- [x] **Špaček obecný** (*Sturnus vulgaris*) — kovově lesklý s bílými perličkami, skvělý imitátor hlasů *(přidáno 31. 12. 2026, oddíl 211)*
 - [ ] **Drozd zpěvný** (*Turdus philomelos*) — skvrnitá hruď, tyrkysová vejce s černými tečkami *(jiný druh než americký `drozd`)*
 - [ ] **Jiřička obecná** (*Delichon urbicum*) — blízká příbuzná vlaštovky s bílým kostřecem a hnízdem pod střechou
 - [ ] **Šoupálek dlouhoprstý** (*Certhia familiaris*) — šplhá po kůře stromů směrem vzhůru
