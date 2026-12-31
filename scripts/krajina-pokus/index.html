@@ -34,7 +34,6 @@ add({id:'rybnik',src:'rybnik.webp',x:.05*W,y:.35*H,w:.4*W,h:.4*H,z:0});
 // obyvatelé rybníka: střed x a dotyk y v % výsledného záběru, šířka v % (vzadu menší, vpředu větší)
 [['zvonek',21,40.3,15],['holub',90,56.3,18],['labut',56,58.5,23],['kachna',37,65,21],['cap',24,76,25],['mlok',62,77,21]].forEach(([n,x,y,w],i)=>{const ww=w/100*390*1.25/RS;
  add({id:'q'+i,src:`r-${n}.webp`,x:R.x+(x/100-.5)*390/RS-ww/2,y:R.y+(y/100-.5)*844/RS-ww*600/640,w:ww,h:ww,z:0})});
-add({id:'dub',src:'dub.webp',x:0,y:0,w:W,h:H,z:-.3});
 const cl=(t,a=0,b=1)=>Math.min(b,Math.max(a,t)),sm=(a,b,t)=>{t=cl((t-a)/(b-a));return t*t*(3-2*t)};
 const ez=t=>t*t*t*(t*(6*t-15)+10), op=(i,v)=>{const e=document.getElementById(i);if(e)e.style.opacity=v};
 // dráha do lesa: rychlost se řídí tím, co je právě nejblíž (brána, potom oblouk), aby nic neproletělo skokem

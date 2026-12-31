@@ -75,6 +75,8 @@ Průlet ze čtvrté ukázky uživatel schválil („myslím že už dobré“). 
 ### 198.6 Kde v krajině leží jednotlivá hnízda (31. 12. 2026)
 Souřadnice všech hnízd a domovů jsou v `scripts/krajina-pokus/mapa-hnizd.py` (procenta obrazu krajiny, skript nakreslí i náhled). Odtud kamera při odletu z hnízda vystoupá a sem se při návratu vrátí.
 - Domov leží v prostředí, které k němu patří: pouštní v dunách, horské v horách, mořské u zátoky.
+- **Hlavní dub stojí v lese vedle Sovího lesa**, vlevo od brány (uživatel 31. 12. 2026: „hlavní dub je přece v lese“). Tak je to i na dnešním obrazu cesty do lesa. Dub v popředí krajiny se proto z ukázky odstraní a z lesa se odlétá branou ven.
+- Polohy odpovídají pozadí domova: krmítko mezi zasněženými jehličnany, lípa u vody, První pahorek ve vodě, Kouzelná paseka v lese.
 - Na telefonu je vidět jen střed obrazu, proto žádné hnízdo neleží u kraje.
 - V krajině jsou vidět jen hnízda, která hráč má, a nic nenaznačuje, že existují další.
 - Tajemné hnízdo v krajině své místo nemá, aby poloha neprozradila, kdo se vylíhne.
