@@ -421,7 +421,7 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
         await tab.waitForSelector('#nest-lipa [data-nest-creature="egg"]');
         assert.equal((await nestState(tab)).c.sklad1.w, 'lipa');
         // Soví les: kalous do hnízda (volný je jen dub) jde rovnou
-        await tab.click('#nest-lipa [data-action="nest-forest"]');
+        await nav.landTo(tab, 'les');
         await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"]');
         await tapOwl(tab, '[data-action="nest-owl"][data-id="kal"]');
         await tab.click('[data-forest-card] [data-action="nest-bring"]');

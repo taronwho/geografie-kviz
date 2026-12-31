@@ -336,7 +336,7 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
         assert.match(shared.name, /^mudrlant-karta-uhlik-dra-/);
         await tab.click('#dialog-overlay [data-close]');
         // Album: karta tvora v kapse alba, vyjmutá karta otevře profil na Kartách
-        await tab.click('[data-action="nest-home"]').catch(() => {});
+        await nav.landTo(tab, 'nest');
         await tab.waitForSelector('[data-nest-screen="nest"]');
         await tab.click('[data-action="nest-menu"]');
         await tab.click('#dialog-overlay [data-menu="album"]');

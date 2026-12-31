@@ -331,7 +331,7 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
             assert.match(await tab.textContent(card), /Barví do čokoládově hnědé/);
             assert.match(await tab.getAttribute(card, 'aria-label'), /pohádková barva jen ve hře/);
             await assertFits(tab, `Pamlsky ledňáčka ${label}`);
-            await tab.click('[data-action="nest-forest"]');
+            await nav.landTo(tab, 'rybnik');
             await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="rubin"]');
             assert.match(await tab.getAttribute('[data-action="nest-owl"][data-id="rubin"] img', 'src'), /barvy\/hnizdo-lednacek-5-rubinova\.webp$/);
             await tab.click('[data-action="nest-owl"][data-id="rubin"]');
@@ -352,6 +352,8 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
         await tab.waitForSelector('[data-nest-screen="nest"]');
         assert.match(await tab.getAttribute('[data-nest-creature] img', 'src'), /barvy\/hnizdo-robot-5-ledova\.webp$/);
         await tab.click('[data-action="nest-forest"]');
+        await tab.waitForSelector('[data-nest-screen="forest"]');
+        await nav.landTo(tab, 'hory');
         await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="les"]');
         const src = await tab.getAttribute('[data-action="nest-owl"][data-id="les"] img', 'src');
         assert.match(src, /barvy\/hnizdo-tucnak-5-pulnocni\.webp$/);
