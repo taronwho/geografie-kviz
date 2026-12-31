@@ -774,11 +774,12 @@ test('druhy: 19 sov (11 běžných), 40 dalších ptáků (18 běžných), 9 pla
     // 30. 12. 2026: gekon leopardí, agama vousatá, alkoun tlustozobý, kvesal, mandelík a mandarinka (schéma 140, oddíl 193)
     // 30. 12. 2026: zvonek zelený, čížek lesní a dlask tlustozobý (ptáci z ČR, schéma 141, oddíl 196)
     // 30. 12. 2026: křivka obecná, brkoslav severní a králíček obecný (ptáci z ČR, schéma 142, oddíl 197)
-    assert.equal(Nest.SPECIES_IDS.length, 140);
-    assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 96);
+    // 31. 12. 2026: žluva hajní, špaček obecný a střízlík obecný (ptáci z ČR, schéma 144, oddíl 210)
+    assert.equal(Nest.SPECIES_IDS.length, 143);
+    assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 99);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isFishSp), ['koi']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBugSp), ['beruska', 'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias', 'chobotnice', 'krevetka', 'motyl']);
-    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBirdSp), ['sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka', 'havran', 'lednacek', 'tukan', 'plamenak', 'papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara', 'krkavec', 'alkoun', 'tlustozoby', 'kvesal', 'mandelik', 'mandarinka', 'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec', 'dudek', 'vlha', 'modrinka', 'penkava', 'parukarka', 'mlynarik', 'zvonek', 'cizek', 'dlask', 'krivka', 'brkoslav', 'kralicek']);
+    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBirdSp), ['sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka', 'havran', 'lednacek', 'tukan', 'plamenak', 'papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara', 'krkavec', 'alkoun', 'tlustozoby', 'kvesal', 'mandelik', 'mandarinka', 'drozd', 'cetie', 'emu', 'tinama', 'sokol', 'kulik', 'vlhovec', 'dudek', 'vlha', 'modrinka', 'penkava', 'parukarka', 'mlynarik', 'zvonek', 'cizek', 'dlask', 'krivka', 'brkoslav', 'kralicek', 'zluva', 'spacek', 'strizlik']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isReptileSp), ['chameleon', 'jesterka', 'uzovka', 'varan', 'kareta', 'gekon', 'agama', 'konik', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(sp => !Nest.isReadySp(sp)), []);
     assert.equal(Nest.SPECIES_IDS.filter(sp => Nest.isSuperSp(sp) && !Nest.isDivineSp(sp)).length, 41);

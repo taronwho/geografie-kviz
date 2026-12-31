@@ -22,7 +22,7 @@
     // --- Rod podle krátkého jména na kartě (Beruška ona, Šnek on, Kuřátko ono) ---
     const FEMALE = ['palena', 'pustovka', 'krahujova', 'snezna', 'sykora', 'vlastovka', 'kachna', 'cervenka', 'sojka', 'straka', 'postolka', 'kareta', 'chobotnice', 'husa', 'labut', 'slepice', 'jesterka', 'uzovka', 'zelvicka', 'beruska', 'vazka',
         'svetluska', 'tarantule', 'rumenice', 'naga', 'salamandra', 'kokatrice', 'wyverna', 'amfisbaena', 'jezura', 'lochneska', 'hydra', 'cetie', 'tinama',
-        'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'krevetka', 'vlha', 'modrinka', 'penkava', 'parukarka', 'krivka', 'agama', 'mandarinka'];
+        'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'krevetka', 'vlha', 'modrinka', 'penkava', 'parukarka', 'krivka', 'zluva', 'agama', 'mandarinka'];
     const genderOf = (id) => (FEMALE.includes(id) ? 'f' : id === 'kure' || K.EGGS[id] ? 'n' : 'm');
     const FORMS = {
         ho: ['ho', 'ji', 'ho'], mu: ['mu', 'jí', 'mu'], nej: ['něj', 'ni', 'něj'], nem: ['něm', 'ní', 'něm'], sam: ['sám', 'sama', 'samo'], a: ['', 'a', 'o'],
