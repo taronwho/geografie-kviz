@@ -43,5 +43,5 @@ test('každé hnízdo kromě Tajemných má v krajině místo a krajina i cesty 
     const has = (name) => TODS.forEach(t => assert.ok(fs.existsSync(path.join(DIR, `${name}-${t}.webp`)), `${name}-${t}`));
     ['krajina', 'prales-dalka', 'les-nitro', 'les-oblouk', 'les-stromy', 'les-siroky', 'les-zavoj', 'les-brana', 'les-brana2'].forEach(has);
     Kraje.ORDER.filter(k => k !== 'les').forEach(has);
-    for (const [home, steps] of Object.entries(Kraje.LETY)) steps.forEach((_, i) => (home === 'louka' && i === 2 ? has('let-louka-3bez') : has(`let-${home}-${i + 1}`)));
+    for (const [home, steps] of Object.entries(Kraje.LETY)) steps.forEach((_, i) => has(`let-${home}-${i + 1}`));
 });
