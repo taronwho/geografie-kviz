@@ -72,18 +72,18 @@
                 const image = new Image();
                 image.decoding = 'async';
                 image.src = src;
-                cache.set(src, { image, ready: (image.decode ? image.decode() : Promise.resolve()).then(() => true, () => false), mips: null });
+                cache.set(src, { image, ready: (image.decode ? image.decode() : Promise.resolve()).then(() => true, () => false), mips: null, bitmap: null });
             }
             return cache.get(src).ready;
         };
         const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
-        const pen = (c) => { const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; return g; };
+        const pen = (c, quality = 'high') => { const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = quality; return g; };
         // Zmenšeniny obrázku, ať se drobné vrstvy při letu netřpytí
         const mips = (src) => {
             const item = cache.get(src);
             if (!item || !item.image.naturalWidth) return null;
             if (!item.mips) {
-                const list = [item.image];
+                const list = [item.bitmap || item.image];
                 let w = item.image.naturalWidth;
                 let h = item.image.naturalHeight;
                 while (w > 120) {
@@ -96,6 +96,29 @@
             }
             return item.mips;
         };
+        // Příprava před letem: zmenšeniny, měkké okraje a dekódované obrazy vznikly dřív až za pohybu, první let proto trhal (hráč
+        // 31. 12. 2026: „někdy trochu seká“). Práce se dělí po krátkých kouscích, ať mezitím obrazovka žije
+        const breathe = () => new Promise(resolve => setTimeout(resolve, 0));
+        const mill = async (jobs) => {
+            let from = performance.now();
+            for (const job of jobs) {
+                job();
+                if (performance.now() - from > 10) { await breathe(); from = performance.now(); }
+            }
+        };
+        // Velké obrazy letu jako bitmapy: prohlížeč obrázek z <img> občas zahodí a za letu ho dekóduje znovu
+        const hold = (files) => (typeof createImageBitmap !== 'function' ? Promise.resolve() : Promise.all([...new Set(files)].map(src => {
+            const item = cache.get(src);
+            if (!item || item.bitmap || !item.image.naturalWidth) return null;
+            return createImageBitmap(item.image).then(bitmap => { item.bitmap = bitmap; if (item.mips) item.mips[0] = bitmap; }, () => {});
+        })));
+        // Po letu se bitmapy uvolní (paměť telefonu)
+        const drop = () => cache.forEach(item => {
+            if (!item.bitmap) return;
+            if (item.mips) item.mips[0] = item.image;
+            item.bitmap.close();
+            item.bitmap = null;
+        });
         // Paměť: obrazy se drží, dokud je hráč v krajině nebo na místech, potom se uvolní (soubory zůstanou v mezipaměti prohlížeče)
         const forget = () => { if (!flight) cache.clear(); };
 
@@ -120,7 +143,7 @@
             if (cache.has(key)) return key;
             const list = mips(src);
             if (!list) return src;
-            const m = list[0], c = canvas(m.naturalWidth, m.naturalHeight), g = pen(c);
+            const m = list[0], c = canvas(m.naturalWidth || m.width, m.naturalHeight || m.height), g = pen(c);
             g.drawImage(m, 0, 0);
             g.globalCompositeOperation = 'destination-in';
             for (const [len, x1, y1] of [[c.width, 1, 0], [c.height, 0, 1]]) {
@@ -239,7 +262,7 @@
             const hole = cache.get(`${DIR}/les-dira.webp`);
             if (!list || !hole || !hole.image.naturalWidth) return null;
             const b = U.box;
-            const k = list[0].naturalWidth / U.w;
+            const k = (list[0].naturalWidth || list[0].width) / U.w;
             const c = canvas(b.w * k, b.h * k);
             const g = pen(c);
             drawLand({ g, W: c.width, H: c.height, r: 1, c }, { k: U.w * k, x: -b.x * k, y: -b.y * k }, world);
@@ -392,7 +415,7 @@
                     <div data-krajina-wrap class="relative min-h-[10rem] flex-1 overflow-hidden rounded-[1.4rem] bg-slate-900">
                         <canvas data-krajina-canvas data-action="nest-land-pick" aria-hidden="true" class="absolute left-0 top-0 h-full w-full"></canvas>
                         <div data-krajina-pins class="pointer-events-none absolute inset-0">${pins.join('')}</div>
-                        <button type="button" data-action="nest-home" aria-label="${esc(`Zpět: ${homeName(isHome(ctx.lastHome) && Kraje.placeOf(ctx.lastHome) ? ctx.lastHome : 'nest')}`)}" class="${SCENE_BTN}"><i data-lucide="bird" class="ml-1.5 h-4 w-4"></i>Zpět do hnízda</button>
+                        <button type="button" data-action="nest-home" aria-label="${esc(`Zpět: ${homeName(homeTarget())}`)}" class="${SCENE_BTN}"><i data-lucide="bird" class="ml-1.5 h-4 w-4"></i>Zpět do hnízda</button>
                     </div>
                     <div class="relative flex min-h-[3.25rem] shrink-0 flex-col justify-end">
                         <div data-krajina-bar>${ctx.obyvatele.barHtml(state)}</div>
@@ -410,7 +433,7 @@
             const k = Math.min(cover, r.h / A * 1.12);
             return { k, x: r.x + (r.w - k) / 2, y: r.y + (r.h - k * A) / 2 };
         };
-        const surface = (c, w, h, r) => { c.width = Math.round(w * r); c.height = Math.round(h * r); const g = pen(c); g.setTransform(r, 0, 0, r, 0, 0); return { c, g, W: w, H: h, r }; };
+        const surface = (c, w, h, r, quality) => { c.width = Math.round(w * r); c.height = Math.round(h * r); const g = pen(c, quality); g.setTransform(r, 0, 0, r, 0, 0); return { c, g, W: w, H: h, r }; };
         const dpr = () => Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
         const placePins = (wrap) => {
             const r = wrap.getBoundingClientRect();
@@ -456,7 +479,7 @@
                 const goals = [...Object.keys(w.kraje).map(kraj => ({ kraj })), { kraj: 'les' }, ...Object.keys(w.homes).map(home => ({ home }))];
                 goals.reduce((wait, goal) => wait.then(() => (ctx.view === 'krajina' ? ready(goalFiles(goal, t)) : false)), Promise.resolve());
             } else if (ctx.view === 'forest' || (isHome(ctx.view) && ctx.view !== 'nest')) {
-                ready(landFiles(w)).then(() => { if (ctx.view === 'forest') ready(goalFiles({ kraj: ctx.kraj }, t)); else if (isHome(ctx.view)) ready(goalFiles({ home: ctx.view }, t)); });
+                ready(landFiles(w)).then(() => { if (ctx.view === 'forest') ready(goalFiles({ kraj: ctx.kraj }, t)); else if (isHome(ctx.view)) ready(goalFiles({ home: ctx.view }, t)); return mill(landFiles(w).map(src => () => mips(src))); });
             }
         };
 
@@ -563,9 +586,10 @@
             const state = load();
             const w = world(state);
             if (goal.kraj && goal.kraj !== 'les' && !w.kraje[goal.kraj]) { go(); return; }
-            const need = lost || calm() ? [] : [...landFiles(w), ...goalFiles(from, w.tod), ...goalFiles(goal, w.tod)];
+            const hero = [art('krajina', w.tod), art('krajina-pano', w.tod), ...goalFiles(from, w.tod), ...goalFiles(goal, w.tod)];
+            const need = lost || calm() ? [] : [...landFiles(w), ...hero];
             const run = (ok) => {
-                if (flight !== wait) return;
+                if (flight !== wait) { drop(); return; }
                 flight = null;
                 launch(ok && !lost && !calm());
             };
@@ -610,6 +634,7 @@
                     if (held) held.classList.remove('hn-hold');
                     document.removeEventListener('pointerdown', end, true);
                     overlay.remove();
+                    drop();
                     if (flight === me) flight = null;
                     if (ctx.view === 'krajina') setTimeout(warm, 300);
                 };
@@ -631,7 +656,8 @@
                 const over = fromOver || (toWrap ? overOf(rectIn(toWrap, base)) : overOf({ x: 0, y: 0, w: W, h: H }));
                 const board = document.createElement('canvas');
                 board.className = 'absolute left-0 top-0 h-full w-full';
-                let s = surface(board, W, H, dpr());
+                // Za pohybu stačí o něco menší plátno, stojící obrazovka pod ním má plné rozlišení
+                let s = surface(board, W, H, Math.min(1.5, dpr()), 'low');
                 overlay.insertBefore(board, shot);
                 const legs = [];
                 const ride = (leg, copy) => { if (!copy) return; copy.style.width = `${leg.spot.r.w}px`; copy.style.height = `${leg.spot.r.h}px`; overlay.insertBefore(copy, shot); leg.ride = copy; };
@@ -666,7 +692,7 @@
                     if (now - last > 34) slow++;
                     last = now;
                     // Slabší telefon: menší plátno, ať je let plynulý
-                    if (slow === 8 && s.r > 1.25) { s = surface(board, W, H, 1.25); slow = 9; }
+                    if (slow === 6 && s.r > 1) { s = surface(board, W, H, 1, 'low'); slow = 7; }
                     const t = clamp((now - zero) / total);
                     draw(t);
                     if (t < 1) { frame = requestAnimationFrame(step); return; }
@@ -677,14 +703,23 @@
             };
             if (!need.length) { run(true); return; }
             // Obrázky cesty musí být stažené dřív, než se kamera pohne. Nestihnou-li se, obrazovky se jen prolnou
-            Promise.race([ready(need), new Promise(resolve => setTimeout(() => resolve(false), 3500))]).then(run);
+            Promise.race([ready(need), new Promise(resolve => setTimeout(() => resolve(false), 3500))]).then(ok => {
+                if (!ok) { run(false); return; }
+                const scenes = [from, goal].filter(g => g.home).map(g => ({ src: Nest.sceneArt(g.home, w.tod), soft: g.home === 'nest' || !w.homes[g.home] }));
+                const jobs = () => [
+                    ...[...new Set(need)].map(src => () => mips(src)),
+                    () => mips(soften(art('krajina-pano', w.tod), 0.06)),
+                    ...scenes.flatMap(({ src, soft }) => [() => mips(soften(src, 0.07)), ...(soft ? [() => mips(soften(src, 0.24))] : [])]),
+                    ...w.folk.map(f => () => sprite(f.look, w.tod)),
+                    ...(from.kraj === 'les' || goal.kraj === 'les' ? [() => holed(w)] : [])
+                ];
+                // Příprava let nejvýš o chvilku zdrží, zbytek by se dopočítal za pohybu
+                Promise.race([hold(hero).then(() => mill(jobs())), new Promise(resolve => setTimeout(resolve, 1500))]).then(() => run(true), () => run(true));
+            });
         };
         // Zpět z krajiny: do hnízda, ze kterého hráč přišel
-        const home = () => {
-            const state = load();
-            const target = isHome(ctx.lastHome) && homes(state).includes(ctx.lastHome) ? ctx.lastHome : 'nest';
-            fly({ view: target });
-        };
+        const homeTarget = () => (isHome(ctx.lastHome) && shownPlaces(load()).includes(ctx.lastHome) ? ctx.lastHome : 'nest');
+        const home = () => fly({ view: homeTarget() });
         // Rovnou k tvorovi (seznam obyvatel, dárek z krajiny)
         const visit = (id, after = null) => {
             const at = Nest.forestSpot(load(), id);
@@ -693,7 +728,7 @@
             if (ctx.view === 'nest' && at.kraj === 'les') { ctx.kraj = 'les'; ctx.forestPage = at.page; ctx.forestPick = id; travel('forest'); if (after) after(); return; }
             fly({ view: 'forest', kraj: at.kraj }, { page: at.page, pick: id, after });
         };
-        return { art, files: landFiles, finish, fly, forget, home, homes, krajinaHtml, open, paint, pick, placePins, visit, warm, world, get flying() { return Boolean(flight); } };
+        return { art, files: landFiles, finish, fly, forget, home, homes, homeTarget, krajinaHtml, open, paint, pick, placePins, visit, warm, world, get flying() { return Boolean(flight); } };
     };
     return { A, chain, create, drive, mix, sm, TODS };
 });
