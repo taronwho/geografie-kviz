@@ -120,23 +120,28 @@ test('Hnízdo: animace zážitku', { skip: !chromium && 'Playwright není nainst
             // Užít si jde opakovat jen pro radost (31. 12. 2026): animace běží znovu, bez peříček a bez zápisu, záložka zůstane
             const before = await tab.evaluate(() => localStorage.getItem('mudrlant.hnizdo'));
             await tab.click('[data-nest-screen="jezirko"] [data-action="nest-tab"][data-tab="domov"]');
-            for (let i = 0; i < 2; i++) {
-                await tab.waitForSelector(`${card}[data-ready="1"]`);
-                assert.match(await tab.textContent(card), /Znovu pro radost/);
-                await tab.click(card);
-                await tab.waitForSelector(`${ZZ}[data-podoba="cela"]`);
-                assert.equal(await tab.locator(ZZ).count(), 1);
-                await gone(tab, 6000);
-            }
+            await tab.waitForSelector(`${card}[data-ready="1"]`);
+            assert.match(await tab.textContent(card), /Znovu\spro\sradost/);
+            await tab.click(card);
+            await tab.waitForSelector(`${ZZ}[data-podoba="cela"]`);
+            assert.equal(await tab.locator(ZZ).count(), 1);
+            await gone(tab, 6000);
             const feathers = (text) => { const s = JSON.parse(text); return JSON.stringify([s.g, Object.values(s.c).map(c => c.done)]); };
             assert.equal(feathers(await tab.evaluate(() => localStorage.getItem('mudrlant.hnizdo'))), feathers(before), 'opakování nic nezapíše');
             if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `zazitek-znovu-${viewport.width}-${colorScheme}.png`) });
-            // Druhý tvor týž den: zase celá a s radou
+            // Druhý tvor týž den: zase celá a s radou (třetí animace, rada je u prvních tří)
             await goHome(tab, 'potok');
             await tab.click('[data-nest-screen="potok"] [data-need="domov"]');
             await tab.waitForSelector(`${ZZ}[data-podoba="cela"] [data-zz="preskoc"]`);
             assert.deepEqual((await saved(tab)).done, ['jezirko', 'potok']);
             await gone(tab, 6000);
+            // Druhé opakování (čtvrtá animace) jde taky, už bez rady
+            await goHome(tab, 'jezirko');
+            await tab.click(card);
+            await tab.waitForSelector(`${ZZ}[data-podoba="cela"]`);
+            assert.equal(await tab.locator(`${ZZ} [data-zz="preskoc"]`).count(), 0);
+            await gone(tab, 6000);
+            assert.equal(feathers(await tab.evaluate(() => localStorage.getItem('mudrlant.hnizdo'))).split('"p|').length, feathers(before).split('"p|').length + 1, 'peříčka jen jednou za tvora a den');
             assert.deepEqual(problems, []);
             await context.close();
         });
