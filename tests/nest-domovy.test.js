@@ -83,7 +83,7 @@ test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptác
     assert.deepEqual(Nest.DOMOVY.tundra.hosts, ['snezna', 'kulik', 'pustovka']);
     assert.deepEqual(Nest.DOMOVY.zeland.hosts, ['kivi']);
     // Hnízdo ve větvích (oddíl 171): ptáci, kteří si staví hnízdo v koruně stromu nebo v keři
-    assert.deepEqual(Nest.DOMOVY.koruna.hosts, ['kos', 'stehlik', 'sojka', 'straka', 'holub', 'havran', 'krkavec', 'drozd', 'kolibrik', 'cetie', 'penkava', 'mlynarik', 'zvonek', 'cizek', 'dlask', 'krivka', 'brkoslav', 'kralicek']);
+    assert.deepEqual(Nest.DOMOVY.koruna.hosts, ['kos', 'stehlik', 'sojka', 'straka', 'holub', 'havran', 'krkavec', 'drozd', 'kolibrik', 'cetie', 'penkava', 'mlynarik', 'zvonek', 'cizek', 'dlask', 'krivka', 'brkoslav', 'kralicek', 'kane', 'orel']);
     assert.deepEqual(Nest.DOMOVY.pravek.sp, ['raptor', 'pterodaktyl', 'triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx']);
     // Starý kmen (přání hráče 22. 12. 2026): tesařík z horské louky a roháč z rozkvetlé louky, larvy žijí v tlejícím dřevě
     assert.deepEqual(Nest.DOMOVY.kmen.sp, ['tesarik', 'rohac']);

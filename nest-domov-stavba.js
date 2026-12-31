@@ -122,7 +122,9 @@
                 dlask: 'Dlask tlustozobý si staví mělčí hnízdo z tenkých větviček a kořínků vysoko v korunách listnatých stromů.',
                 krivka: 'Křivka obecná hnízdí i uprostřed zimy a její miskovité hnízdo je silně vystlané mechem, lišejníkem a peřím.',
                 brkoslav: 'Brkoslav severní si staví pevné hnízdo vysoko ve větvích jehličnanů a vystýlá ho mechem a srstí.',
-                kralicek: 'Králíček obecný zavěšuje drobné kulovité hnízdo z mechu a pavučin pod konce větví smrků.'
+                kralicek: 'Králíček obecný zavěšuje drobné kulovité hnízdo z mechu a pavučin pod konce větví smrků.',
+                kane: 'Káně lesní staví velké hnízdo z větví vysoko v korunách listnatých i jehličnatých stromů.',
+                orel: 'Orel mořský buduje obrovské hnízdo z větví, které používá a dostavuje mnoho let.'
             },
             kroky: [
                 { name: 'Základ z proutků', text: 'Proutky zapletené mezi větve. Hnízdo nespadne ani ve větru.', need: { proutky: 4 } },
