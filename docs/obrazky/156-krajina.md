@@ -26,3 +26,5 @@ Obrazy pro krajinu z dálky (plán ve `docs/sovicka/198-prostredi-dospelych.md`,
 **Třetí ukázka:** mezi bránou a Sovím lesem je ještě vnitřek lesa (`nitro.py`). Soví les je hlouběji a zakrývá ho mlha, která se rozplývá až při vjezdu do brány. Tvorové tak zvenku nepůsobí jako obři.
 
 **Čtvrtá ukázka:** mlha ze třetí ukázky se rozplynula za necelou vteřinu, takže les pořád působil, že se zjevil. Teď stojí dva stromy Sovího lesa od prvního snímku na konci pěšiny (`most.py`, maska podle jejich obrysu) a jen se k nim letí. Opar slábne rovnoměrně po celý let. Rychlost kamery se řídí nejbližším předmětem, aby brána neproletěla skokem.
+
+**Bez krémového okraje:** ukázky 1 až 4 kreslily tvory bez masky, proto měli světlý lem. Do scén se vždy bere maska `-scena.webp`. Zbytky lemu v maskách modřinky (fáze 2–5) a parukářky (fáze 3–5) čistí `scripts/hnizdo-lem.py`, pouští se po `hnizdo-art.py`.

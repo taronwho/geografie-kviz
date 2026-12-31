@@ -28,8 +28,6 @@
             needs, POSE,
             // Tvor ve scéně (světlo denní doby na kádi i na něm): bez kádě vrátí vnitřek beze změny
             wrap: (look, inner) => (needs(look) ? `${box(cut(back, img(back, FULL)), 'vzadu')}${pose(inner)}${box(cut(front, img(back, FULL)), 'vpredu')}` : inner),
-            // Kopie pod prstem (samolepka beze světla scény)
-            sticker: (look, inner) => (needs(look) ? `${box(img(back, FULL), 'vzadu')}${pose(inner)}${box(img(front, FULL), 'vpredu')}` : inner),
             // Obrázky ke stažení předem, když je mezi vzhledy tvor do kádě
             files: (looks) => (looks.some(needs) ? [back, front] : [])
         };

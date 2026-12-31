@@ -27,7 +27,7 @@ Každý božský tvor má vlastní domov a hráč ho má jen jednou, takže mís
 - Přiblížení se skládá jako let do lesa (`nest-prechody-ui.js`): krajina, širší záběr místa a samotné místo, usazené podle změřených kotev, aby při prolnutí nic neposkočilo ani se nerozmazalo.
 - Nejdřív jeden obraz krajiny a ukázka jediného přiblížení ke schválení, teprve potom další místa.
 
-### 198.4 Rozmístění tvorů (návrh 31. 12. 2026, čeká na schválení)
+### 198.4 Rozmístění tvorů (schváleno 31. 12. 2026)
 Připomínka uživatele k první ukázce: „Prázdný les, prázdný les a najednou se objeví ten soví les s místy pro tvory. To nevypadá vůbec plynule.“ Ke druhé ukázce: „Už z dálky jsou vidět velcí tvorové a vypadá to, že jsou to nějací obři. Klidně se ten soví les může skrývat jakoby trochu dál a začne být postupně vidět, až kamera vjede do otvoru lesa.“ Proto platí: **nic se nezjeví naráz a velikosti musí sedět**. Ke třetí ukázce: „Teď se zase objeví z ničeho nic ten soví les.“ Cíl se proto nikdy neprolíná ani neodkrývá z mlhy. Stojí na svém místě od začátku, jen je opravdu daleko (Soví les na konci lesní pěšiny za branou) a roste letem kamery. U otevřených míst jsou tvorové z dálky drobní.
 
 Proti 198.2 je míst šest: k pěti krajům přibyl Prales pod vodopádem, protože tropičtí tvorové nemají kam jinam patřit.
@@ -37,7 +37,7 @@ Proti 198.2 je míst šest: k pěti krajům přibyl Prales pod vodopádem, proto
 - Vzadu je tvor menší a vepředu větší. Na zemi má stín, ve vodě je ponořený a má kolem sebe kruhy a odraz.
 - V lese zůstává šest polic beze změny.
 - Prázdné místo hra neukazuje a nejmenuje, dokud tam nikdo nebydlí.
-- Kdo už je dospělý v Sovím lese a patří jinam, při prvním otevření se přestěhuje a hra to krátce oznámí. Dárky, moudrost, parťák, strážce i páry zůstanou.
+- Kdo už je dospělý v Sovím lese a patří jinam, při prvním otevření se přestěhuje a hra to krátce oznámí (uživatel 31. 12. 2026: „Ano“). Dárky, moudrost, parťák, strážce i páry zůstanou.
 - Božští tvorové zůstávají doma (198.1).
 
 | Místo | Bod | Kdo tam patří |
@@ -59,3 +59,15 @@ Proti 198.2 je míst šest: k pěti krajům přibyl Prales pod vodopádem, proto
 | Hory v oblacích | skála | Dráček, Wyverna, Hydra, Bazilišek, Kokatrice, Ohnivá salamandra, Krtník, Sovice sněžná |
 | Hory v oblacích | horská louka | Jednorožec, Hipogryf, Cikavac, Čínský drak |
 | Hory v oblacích | výšina v oblacích | Fénix, Pták Noh, Pták z rodu garudů, Aruna, pták úsvitu, Yatagarasu, Pták Ohnivák, Obsidiánový motýl |
+
+### 198.5 Jak na sebe přechody navazují (31. 12. 2026)
+Průlet ze čtvrté ukázky uživatel schválil („myslím že už dobré“). Návrh navazování:
+- Tři úrovně: **hnízdo → krajina z dálky → místo**. Zpět vždy stejnou cestou, tlačítko Zpět v telefonu vrací o jeden krok.
+- Hlavní hnízdo ↔ Soví les zůstává přímý let jako dnes. Z lesa přibude odchod do krajiny.
+- Z ostatních hnízd se odletí do krajiny a z ní se klepnutím vybere místo. Zpět se hráč vrátí do hnízda, ze kterého přišel.
+- Mezi dvěma místy se jde přes krajinu, přímý let mezi nimi není.
+- Čerstvě dospělý tvor letí rovnou na své místo a kamera s ním, bez zastávky na výběr.
+- Cesta tam asi 5 s, zpět asi 3 s, klepnutí ji přeskočí. S omezeným pohybem v telefonu jen krátké prolnutí. Let začne, až jsou obrázky načtené.
+- Místo i tvorové stojí na svém místě od prvního snímku, nic se neprolíná.
+- Tvorové ve scénách nemají krémový okraj samolepky (přání uživatele 31. 12. 2026), kreslí se s maskou `-scena.webp` jako v Hnízdě.
+- Nad vodopádem je horská louka místa Hory v oblacích.
