@@ -76,7 +76,7 @@ Nový tvor se do domova přidá řádkem v `DOMOVY` (`sp`, případně `hosts`),
     nepořádek podle místa i usazení v pelíšku platí beze změny, `sinkOf` ani `dxOf` obě sovy nepotřebují (oddíl 91).
   - **Pět běžných ptáků jako hosté** (oddíl [92](92-novi-bezni-ptaci.md)): červenka na kamenné zídce, stehlík na rozkvetlé louce, strakapoud
     a brhlík ve starém kmeni a poštolka na hradní zřícenině.
-- **Mírná výhoda:** mladý tvor ve svém domově (i host) má jednou denně oblíbenou péči za 2 peříčka. Růst ani pravděpodobnosti
+- **Mírná výhoda:** mladý tvor ve svém domově (i host) má jednou denně oblíbenou péči za 2 peříčka. Opakovat ji jde kolikrát kdo chce, podruhé a dál jen pro radost: bez peříček a bez zápisu (přání hráče 31. 12. 2026). Růst ani pravděpodobnosti
   se nemění. Na serveru je to obyčejná péče s klíčem `p|<id>|<den>|domov`, peněženka ji sečte jako ostatní.
   - **Péče hosta** (`care.guest` v `DOMOVY`, 23. 12. 2026): každý host má vlastní větu podle toho, co jeho druh opravdu dělá, a vlastní
     název a ikonu, když název domácího tvora nesedí (ledňáček neplave mezi lekníny, papuchalk neplachtí). Klíč péče a odměna

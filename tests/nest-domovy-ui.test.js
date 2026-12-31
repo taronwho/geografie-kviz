@@ -213,7 +213,8 @@ test('karta oblíbené péče, přestěhování hosta a novinka o stěhování',
     const card = api.careCard({ id: 'domov', label: 'Zaplavat si', icon: 'waves', today: false, feathers: 2 });
     assert.deepEqual([card.kind, card.need, card.name, card.icon, card.ready, card.free, card.effect], ['extra', 'domov', 'Zaplavat si', 'waves', true, true, 'Oblíbené']);
     assert.match(card.say, /2 peříčka/);
-    assert.equal(api.careCard({ id: 'domov', label: 'Zaplavat si', icon: 'waves', today: true }).effect, 'Hotovo');
+    assert.equal(api.careCard({ id: 'domov', label: 'Zaplavat si', icon: 'waves', today: true }).effect, 'Znovu pro radost');
+    assert.equal(api.careCard({ id: 'domov', label: 'Zaplavat si', icon: 'waves', today: true }).ready, true);
     // Host: kachna v hnízdě, hráč má volné jezírko (axolotl v lese) → Přestěhovat do jezírka a zpátky do hnízda
     let { s } = grownAway('axolotl');
     s = Nest.devGive(s, D, { eggs: [{ s: 'ovalne-hladke', sp: 'kachna' }] }, 14).state;
