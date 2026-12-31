@@ -140,7 +140,7 @@
         const list = side === 'give' ? (egg ? mine.egg : mine.tvor).map(id => ({ id, c: state.c[id], title: shortOf(state.c[id]) }))
             : (f.items || []).filter(x => (egg ? x.kind === 'egg' : x.kind !== 'egg')).map(x => ({ id: x.id, c: x.view.c, title: x.view.title }));
         if (side === 'want' && f.items === null) return loading('Načítám tvory kamaráda');
-        if (!list.length) return giftNote(side === 'give' ? (egg ? 'Ve skladu teď nemáš vejce, které jde vyměnit.' : 'V Sovím lese teď nemáš dospělého tvora, kterého jde vyměnit.') : (egg ? 'Kamarád teď nemá vejce, které jde vyměnit.' : 'Kamarád teď nemá tvora, kterého jde vyměnit.'), 'data-swap-empty');
+        if (!list.length) return giftNote(side === 'give' ? (egg ? 'Ve skladu teď nemáš vejce, které jde vyměnit.' : 'V krajině teď nemáš dospělého tvora, kterého jde vyměnit.') : (egg ? 'Kamarád teď nemá vejce, které jde vyměnit.' : 'Kamarád teď nemá tvora, kterého jde vyměnit.'), 'data-swap-empty');
         return `<div data-swap-grid class="grid grid-cols-2 gap-1.5">${list.map(x => { const on = b.c.includes(x.id); return `<button type="button" data-swap-c="${esc(x.id)}" aria-pressed="${on}" class="hn-panel hn-swap-pick relative flex min-h-[3.5rem] min-w-0 items-center gap-2 rounded-2xl px-2 py-1 text-left${on ? ' hn-swap-on' : ''}">${thumb(x.c, 'h-11 w-11 shrink-0')}<span class="hn-ink min-w-0 flex-1 wrap-anywhere text-[12.5px] font-black leading-tight">${esc(x.title)}</span>${on ? '<i data-lucide="check" class="hn-accent absolute right-1 top-1 h-4 w-4"></i>' : ''}</button>`; }).join('')}</div>`;
     };
     // Náhled vlastního výběru (give) a přání (want) jako strana výměny pro shrnutí a řádek pod záložkami

@@ -350,7 +350,7 @@
         const giftWhere = (got) => {
             if (got.card) return 'Karta je ve Sbírce karet.';
             const c = got.state.c[got.id];
-            return !c || !c.hatched ? `Vejce je ${eggWhere(c)}.` : c.w === 'forest' ? 'Je v Sovím lese.' : c.w === 'wait' ? 'Čeká u babičky sovy na volné hnízdo.' : c.w === 'krmitko' || Nest.isDomov(c.w) ? `Je ${Nest.whereOf(c.w)}.` : 'Je v hnízdě.';
+            return !c || !c.hatched ? `Vejce je ${eggWhere(c)}.` : c.w === 'forest' ? `Je ${Nest.krajWord(c.sp, 'kde')}.` : c.w === 'wait' ? 'Čeká u babičky sovy na volné hnízdo.' : c.w === 'krmitko' || Nest.isDomov(c.w) ? `Je ${Nest.whereOf(c.w)}.` : 'Je v hnízdě.';
         };
         // Co se rozbalí: balíček (věci, vejce, karty), karta (jako ve Sbírce karet pod burza|id), vejce či tvor z Hnízda
         const giftUnwrap = (item, got, gid) => {
@@ -366,7 +366,7 @@
         const giftGotText = (got) => {
             if (got.card) return 'Dárek je u tebe: karta ve Sbírce karet';
             const c = got.state.c[got.id];
-            return `Dárek je u tebe: ${!c || !c.hatched ? eggWhere(c) : c.w === 'forest' ? 'v Sovím lese' : c.w === 'wait' ? 'čeká u babičky sovy na volné hnízdo' : c.w === 'krmitko' || Nest.isDomov(c.w) ? Nest.whereOf(c.w) : 'v hnízdě'}`;
+            return `Dárek je u tebe: ${!c || !c.hatched ? eggWhere(c) : c.w === 'forest' ? Nest.krajWord(c.sp, 'kde') : c.w === 'wait' ? 'čeká u babičky sovy na volné hnízdo' : c.w === 'krmitko' || Nest.isDomov(c.w) ? Nest.whereOf(c.w) : 'v hnízdě'}`;
         };
         const onInbox = async (event) => {
             const box = inbox;
@@ -660,8 +660,8 @@
                 const pages = Math.max(1, Math.ceil(list.length / LIST_PAGE));
                 p.page = Math.min(p.page, pages - 1);
                 burzaDialog('Co dáš za to?', `<div data-trades data-trade-give-pick class="flex flex-col gap-2">
-                    <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">Za <b class="hn-ink">${esc(view.title)}</b> od: ${esc(p.row.from)}. Vyber vejce ze skladu nebo dospělého z lesa.</p>
-                    ${list.length ? `${scrollList(true, pickGrid(list.slice(p.page * LIST_PAGE, (p.page + 1) * LIST_PAGE), 'data-trade-give'))}${pager(p.page, pages, 'data-trades-page')}` : giftNote('Teď nemáš nic, co jde vyměnit: žádné vejce ve skladu ani dospělého v lese.', 'data-trade-empty')}
+                    <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">Za <b class="hn-ink">${esc(view.title)}</b> od: ${esc(p.row.from)}. Vyber vejce ze skladu nebo dospělého tvora z krajiny.</p>
+                    ${list.length ? `${scrollList(true, pickGrid(list.slice(p.page * LIST_PAGE, (p.page + 1) * LIST_PAGE), 'data-trade-give'))}${pager(p.page, pages, 'data-trades-page')}` : giftNote('Teď nemáš nic, co jde vyměnit: žádné vejce ve skladu ani dospělého tvora v krajině.', 'data-trade-empty')}
                     ${back}
                 </div>`, onTrades, `trade-give|${p.page}`);
                 return;
@@ -696,7 +696,7 @@
                 if (!got.ok) throw new Error(got.reason);
                 save(got.state);
                 const c = got.state.c[got.id];
-                deps.showToast(`Vyměněno! ${c && c.hatched ? 'Nový tvor je v Sovím lese' : `Nové vejce je ${eggWhere(c, 've skladu')}`}`);
+                deps.showToast(`Vyměněno! ${c && c.hatched ? `Nový tvor je ${Nest.krajWord(c.sp, 'kde')}` : `Nové vejce je ${eggWhere(c, 've skladu')}`}`);
                 render();
                 box.data.in = box.data.in.filter(row => row.id !== p.row.id);
                 box.pick = null;
@@ -1416,8 +1416,8 @@
             p.page = Math.min(p.page, pages - 1);
             const part = list.slice(p.page * LIST_PAGE, (p.page + 1) * LIST_PAGE);
             const title = card ? 'Kterou kartu nabídneš?' : p.kind === 'gift' ? 'Co daruješ?' : 'Co nabídneš?';
-            const text = card ? 'Kartu ze sbírky nebo kartu tvora. Tvor si vždycky nechá aspoň jednu.' : `Vejce ze skladu nebo dospělého tvora ze Sovího lesa. Pak vybereš, kdo ${p.kind === 'gift' ? 'dárek dostane' : 'dostane nabídku'}.`;
-            const empty = card ? 'Teď nemáš kartu, kterou jde vyměnit. Tvor si musí nechat aspoň jednu kartu.' : `Teď nemáš nic, co jde ${p.kind === 'gift' ? 'darovat' : 'vyměnit'}: žádné vejce ve skladu ani dospělého tvora v lese.`;
+            const text = card ? 'Kartu ze sbírky nebo kartu tvora. Tvor si vždycky nechá aspoň jednu.' : `Vejce ze skladu nebo dospělého tvora, který už bydlí v krajině. Pak vybereš, kdo ${p.kind === 'gift' ? 'dárek dostane' : 'dostane nabídku'}.`;
+            const empty = card ? 'Teď nemáš kartu, kterou jde vyměnit. Tvor si musí nechat aspoň jednu kartu.' : `Teď nemáš nic, co jde ${p.kind === 'gift' ? 'darovat' : 'vyměnit'}: žádné vejce ve skladu ani dospělého tvora v krajině.`;
             burzaDialog(title, `<div data-burza-pick="${p.kind}" class="flex flex-col gap-2">
                 <p class="hn-ink-2 text-[12.5px] font-semibold leading-snug">${esc(text)}</p>
                 ${list.length ? `${scrollList(true, card ? cardGrid(part, 'data-burza-take') : pickGrid(part, 'data-burza-take'))}${pager(p.page, pages, 'data-burza-page')}` : giftNote(empty, 'data-burza-empty')}
@@ -1598,7 +1598,7 @@
         };
         // Balíček věcí: u překvapení větu o obsahu už říká řádek pod názvem
         const arriveText = (view) => (isBox(view) ? 'Balíček rozbalíš, jakmile bude tvůj, a všechno přijde do Hnízda.'
-            : view.pack && BalickyUi ? BalickyUi.arriveText(Nest, view.pack) : view.card ? 'Karta přijde do Sbírky karet.' : view.kind === 'egg' ? 'Vejce přijde do skladu.' : view.kind === 'mlady' ? 'Mladý tvor přijde do volného hnízda a péče pokračuje.' : 'Tvor přiletí do Sovího lesa.');
+            : view.pack && BalickyUi ? BalickyUi.arriveText(Nest, view.pack) : view.card ? 'Karta přijde do Sbírky karet.' : view.kind === 'egg' ? 'Vejce přijde do skladu.' : view.kind === 'mlady' ? 'Mladý tvor přijde do volného hnízda a péče pokračuje.' : 'Tvor se nastěhuje do krajiny.');
         // Koupě: potvrzení s cenou a tím, co hráči zůstane (nebo proč to nejde)
         const drawMarketBuy = () => {
             const box = market;
@@ -1627,7 +1627,7 @@
             if (got.pack) return 'Balíček karet čeká v Hnízdě';
             if (got.card) return 'Karta je ve Sbírce karet';
             const c = got.state.c[got.id];
-            return !c ? 'Je to v Hnízdě' : !c.hatched ? `Nové vejce je ${eggWhere(c, 've skladu')}` : c.w === 'forest' ? 'Nový tvor je v Sovím lese' : c.w === 'wait' ? 'Mladý tvor čeká u babičky na volné hnízdo' : 'Mladý tvor je v hnízdě';
+            return !c ? 'Je to v Hnízdě' : !c.hatched ? `Nové vejce je ${eggWhere(c, 've skladu')}` : c.w === 'forest' ? `Nový tvor je ${Nest.krajWord(c.sp, 'kde')}` : c.w === 'wait' ? 'Mladý tvor čeká u babičky na volné hnízdo' : 'Mladý tvor je v hnízdě';
         };
         // Nabídku mezitím Mudrlant upravil (blok 68, server odmítl verzi): krátká věta a Burza se načte znovu (nová cena a obsah)
         const STALE = /mezitím změnila/;

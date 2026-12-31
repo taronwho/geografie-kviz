@@ -50,29 +50,6 @@
         let w = 1;
         return steps.map(([dx, dy, dw]) => { x += dx * w; y += dy * w * A; w *= dw; return { x, y, w }; });
     };
-    // Popisky míst se nesmí překrývat ani vylézt z plochy: každý začne pod svým místem a posune se, dokud nemá volno
-    const spread = (pins, W, H, pad = 6, bottom = 64) => {
-        const at = pins.map(p => ({ ...p, left: clamp(p.x - p.w / 2, pad, Math.max(pad, W - p.w - pad)), top: clamp(p.y + 6, pad, Math.max(pad, H - p.h - bottom)) }));
-        for (let round = 0; round < 240; round++) {
-            let moved = false;
-            for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) {
-                const a = at[i];
-                const b = at[j];
-                const ox = Math.min(a.left + a.w, b.left + b.w) - Math.max(a.left, b.left) + 4;
-                const oy = Math.min(a.top + a.h, b.top + b.h) - Math.max(a.top, b.top) + 4;
-                if (ox <= 0 || oy <= 0) continue;
-                moved = true;
-                const side = oy <= ox * 1.4 ? 'top' : 'left';
-                const step = (side === 'top' ? oy : ox) / 2 + 0.5;
-                const sign = (side === 'top' ? (a.y - b.y || a.x - b.x) : (a.x - b.x || a.y - b.y)) <= 0 ? -1 : 1;
-                a[side] += sign * step;
-                b[side] -= sign * step;
-                for (const p of [a, b]) { p.left = clamp(p.left, pad, Math.max(pad, W - p.w - pad)); p.top = clamp(p.top, pad, Math.max(pad, H - p.h - bottom)); }
-            }
-            if (!moved) break;
-        }
-        return at;
-    };
     const create = (ctx) => {
         const { ART, calm, CHIP, current, deps, entryMarketSync, esc, featherChip, finishPage, H1, img, isHome, kad, lesBg, lesExt, load, Nest, pragueHour, render, ROOT, SCENE_BTN, shownPlaces, SUB, timeOfDay, travel } = ctx;
         const rootEl = () => ctx.root();
@@ -80,8 +57,9 @@
         const DIR = `${ART}/krajina`;
         const tod = () => timeOfDay(pragueHour());
         const art = (name, t = tod()) => `${DIR}/${name}-${t}.webp`;
-        // Hnízda, ke kterým se dá z krajiny letět: postavená místa hráče kromě Tajemných (ta v krajině nejsou)
-        const homes = (state) => shownPlaces(state).filter(place => Kraje.placeOf(place));
+        // Hnízda, ke kterým se dá z krajiny letět: hráčova místa, kde někdo bydlí nebo se zahřívá vejce, a to, ze kterého přišel.
+        // Tajemná hnízda v krajině nejsou, prázdné domovy by obraz jen zaplnily
+        const homes = (state) => shownPlaces(state).filter(place => Kraje.placeOf(place) && (place === 'nest' || place === ctx.lastHome || Nest.homeId(state, place)));
         const homeName = (place) => (place === 'nest' ? 'Hnízdo v dubu' : place === 'krmitko' ? 'Krmítko' : Nest.SITE_INFO[place].name);
         const krajGifts = (state, kraj) => Nest.forest(state, kraj).filter(id => Nest.giftReady(state, id, ctx.today())).length;
         // Krajina má smysl, když je kam letět: někdo bydlí i jinde než v lese, nebo má hráč další hnízdo
@@ -136,6 +114,25 @@
             s.g.globalAlpha = alpha;
             s.g.drawImage(m, u0 * iw, v0 * ih, (u1 - u0) * iw, (v1 - v0) * ih, x + u0 * w, y + v0 * h, (u1 - u0) * w, (v1 - v0) * h);
         };
+        // Obraz s měkkými okraji (do krajiny přechází bez viditelné hrany); e = šířka okraje v podílu šířky obrázku
+        const soften = (src, e) => {
+            const key = `mekke|${e}|${src}`;
+            if (cache.has(key)) return key;
+            const list = mips(src);
+            if (!list) return src;
+            const m = list[0], c = canvas(m.naturalWidth, m.naturalHeight), g = pen(c);
+            g.drawImage(m, 0, 0);
+            g.globalCompositeOperation = 'destination-in';
+            for (const [len, x1, y1] of [[c.width, 1, 0], [c.height, 0, 1]]) {
+                const G = g.createLinearGradient(0, 0, x1 * len, y1 * len);
+                const n = e * c.width / len;
+                for (let i = 0; i <= 6; i++) { const v = sm(0, 1, i / 6); G.addColorStop(n * i / 6, `rgba(0,0,0,${v})`); G.addColorStop(1 - n * i / 6, `rgba(0,0,0,${v})`); }
+                g.fillStyle = G; g.fillRect(0, 0, c.width, c.height);
+            }
+            c.naturalWidth = c.width; c.naturalHeight = c.height;
+            cache.set(key, { image: c, ready: Promise.resolve(true), mips: null });
+            return key;
+        };
         const inCam = (s, cam, src, l, alpha = 1, hf = A) => put(s, src, cam.x + l.x * cam.k, cam.y + l.y * cam.k, l.w * cam.k, l.w * cam.k * hf, alpha);
         // Tvor zdálky: obrázek vyříznutý maskou scény (bez světlého lemu), se stínem doby
         const little = new Map();
@@ -177,15 +174,47 @@
             }
         };
         // Krajina se vším, co hráč má: místa s obyvateli a hnízda (jen ta, která má postavená). deep = { home | kraj } cíl letu, kreslí se celý
+        const tmpOf = (s) => {
+            const T = s.tmp || (s.tmp = canvas(s.c.width, s.c.height));
+            if (T.width !== s.c.width || T.height !== s.c.height) { T.width = s.c.width; T.height = s.c.height; }
+            return T;
+        };
+        // Plocha mimo krajinu (širší displej a začátek letu): rozostřené pokračování krajiny, které do ní měkce přechází
+        const sides = (s, cam, t) => {
+            const list = mips(art('krajina', t));
+            const y1 = cam.y + cam.k * A;
+            if (!list || (cam.x <= 0 && cam.x + cam.k >= s.W && cam.y <= 0 && y1 >= s.H)) return;
+            const T = tmpOf(s);
+            const g = pen(T);
+            g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, T.width, T.height); g.setTransform(s.r, 0, 0, s.r, 0, 0);
+            const m = list[list.length - 1];
+            const w = Math.max(s.W, s.H / A) * 1.05;
+            g.drawImage(m, (s.W - w) / 2, (s.H - w * A) / 2, w, w * A);
+            g.fillStyle = 'rgb(13 26 18 / 0.3)'; g.fillRect(0, 0, s.W, s.H);
+            // Vyříznout krajinu s měkkým okrajem na těch stranách, kde za ní něco je
+            const e = cam.k * 0.07;
+            const soft = (a, b, vertical) => { const G = vertical ? g.createLinearGradient(0, a, 0, b) : g.createLinearGradient(a, 0, b, 0); return G; };
+            const H = canvas(T.width, T.height);
+            const h = pen(H); h.setTransform(s.r, 0, 0, s.r, 0, 0);
+            h.fillStyle = '#000'; h.fillRect(cam.x, cam.y, cam.k, cam.k * A);
+            h.globalCompositeOperation = 'destination-in';
+            const band = (from, to, vertical, lo, hi) => {
+                const G = soft(from, to, vertical);
+                const n = e / (to - from);
+                G.addColorStop(0, lo ? 'rgba(0,0,0,0)' : '#000'); if (lo) { G.addColorStop(n * 0.5, 'rgba(0,0,0,0.5)'); G.addColorStop(n, '#000'); }
+                if (hi) { G.addColorStop(1 - n, '#000'); G.addColorStop(1 - n * 0.5, 'rgba(0,0,0,0.5)'); }
+                G.addColorStop(1, hi ? 'rgba(0,0,0,0)' : '#000');
+                h.fillStyle = G; h.fillRect(0, 0, s.W, s.H);
+            };
+            if (cam.x > 0 || cam.x + cam.k < s.W) band(cam.x, cam.x + cam.k, false, cam.x > 0, cam.x + cam.k < s.W);
+            if (cam.y > 0 || y1 < s.H) band(cam.y, y1, true, cam.y > 0, y1 < s.H);
+            g.globalCompositeOperation = 'destination-out'; g.drawImage(H, 0, 0, s.W, s.H); g.globalCompositeOperation = 'source-over';
+            s.g.globalAlpha = 1; s.g.drawImage(T, 0, 0, s.W, s.H);
+        };
         const LAST = (1912 / 1080); // obraz hnízda je o vlásek nižší než 16 : 9
         const drawLand = (s, cam, world, deep = {}, pom = 0) => {
             const t = world.tod;
             const g = s.g;
-            // Plocha mimo krajinu (široký displej): rozostřená krajina přes celou plochu
-            if (cam.x > 0 || cam.x + cam.k < s.W) {
-                const list = mips(art('krajina', t));
-                if (list) { const m = list[list.length - 1]; const w = Math.max(s.W, s.H / A) * 1.05; g.globalAlpha = 1; g.drawImage(m, (s.W - w) / 2, (s.H - w * A) / 2, w, w * A); g.globalAlpha = 0.35; g.fillStyle = '#0d1a12'; g.fillRect(0, 0, s.W, s.H); }
-            }
             const wrapped = (l, edge = 0.17) => { const x = cam.x + l.x * cam.k, y = cam.y + l.y * cam.k, w = l.w * cam.k, h = w * A; return x + w * edge <= 0 && y + h * edge <= 0 && x + w * (1 - edge) >= s.W && y + h * (1 - edge) >= s.H; };
             const layers = deep.home ? world.homes[deep.home] : null;
             // Vnější obrazy, které jsou celé zakryté, se nekreslí
@@ -203,6 +232,7 @@
                 else inCam(s, cam, art(deep.kraj, t), krajL);
             }
             if (!covered) drawFolk(s, cam, world.folk, t, deep.ghost ? deep.kraj : '');
+            sides(s, cam, t);
             if (!layers) return;
             const n = layers.length;
             for (let i = Math.max(0, from); i < n - 1; i++) {
@@ -216,8 +246,7 @@
             if (deep.home === 'louka' && pom < 1.8 && mips(whole)) {
                 // Sklopení kamery: obloha s kopci odjede nahoru, pod obzorem se otevře louka
                 const w = s.W, h = s.H, up = sm(1, 1.42, pom), d = Math.max(Y - deep.y, up * 0.62 * h);
-                const T = s.tmp || (s.tmp = canvas(s.c.width, s.c.height));
-                if (T.width !== s.c.width || T.height !== s.c.height) { T.width = s.c.width; T.height = s.c.height; }
+                const T = tmpOf(s);
                 const tg = pen(T);
                 const belt = (a0, a1) => { const G = tg.createLinearGradient(0, a0, 0, a1); G.addColorStop(0, 'rgba(0,0,0,0)'); G.addColorStop(1, '#000'); tg.globalCompositeOperation = 'destination-in'; tg.globalAlpha = 1; tg.fillStyle = G; tg.fillRect(0, 0, w, h); tg.globalCompositeOperation = 'source-over'; };
                 const clear = () => { tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, T.width, T.height); tg.setTransform(s.r, 0, 0, s.r, 0, 0); tg.globalAlpha = 1; };
@@ -232,7 +261,7 @@
                 return;
             }
             inCam(s, cam, art(deep.home === 'louka' ? 'let-louka-3bez' : `let-${deep.home}-${n}`, t), l, 1, LAST);
-            if (deep.home !== 'louka') put(s, whole, X, Y, pw, ph, 1 - sm(1, deep.snow ? 1.9 : 1.045, pom));
+            if (deep.home !== 'louka') put(s, soften(whole, 0.07), X, Y, pw, ph, 1 - sm(1, deep.snow ? 1.9 : 1.045, pom));
         };
         // Krajina s otvorem v bráně lesa (skrz něj je vidět dovnitř)
         const holed = (world) => {
@@ -244,7 +273,8 @@
             const k = list[0].naturalWidth / U.w;
             const c = canvas(b.w * k, b.h * k);
             const g = pen(c);
-            g.drawImage(list[0], b.x * k, b.y * k, b.w * k, b.h * k, 0, 0, c.width, c.height);
+            drawLand({ g, W: c.width, H: c.height, r: 1, c }, { k: U.w * k, x: -b.x * k, y: -b.y * k }, world);
+            g.globalAlpha = 1;
             g.globalCompositeOperation = 'destination-out';
             g.drawImage(hole.image, 0, 0, c.width, c.height);
             world.holed = c;
@@ -298,6 +328,11 @@
                 lay(art('les-brana', t), U.box, 0, sm(1.25, 2.2, S));
                 const bb = U.box;
                 lay(art('les-brana2', t), { x: bb.x + bb.w * 0.267974, y: bb.y + bb.h * 0.3125, w: bb.w * 0.411765, h: bb.h * 0.411765 }, 0, sm(2.6, 4, S));
+                // Hnízda, která stojí před branou (lípa), patří před ni
+                for (const [home, ls] of Object.entries(world.homes)) {
+                    const l = ls[0];
+                    if (l.x < (bb.x + bb.w) / U.w && l.x + l.w > bb.x / U.w && l.y < (bb.y + bb.h) / U.w && l.y + l.w * A > bb.y / U.w) inCam(s, cam, art(`let-${home}-1`, t), l);
+                }
             }
             return r ? { ...r, veil } : null;
         };
@@ -322,28 +357,81 @@
         const ready = (list) => Promise.all([...new Set(list)].map(load1)).then(all => all.every(Boolean));
 
         // ----- Obrazovka Krajina -----
-        const plaque = (kind, id, name, gifts, icon) => `<button type="button" data-action="nest-land" data-${kind}="${esc(id)}" aria-label="${esc(`${name}${gifts ? `, ${Nest.countWord ? Nest.countWord(gifts) : gifts} dárků čeká` : ''}. Letět sem`)}" class="hn-plaque hn-land-pin absolute flex min-h-[2.25rem] items-center gap-1 rounded-xl py-0.5 pl-1.5 pr-2 text-left text-[11.5px] font-black leading-tight">${icon}<span class="hn-land-name">${esc(name)}</span>${gifts ? `<span class="hn-land-gift flex items-center gap-0.5">${img(`${ART}/darek-od-sovy.webp`, 'h-5 w-5 object-contain')}<span class="tabular-nums">${gifts}</span></span>` : ''}</button>`;
+        // Mapa zůstává volná: na místech jsou jen malé značky (místo s obyvateli větší, hnízdo menší). Název se ukáže pod mapou,
+        // když hráč na značku klepne, a teprve odtud se letí (druhé klepnutí na stejnou značku letí taky)
+        let picked = '';
+        const pin = (kind, id, name, gifts, icon) => `<button type="button" data-action="nest-land-pick" data-${kind}="${esc(id)}" aria-pressed="false" aria-label="${esc(`${name}${gifts ? `, čekající dárky: ${gifts}` : ''}`)}" class="hn-land-pin hn-land-${kind} absolute flex items-center justify-center rounded-full">${icon}${gifts ? img(`${ART}/darek-od-sovy.webp`, 'hn-land-gift pointer-events-none absolute object-contain') : ''}</button>`;
+        const goalName = (goal) => (goal.kraj ? Kraje.KRAJE[goal.kraj].name : homeName(goal.home));
+        const goalText = (goal) => {
+            const state = current();
+            if (goal.kraj) {
+                const n = Nest.forest(state, goal.kraj).length;
+                const gifts = krajGifts(state, goal.kraj);
+                return `${n ? ctx.plural(n, 'obyvatel', 'obyvatelé', 'obyvatel') : 'Zatím tu nikdo nebydlí'}${gifts ? ` · ${ctx.plural(gifts, 'dárek', 'dárky', 'dárků')}` : ''}`;
+            }
+            const id = Nest.homeId(state, goal.home);
+            const c = id && state.c[id];
+            return !c ? 'Prázdné hnízdo' : c.hatched ? `Bydlí tu ${c.name || Nest.SPECIES[c.sp].short}` : 'Zahřívá se tu vejce';
+        };
+        const goalOf = (el) => (el.dataset.home ? { home: el.dataset.home } : { kraj: el.dataset.kraj });
+        const showPick = () => {
+            const root = rootEl();
+            const card = root && root.querySelector('[data-krajina-card]');
+            if (!card) return;
+            let goal = null;
+            root.querySelectorAll('.hn-land-pin').forEach(el => { const g = goalOf(el); const on = (g.kraj || g.home) === picked; el.setAttribute('aria-pressed', String(on)); if (on) goal = g; });
+            card.querySelector('[data-krajina-name]').textContent = goal ? goalName(goal) : '';
+            card.querySelector('[data-krajina-who]').textContent = goal ? goalText(goal) : '';
+            const go = card.querySelector('[data-action="nest-land"]');
+            card.classList.toggle('invisible', !goal);
+            root.querySelector('[data-krajina-bar]').classList.toggle('invisible', Boolean(goal));
+            delete go.dataset.home; delete go.dataset.kraj;
+            if (goal) Object.assign(go.dataset, goal);
+        };
+        // Klepnutí vybere nejbližší značku (malé značky můžou být blízko sebe)
+        const pick = (el, event) => {
+            let best = el.dataset.kraj || el.dataset.home ? el : null;
+            const reach = best ? Infinity : 40;
+            if (event && event.clientX && event.detail) {
+                let min = reach;
+                rootEl().querySelectorAll('.hn-land-pin').forEach(p => { const b = p.getBoundingClientRect(); const d = Math.hypot(b.left + b.width / 2 - event.clientX, b.top + b.height / 2 - event.clientY); if (d < min) { min = d; best = p; } });
+            }
+            // Klepnutí jinam do mapy výběr zruší a vrátí tlačítka
+            const goal = best ? goalOf(best) : {};
+            const id = goal.kraj || goal.home;
+            if (id && picked === id) { fly(goal.kraj ? { view: 'forest', kraj: goal.kraj } : { view: goal.home }); return; }
+            picked = id || '';
+            showPick();
+        };
         const krajinaHtml = () => {
             const state = current();
+            picked = '';
             const list = Nest.krajList(state);
             const mine = homes(state).filter(place => place !== 'nest');
             const pins = [
-                ...list.map(k => { const gifts = krajGifts(state, k.id); return plaque('kraj', k.id, Kraje.KRAJE[k.id].name, gifts, `<i data-lucide="${k.id === 'les' ? 'trees' : 'map-pin'}" class="h-4 w-4 shrink-0"></i>`); }),
-                ...mine.map(place => plaque('home', place, homeName(place), 0, img(`${ART}/ikona-hnizdo.webp`, 'h-5 w-5 shrink-0 object-contain')))
+                // Hnízda až po místech, ať je menší značka navrchu
+                ...list.map(k => { const gifts = krajGifts(state, k.id); return pin('kraj', k.id, Kraje.KRAJE[k.id].name, gifts, `<i data-lucide="${k.id === 'les' ? 'trees' : 'map-pin'}" class="h-3.5 w-3.5 shrink-0"></i>`); }),
+                ...mine.map(place => pin('home', place, homeName(place), 0, ''))
             ];
             return `
                 <div id="nest-krajina" data-nest-screen="krajina" class="fade-in ${ROOT}">
                     <div class="flex shrink-0 items-center gap-2">
                         <div class="min-w-0 flex-1"><h1 class="${H1}">Krajina</h1>
-                        <p class="${SUB}">Klepni na místo, kam chceš letět.</p></div>
+                        <p class="${SUB}">Klepni na značku a uvidíš, co tam je.</p></div>
                         ${featherChip(state)}
                     </div>
                     <div data-krajina-wrap class="relative min-h-[10rem] flex-1 overflow-hidden rounded-[1.4rem] bg-slate-900">
-                        <canvas data-krajina-canvas aria-hidden="true" class="absolute left-0 top-0 h-full w-full"></canvas>
-                        <svg data-krajina-lines aria-hidden="true" class="hn-land-lines pointer-events-none absolute left-0 top-0 h-full w-full"></svg>
-                        <div data-krajina-pins class="absolute inset-0">${pins.join('')}</div>
+                        <canvas data-krajina-canvas data-action="nest-land-pick" aria-hidden="true" class="absolute left-0 top-0 h-full w-full"></canvas>
+                        <div data-krajina-pins class="pointer-events-none absolute inset-0">${pins.join('')}</div>
                         <button type="button" data-action="nest-home" aria-label="${esc(`Zpět: ${homeName(isHome(ctx.lastHome) && Kraje.placeOf(ctx.lastHome) ? ctx.lastHome : 'nest')}`)}" class="${SCENE_BTN}"><i data-lucide="bird" class="ml-1.5 h-4 w-4"></i>Zpět do hnízda</button>
-                        <button type="button" data-action="nest-folk" aria-label="Seznam všech obyvatel krajiny" class="hn-plaque absolute bottom-2 right-2 z-10 flex min-h-[2.75rem] items-center gap-1 rounded-xl px-2.5 text-[12.5px] font-black"><i data-lucide="list" class="h-4 w-4"></i>Obyvatelé</button>
+                    </div>
+                    <div class="relative flex min-h-[3.25rem] shrink-0 flex-col justify-end">
+                        <div data-krajina-bar>${ctx.obyvatele.barHtml(state)}</div>
+                        <div data-krajina-card aria-live="polite" class="hn-panel invisible absolute inset-x-0 bottom-0 flex min-h-full items-center gap-2 rounded-2xl py-1 pl-3 pr-1">
+                            <div class="min-w-0 flex-1"><p data-krajina-name class="hn-ink text-[14.5px] font-black leading-tight"></p>
+                            <p data-krajina-who class="hn-ink-2 text-[12.5px] font-semibold leading-tight"></p></div>
+                            <button type="button" data-action="nest-land" class="${ctx.BTN} shrink-0 !px-6">Letět</button>
+                        </div>
                     </div>
                 </div>`;
         };
@@ -358,21 +446,13 @@
         const placePins = (wrap) => {
             const r = wrap.getBoundingClientRect();
             const cam = overOf({ x: 0, y: 0, w: r.width, h: r.height });
-            const els = [...wrap.querySelectorAll('.hn-land-pin')];
-            const pins = els.map(el => {
+            wrap.querySelectorAll('.hn-land-pin').forEach(el => {
                 const kraj = el.dataset.kraj;
                 const at = kraj === 'les' || !kraj ? null : Kraje.KRAJE[kraj].at;
-                const p = kraj === 'les' ? [Kraje.LES_AT[0] * 100, Kraje.LES_AT[1] * 100] : at ? [(at[0] + at[2] / 2) * 100, (at[1] + at[2] * 0.62) * 100] : Kraje.placeOf(el.dataset.home);
-                const box = el.getBoundingClientRect();
-                return { el, x: cam.x + p[0] / 100 * cam.k, y: cam.y + p[1] / 100 * cam.k * A, w: box.width, h: box.height };
+                const p = kraj === 'les' ? [Kraje.LES_AT[0] * 100, Kraje.LES_AT[1] * 100] : at ? [(at[0] + at[2] / 2) * 100, (at[1] + at[2] * 0.5) * 100] : Kraje.placeOf(el.dataset.home);
+                el.style.left = `${clamp(cam.x + p[0] / 100 * cam.k, 14, r.width - 14).toFixed(1)}px`;
+                el.style.top = `${clamp(cam.y + p[1] / 100 * cam.k * A, 14, r.height - 14).toFixed(1)}px`;
             });
-            const spots = spread(pins, r.width, r.height);
-            const lines = wrap.querySelector('[data-krajina-lines]');
-            if (lines) {
-                lines.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
-                lines.innerHTML = spots.map(p => { const x = clamp(p.x, 4, r.width - 4), y = clamp(p.y, 4, r.height - 4); return `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(p.left + p.w / 2).toFixed(1)}" y2="${(p.top + p.h / 2).toFixed(1)}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"/>`; }).join('');
-            }
-            spots.forEach(p => { p.el.style.left = `${p.left.toFixed(1)}px`; p.el.style.top = `${p.top.toFixed(1)}px`; });
         };
         let painted = 0;
         const paint = () => {
@@ -476,7 +556,8 @@
                 const cx = cam.x + mid[0] / 100 * cam.k, cy = cam.y + mid[1] / 100 * A * cam.k;
                 const r = { x: cx - pic.w * k / 2, y: cy - pic.h * k * 0.55, w: pic.w * k, h: pic.h * k };
                 const alpha = 1 - sm(1.15, 5, pom);
-                put(s, leg.scene, r.x, r.y, r.w, r.h, alpha);
+                put(s, soften(leg.scene, 0.24), r.x, r.y, r.w, r.h, alpha);
+                put(s, soften(leg.scene, 0.07), r.x, r.y, r.w, r.h, 1 - sm(1, 1.35, pom));
                 place(r, alpha);
                 return;
             }
@@ -494,7 +575,7 @@
             const from = ctx.view === 'krajina' ? {} : ctx.view === 'forest' ? { kraj: ctx.kraj } : { home: ctx.view };
             const goal = to.view === 'krajina' ? {} : to.view === 'forest' ? { kraj: to.kraj } : { home: to.view };
             const go = () => {
-                if (goal.kraj) { ctx.kraj = goal.kraj; ctx.forestPage = o.page || 0; ctx.forestPick = o.pick || ''; ctx.cameFrom = from.home || (from.kraj ? ctx.cameFrom : 'krajina'); if (from.kraj || !from.home) ctx.cameFrom = 'krajina'; }
+                if (goal.kraj) { ctx.kraj = goal.kraj; ctx.forestPage = o.page || 0; ctx.forestPick = o.pick || ''; ctx.cameFrom = 'krajina'; }
                 ctx.forestMove = '';
                 ctx.view = to.view;
                 if (goal.home) ctx.lastHome = goal.home;
@@ -541,7 +622,7 @@
                 if (newCanvas) { newCanvas.width = oldCanvas.width; newCanvas.height = oldCanvas.height; if (oldCanvas.width) newCanvas.getContext('2d').drawImage(oldCanvas, 0, 0); }
                 shot.classList.add('absolute', 'inset-0');
                 shot.classList.remove('fade-in');
-                const startRide = moving && start ? riders(start.el) : null;
+                const startRide = moving && start ? riders(start.el, o.hide) : null;
                 overlay.appendChild(shot);
                 document.body.appendChild(overlay);
                 let done = false;
@@ -634,7 +715,7 @@
             if (ctx.view === 'nest' && at.kraj === 'les') { ctx.kraj = 'les'; ctx.forestPage = at.page; ctx.forestPick = id; travel('forest'); if (after) after(); return; }
             fly({ view: 'forest', kraj: at.kraj }, { page: at.page, pick: id, after });
         };
-        return { art, files: landFiles, finish, fly, forget, home, homes, krajinaHtml, open, paint, placePins, visit, warm, world, get flying() { return Boolean(flight); } };
+        return { art, files: landFiles, finish, fly, forget, home, homes, krajinaHtml, open, paint, pick, placePins, visit, warm, world, get flying() { return Boolean(flight); } };
     };
-    return { A, chain, create, drive, mix, sm, spread, TODS };
+    return { A, chain, create, drive, mix, sm, TODS };
 });

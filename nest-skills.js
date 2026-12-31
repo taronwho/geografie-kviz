@@ -79,7 +79,7 @@
         return `<div data-nest-helpers="${role}" class="flex flex-col gap-2">
             <div role="tablist" class="hn-tabs grid shrink-0 grid-cols-2 gap-1 rounded-2xl p-1">${tabs}</div>
             <p class="hn-ink-2 px-0.5 text-[11.5px] font-semibold leading-snug">${note}</p>
-            ${adults.length ? '' : '<p data-helpers-empty class="hn-panel hn-ink-2 rounded-2xl px-3 py-2 text-[12px] font-semibold leading-snug">V Sovím lese zatím nikdo dospělý není. Až tvor dospěje a pošleš ho do lesa, může pomáhat.</p>'}
+            ${adults.length ? '' : '<p data-helpers-empty class="hn-panel hn-ink-2 rounded-2xl px-3 py-2 text-[12px] font-semibold leading-snug">V krajině zatím nikdo dospělý nebydlí. Až tvor dospěje a pošleš ho tam, může pomáhat.</p>'}
             <div class="grid grid-cols-3 gap-1.5">${tiles}</div>
             ${pages > 1 ? `<div class="flex items-center justify-center gap-2"><button type="button" data-helper-page="${at - 1}" ${at ? '' : 'disabled'} aria-label="Předchozí stránka" class="hn-soft btn-3d-light flex h-10 w-10 items-center justify-center rounded-xl disabled:opacity-40"><i data-lucide="chevron-left" class="h-5 w-5"></i></button><span class="hn-ink-2 text-[12px] font-black tabular-nums">${at + 1} / ${pages}</span><button type="button" data-helper-page="${at + 1}" ${at < pages - 1 ? '' : 'disabled'} aria-label="Další stránka" class="hn-soft btn-3d-light flex h-10 w-10 items-center justify-center rounded-xl disabled:opacity-40"><i data-lucide="chevron-right" class="h-5 w-5"></i></button></div>` : ''}
         </div>`;
@@ -117,7 +117,7 @@
     const answers = (n) => plural(n, 'správná odpověď', 'správné odpovědi', 'správných odpovědí');
     const answersAcc = (n) => plural(n, 'správnou odpověď', 'správné odpovědi', 'správných odpovědí');
     // Odznak u jména v lese: pírko a počet pírek Moudrosti, jen když se tvor v lese učil
-    const wisdomBadge = (w) => (w && w.count > 0 ? `<span data-wisdom-badge="${w.m}" class="hn-wis-badge inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 align-middle text-[11px] font-black leading-[1.15rem] tabular-nums" title="${esc(`Moudrost ${w.m}, učí se v lese`)}" aria-label="${esc(`Moudrost ${w.m}, učí se v lese`)}">${img(`${ART}/pericko.webp`, 'h-3.5 w-3.5 object-contain')}${w.m}</span>` : '');
+    const wisdomBadge = (w) => (w && w.count > 0 ? `<span data-wisdom-badge="${w.m}" class="hn-wis-badge inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 align-middle text-[11px] font-black leading-[1.15rem] tabular-nums" title="${esc(`Moudrost ${w.m}, dál se učí`)}" aria-label="${esc(`Moudrost ${w.m}, dál se učí`)}">${img(`${ART}/pericko.webp`, 'h-3.5 w-3.5 object-contain')}${w.m}</span>` : '');
     // Věta pod pírky: kolik správných odpovědí zbývá do dalšího pírka a do dalšího dárku za učení
     const wisdomLine = (c, w) => {
         const fem = (x, f, m) => (Nest.isMasc(x) ? m : f);

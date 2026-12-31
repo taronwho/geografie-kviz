@@ -91,8 +91,8 @@
                 <ol aria-label="Kroky stavby" class="grid grid-cols-3 gap-1.5">${b.stages.map(step).join('')}</ol>
                 <p data-build-text class="hn-ink-2 px-0.5 text-[12px] font-semibold leading-snug"><b class="hn-ink">${next}. krok:</b> ${esc(b.current.text)}</p>
                 <div class="grid ${mats.length > 1 ? 'grid-cols-2' : 'grid-cols-1'} gap-1.5">${mats.join('')}</div>
-                <p data-build-day class="hn-ink-2 px-0.5 text-[11.5px] font-semibold leading-snug">${esc(full ? `Z her už dnes máš všech ${b.day.cap} kusů, další přinesou zítra. Kus dá i hotová péče a dárek ze Sovího lesa.`
-                    : `Chybějící kus dá každá hra (Kvíz dne dva), hotová péče i dárek ze Sovího lesa. Z her dnes ${b.day.got} z ${b.day.cap}.`)}</p>
+                <p data-build-day class="hn-ink-2 px-0.5 text-[11.5px] font-semibold leading-snug">${esc(full ? `Z her už dnes máš všech ${b.day.cap} kusů, další přinesou zítra. Kus dá i hotová péče a dárek od dospělého tvora.`
+                    : `Chybějící kus dá každá hra (Kvíz dne dva), hotová péče i dárek od dospělého tvora. Z her dnes ${b.day.got} z ${b.day.cap}.`)}</p>
                 <button type="button" data-build-go ${b.can ? '' : 'disabled'} class="${BTN} w-full">${b.can ? `<i data-lucide="hammer" class="h-4 w-4"></i>Postavit: ${esc(b.current.name)}` : esc(`Ještě chybí: ${lack.join(', ')}`)}</button>`;
         };
         const bodyHtml = (state, b, kid) => `<div data-build data-build-home="${b.id}" data-build-stage="${b.stage}" class="relative flex flex-col gap-1.5">

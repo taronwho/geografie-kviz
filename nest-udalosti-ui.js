@@ -156,7 +156,7 @@
             dialog('Noví dospělí tvorové', `
                 <div data-events-adults class="flex flex-col gap-3">
                     <div class="flex flex-col gap-1.5">${ids.slice(0, ADULT_ROWS).map(id => rowHtml('adult', thumb(state.c[id], 'h-8 w-8 shrink-0', 'stastne'), state.c[id].name || adultWord(state.c[id]), [state.c[id].name ? adultWord(state.c[id]) : '', raised(id)].filter(Boolean).join(' · '))).join('')}</div>
-                    <p data-events-news class="text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc([over > 0 ? `A ještě ${over} ${over < 5 ? 'další' : 'dalších'}.` : '', 'Nic nepotřebují a nikdy neodejdou. Můžou zůstat doma, nebo je pošli do Sovího lesa, kde nosí dárky.', ...news.inside].filter(Boolean).join(' '))}</p>
+                    <p data-events-news class="text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc([over > 0 ? `A ještě ${over} ${over < 5 ? 'další' : 'dalších'}.` : '', 'Nic nepotřebují a nikdy neodejdou. Můžou zůstat doma, nebo je pošli do krajiny, odkud ti budou nosit dárky.', ...news.inside].filter(Boolean).join(' '))}</p>
                     ${button(more ? 'Dál' : cards ? 'Ukázat karty' : 'Rozumím')}
                 </div>`, onNext(true));
             if (vychova) ids.slice(0, ADULT_ROWS).forEach(id => vychova.seen(id));
