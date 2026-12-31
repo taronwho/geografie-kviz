@@ -7,3 +7,5 @@ Hráč: „každý tvor by toho mohl říkat hodně a různé věci. A třeba po
 - **Zajímavosti** jsou ověřené texty `SPECIES.fact`, dlouhé se dělí na části. Žádné nové tvrzení se nevymýšlí.
 - **Pocity** jsou v první osobě a bez rodu: společné, podle povahy (od fáze 4) a podle skupiny. Božští tvorové o pocitech nežertují, říkají jen zajímavosti.
 - **Překvapení:** hra o svěřování nikde nepíše, ani v nápovědě.
+- **Korektura významu (31. 12. 2026):** hráč upozornil na větu „Zdálo se mi, že umím násobit. Vyšlo mi z toho jablko.“, která nedávala smysl. Nezávislá kontrola prošla všechny hlášky, pocity i zajímavosti. Každá věta má jasnou pointu i bez souvislostí a sedí každému, kdo ji může říct (společné pocity říká i vodní tvor, robot nebo mládě). Krátká hláška je věta nebo zvuk, ne samotný popisek („Třpytím se!“, ne „Třpyt!“). Zajímavost rozdělená na části má v každé části jméno tvora, ne jen „jeho“ nebo „ona“.
+- **Počítadlo hnízd** (1/9) po dobu bubliny zmizí, leželo přes ni.
