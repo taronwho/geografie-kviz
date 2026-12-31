@@ -2343,14 +2343,14 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         let s = await nestState(tab);
         assert.equal(s.c['e-prvni'].done.odpocinek, day);
         assert.equal(Nest.balance(s).items.lampicka, undefined, 'koupená lampička se spotřebovala');
-        assert.equal(Nest.balance(s).feathers, 30 - 6 + 2, 'lampička za 6, za uspání s předmětem 2 peříčka');
+        assert.equal(Nest.balance(s).feathers, 30 - Nest.priceOf('lampicka', day) + 2, 'lampička za 6 (v nabídce dne levněji), za uspání s předmětem 2 peříčka');
         // Po uspání přejde inventář na první nesplněnou potřebu; uspat znovu ten den zdarma
         await tab.waitForSelector('[data-nest-inv][data-tab="hlad"]');
         await pickTab(tab, 'odpocinek');
         await tab.click(cardSel(''));
         await tab.waitForSelector('[data-nest-creature].hn-do-sleep');
         s = await nestState(tab);
-        assert.equal(Nest.balance(s).feathers, 30 - 6 + 2);
+        assert.equal(Nest.balance(s).feathers, 30 - Nest.priceOf('lampicka', day) + 2);
         assert.deepEqual(problems, []);
         await context.close();
     });
