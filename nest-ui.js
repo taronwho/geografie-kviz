@@ -1699,10 +1699,11 @@
         const openName = (...args) => jmeno.openName(...args);
         // Průvodce při první návštěvě a po vylíhnutí, okno s prvním vejcem na Dnes (nest-pruvodce-ui.js, oddíl 42)
         const pruvodce = PruvodceUi.create({ busy: () => busy || Boolean(morph), calm, deps, here, isHome, load, Nest, openOffer, save, today });
-        // Jednorázové okno Novinka: Burza pro každého, komu se ukazuje tlačítko Burzy (nest-ohlaseni-ui.js, oddíly 34 a 42)
+        const openSklad = () => { marketTab = 'sklad'; open('market'); };
+        // Jednorázová okna Novinka: Sklad vajec (přepravka ve scéně) a Burza pro každého, komu se ukazuje tlačítko Burzy (nest-ohlaseni-ui.js, oddíly 34 a 42)
         const ohlaseni = OhlaseniUi.create({
             BTN, BTN_SOFT, busy: () => busy || Boolean(morph), deps, dialog, here, img, isHome, load, Nest, pruvodce, save, today,
-            openBurza: (...args) => openBurza(...args)
+            openBurza: (...args) => openBurza(...args), openSklad: () => openSklad()
         });
         // Přání nových tvorů (oddíl 119): okno z Víc a jednou pozvánka
         const prani = PraniUi.create({ blockers: OhlaseniUi.BLOCKERS, BTN, busy: () => busy || Boolean(morph), deps, dialog, esc, here, img, isHome, Nest, pruvodce, ROW });
@@ -2128,7 +2129,7 @@
             'nest-forest': () => { forestPick = ''; if (view === 'nest' && root()) travel('forest'); else if (isHome(view) && root()) switchTo('forest', 1); else open('forest'); },
             'nest-market': (button) => { if (button && button.dataset.tab) marketTab = button.dataset.tab; open('market'); },
             'nest-patterns': () => vzory.open({ tab: 'koupit' }),
-            'nest-sklad': () => { marketTab = 'sklad'; open('market'); },
+            'nest-sklad': () => openSklad(),
             'nest-market-tab': (button) => { marketTab = button.dataset.tab; render(); },
             'nest-market-cat': (button) => { marketCat = button.dataset.cat; render(); },
             'nest-buy': (button) => confirmBuy(button.dataset.item),

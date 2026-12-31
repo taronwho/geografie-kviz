@@ -160,9 +160,13 @@ test('Krajina z dálky: značky, let na místo a k hnízdu, obyvatelé, dárky',
         await tab.click('[data-action="nest-forest"]');
         await screen(tab, 'forest');
         for (const home of ['pravek', 'krmitko', 'louka', 'stit']) {
+            await tab.waitForTimeout(400);
+            await closeEvents(tab); // karta vejce prvního tvora v domově
+            const before = await tab.evaluate(() => { window.__mudrlantLet = 'film'; const el = document.querySelector('[data-nest-stage] .hn-spot'); return el ? el.getBoundingClientRect().top : null; });
             await tab.click('[data-action="nest-land-open"]');
             await tab.waitForFunction(() => window.__mudrlantLet && window.__mudrlantLet.draw);
-            await tab.evaluate(() => { window.__mudrlantLet.end(); window.__mudrlantLet = true; });
+            const after = await tab.evaluate(() => { const el = window.__mudrlantLet.shot.querySelector('.hn-stage-copy .hn-spot'); const top = el ? el.getBoundingClientRect().top : null; window.__mudrlantLet.end(); window.__mudrlantLet = true; return top; });
+            if (before !== null) assert.ok(after !== null && Math.abs(after - before) < 2, `${home}: tvor při odletu nadskočí ${before} → ${after}`);
             await screen(tab, 'krajina');
             await tab.evaluate((id) => document.querySelector(`.hn-land-pin[data-home="${id}"]`).click(), home);
             await tab.evaluate((id) => document.querySelector(`.hn-land-pin[data-home="${id}"]`).click(), home);

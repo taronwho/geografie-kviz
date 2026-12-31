@@ -462,6 +462,7 @@
 
         // ----- Let -----
         const IN_MS = 4600, OUT_MS = 3200, BOTH_MS = 6000;
+        const HIDE_MS = 450, SHOW_MS = 1000; // jak dlouho ovládání před letem mizí a jak dlouho se po něm vynořuje
         let flight = null;
         const finish = () => { if (flight) flight.finish(); };
         const rectIn = (el, base) => { const r = el.getBoundingClientRect(); return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }; };
@@ -586,6 +587,8 @@
                 const fromWrap = scope.querySelector('[data-krajina-wrap]');
                 const fromOver = fromWrap ? overOf(rectIn(fromWrap, base)) : null;
                 const shot = scope.cloneNode(true);
+                // (scéna v kopii přijde o data-nest-stage, usazení tvora v pelíšku drží třída)
+                shot.querySelectorAll('[data-nest-stage]').forEach(node => node.classList.add('hn-stage-copy'));
                 for (const node of [shot, ...shot.querySelectorAll('*')]) for (const name of ['id', 'data-action', 'data-nest-screen', 'data-nest-stage', 'data-nest-creature', 'data-forest-box', 'data-forest-wrap', 'data-krajina-wrap', 'data-krajina-canvas', 'data-krajina-pins', 'data-perch', 'data-slot', 'data-nest-feathers', 'data-nest-fx', 'data-owl-id']) node.removeAttribute(name);
                 // Kopie plátna je prázdná, nakreslí se do ní stejný obraz
                 const oldCanvas = scope.querySelector('canvas[data-krajina-canvas]');
@@ -605,6 +608,7 @@
                     done = true;
                     if (frame) cancelAnimationFrame(frame);
                     if (held) held.classList.remove('hn-hold');
+                    document.removeEventListener('pointerdown', end, true);
                     overlay.remove();
                     if (flight === me) flight = null;
                     if (ctx.view === 'krajina') setTimeout(warm, 300);
@@ -616,6 +620,9 @@
                 const next = rootEl();
                 settle(next);
                 const fadeAll = (ms) => { const fade = overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease', fill: 'forwards' }); fade.onfinish = end; };
+                // Kamera stojí: ovládání se vynoří pozvolna (uživatel 31. 12. 2026: „teď to tak jakoby rychle blikne a přijde mi to rušivé“).
+                // Klepnout jde hned, dotek projde na tlačítko pod vrstvou a zbytek prolnutí ukončí
+                const arrive = () => { overlay.style.pointerEvents = 'none'; document.addEventListener('pointerdown', end, true); fadeAll(SHOW_MS); };
                 const goalSpot = goal.kraj || goal.home ? spotOf(next, goal, base) : null;
                 if (!moving || (from.kraj || from.home ? !start : false) || (goal.kraj || goal.home ? !goalSpot : false)) { fadeAll(350); return; }
                 held = next;
@@ -645,15 +652,15 @@
                     drawLeg(s, leg, clamp(q), w);
                 };
                 // Zkoušky si můžou let zastavit a posouvat samy (tests/e2e-nest-krajina.test.js)
-                if (typeof window !== 'undefined' && window.__mudrlantLet) { shot.remove(); window.__mudrlantLet = { draw, end, total }; draw(0); return; }
+                if (typeof window !== 'undefined' && window.__mudrlantLet) { if (window.__mudrlantLet !== 'film') shot.remove(); window.__mudrlantLet = { draw, end, total, shot, overlay, hide: HIDE_MS, show: SHOW_MS }; draw(0); return; }
                 draw(0);
-                shot.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease', fill: 'forwards' });
+                shot.animate([{ opacity: 1 }, { opacity: 0 }], { duration: HIDE_MS, easing: 'ease', fill: 'forwards' });
                 let zero = 0;
                 let last = 0;
                 let slow = 0;
                 const step = (now) => {
                     if (done) return;
-                    if (!zero) { zero = now; last = now; }
+                    if (!zero) { zero = now + HIDE_MS * 0.6; last = now; } // kamera se rozjede, až ovládání skoro zmizí
                     // Zdržení (odskok na jinou kartu, pomalý snímek) let nepřeskočí, jen ho posune
                     if (now - last > 120) zero += now - last - 40;
                     if (now - last > 34) slow++;
@@ -664,7 +671,7 @@
                     draw(t);
                     if (t < 1) { frame = requestAnimationFrame(step); return; }
                     frame = 0;
-                    fadeAll(200);
+                    arrive();
                 };
                 frame = requestAnimationFrame(step);
             };

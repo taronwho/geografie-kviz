@@ -8,6 +8,7 @@
 // - 'posilovace': karta K čemu jsou v záložce Posílit zmizí, jakmile na ni hráč poprvé klepne.
 // - 'novinkaBurza': okno Novinka: Burza (nest-ohlaseni-ui.js) jednou pro každého hráče, kterému se v Hnízdě ukazuje tlačítko Burzy
 //   (i tomu, kdo Burzu už otevřel); ne v tutéž návštěvu Hnízda jako průvodce.
+// - 'novinkaSklad': okno Novinka: Sklad vajec (nest-ohlaseni-ui.js) jednou, až je v Hnízdě poprvé vidět přepravka s vejci (oddíl 209).
 // - 'praniDo30': dřívější jednorázová pozvánka Přání pro Mudrlanta, od 25. 12. 2026 se ukazuje pokaždé a značka se nepoužívá.
 // - 'novinkaDuel' (do 25. 12. 2026) a 'novinkaLide' (Duel proti lidem): okno Novinka (app.js openNews, texty duel-nacteni.js) jednou
 //   každému hráči, i bez Hnízda.
@@ -29,7 +30,7 @@
     'use strict';
     const { activeSit, addDays, clone, fail, homeId, isAdult, isDay, isObject, minDay } = ctx;
 
-    const HINT_IDS = ['pruvodce', 'pruvodceMlade', 'prvniVejce', 'posilovace', 'novinkaBurza', 'duelZaklady', 'duelTaktika', 'novinkaDuel', 'novinkaLide', 'praniDo30', 'tazeni', 'vychova', 'vychovaVolba', 'bozske1', 'bozske2', 'bozske3', 'krajina'];
+    const HINT_IDS = ['pruvodce', 'pruvodceMlade', 'prvniVejce', 'posilovace', 'novinkaBurza', 'novinkaSklad', 'duelZaklady', 'duelTaktika', 'novinkaDuel', 'novinkaLide', 'praniDo30', 'tazeni', 'vychova', 'vychovaVolba', 'bozske1', 'bozske2', 'bozske3', 'krajina'];
     // Viděné fakty od Mudrlanta: klíč 'fakt:<druh věci>' (nejvýš FACT_MAX klíčů, ať stav neroste bez konce)
     const FACT_RE = /^fakt:[a-z0-9-]{1,40}$/;
     const FACT_MAX = 150;

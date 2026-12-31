@@ -8,4 +8,5 @@ Uživatel: „Když se hráči objeví nová vejce ve skladu, chtělo by to aby 
 - Nové je jen vejce, o které se ještě nikdo nestaral. Vejce vrácené z hnízda kuličku nedělá.
 - Co hráč viděl, je v telefonu (`mudrlant.nestSklad`), střídá se s účtem a přenáší se na novou adresu.
 - Bublina s přáním dne začíná až za přepravkou (`nest-prani-dne-ui.js`).
-- Testy: `tests/e2e-nest-sklad.test.js`, `tests/nest-prani-dne-ui.test.js`.
+- **Okno Novinka: Sklad vajec** (uživatel: „S tím novým skladem se musí hráčům ukázat jednoduchá informativní obrazovka že od teď je sklad tam“): stejné okno jako Novinka: Burza (`nest-ohlaseni-ui.js`, `nap.novinkaSklad`). Každému se ukáže jednou ve chvíli, kdy v Hnízdě poprvé vidí přepravku, i na jiném zařízení už ne znovu. Tlačítka Rozumím a Otevřít sklad. V jedné návštěvě Hnízda jen jedna novinka, sklad má přednost před Burzou, průvodce Hnízdem před oběma.
+- Testy: `tests/nest-ohlaseni.test.js`, `tests/e2e-nest-sklad.test.js`, `tests/nest-prani-dne-ui.test.js`.

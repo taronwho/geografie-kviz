@@ -126,6 +126,37 @@ test('Sklad vajec ve scéně hnízda', { skip: !chromium && 'Playwright není na
         }
     });
 
+    await t.test('okno Novinka: Sklad vajec jednou, Otevřít sklad vede do skladu; bez přepravky se neukáže', async () => {
+        const NEWS = '#dialog-overlay [data-nest-novinka="sklad"]';
+        const nap = { novinkaBurza: ago(3), novinkaLide: ago(3), pruvodce: ago(3) };
+        const start = async (options) => {
+            const one = await open(options);
+            await one.tab.evaluate(() => localStorage.setItem('mudrlant.newsTest', '1'));
+            await enter(one.tab);
+            return one;
+        };
+        for (const [width, height, colorScheme] of [[360, 640, 'light'], [360, 640, 'dark'], [390, 780, 'light'], [390, 780, 'dark']]) {
+            const { context, tab, problems } = await start({ state: { ...withEggs({ v1: egg(1) }), nap }, viewport: { width, height }, colorScheme });
+            await tab.waitForSelector(NEWS, { timeout: 6000 });
+            assert.equal(await tab.textContent('#dialog-title'), 'Novinka: Sklad vajec');
+            const fit = await tab.evaluate(() => { const box = document.getElementById('dialog-overlay').firstElementChild; const r = box.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 0.5 && box.scrollHeight <= box.clientHeight + 1; });
+            assert.ok(fit, `${width}×${height}: okno se vejde`);
+            if (SHOTS) { await tab.waitForTimeout(300); await tab.screenshot({ path: path.join(SHOTS, `sklad-novinka-${width}-${colorScheme}.png`) }); }
+            await tab.click(`${NEWS} [data-novinka-sklad]`);
+            await tab.waitForSelector('#nest-market[data-market-tab="sklad"]');
+            await tab.click('#nest-market [data-action="nest-home"]');
+            await tab.waitForSelector(BTN);
+            await tab.waitForTimeout(2200);
+            assert.equal(await tab.locator(NEWS).count(), 0, 'podruhé ne');
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
+        const { context, tab } = await start({ state: { ...seeded(), nap } });
+        await tab.waitForTimeout(2200);
+        assert.equal(await tab.locator(NEWS).count(), 0, 'bez vajec ve skladu ne');
+        await context.close();
+    });
+
     await t.test('prázdný sklad tlačítko nemá; vejce, o které se už pečovalo, není nové', async () => {
         const empty = await open();
         await enter(empty.tab);
