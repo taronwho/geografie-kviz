@@ -1,0 +1,41 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>
+html,body{margin:0;height:100%;background:#0d1a12;overflow:hidden}#o{position:absolute;inset:0;overflow:hidden}
+.v{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,opacity}
+#opar{background:radial-gradient(ellipse at 52% 52%,rgb(255 232 150/.95) 0,rgb(240 196 90/.85) 45%,rgb(150 130 50/.7) 100%)}
+</style><div id="o"></div><script>
+const W=1168,H=2064,V=(id,src,x,y,w,h,z,z0=1)=>({id,src,x,y,w,h,z,z0});
+// z = hloubka roviny za krajinou (záporná = blíž ke kameře), měřítko = S0·z0/(D+z)
+const KX=W/2,KY=H/2, G={x:844,y:1012};
+const FK=.17; // měřítko lesa: na konci letu (D=-.0?+d) vyplní displej
+const L=[];
+const o=document.getElementById('o');
+function add(v){const e=document.createElement(v.src?'img':'div');e.className='v';e.id=v.id;if(v.src)e.src=v.src;v.n=({krajina:2160,brana:1620,brana2:1530,rybnik:1836,dub:1836,les:1080,siroky:2160,vnitrek:810,opar:560}[v.id]/2)/v.w;e.style.width=v.w*v.n+'px';e.style.height=v.h*v.n+'px';if(v.zi)e.style.zIndex=v.zi;o.append(e);v.e=e;L.push(v);return v}
+let vw=innerWidth,vh=innerHeight,S0=Math.max(vw/W,vh/H);
+const C=new URLSearchParams(location.search).get('cil')||'les';
+const R={x:.05*W+.525*.4*W,y:.35*H+.47*.4*H}, RS=1.56; // rybník: střed záběru a měřítko (px na jednotku krajiny)
+const T=C==='les'?G:R, d=.1,Q=.17,De=C==='les'?Q-d:S0/RS;
+const sf=Math.max(vw/1080,vh/1912), les=sf*Q/S0;
+if(C==='les'){
+add({id:'siroky',src:'sovi-les-siroky-den.webp',x:G.x-1080*les,y:G.y-1080*les,w:2160*les,h:2160*les,z:d});
+add({id:'les',src:'sovi-les-den.webp',x:G.x-540*les,y:G.y-956*les,w:1080*les,h:1912*les,z:d});
+add({id:'opar',x:775,y:890,w:140,h:270,z:.05});
+add({id:'vnitrek',src:'vnitrek.webp',x:648,y:639,w:420,h:742,z:0});}
+add({id:'krajina',src:C==='les'?'krajina.webp':'krajina.jpg',x:0,y:0,w:W,h:H,z:0});
+if(C==='les'){add({id:'brana',src:'brana.webp',x:648,y:639,w:420,h:742,z:0});
+add({id:'brana2',src:'brana2.webp',x:648+420*.267974,y:639+742*.3125,w:420*.411765,h:742*.411765,z:0});}
+else add({id:'rybnik',src:'rybnik.webp',x:.05*W,y:.35*H,w:.4*W,h:.4*H,z:0});
+add({id:'dub',src:'dub.webp',x:0,y:0,w:W,h:H,z:-.3});
+const cl=(t,a=0,b=1)=>Math.min(b,Math.max(a,t)),sm=(a,b,t)=>{t=cl((t-a)/(b-a));return t*t*(3-2*t)};
+const ez=t=>t*t*t*(t*(6*t-15)+10), op=(i,v)=>{const e=document.getElementById(i);if(e)e.style.opacity=v};
+window.snimek=function(t){const u=ez(cl(t));
+  const c0=C==='les'?d:0, q=Math.exp(Math.log(1+c0)*(1-u)+Math.log(De+c0)*u),D=q-c0,k=(1-D)/(1-De);
+  const cx=KX+(T.x-KX)*k,cy=KY+(T.y-KY)*k;
+  for(const v of L){const den=D+v.z,f=(v.id==='les'||v.id==='siroky')?1:1+v.z;
+    if(den<=.005){v.e.style.visibility='hidden';continue}v.e.style.visibility='';
+    const s=S0*f/den;
+    v.e.style.transform=`translate3d(${vw/2+(v.x-cx)*s}px,${vh/2+(v.y-cy)*s}px,0) scale(${s/v.n})`;}
+  const S=1/D;
+  const kon=1-sm(11.5,14.1,S);op('brana',sm(1.25,2.2,S)*kon);op('brana2',sm(2.6,4,S)*kon);op('krajina',C==='les'?kon:1);op('vnitrek',1-sm(2,4.2,S));op('opar',.8*(1-sm(2.6,9,S)));op('rybnik',sm(1.15,1.9,S));
+};
+snimek(0);
+</script>
