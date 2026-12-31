@@ -174,7 +174,7 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
             await openAlbum(tab);
             let info = await binderInfo(tab);
             assert.equal(info.count, 31, '30 v lese a karta holátka mláděte v hnízdě; vzpomínka v albu není');
-            assert.match((await tab.textContent('#dialog-overlay [data-album-groups]')).trim(), /^Objeveno druhů a barev: \d+ · V hnízdě 1 · V Sovím lese 30$/);
+            assert.match((await tab.textContent('#dialog-overlay [data-album-groups]')).trim(), /^Objeveno druhů a barev: \d+ · V hnízdě 1 · Venku v krajině 30$/);
             assert.ok(['3x3', '2x3'].includes(info.layout), info.layout);
             const per = info.layout === '3x3' ? 9 : 6;
             assert.equal(info.pages, Math.ceil(31 / per));

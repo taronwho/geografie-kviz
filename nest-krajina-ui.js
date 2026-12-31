@@ -235,9 +235,12 @@
             sides(s, cam, t);
             if (!layers) return;
             const n = layers.length;
+            // Lípa: bližší obraz má za kmenem prosluněný les, zdálky by kolem stromu svítil. Dokud je malý, stačí strom namalovaný
+            // v obrazu pod ním (stejný tvar na stejném místě), bližší se přidává až s přiblížením
+            const near = (l, i) => (deep.home === 'lipa' && i ? sm(0.5, 1, l.w * cam.k / s.W) : 1);
             for (let i = Math.max(0, from); i < n - 1; i++) {
                 const l = layers[i];
-                inCam(s, cam, art(`let-${deep.home}-${i + 1}`, t), l);
+                inCam(s, cam, art(`let-${deep.home}-${i + 1}`, t), l, near(l, i));
                 if (deep.home === 'louka' && i === 1) inCam(s, cam, art('let-louka-2dalka', t), l, sm(1.1, 3, pom * layers[n - 1].w / l.w));
             }
             const l = layers[n - 1];
@@ -251,7 +254,7 @@
                 const belt = (a0, a1) => { const G = tg.createLinearGradient(0, a0, 0, a1); G.addColorStop(0, 'rgba(0,0,0,0)'); G.addColorStop(1, '#000'); tg.globalCompositeOperation = 'destination-in'; tg.globalAlpha = 1; tg.fillStyle = G; tg.fillRect(0, 0, w, h); tg.globalCompositeOperation = 'source-over'; };
                 const clear = () => { tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, T.width, T.height); tg.setTransform(s.r, 0, 0, s.r, 0, 0); tg.globalAlpha = 1; };
                 clear(); tg.drawImage(s.c, 0, 0, w, h); belt(Y + 0.235 * ph - d, Y + 0.33 * ph - d);
-                const im = cache.get(whole).image, grow = 1 + 0.12 * up;
+                const im = cache.get(soften(whole, 0.07)).image, grow = 1 + 0.12 * up;
                 g.globalAlpha = 1;
                 g.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight * 0.6, w / 2 - (w / 2 - X) * grow, Y - d, pw * grow, ph * 0.6);
                 g.drawImage(T, 0, 0, w, h);
@@ -260,7 +263,7 @@
                 inCam(s, cam, art('let-louka-3bez', t), l, 1, LAST);
                 return;
             }
-            inCam(s, cam, art(deep.home === 'louka' ? 'let-louka-3bez' : `let-${deep.home}-${n}`, t), l, 1, LAST);
+            inCam(s, cam, art(deep.home === 'louka' ? 'let-louka-3bez' : `let-${deep.home}-${n}`, t), l, near(l, n - 1), LAST);
             if (deep.home !== 'louka') put(s, soften(whole, 0.07), X, Y, pw, ph, 1 - sm(1, deep.snow ? 1.9 : 1.045, pom));
         };
         // Krajina s otvorem v bráně lesa (skrz něj je vidět dovnitř)

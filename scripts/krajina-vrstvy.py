@@ -23,11 +23,12 @@ def save(name, rgb, al=None, q=80):
     im.save(O + name + '.webp', quality=q, method=6, alpha_quality=70)
 KRAJ = {t: rd(B + 'krajina' + ('' if t == 'den' else '-' + t) + '.webp') for t in TODS}
 # --- Převod barev den → tod: 3D tabulka naučená z dvojic, prázdná místa doplní rozmazání ---
-def lut(tod, n=24):
+def lut(tod, n=24, dvojice=None):
     s, c = np.zeros((n, n, n, 3), np.float64), np.zeros((n, n, n), np.float64)
-    pary = [('krajina', 3)] + [('mista/' + m, 1) for m in MISTA]
+    pary = dvojice or [(B + 'krajina', 3)] + [(B + 'mista/' + m, 1) for m in MISTA]
     for p, w in pary:
-        a, b = rz(rd(B + p + '.webp'), 459, 816).reshape(-1, 3), rz(rd(B + p + '-' + tod + '.webp'), 459, 816).reshape(-1, 3)
+        den = p + '.webp' if os.path.exists(p + '.webp') else p + '-den.webp'
+        a, b = rz(rd(den), 459, 816).reshape(-1, 3), rz(rd(p + '-' + tod + '.webp'), 459, 816).reshape(-1, 3)
         k = np.round(a / 255 * (n - 1)).astype(int)
         np.add.at(s, tuple(k.T), (b - a) * w); np.add.at(c, tuple(k.T), w)
     from scipy.ndimage import gaussian_filter as gf
@@ -78,7 +79,9 @@ def mista():
 def hnizda():
     V = json.load(open(ROOT + '/scripts/krajina-pokus/lety/vrstvy.json'))
     V['lipa'] = [['k2.webp', 0, 0, 1], ['lipa-1.webp', .39, .46, .28], ['lipa-2.webp', .29, .34, .42], ['lipa-3.webp', .2789, .2794, .4423]]
+    jen = os.environ.get('JEN')  # JEN=lipa přegeneruje jen jeden let
     for h, ls in V.items():
+        if jen and h != jen: continue
         n = len(ls) - 1
         for t in TODS:
             prev = KRAJ[t]
@@ -89,9 +92,10 @@ def hnizda():
                 e = kraj(W, H)
                 if t != 'den':
                     if i == n: a = rz(rd(I + (f'{h}-{t}' if os.path.exists(I + f'{h}-{t}.webp') else f'domov-{h}-{t}') + '.webp'), W, H)
+                    elif h == 'lipa' and i == n - 1: a = apply(lut(t, dvojice=[(I + 'lipa', 1)]), a)  # strom zblízka se stmívá jako hnízdo samo
                     else: a = nocni(a, t)
                     znam = e < .05; cil = vyrez(prev, x, y, w, W, H)
-                    if i == n - 1 and h != 'lipa':  # dovnitř ladí s hnízdem v téže denní době
+                    if i == n - 1:  # dovnitř ladí s hnízdem v téže denní době
                         _, cx, cy, cw = ls[n]; hn = rz(rd(I + (f'{h}-{t}' if os.path.exists(I + f'{h}-{t}.webp') else f'domov-{h}-{t}') + '.webp'), round(cw * W), round(cw * H))
                         x0, y0 = round(cx * W), round(cy * H); cil = cil.copy(); cil[y0:y0 + hn.shape[0], x0:x0 + hn.shape[1]] = hn[:H - y0, :W - x0]
                         u = np.zeros((H, W), bool); p = round(.04 * W); u[y0:y0 + hn.shape[0], x0:x0 + hn.shape[1]] = True; u[y0 + p:y0 + hn.shape[0] - p, x0 + p:x0 + hn.shape[1] - p] = False
