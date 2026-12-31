@@ -54,3 +54,16 @@ Postup: (1) dnešní obrázek hnízda uprostřed plátna, domalovat okolí, (2) 
 **Krmítko** má o stupeň víc, protože je ve skutečnosti malé: svah jen se smrky `2tLK2HLfTw09KzpPN1Zg` → celý smrk s maličkým krmítkem `YERhyo1Eyw4zzYywyYcW` → krmítko ve větvích `LHSbNfKlZ7DeiKq5htIr`, zostřené `muse-image-2` (61 kr.) `ufVfMz82hDAGPoi30pzd` (použité, druhá verze `KvZnW6nceCP1Eg1dx6ky`). Nepoužité: `91hyM986q5aRIj6erAJ8`, `0qe4KV8Xgz5NWQ5ZrOFl` (krmítko velké jako chata), `JF7Cn5xnwEdh9QI2TaPR` (jiné větve). `muse-image-2` bere předlohu nejvýš 4096 px vysokou, větší se nejdřív zmenší uzlem.
 
 **Nové obrázky Nebeské terasy** (stuhy uvázané na sloupu, 2K, 458 kr. za kus): den `pmHUyptSdzdDo4OTAPV4` (druhý návrh `TnFzoXWlBeYTOmEPoadG`), soumrak `7w1VCq2ELBMyaefGeHh6`, noc `KYXrVadq9tirBZ7LYFUj`.
+
+### Pět míst pro dospělé (31. 12. 2026)
+Výřez krajiny (uzel `eleven_image_transform`, zdarma) → `gemini-nano-banana-3` 4K, 859 kr. za kus. Pokyn: překreslit ostřeji a nechat každý obrys na svém místě, přidat jen body, kam si tvorové sednou. Výsledek sedí na krajinu (shoda 0,97 až 0,98). Zdroje `branding/krajina/mista/`, zkušební usazení tvorů `scripts/krajina-pokus/tvori.py`.
+
+| místo | výřez v krajině (zleva, shora, šířka) | uzel výřezu | generace | přidáno |
+| --- | --- | --- | --- | --- |
+| Hory v oblacích | z obrazu hor `hsdy3H395qos51qgg7wp` 30 %, 13 %, 60 % | `oakkjIT6qdTgPf6MP0fq` | `yqYLvJuOKedb18nlawFP` | kry a sníh u jezera, skalní římsy |
+| Louka a rybník | z obrazu rybníka `pxIh2rNM4VR3i1l75Uk5` 22 %, 26 %, 60 % | `SkbHTD5Z94COUP27tz4G` | `Qi8v2w513AvvJKxPrMJN` | holé větve vrby, plochý kámen |
+| Pobřeží | 47 %, 70 %, 28 % | `B9XKyxCc1LGdN6WSIBUr` | `X6r0MZjblJSBV0BoQpXJ` | ploché římsy na skalách, mořská tráva |
+| Savana a poušť | 2 %, 16 %, 28 % | `OMdHFqb0shF3kKF7weie` | `3MdCEGKbb7OofFQpifza` | holá větev akácie, ploché kameny |
+| Prales pod vodopádem | 55 %, 14 %, 24 % | `NsZEZodYqzKBp7OC1IN7` | `zNNb9FOpQqEzyL18xzTR` | tropické stromy, mýtina, dvě větve, balvan, velké listy |
+
+Prales má navíc podobu z dálky bez velkých větví a listů, aby v krajině nepůsobily jako obří.
