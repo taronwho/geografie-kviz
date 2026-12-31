@@ -1376,6 +1376,8 @@
         cleanJmeno(raw, out);
         // Oddíl 23: tn = nejvyšší oznámená úroveň talentu mláděte (nest-talent.js cleanTalent)
         cleanTalent(raw, out);
+        // Body péče po dnech, každý tvor svoje (nest-talent.js cleanCare)
+        cleanCare(raw, out);
         // Oddíl 47: sv = oznámené dovednosti strážce (o3, o5, h3, h5 → den), hs = den hraní strážce s mládětem (nest-strazce.js)
         cleanStrazce(raw, out);
         // Oddíl 85.21: pp = Pouto parťáka, jiskry na rozpracované pírko a pírka navíc (nest-pouto.js cleanPouto)
@@ -2443,8 +2445,8 @@
         const found = fav && !(c.fv && c.fv[favKey]);
         if (found) c.fv = { ...(c.fv || {}), [favKey]: today };
         grant(state, `p|${id}|${today}|${need}`, today, { f: 1 + (itemId ? 1 + (ITEMS[itemId].bonus || 0) : 0) + (fav ? FAV_BONUS : 0) });
-        if (firstCare) addAct(state, today, 'p', ACT_POINTS.pece[1]);
-        if (fav && need === 'hlad') addAct(state, today, 'p', ACT_POINTS.jidlo[1]);
+        if (firstCare) addCare(c, today, ACT_POINTS.pece[1]);
+        if (fav && need === 'hlad') addCare(c, today, ACT_POINTS.jidlo[1]);
         if (fav && need === 'nalada') addAct(state, today, 'h', ACT_POINTS.hracka[1]);
         const grew = settleDay(state, id, today);
         // Celý dnešní seznam hotový: jednou denně kus materiálu na stavbu (oddíl 25)
@@ -2469,7 +2471,7 @@
         if (!(balance(state).items[itemId] > 0)) return fail(input, 'Tenhle lék nemáš.');
         useItem(state, itemId);
         for (const ill of targets) c.cured[ill.id] = maxDay(today, c.sick[ill.id]);
-        addAct(state, today, 'p', ACT_POINTS.lek[1]);
+        addCare(c, today, ACT_POINTS.lek[1]);
         settleDay(state, id, today);
         return { state: settle(state, today, now).state, ok: true, cured: targets.map(ill => ill.id) };
     };
@@ -2522,7 +2524,7 @@
         const c = state.c[id];
         if (!c || !c.hatched) return fail(input, '');
         // První pomazlení dne se počítá do Pouta (oddíl 23)
-        if (c.pet !== today) addAct(state, today, 'p', ACT_POINTS.mazleni[1]);
+        if (c.pet !== today) addCare(c, today, ACT_POINTS.mazleni[1]);
         const prani = petPraniDne(state, today, id);
         c.pet = today;
         // Oddíl 138: dospělý doma nic nepotřebuje, a tak se jako péče do vitríny nálezů počítá jeho mazlení
@@ -3383,6 +3385,7 @@
         mergeJmeno(x, y, out);
         // Oddíl 23: oznámená úroveň talentu na maximum (nest-talent.js mergeTalent)
         mergeTalent(x, y, out);
+        mergeCare(x, y, out);
         // Oddíl 47: oznámené dovednosti od dřívějšího dne, hraní strážce pozdější den (nest-strazce.js mergeStrazce)
         mergeStrazce(x, y, out);
         // Oddíl 85.21: Pouto parťáka, sjednocené jiskry po posledním pírku (nest-pouto.js mergePouto)
@@ -3661,6 +3664,7 @@
             // Oddíl 23: jiskry po dnech a začátek počítání
             if (c.sk) c.sk = Object.fromEntries(Object.entries(c.sk).map(([day, v]) => [shift(day), v]));
             if (c.skd) c.skd = shift(c.skd);
+            if (c.pc) c.pc = Object.fromEntries(Object.entries(c.pc).map(([day, v]) => [shift(day), v]));
             shiftPouto(c, shift);
             shiftVychova(c, shift);
             // Oddíl 41: zvykání na nové jméno běží s posunutým časem
@@ -4257,10 +4261,12 @@
     // Dny s hotovou péčí, za které tvor jiskru ještě nedostal (od vylíhnutí a od začátku počítání po dnech, skd)
     const sparkStart = (c) => maxDay(c.hatched, c.skd);
     const pendingSparkDays = (c) => c.grown.filter(day => day >= sparkStart(c) && !(c.sk && c.sk[day]));
+    // Do 30. 12. 2026 byly body péče společné pro celé hnízdo (state.act[den].p); dny z té doby se dorozhodnou postaru, ať nikdo o nic nepřijde
+    const CARE_OWN_FROM = '2026-12-31';
     // Den Pouta: kolikátý den s péčí to je (od začátku počítání; dnešek jako by péče byla hotová), nebo velká péče v záznamu dne
     const poutoDay = (c, a, day) => {
         const nth = c.grown.filter(d => d >= sparkStart(c) && d < day).length + 1;
-        return nth % POUTO_EVERY === 0 || Boolean(a && (a.p || 0) >= POUTO_CARE);
+        return nth % POUTO_EVERY === 0 || carePoints(c, day) >= POUTO_CARE || (day < CARE_OWN_FROM && Boolean(a && (a.p || 0) >= POUTO_CARE));
     };
     // Jiskry dne s péčí: jiskra ze hry a jiskra Pouta ('-' = žádná)
     const sparkLetters = (state, c, pers, day) => {
@@ -4603,8 +4609,8 @@
         return { name: t.name, text: t.text, stars, every: t.every || TALENT_EVERY[stars], egg: Boolean(t.egg) };
     };
     // Postup k další hvězdičce, věta „Jako strážce by nosil…“, dnešní péče pro Pouto a oznámení „Talent zesílil“ (nest-talent.js)
-    const { TALENT_FROM, careToday, rhythmText, cleanTalent, mergeTalent, settleTalentUp, talentLine, talentNext, talentView } = Talent.create({
-        guardianId: (...args) => guardianId(...args), isAdult, isMasc, NEEDS, POUTO_CARE, TALENT_EVERY, TALENTS, talentStars,
+    const { TALENT_FROM, addCare, carePoints, careToday, cleanCare, mergeCare, rhythmText, cleanTalent, mergeTalent, settleTalentUp, talentLine, talentNext, talentView } = Talent.create({
+        guardianId: (...args) => guardianId(...args), isAdult, isDay, isMasc, isObject, NEEDS, num, POUTO_CARE, TALENT_EVERY, TALENTS, talentStars,
         traitProgress, traitsOf
     });
     // Oddíl 135: výchova z jídla a hraček (nest-vychova.js)
@@ -4906,6 +4912,11 @@
                 }
             }
         } else if (kind === 'odvaha') addAct(state, today, 'o', 1);
+        else if (kind === 'spanek') {
+            // Uspání pro radost patří tvorovi, kterého hráč uspal (ctx.id)
+            if (!state.c[ctx.id] || !state.c[ctx.id].hatched) return none;
+            addCare(state.c[ctx.id], today, ACT_POINTS.spanek[1]);
+        }
         else if (has(ACT_POINTS, kind)) addAct(state, today, ACT_POINTS[kind][0], ACT_POINTS[kind][1]);
         else return none;
         return { state, changed: true, learned };
