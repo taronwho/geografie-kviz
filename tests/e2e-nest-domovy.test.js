@@ -208,7 +208,9 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
             await tab.click(card);
             assert.match(await toast(tab), /Kapradiny/);
             await tab.click('[data-nest-screen="pravek"] [data-action="nest-tab"][data-tab="domov"][data-done="1"]');
-            await tab.waitForSelector(`${card}[data-ready="0"]`);
+            // Po prvním užití jde znovu jen pro radost, bez dalších peříček
+            await tab.waitForSelector(`${card}[data-ready="1"]`);
+            assert.match(await tab.getAttribute(card, 'aria-label'), /Znovu\sjen\spro\sradost/);
             // V 11 hodin pražského času je den: pozadí i přední vrstva pravěké mýtiny ve dne
             assert.ok(asked.includes('/icons/hnizdo/domov-pravek-den.webp') && asked.includes('/icons/hnizdo/domov-pravek-den-predek.webp'), asked.join());
             assert.ok(await tab.$('[data-nest-screen="pravek"] [data-nest-scene="front"] img[src^="icons/hnizdo/domov-pravek-den-predek.webp?v="]'), 'přední okraj pelíšku (adresa s výřezem)');
