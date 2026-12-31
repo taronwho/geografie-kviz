@@ -1378,6 +1378,10 @@ def clean_layer(name, body, alpha, rgb, mask, dy=0):
 # Kresba na lemu, která tečkou není: (tělo, x, y, poloměr v bodech hotového obrázku, důvod). Platí pro tělo i všechny jeho výrazy.
 # Prskavka dospělé želvičky výjimku nepotřebuje: tyčinka je velká a záře na hrotu světlá
 SPECKS_KEEP = [
+    ('hnizdo-kane-2', 256, 272, 12, 'jemná kresba peří na světlé hlavě'),
+    ('hnizdo-kane-2', 315, 272, 12, 'jemná kresba peří u kořene zobáku'),
+    ('hnizdo-kane-2', 306, 333, 14, 'kresba peří na světlé hrudi u lemu'),
+    ('hnizdo-kane-4', 297, 293, 16, 'světlá pírka na hrudi'),
     ('hnizdo-kane-4', 302, 310, 14, 'kresba peří na světlé hrudi u lemu'),
     ('hnizdo-salamandra-5', 280, 200, 12, 'jiskra odlétající od plamene'),
     ('hnizdo-palena-3', 128, 268, 16, 'chmýří, které mláděti při pelichání odstává'),
