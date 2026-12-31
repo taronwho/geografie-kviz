@@ -111,7 +111,9 @@ test('otevření: vejce vybraného druhu do volného hnízda s dečkami, jinak d
     // Plné hnízdo: vejce čeká ve skladu (i nad limit), nevychladne ani po 60 dnech a neroste
     const busy = make({ c: { tvor: owl('nest'), ...Object.fromEntries(Array.from({ length: Nest.STORE_MAX }, (_, i) => [`s${i}`, base({ st: ago(2) })])) } });
     const withPack = Nest.packReward(busy, { today: DAY, kind: 'liga', id: '2026-11' }).state;
-    const stored = Nest.openPack(withPack, 'liga|2026-11', 0, DAY, NOW);
+    // Druh bez vlastního domova: vejce se speciálním domovem by šlo rovnou tam
+    const plain = withPack.bal['liga|2026-11'].c.findIndex(sp => Nest.homeOf(sp) === 'nest');
+    const stored = Nest.openPack(withPack, 'liga|2026-11', plain, DAY, NOW);
     assert.ok(stored.ok);
     assert.equal(stored.place, 'sklad');
     assert.equal(stored.state.c[stored.id].w, 'sklad');

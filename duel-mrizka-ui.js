@@ -52,7 +52,7 @@
     };
     // Nejdelší jména z jednoho slova: kde se smí rozdělit na dva řádky (měkký spojovník, na jednom řádku není vidět)
     const SHY = '\u00ad';
-    const SPLIT = { Brachiosaurus: `Brachio${SHY}saurus`, Archaeopteryx: `Archaeo${SHY}pteryx` };
+    const SPLIT = { Brachiosaurus: `Brachio${SHY}saurus`, Archaeopteryx: `Archaeo${SHY}pteryx`, Mandarinka: `Manda${SHY}rinka` };
     // Jeden řádek, a když by byl moc drobný, dvě slova (nebo rozdělené slovo) pod sebou
     const nameFit = (name, w, widthOf = emWidth) => {
         const measure = (text) => widthOf(text) - (w < MINI ? TIGHT * text.length : 0);

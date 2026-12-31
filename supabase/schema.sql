@@ -12582,6 +12582,9 @@ language sql immutable set search_path = public as $$
                 ('kane', 'vzacne', 70, 'malba', '[]', false, false),
                 ('orel', 'vzacne', 70, 'malba', '[]', false, false),
                 ('leguan', 'vzacne', 70, 'malba', '[]', false, false),
+                ('zluva', 'bezne', 70, 'malba', '[]', false, false),
+                ('spacek', 'bezne', 70, 'malba', '[]', false, false),
+                ('strizlik', 'bezne', 70, 'malba', '[]', false, false),
                 ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'bezne', 70, 'malba', '[]', false, false),
                 ('uzovka', 'vzacne', 70, 'malba', '[]', false, false), ('varan', 'vzacne', 70, 'malba', '[]', false, false),
                 ('tlustozoby', 'vzacne', 70, 'malba', '[]', false, false), ('kvesal', 'vzacne', 70, 'malba', '[]', false, false),
@@ -12710,7 +12713,7 @@ language sql immutable set search_path = public as $$
             "americky", "sykora", "kos", "vrabec", "cap", "vlastovka", "kachna", "cervenka", "stehlik", "sojka", "straka",
             "strakapoud", "holub", "brhlik", "postolka", "havran", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
             "blakiston", "trpaslici", "lednacek", "tukan", "plamenak", "papuchalk", "kivi", "pav", "kolibrik", "husa", "labut",
-            "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec", "dudek", "vlha", "modrinka", "penkava", "parukarka", "mlynarik", "zvonek", "cizek", "dlask", "krivka", "brkoslav", "kralicek", "kane", "orel", "leguan",
+            "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec", "dudek", "vlha", "modrinka", "penkava", "parukarka", "mlynarik", "zvonek", "cizek", "dlask", "krivka", "brkoslav", "kralicek", "kane", "orel", "leguan", "zluva", "spacek", "strizlik",
             "chameleon", "jesterka", "uzovka", "varan", "gekon", "agama", "tlustozoby", "kvesal", "mandelik", "mandarinka", "kareta", "konik", "mlok", "strasna", "dvoubarva", "barvirska", "trojbarva", "rohatka", "koi",
             "beruska", "vazka", "svetluska", "tarantule",
             "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice"]'::jsonb)
@@ -15983,7 +15986,7 @@ language sql immutable set search_path = public as $$
         ('vazka', 'jezirko'), ('mlok', 'jezirko'), ('svetluska', 'louka'), ('tarantule', 'prales'), ('rohac', 'kmen'),
         ('snek', 'louka'), ('rumenice', 'louka'), ('tesarik', 'kmen'), ('golias', 'prales'),
         ('strasna', 'prales'), ('dvoubarva', 'prales'), ('barvirska', 'prales'), ('trojbarva', 'prales'), ('rohatka', 'prales'),
-        ('uzovka', 'zidka'), ('varan', 'haj'), ('gekon', 'skaly'), ('agama', 'skaly'), ('jezura', 'haj'),
+        ('uzovka', 'zidka'), ('varan', 'haj'), ('gekon', 'skaly'), ('agama', 'skaly'), ('leguan', 'prales'), ('jezura', 'haj'),
         ('garuda', 'usvit'), ('aruna', 'usvit'), ('cikavac', 'vcelin'),
         ('lochneska', 'jezero'), ('jednorozec', 'paseka'), ('yatagarasu', 'svatyne'), ('hydra', 'bazina'), ('bazilisek', 'hrad'),
         ('ohnivak', 'sad'), ('cinskydrak', 'vodopad'), ('bennu', 'oaza'), ('dodo', 'mauricius'), ('origami', 'dilna'), ('motyl', 'obsidian'),
@@ -19262,9 +19265,10 @@ revoke all on function public.conquest_round_fast(public.conquest_games), public
 --     a docs/sovicka/189-vstup-do-uctu.md.
 -- 143: křivka obecná, brkoslav severní a králíček obecný (ptáci z ČR) v katalogu Hnízda (nest_admin_catalog: species i real), viz docs/sovicka/206-krivka-brkoslav-kralicek.md.
 -- 144: káně lesní, orel mořský (ptáci z ČR) a leguán zelený v katalogu Hnízda (nest_admin_catalog: species i real), viz docs/sovicka/210-kane-a-orel.md.
+-- 145: žluva hajní, špaček obecný a střízlík obecný (ptáci z ČR) v katalogu Hnízda (nest_admin_catalog: species i real), viz docs/sovicka/211-zluva-spacek-strizlik.md.
 delete from public.conquest_games g where g.status = 'lobby' and g.preset in ('cesko-12h', 'afrika-7d')
     and not exists (select 1 from public.conquest_players c where c.game_id = g.id);
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 144 $$;
+language sql immutable as $$ select 145 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

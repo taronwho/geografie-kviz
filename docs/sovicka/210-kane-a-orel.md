@@ -11,4 +11,4 @@ Rozšíření Hnízda a Duelů o dva dravce z ČR a jednoho pralesního ještěr
 | **Leguán zelený** (`leguan`) | `LEG` | *Iguana iguana* | `vzacne` | `prales` | V 2/2/4, `vedeni: { heroHp: 2 }` |
 
 - **Databáze:** schéma povýšeno **143 → 144** (`supabase/schema.sql`, `supabase/aktualizace-143-na-144.sql`, `app.js` `REQUIRED_SCHEMA = 144`). Celkem **143** druhů (140 nebožských v DB), **99** přírodních vajec.
-- **Grafika:** viz [`docs/obrazky/157-kane-a-orel.md`](../obrazky/155-kane-a-orel.md).
+- **Grafika:** viz [`docs/obrazky/157-kane-a-orel.md`](../obrazky/157-kane-a-orel.md).

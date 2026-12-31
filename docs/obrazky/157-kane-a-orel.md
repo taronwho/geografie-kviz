@@ -15,3 +15,7 @@ Dva dravci z ČR (**káně lesní** `kane`, **orel mořský** `orel`) a jeden ne
 | **Celkem** | **3 dávky + 1 oprava** | **26 finálních obrázků** | **41 112** | **39 444** | **80 556** |
 
 Odhadovaná cena celkem: **~10,3 Kč**.
+
+## Opravy 31. 12. 2026 (bez generování)
+
+Křídla orla ve fázích 2 až 5 (`hnizdo-orel-<fáze>-kridla.png`) jsou nově složená: křídla z fáze 5 za celou postavu dané fáze. Původní snímky z dávky byly useknuté. Vejce dostala vínovou linku, lem a stín, káněti ubylo zelené. Popis všech oprav je v `docs/sovicka/211-zluva-spacek-strizlik.md`.
