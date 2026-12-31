@@ -297,7 +297,7 @@
             ${caseHtml(round, ui)}
             ${verdictHtml(round, ui)}
             ${round.mode === 'daily' && ui.rankHtml ? ui.rankHtml : ''}
-            ${list.length ? `<div data-hadej-okna class="hadej-okna flex shrink-0"><button type="button" data-action="${ID}-zapis" class="hadej-mapa-btn btn-3d-light"><i data-lucide="search" class="h-4 w-4 shrink-0"></i> Zápis hádanky</button></div>` : ''}
+            <div data-hadej-okna class="hadej-okna flex shrink-0 gap-2">${list.length ? `<button type="button" data-action="${ID}-zapis" class="hadej-mapa-btn btn-3d-light"><i data-lucide="search" class="h-4 w-4 shrink-0"></i> Zápis hádanky</button>` : ''}${U.wikiHtml(round.item)}</div>
             <div class="mt-auto flex shrink-0 gap-2">
                 ${round.archive ? `<button type="button" data-action="archiv-back" data-archiv-day="${esc(round.day)}" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="calendar-range" class="h-5 w-5"></i> Archiv</button>`
                     : `<button type="button" data-action="${ID}-intro" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="search" class="h-5 w-5"></i> Výběr</button>`}
