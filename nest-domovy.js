@@ -299,7 +299,7 @@
                     brkoslav: { text: 'Brkoslav se načepýří s chocholkou a z větve vyhlíží červené jeřabiny a šípky.' },
                     kralicek: { text: 'Králíček poskakuje mezi smrkovými jehličkami a při houpání jen zavibruje zlatou korunkou.' },
                     kane: { text: 'Káně se klidně houpe na nejvyšší větvi a ostrým zrakem sleduje louku dole.' },
-                    orel: { text: 'Orel mořský roztáhne mohutná křídla do větru a pyšně ukáže bílý ocas.' }
+                    orel: { text: 'Orel mořský roztáhne mohutná křídla do větru a pyšně ukáže bílý ocas.' },
                     zluva: { text: 'Žluva má i vlastní hnízdo zavěšené mezi větvemi jako houpací síť. Houpání je pro ni jako doma.' },
                     spacek: { text: 'Špaček se na větvi houpe a předvádí, které ptačí hlasy už se naučil.' },
                     strizlik: { text: 'Střízlík vztyčí ocásek, nadechne se a zpívá tak hlasitě, že je slyšet přes celý les.' }

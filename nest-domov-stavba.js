@@ -124,7 +124,7 @@
                 brkoslav: 'Brkoslav severní si staví pevné hnízdo vysoko ve větvích jehličnanů a vystýlá ho mechem a srstí.',
                 kralicek: 'Králíček obecný zavěšuje drobné kulovité hnízdo z mechu a pavučin pod konce větví smrků.',
                 kane: 'Káně lesní staví velké hnízdo z větví vysoko v korunách listnatých i jehličnatých stromů.',
-                orel: 'Orel mořský buduje obrovské hnízdo z větví, které používá a dostavuje mnoho let.'
+                orel: 'Orel mořský buduje obrovské hnízdo z větví, které používá a dostavuje mnoho let.',
                 zluva: 'Žluva hajní zavěšuje hnízdo jako houpací síť do vodorovné vidlice větví vysoko v koruně stromu.',
                 spacek: 'Špaček obecný hnízdí v dutinách stromů a v ptačích budkách, které vystýlá trávou, slámou a peřím.',
                 strizlik: 'Střízlík obecný staví kulovité hnízdo z mechu a listí s vchodem ze strany, třeba mezi kořeny vyvráceného stromu.'
