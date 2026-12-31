@@ -34,7 +34,7 @@ a barva ani vzor sílu nemění.
   mláděte nebo parťáka dosáhne 3 nebo 5 pírek) oznámí hnízdo krátce „Talent zesílil: Zimní zpěváček ★★ (Šiška).“ (událost `talent-up`), jednou
   za úroveň a tvora: `c.tn` = nejvyšší oznámená úroveň (2–3, sloučení na maximum, schéma databáze beze změny). **Dnešní péče**:
   u mláděte, kterému Pouto roste, řádek pod vlastnostmi „Dnešní péče: 2 ze 4“ se čtyřmi tečkami (`Nest.careToday`, body
-  `state.act[dnes].p`, strop 4) a rada, co dnes ještě nebylo: „Pomazli ho: podrž na něm prst.“, oblíbené jídlo, uspat znovu pro
+  toho tvora `c.pc[dnes]`, strop 4; do 30. 12. 2026 byly body společné pro celé hnízdo, takže tvor bez péče mohl mít 4 ze 4) a rada, co dnes ještě nebylo: „Pomazli ho: podrž na něm prst.“, oblíbené jídlo, uspat znovu pro
   radost; při 4 bodech „Velká péče: Pouto dnes poroste.“ **Bublina** „Podrž na mně prst.“ nad tvorem v hnízdě jen ze začátku: nejvýš
   jednou denně, nejvýš 3 dny a nikdy po prvním mazlení podržením (místní záznam `mudrlant.nestPetTip`; s vypnutými tipy Mudrlanta
   ne). **Tip** Mazlení (`hnizdo-mazleni`): „Podrž prst na tvorovi a pomazli se s ním. První pomazlení dne posílí Pouto.“

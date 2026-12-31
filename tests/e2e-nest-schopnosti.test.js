@@ -247,7 +247,7 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
     const growing = () => {
         const s = seeded();
         s.c.tvor.sb = { m: 14, p: 5, h: 4 };
-        s.act = { ...s.act, [DAY]: { p: 1 } };
+        s.c.tvor.pc = { [DAY]: 1 };
         return s;
     };
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
