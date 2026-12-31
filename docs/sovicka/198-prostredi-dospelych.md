@@ -26,3 +26,36 @@ Každý božský tvor má vlastní domov a hráč ho má jen jednou, takže mís
 - Z lesa jde odejít do krajiny, z ostatních hnízd vede do krajiny nový přechod.
 - Přiblížení se skládá jako let do lesa (`nest-prechody-ui.js`): krajina, širší záběr místa a samotné místo, usazené podle změřených kotev, aby při prolnutí nic neposkočilo ani se nerozmazalo.
 - Nejdřív jeden obraz krajiny a ukázka jediného přiblížení ke schválení, teprve potom další místa.
+
+### 198.4 Rozmístění tvorů (návrh 31. 12. 2026, čeká na schválení)
+Připomínka uživatele k první ukázce: „Prázdný les, prázdný les a najednou se objeví ten soví les s místy pro tvory. To nevypadá vůbec plynule.“ Proto platí: **cíl i jeho obyvatelé jsou v krajině od prvního snímku**, při přiblížení se nic nevymění ani neobjeví, jen se zvětšuje. Za průhledem lesa je rovnou obraz Sovího lesa s policemi.
+
+Proti 198.2 je míst šest: k pěti krajům přibyl Prales pod vodopádem, protože tropičtí tvorové nemají kam jinam patřit.
+
+- Každé místo má na stránku šest pevných bodů a každý bod má druh: voda, břeh, větev, skála a podobně. Tvor smí jen na bod, který k němu patří, takže labuť neskončí na větvi a varan ve vodě.
+- Hráč smí tvory mezi vhodnými body přesouvat jako dnes na větvích. Když vhodné body dojdou, přibude další stránka, stejně jako v Sovím lese.
+- Vzadu je tvor menší a vepředu větší. Na zemi má stín, ve vodě je ponořený a má kolem sebe kruhy a odraz.
+- V lese zůstává šest polic beze změny.
+- Prázdné místo hra neukazuje a nejmenuje, dokud tam nikdo nebydlí.
+- Kdo už je dospělý v Sovím lese a patří jinam, při prvním otevření se přestěhuje a hra to krátce oznámí. Dárky, moudrost, parťák, strážce i páry zůstanou.
+- Božští tvorové zůstávají doma (198.1).
+
+| Místo | Bod | Kdo tam patří |
+| --- | --- | --- |
+| Soví les | police | Sýček obecný, Puštík obecný, Sova pálená, Kalous ušatý, Kalous pustovka, Výreček malý, Kulíšek nejmenší, Sýček králičí, Výr virginský, Puštík brýlatý, Výreček americký, Sýc rousný, Puštík bělavý, Sovice krahujová, Puštík bradatý, Výr velký, Výr Blakistonův, Kulíšek trpasličí, Sýkora koňadra, Kos černý, Červenka obecná, Sojka obecná, Straka obecná, Strakapoud velký, Brhlík lesní, Havran polní, Krkavec velký, Drozd stěhovavý, Sýkora modřinka, Pěnkava obecná, Sýkora parukářka, Mlynařík dlouhoocasý, Čížek lesní, Dlask tlustozobý, Křivka obecná, Brkoslav severní, Králíček obecný, Hýl obecný, Holub hřivnáč, Roháč obecný, Tesařík alpský |
+| Louka a rybník | voda | Kachna divoká, Labuť velká, Husa landeská, Kachnička mandarinská, Kapr koi, Axolotl mexický, Krevetka sladkovodní |
+| Louka a rybník | břeh a kámen | Čáp bílý, Ledňáček říční, Mlok skvrnitý, Ptakopysk podivný, Užovka stromová, Plameňák růžový |
+| Louka a rybník | louka | Slepice domácí, Páv korunkatý, Kulík zlatý, Hlemýžď zahradní, Slunéčko sedmitečné, Ruměnice pospolná, Ještěrka obecná, Želvička pro štěstí, Blboun nejapný, Kivi jižní |
+| Louka a rybník | větev, plot a molo | Vrabec domácí, Vlaštovka obecná, Stehlík obecný, Zvonek zelený, Dudek chocholatý, Vlhovec červenokřídlý, Cetie jižní, Mandelík fialovoprsý, Vlha pestrá, Poštolka obecná, Sokol stěhovavý, Šídlo královské, Světluška větší, Kvesal chocholatý, Origami ptáček, Robot Šroubek |
+| Pobřeží | moře | Kareta obrovská, Chobotnice karibská, Mořský koník, Lochneská příšera, Pelikán bílý |
+| Pobřeží | skála | Papuchalk severní, Alkoun úzkozobý, Alkoun tlustozobý, Albatros stěhovavý |
+| Pobřeží | ledová kra | Tučňák císařský |
+| Savana a poušť | tráva | Pštros dvouprstý, Emu hnědý, Triceratops, Stegosaurus, Brachiosaurus, Velociraptor |
+| Savana a poušť | kámen a písek | Varan krajkový, Agama vousatá, Gekon leopardí, Ježura australská, Amfisbaena |
+| Savana a poušť | větev akácie | Archaeopteryx, Pterodaktyl, Bennu |
+| Prales pod vodopádem | větev | Tukan obrovský, Ara ararauna, Kakadu žlutočečelatý, Kolibřík rubínový, Chameleon pardálí |
+| Prales pod vodopádem | list a kámen | Pralesnička strašná, Pralesnička dvoubarevná, Pralesnička barvířská, Pralesnička trojbarvá, Rohatka Boieova, Sklípkan barevný, Goliáš obrovský |
+| Prales pod vodopádem | zem | Tinama větší, Nága |
+| Hory v oblacích | skála | Dráček, Wyverna, Hydra, Bazilišek, Kokatrice, Ohnivá salamandra, Krtník, Sovice sněžná |
+| Hory v oblacích | horská louka | Jednorožec, Hipogryf, Cikavac, Čínský drak |
+| Hory v oblacích | výšina v oblacích | Fénix, Pták Noh, Pták z rodu garudů, Aruna, pták úsvitu, Yatagarasu, Pták Ohnivák, Obsidiánový motýl |
