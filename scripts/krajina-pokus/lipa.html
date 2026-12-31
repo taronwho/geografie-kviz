@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#0d1a12}.v{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}</style><div id="o"></div><script>
+const W=1168,H=2064,vw=innerWidth,vh=innerHeight,S0=Math.max(vw/W,vh/H),L=[],o=document.getElementById('o');
+const add=(src,n,x,y,w,h)=>{const e=new Image();e.className='v';e.src=src;e.style.width=n/2+'px';e.style.height=n/2*h/w+'px';o.append(e);const v={e,x,y,w,h,k:n/2/w};L.push(v);return v};
+const K={x:.39*W,y:.46*H,w:.28*W,h:.28*H},P={x:K.x+.29*K.w,y:K.y+.34*K.h,w:.42*K.w,h:.42*K.h},N={x:P.x+.2789*P.w,y:P.y+.2794*P.h,w:.4423*P.w};N.h=N.w*1912/1080;
+add('krajina-cela.webp',2160,0,0,W,H);add('lipa-kraj.webp',2160,K.x,K.y,K.w,K.h);const hj=add('lipa-okoli.webp',2160,P.x,P.y,P.w,P.h),ok=add('lipa-okraj.webp',1080,N.x,N.y,N.w,N.h);const plny=add('lipa-den.webp',1080,N.x,N.y,N.w,N.h);
+const u=N.w/1080,pw=470;add('lipa-mlade.webp',512,N.x+(540-pw/2)*u,N.y+(1160-pw*.93)*u,pw*u,pw*u);
+const T={x:N.x+N.w/2,y:N.y+N.h/2},SN=Math.max(vw/N.w,vh/N.h),ez=t=>t*t*t*(t*(6*t-15)+10),sm=(a,b,t)=>{t=Math.min(1,Math.max(0,(t-a)/(b-a)));return t*t*(3-2*t)};
+window.snimek=t=>{const q=1-(.6*ez(t)+.4*sm(0,1,t)),s=S0*Math.pow(SN/S0,q),k=(1/S0-1/s)/(1/S0-1/SN),cx=W/2+(T.x-W/2)*k,cy=H/2+(T.y-H/2)*k;
+ hj.e.style.opacity=ok.e.style.opacity=sm(.13,.5,s/SN);plny.e.style.opacity=sm(.93,1,s/SN);for(const v of L)v.e.style.transform=`translate3d(${vw/2+(v.x-cx)*s}px,${vh/2+(v.y-cy)*s}px,0) scale(${s/v.k})`};snimek(0)</script>
