@@ -9,20 +9,23 @@ const KX=W/2,KY=H/2, G={x:844,y:1012};
 const FK=.17; // měřítko lesa: na konci letu (D=-.0?+d) vyplní displej
 const L=[];
 const o=document.getElementById('o');
-function add(v){const e=document.createElement(v.src?'img':'div');e.className='v';e.id=v.id;if(v.src)e.src=v.src;v.n=({krajina:2160,brana:1620,brana2:1530,rybnik:1836,dub:1836,les:1080,siroky:2160,vnitrek:810,opar:560}[v.id]||512)/2/v.w;e.style.width=v.w*v.n+'px';e.style.height=v.h*v.n+'px';if(v.zi)e.style.zIndex=v.zi;o.append(e);v.e=e;L.push(v);return v}
+function add(v){const e=document.createElement(v.src?'img':'div');e.className='v';e.id=v.id;if(v.src)e.src=v.src;v.n=({krajina:2160,brana:1620,brana2:1530,rybnik:1836,dub:1836,les:1080,siroky:2160,vnitrek:810,nitro:1836,mlha:560,podklad:560}[v.id]||512)/2/v.w;e.style.width=v.w*v.n+'px';e.style.height=v.h*v.n+'px';if(v.zi)e.style.zIndex=v.zi;o.append(e);v.e=e;L.push(v);return v}
 let vw=innerWidth,vh=innerHeight,S0=Math.max(vw/W,vh/H);
 const C=new URLSearchParams(location.search).get('cil')||'les';
 const R={x:.05*W+.525*.4*W,y:.35*H+.47*.4*H}, RS=1.56; // rybník: střed záběru a měřítko (px na jednotku krajiny)
-const T=C==='les'?G:R, d=.25,Q=.305,De=C==='les'?Q-d:S0/RS;
-const sf=Math.max(vw/1080,vh/1912), les=sf*.305/S0;
+const T=C==='les'?G:R, d=.165,zB=.12,QL=.12,Q=QL,De=C==='les'?Q-d:S0/RS;
+const sf=Math.max(vw/1080,vh/1912), les=sf*QL/S0;
 {
-add({id:'siroky',src:'sovi-les-siroky-den.webp',x:G.x-1080*les,y:G.y-1080*les,w:2160*les,h:2160*les,z:d});
+{const w=290,h=w*3245/1836,x=G.x-.503*w,y=G.y-.52*h; // vnitřek lesa mezi branou a Sovím lesem, otvor přesně na ose letu
+ var NI={id:'nitro',src:'nitro.webp',x,y,w,h,z:zB,pev:1},ML={id:'mlha',src:'mlha.webp',x:G.x-.19*w,y:G.y-.24*h,w:.38*w,h:.48*h,z:zB+.001,pev:1};
+ add({id:'podklad',src:'mlha.webp',x:G.x-w*.7,y:G.y-h*.6,w:w*1.4,h:h*1.2,z:d+.002,pev:1});}
+add({id:'siroky',src:'siroky-m.webp',x:G.x-1080*les,y:G.y-1356*les,w:2160*les,h:2712*les,z:d});
 add({id:'les',src:'sovi-les-den.webp',x:G.x-540*les,y:G.y-956*les,w:1080*les,h:1912*les,z:d});
 // obyvatelé lesa sedí na policích po celý let (střed x, spodek y v % výřezu 9 : 14 uprostřed obrazu 1080 × 1912)
 const PO=[['pustik',33,18],['sykora',69,28.5],['kalous',32,37.5],['strakapoud',71,49],['sojka',29,60.5],['vyr',71,70]];
 PO.forEach(([n,x,y],i)=>{const w=270,px=x/100*1080,py=(1912-1680)/2+y/100*1680+8;
  add({id:'t'+i,src:`hnizdo-${n}-5.webp`,x:G.x+(px-540-w/2)*les,y:G.y+(py-956-w)*les,w:w*les,h:w*les,z:d,tvor:1})});
-add({id:'opar',x:775,y:880,w:140,h:290,z:.02});}
+add(ML);add(NI);}
 add({id:'krajina',src:'krajina.webp',x:0,y:0,w:W,h:H,z:0});
 {add({id:'brana',src:'brana.webp',x:648,y:639,w:420,h:742,z:0});
 add({id:'brana2',src:'brana2.webp',x:648+420*.267974,y:639+742*.3125,w:420*.411765,h:742*.411765,z:0});}
@@ -36,12 +39,13 @@ const ez=t=>t*t*t*(t*(6*t-15)+10), op=(i,v)=>{const e=document.getElementById(i)
 window.snimek=function(t){const u=ez(cl(t));
   const c0=C==='les'?d:0, q=Math.exp(Math.log(1+c0)*(1-u)+Math.log(De+c0)*u),D=q-c0,k=(1-D)/(1-De);
   const cx=KX+(T.x-KX)*k,cy=KY+(T.y-KY)*k;
-  for(const v of L){const den=D+v.z,f=(v.z===d)?1:1+v.z;
+  for(const v of L){const den=D+v.z,f=(v.z===d||v.pev)?1:1+v.z;
     if(den<=.005){v.e.style.visibility='hidden';continue}v.e.style.visibility='';
     const s=S0*f/den;
     v.e.style.transform=`translate3d(${vw/2+(v.x-cx)*s}px,${vh/2+(v.y-cy)*s}px,0) scale(${s/v.n})`;}
-  const S=1/D;
-  const kon=C!=='les'?1:1-sm(16.6,18.1,S);op('brana',sm(1.25,2.2,S)*kon);op('brana2',sm(2.6,4,S)*kon);op('krajina',kon);op('opar',.34*(1-ez(cl(Math.log(S)/Math.log(9)))));op('rybnik',sm(1.15,1.9,S));
+  const S=D>.02?1/D:50; // S = přiblížení proti pohledu z dálky
+  op('brana',sm(1.25,2.2,S));op('brana2',sm(2.6,4,S));op('rybnik',sm(1.15,1.9,S));
+  {const p=Q/(D+d);op('les',sm(.985,.999,p));op('nitro',1-sm(.82,.97,p));op('mlha',0)}op('mlha',1-sm(0,1,cl((.2-D)/.24)));
 };
 snimek(0);
 </script>
