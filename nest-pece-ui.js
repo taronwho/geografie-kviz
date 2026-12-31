@@ -304,6 +304,16 @@
         // Úklid a zima (Nest.careExtra): peříčka, animace a krátká věta (voda je od verze 6 základní potřeba, doCare)
         const doExtra = (need, itemId) => {
             const before = load();
+            // Užít si jde opakovat jen pro radost (přání hráče 31. 12. 2026): animace bez peříček, nic se nezapisuje a záložka zůstane
+            if (need === 'domov') {
+                const id = hereId(before), c = id && before.c[id];
+                const again = c && Nest.extrasOf(before, c, today()).find(x => x.id === need && x.today);
+                if (again) {
+                    const fx = Nest.needOf(need, c.sp).fx || EXTRA_FX[need] || 'pet';
+                    if (!(zazitek && zazitek.play(c, here()))) { hlasy.care(fx, itemId, lookHere()); react(fx, itemId); }
+                    return;
+                }
+            }
             const result = Nest.careExtra(before, today(), need, itemId, now(), here());
             if (!result.ok) { deps.showToast(result.reason); return; }
             save(result.state);

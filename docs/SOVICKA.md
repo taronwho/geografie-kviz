@@ -217,3 +217,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [207. Přehlednější Tržnice (30. 12. 2026)](sovicka/207-prehledna-trznice.md)
 - [208. Zasněžený dub, lípa a skála (30. 12. 2026)](sovicka/208-zasnezena-hnizda.md)
 - [209. Sklad vajec přímo v hnízdě (31. 12. 2026)](sovicka/209-sklad-vajec-v-hnizde.md)
+- [210. Káně lesní, orel mořský a leguán zelený (31. 12. 2026, schéma 144)](sovicka/210-kane-a-orel.md)
