@@ -41,3 +41,9 @@ Bez toho se v Hádej, co jsem hlavička posunula pod lištu a na stopy zbylo 60 
 
 `tests/e2e-hadej.test.js` (hra na 360 × 469: nejnovější nápověda i stopa je celá vidět po každém tipu, políčko je pořád totéž a má fokus, rozepsaný
 tip přežije Vzdát, nic nepřetéká), `tests/hadej-ui.test.js` a `tests/hadej-co-nabidka.test.js` (všechny věci s městem, hádanka 24. 12. beze změny).
+
+### Odkaz na Wikipedii (31. 12. 2026)
+
+Uživatel: „Tady by mělo jít prokliknout na odkaz na wikipedii o dané věci.“ Ve výsledku obou her je vedle Zápisu hádanky (Co jsem) a Mapy tipů
+s Nápovědami (Kde jsem) tlačítko Wikipedie. Data mají jen číslo položky Wikidat, proto odkaz vede přes přesměrování
+`Special:GoToLinkedPage/cswiki/<číslo>` rovnou na český článek (`wikiHtml` v `hadej-ui.js`). Během hádání odkaz není.

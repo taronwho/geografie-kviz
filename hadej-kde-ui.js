@@ -249,7 +249,7 @@
     const tipsRow = (round, list, ui) => {
         const map = Vysledek.mapButton(round, list, ui.data);
         const hints = '<button type="button" data-action="hadej-kde-napovedy" class="hadej-mapa-btn btn-3d-light"><i data-lucide="lightbulb" class="h-4 w-4 shrink-0"></i> Nápovědy</button>';
-        return `<div data-hadej-okna class="hadej-okna flex min-w-0 shrink-0 items-center gap-2">${map}${hints}${map || !list.some(tip => !tip.right) ? '' : `<div class="min-w-0 flex-1">${guessesHtml(list)}</div>`}</div>`;
+        return `<div data-hadej-okna class="hadej-okna flex min-w-0 shrink-0 items-center gap-2">${map}${hints}${U.wikiHtml(round.item)}${map || !list.some(tip => !tip.right) ? '' : `<div class="min-w-0 flex-1">${guessesHtml(list)}</div>`}</div>`;
     };
     const doneHtml = (round, list, ui) => `
         <div data-hadej="done" data-hadej-game="${ID}" class="fade-in flex h-full min-h-full w-full flex-col gap-2 bg-slate-50 p-3 short:gap-1.5 short:py-2 dark:bg-slate-900">

@@ -221,6 +221,9 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         await guessByName(tab, secret.n);
         await tab.waitForSelector('[data-hadej="done"]');
         const doneText = await tab.textContent('[data-hadej="done"]');
+        // Odkaz na článek o rozluštěné věci, celý viditelný a nic nepřetéká
+        assert.match(await tab.getAttribute('[data-hadej-wiki]', 'href'), /^https:\/\/www\.wikidata\.org\/wiki\/Special:GoToLinkedPage\/cswiki\/Q\d+$/);
+        assert.deepEqual(await tab.$$eval('[data-hadej-okna] > .hadej-mapa-btn', els => els.filter(el => { const r = el.getBoundingClientRect(); return el.scrollWidth > el.clientWidth + 1 || r.right > innerWidth - 8 || r.bottom > innerHeight; }).map(el => el.textContent.trim())), []);
         assert.match(doneText, /Vyřešeno/);
         assert.equal((await tab.textContent('[data-hadej-answer]')).trim(), secret.n);
         assert.match(doneText, /\+30 XP/);
@@ -717,6 +720,9 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         await guessByName(tab, secret.n);
         await tab.waitForSelector('[data-hadej="done"]');
         const doneText = await tab.textContent('[data-hadej="done"]');
+        // Odkaz na článek o rozluštěné věci, celý viditelný a nic nepřetéká
+        assert.match(await tab.getAttribute('[data-hadej-wiki]', 'href'), /^https:\/\/www\.wikidata\.org\/wiki\/Special:GoToLinkedPage\/cswiki\/Q\d+$/);
+        assert.deepEqual(await tab.$$eval('[data-hadej-okna] > .hadej-mapa-btn', els => els.filter(el => { const r = el.getBoundingClientRect(); return el.scrollWidth > el.clientWidth + 1 || r.right > innerWidth - 8 || r.bottom > innerHeight; }).map(el => el.textContent.trim())), []);
         assert.match(doneText, /Nalezeno/);
         assert.match(doneText, /Pozdrav/);
         assert.equal((await tab.textContent('[data-hadej-answer]')).trim(), secret.n);
