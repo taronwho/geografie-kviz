@@ -46,6 +46,13 @@ test('bublina uhne cedulkám míst vpravo jen tam, kde jí stojí v cestě', () 
     assert.ok(high.x + high.w <= 286);
 });
 
+test('bublina uhne i přepravce se skladem vajec vlevo', () => {
+    const lefts = [{ l: 8, r: 52, t: 200, b: 244 }];
+    const low = Ui.spot({ ...AREA, lefts }, size, () => 0);
+    assert.equal(low.side, 'dole');
+    assert.ok(low.x >= 60 && low.x + low.w <= 336);
+});
+
 test('co stojí v bublině: přání, u došlé věci i vysvětlení, u propadlého jen vysvětlení', () => {
     const open = Ui.bubbleHtml(wish(), 'Pírko', { itemArt: Nest.itemArt });
     clean(open, 'přání');

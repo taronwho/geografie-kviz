@@ -138,8 +138,15 @@ test('Hnízdo oddíly 26 a 47: učení v Sovím lese jako Moudrost', { skip: !ch
 
     await t.test('učení v lese: správná odpověď přidá kousek pírka Moudrosti a uloží větu, podruhé týž den už ne; raptor bez učení odznak nemá', async () => {
         const { context, tab, problems } = await open();
-        await toForest(tab, 'raptor');
+        await toForest(tab, 'kal');
+        await nav.landTo(tab, 'savana');
+        await tab.click('[data-action="nest-owl"][data-id="raptor"]');
+        await tab.waitForSelector('[data-forest-card]');
         assert.equal(await tab.$('[data-forest-card] [data-wisdom-badge]'), null);
+        await tab.waitForSelector('#dialog-overlay');
+        await tab.keyboard.press('Escape');
+        await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+        await nav.landTo(tab, 'les');
         await tab.click('[data-action="nest-owl"][data-id="kal"]');
         await tab.waitForSelector('[data-forest-card] [data-wisdom-badge="4"]');
         // Klepnutí na sovu rovnou otevře její profil s Moudrostí

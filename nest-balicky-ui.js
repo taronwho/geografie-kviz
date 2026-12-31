@@ -84,7 +84,7 @@
         const eggs = ((got && got.e) || []).filter(e => e && e.c);
         const stored = eggs.every(e => e.id && (!e.c.w || e.c.w === 'sklad'));
         const parts = [eggs.length ? `${eggs.length === 1 ? 'vejce je' : 'vejce jsou'} ${stored ? 've skladu' : 'v Hnízdě'}` : '',
-            adults ? `${adults === 1 ? 'dospělý tvor je' : 'dospělí tvorové jsou'} v Sovím lese` : '',
+            adults ? `${adults === 1 ? 'dospělý tvor je' : 'dospělí tvorové jsou'} venku v krajině` : '',
             young ? `${young === 1 ? 'mladý tvor je' : 'mladí tvorové jsou'} v hnízdě` : '',
             waits ? `${waits === 1 ? 'mladý tvor čeká' : 'mladí tvorové čekají'} u babičky sovy na volné hnízdo` : '',
             got && got.k && got.k.length ? `${got.k.length === 1 ? 'karta je' : 'karty jsou'} ve Sbírce karet` : '',

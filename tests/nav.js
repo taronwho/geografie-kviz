@@ -136,4 +136,20 @@ const openBadge = async (tab, id) => {
     await tab.waitForSelector(`#dialog-overlay [data-badge-detail="${id}"]`);
 };
 
-module.exports = { openBadge, waitForHome, currentTab, go, challenges, tournaments, action, settings, settingsFromJa, dnesGame, dnesSheetTile, daily, dailySheet, topic, mix, learn, marketItem };
+// Z lesa, z místa nebo z hnízda přes krajinu na jiné místo (kraj) nebo k hnízdu: klepnout na značku a letět
+const landTo = async (page, id) => {
+    const still = () => page.waitForSelector('[data-nest-trip]', { state: 'detached', timeout: 15000 });
+    if (!await page.$('[data-nest-screen="krajina"]')) { await still(); await page.click('[data-action="nest-land-open"]'); }
+    await page.waitForSelector('[data-nest-screen="krajina"] [data-krajina-canvas][data-ready]', { timeout: 15000 });
+    await still();
+    // Hlavní dub na mapě značku nemá, vede k němu Zpět do hnízda
+    if (id === 'nest') await page.click('[data-nest-screen="krajina"] [data-action="nest-home"]');
+    else {
+        await page.evaluate((id) => document.querySelector(`.hn-land-pin[data-kraj="${id}"], .hn-land-pin[data-home="${id}"]`).click(), id);
+        await page.click('[data-krajina-card] [data-action="nest-land"]');
+    }
+    await page.waitForSelector('[data-nest-screen="krajina"]', { state: 'detached', timeout: 15000 });
+    await still();
+};
+
+module.exports = { landTo, openBadge, waitForHome, currentTab, go, challenges, tournaments, action, settings, settingsFromJa, dnesGame, dnesSheetTile, daily, dailySheet, topic, mix, learn, marketItem };

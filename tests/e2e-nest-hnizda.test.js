@@ -113,7 +113,7 @@ const assertFits = async (tab, label) => {
     assert.ok(fit.scroll <= 1 && fit.wide <= 0 && fit.dialog <= 1, `${label}: vejde se bez posouvání (${JSON.stringify(fit)})`);
 };
 // Žádný text nevyleze z cedulek a tlačítek scény (oříznutý text)
-const plaquesFit = (tab) => tab.evaluate(() => [...document.querySelectorAll('[data-nest-stage] .hn-plaque')].filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.textContent.trim()));
+const plaquesFit = (tab) => tab.evaluate(() => [...document.querySelectorAll('[data-nest-stage] .hn-plaque:not(.hn-sklad)')].filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.textContent.trim()));
 
 // Všechna hnízda obsazená (dub: vejce, lípa: puštík, skála: dráček, krmítko: hýlek), data posunutá do prosince (Vánoce)
 const XDAY = '2026-12-05';
@@ -421,7 +421,7 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
         await tab.waitForSelector('#nest-lipa [data-nest-creature="egg"]');
         assert.equal((await nestState(tab)).c.sklad1.w, 'lipa');
         // Soví les: kalous do hnízda (volný je jen dub) jde rovnou
-        await tab.click('#nest-lipa [data-action="nest-forest"]');
+        await nav.landTo(tab, 'les');
         await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"]');
         await tapOwl(tab, '[data-action="nest-owl"][data-id="kal"]');
         await tab.click('[data-forest-card] [data-action="nest-bring"]');

@@ -330,6 +330,10 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         await tab.click('[data-action="nest-forest"]');
         await tab.waitForSelector('[data-nest-screen="forest"]');
         assert.equal(await tab.$$eval('[data-action="nest-owl"]', els => els.length), 6, 'šest bidýlek na stránce');
+        // Vzpomínky jsou v řádku pod obrazem, dokud není otevřená kartička tvora
+        await tab.click('[data-action="nest-memories"]');
+        await tab.waitForSelector('#dialog-overlay');
+        await closeDialog(tab);
         await tab.click('[data-action="nest-forest-page"][data-dir="1"]');
         assert.equal(await tab.$$eval('[data-action="nest-owl"]', els => els.length), 1);
         await tapOwl(tab, '[data-action="nest-owl"]');
@@ -342,9 +346,6 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             return [...document.querySelectorAll('[data-perch]')].every(el => { const r = el.getBoundingClientRect(); return r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1; });
         });
         assert.ok(inside);
-        await tab.click('[data-action="nest-memories"]');
-        await tab.waitForSelector('#dialog-overlay');
-        await closeDialog(tab);
         // Vypustit do divočiny: okno o sově, druhý krok s potvrzením, sova zmizí z lesa a zůstane ve vzpomínkách
         const feathersBefore = await tab.evaluate(() => Number(document.querySelector('[data-nest-feathers]').textContent.replace(/\D/g, '')));
         await tab.click('[data-forest-card] [data-action="nest-owl-info"]');
@@ -594,7 +595,8 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
                 return button ? { text: button.textContent.trim(), w: r.width, h: r.height, right: r.right, vw: innerWidth, cls: button.getAttribute('class') } : null;
             }, where);
             assert.ok(head, `${screen}: tlačítko Hnízdo`);
-            if (screen === 'forest') assert.equal(head.cls, sceneClass, 'Hnízdo v lese vypadá stejně jako Soví les v hnízdě');
+            // V lese jsou na obrázku vedle sebe Do krajiny a Hnízdo, vzhled stejný jako tlačítko Soví les v hnízdě (jen bez vlastní polohy)
+            if (screen === 'forest') assert.equal(head.cls, sceneClass.replace('absolute bottom-2 left-2 z-10 ', ''), 'Hnízdo v lese vypadá stejně jako Soví les v hnízdě');
             assert.equal(head.text, 'Hnízdo');
             assert.ok(head.h >= 44 && head.right <= head.vw, `${screen}: dost velké a celé vidět (${JSON.stringify(head)})`);
             await assertFits(tab, `${screen} se záhlavím`);
@@ -1414,14 +1416,16 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
     });
 
     await t.test('Soví les s tvory: obrázky druhů na větvích, karta a okno s faktem', async () => {
+        // V lese zůstaly sovy, ostatní bydlí v krajině: na louce u rybníka robot a axolotl
         const forest = ['dracek', 'robot', 'tucnak', 'sycek', 'albatros', 'axolotl'];
+        const here = forest.filter(sp => Nest.krajOf(sp) === 'rybnik');
         const { context, tab, problems } = await open({ reducedMotion: 'no-preference', entries: withNest(creatureSeed({ sp: 'fenix', phase: 4, forest })) });
         await tab.click('#nest-row');
         await tab.waitForSelector(`[data-nest-screen="${screenOf('fenix', { phase: 4 })}"]`);
-        await tab.click('[data-action="nest-forest"]');
+        await nav.landTo(tab, 'rybnik');
         await tab.waitForSelector('[data-nest-screen="forest"] [data-perch]');
         const perches = await tab.$$eval('[data-action="nest-owl"]', els => els.map(el => [el.dataset.id, [...el.querySelectorAll('img')].map(img => img.getAttribute('src')).join(' ')]));
-        assert.equal(perches.length, 6);
+        assert.equal(perches.length, here.length);
         for (const [id, srcs] of perches) assert.ok(srcs.includes(`hnizdo-${forest[Number(id.split('-')[1])]}-5`), `${id}: ${srcs}`);
         await tapOwl(tab, '[data-action="nest-owl"][data-id="les-1"]');
         await tab.waitForSelector('[data-forest-card]');
@@ -1498,11 +1502,13 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
             await tab.waitForTimeout(300);
             check(await sparks('[data-nest-stage] [data-nest-sparkler]'), 'hnízdo po pohlazení');
             await tab.click('[data-action="nest-forest"]');
-            await tab.waitForSelector('[data-nest-screen="forest"] [data-perch]');
+            await tab.waitForSelector('[data-nest-screen="forest"]');
             // Během přechodu do lesa jiskry stojí (.hn-hold), pak se rozběhnou
             await tab.waitForFunction(() => !document.querySelector('.hn-hold, .hn-prsk-off'), null, { timeout: 8000 });
+            await nav.landTo(tab, 'rybnik');
+            await tab.waitForFunction(() => !document.querySelector('.hn-hold, .hn-prsk-off'), null, { timeout: 8000 });
             const forest = await sparks('[data-nest-screen="forest"] [data-nest-sparkler]');
-            assert.equal(forest.length, 1, 'les: jen želvička, dráček ne');
+            assert.equal(forest.length, 1, 'místo u rybníka: jen želvička');
             check(forest, 'les');
             if (moving) {
                 // Fotka z foťáku je obrázek: pár statických jisker (nest-photo.js)
@@ -1567,6 +1573,8 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
             const { context, tab, problems } = await open({ viewport, colorScheme, entries: withNest(state) });
             await tab.click('#nest-row');
             await tab.click('[data-action="nest-forest"]');
+            await tab.waitForSelector('[data-nest-screen="forest"]');
+            await nav.landTo(tab, 'hory');
             await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="les-0"]');
             await tapOwl(tab, '[data-action="nest-owl"][data-id="les-0"]');
             await tab.waitForSelector('[data-forest-card] [data-action="nest-gift"]');
@@ -1606,6 +1614,8 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
                 await shot(tab, `tvor-${label}-${name}`);
                 if (label === 'pstros-5') {
                     await tab.click('[data-action="nest-forest"]');
+                    await tab.waitForSelector('[data-nest-screen="forest"]');
+                    await nav.landTo(tab, 'savana');
                     await tab.waitForSelector('[data-nest-screen="forest"] [data-perch]');
                     await tapOwl(tab, '[data-action="nest-owl"]');
                     await tab.waitForSelector('[data-forest-card]');
@@ -1763,9 +1773,9 @@ test('Hnízdo: Vánoční hýlek a Vánoční krmítko', { skip: !chromium && 'P
         await tab.click('#nest-krmitko [data-action="nest-send"]');
         assert.match(await tab.textContent('#dialog-overlay'), /Krmítko bude volné/);
         await tab.click('#dialog-overlay [data-send-yes]');
-        await tab.waitForSelector('[data-nest-switch="forest"]');
-        await tab.waitForSelector('[data-nest-switch]', { state: 'detached', timeout: 4000 });
+        // Z krmítka se letí přes krajinu
         await tab.waitForSelector('[data-nest-screen="forest"] [data-forest-card]');
+        await tab.waitForSelector('[data-nest-trip]', { state: 'detached', timeout: 15000 });
         let state = await nestState(tab);
         assert.equal(state.c.hyl.w, 'forest');
         // V lese: hýlek na větvi, ozdoby (řetězy pod policemi, bez sněhu), kartička s tlačítkem Do krmítka
@@ -1776,8 +1786,8 @@ test('Hnízdo: Vánoční hýlek a Vánoční krmítko', { skip: !chromium && 'P
         assert.match(await bring.textContent(), /Do krmítka/);
         await assertFits(tab, 'Soví les s hýlkem');
         await bring.click();
-        await tab.waitForSelector('[data-nest-switch="krmitko"]');
-        await tab.waitForSelector('[data-nest-switch]', { state: 'detached', timeout: 4000 });
+        await tab.waitForSelector('[data-nest-screen="krmitko"]');
+        await tab.waitForSelector('[data-nest-trip]', { state: 'detached', timeout: 15000 });
         await tab.waitForSelector('#nest-krmitko [data-nest-adult]');
         state = await nestState(tab);
         assert.equal(state.c.hyl.w, 'krmitko');
@@ -1828,7 +1838,7 @@ test('Hnízdo: Vánoční hýlek a Vánoční krmítko', { skip: !chromium && 'P
         await tab.waitForSelector('[data-nest-screen="krmitko"]');
         await tab.waitForSelector('[data-nest-switch]', { state: 'detached', timeout: 4000 });
         assert.equal(await tab.$('[data-nest-decor]'), null);
-        await tab.click('[data-action="nest-forest"]');
+        await nav.landTo(tab, 'les');
         await tab.waitForSelector('[data-nest-screen="forest"]');
         assert.equal(await tab.$('[data-nest-decor]'), null);
         assert.deepEqual(problems, []);

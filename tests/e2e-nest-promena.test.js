@@ -119,10 +119,8 @@ test('Proměna do další fáze', { skip: !chromium && 'Playwright není nainsta
             assert.ok(fit.scroll <= 1 && fit.wide <= 0, `${label}: bez posouvání ${JSON.stringify(fit)}`);
             await shot(tab, `promena-mlade-${viewport.width}-${colorScheme}`);
             // Další otevření: už ne
-            await tab.click('[data-action="nest-forest"]');
-            await tab.waitForSelector('[data-nest-screen="forest"]');
-            await tab.click('[data-action="nest-home"]');
-            await toSluj(tab);
+            await nav.landTo(tab, 'sluj');
+            await tab.waitForSelector('[data-nest-screen="sluj"]');
             assert.equal(await tab.$('[data-morph-old]'), null);
             assert.deepEqual(problems, []);
             await context.close();

@@ -32,9 +32,9 @@
         const say = (sp) => (Nest.SPECIES[sp] ? Nest.SPECIES[sp].say || Nest.SPECIES[sp].short.toLowerCase() : 'sova');
 
         // ----- Soví les: srdíčko mezi párem a značka na kartičce -----
-        const hearts = (state, page) => Nest.pairs(state, today()).filter(p => p.page === page).map(p => {
-            const n = (p.slot % Nest.PERCHES) / 2;
-            return `<span data-pair-heart="${n}" class="hn-pair-heart hn-pair-${n}${p.same ? ' hn-pair-same' : ''} pointer-events-none absolute" aria-hidden="true"><i data-lucide="heart" class="h-full w-full"></i></span>`;
+        const hearts = (state, page, kraj = 'les') => Nest.pairs(state, today()).filter(p => p.page === page && p.kraj === kraj).map(p => {
+            const n = Math.floor((p.slot % Nest.krajPerPage(kraj)) / 2);
+            return `<span data-pair-heart="${n}" class="hn-pair-heart ${kraj === 'les' ? `hn-pair-${n}` : 'hn-pair-kraj'}${p.same ? ' hn-pair-same' : ''} pointer-events-none absolute" aria-hidden="true"><i data-lucide="heart" class="h-full w-full"></i></span>`;
         }).join('');
         const badge = (state, id) => {
             const sex = Nest.sexOf(state, id);
@@ -69,7 +69,7 @@
         const pairText = (state, id, info) => {
             if (!info) return '';
             if (!info.can) {
-                const tip = Nest.pairSp(state.c[id].sp) ? ` Pár tvoří dva dospělí stejného druhu na sousedních větvích v lese (1 a 2, 3 a 4, 5 a 6), oba s Poutem aspoň ${Nest.PAIR_POUTO}.` : '';
+                const tip = Nest.pairSp(state.c[id].sp) ? ` Pár tvoří dva dospělí stejného druhu, kteří bydlí hned vedle sebe, oba s Poutem aspoň ${Nest.PAIR_POUTO}.` : '';
                 return `${info.why}${tip}`;
             }
             const who = `${nameOf(state, info.partner)}`;
@@ -95,8 +95,8 @@
             const species = c.hatched && Nest.SPECIES[c.sp] ? Nest.SPECIES[c.sp].short : Nest.knownEgg(state, c) ? `Vylíhne se ${say(c.sp)}` : 'Vejce';
             const parents = ped.parents.length
                 ? `<div class="grid grid-cols-2 gap-1.5">${ped.parents.map(p => parentCard(p, own, bornOf(state, p))).join('')}</div>${ped.z === 'adopce' ? '<p class="hn-ink-2 px-0.5 text-[11.5px] font-semibold leading-snug">Vejce adoptovali. Biologičtí rodiče nejsou známí.</p>' : ''}`
-                : ped.secret ? '<p data-pedigree-secret class="hn-panel hn-ink-2 rounded-2xl px-3 py-2 text-[12px] font-semibold leading-snug">Vejce je od páru z lesa jiného hráče. Rodiče se ukážou, až se vejce vylíhne.</p>'
-                : `<p data-pedigree-none class="hn-panel hn-ink-2 rounded-2xl px-3 py-2 text-[12px] font-semibold leading-snug">Rodiče nejsou známí. Zapisují se jen u vajec od páru ze Sovího lesa.</p>`;
+                : ped.secret ? '<p data-pedigree-secret class="hn-panel hn-ink-2 rounded-2xl px-3 py-2 text-[12px] font-semibold leading-snug">Vejce je od páru jiného hráče. Rodiče se ukážou, až se vejce vylíhne.</p>'
+                : `<p data-pedigree-none class="hn-panel hn-ink-2 rounded-2xl px-3 py-2 text-[12px] font-semibold leading-snug">Rodiče nejsou známí. Zapisují se jen u vajec od páru.</p>`;
             const pair = pairText(state, id, ped.pair);
             return `<div data-pedigree="${esc(id)}" class="flex flex-col gap-2 short:gap-1.5">
                 <div class="hn-panel flex items-center gap-2.5 rounded-2xl px-3 py-1.5">
@@ -165,7 +165,7 @@
             const id = ids[0];
             const seen = Nest.seeNews(state, id);
             if (seen.ok) save(seen.state);
-            const title = state.c[id].rd.z === 'adopce' ? 'Adoptované vejce' : 'Vejce od páru z lesa';
+            const title = state.c[id].rd.z === 'adopce' ? 'Adoptované vejce' : 'Vejce od páru';
             dialog(title, newsHtml(state, id), (event) => {
                 if (event.target.closest('[data-pair-news-open]')) openPedigree(id);
             });

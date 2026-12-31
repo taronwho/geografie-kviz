@@ -1,4 +1,4 @@
-## 203. Revize Sovího lesa (plán, 30. 12. 2026)
+## 203. Revize Sovího lesa (ovládání hotové 31. 12. 2026)
 
 Uživatel 30. 12. 2026: „A ještě revizi uživatelského prostředí sovího lesa to chce a i vzhledu.“
 
@@ -23,3 +23,6 @@ Uživatel 30. 12. 2026: „A ještě revizi uživatelského prostředí sovího 
 
 ### 203.4 Upřesnění (31. 12. 2026)
 Uživatel chce současný obraz lesa a přechod do něj zachovat. Nový obraz z 203.3 se proto nedělá. Platí úpravy ovládání (203.2) a drobnosti v současném obrazu, vodní a velcí tvorové později odejdou do vlastních míst (oddíl 198.3).
+
+### 203.5 Hotovo (31. 12. 2026)
+Ovládání podle 203.2 platí v lese i na všech místech krajiny. Řádek Dárky, Obyvatelé, Vzpomínky a okno Obyvatelé jsou v `nest-obyvatele-ui.js`, kartička tvora v `nest-les-ui.js` má Učit se jako hlavní tlačítko, když není dárek. Dárek leží u nohou tvora. „Ve voliéře“ je pryč. Po přestěhování řekne les jednou větou, že někteří tvorové bydlí jinde, dokud hráč neotevře krajinu (`krajina` v `nest-napovedy.js`).

@@ -1776,7 +1776,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             const tiles = await tab.$$eval('#nest-unwrap [data-box-tile]', els => els.map(el => el.dataset.boxTile));
             assert.equal(tiles.length, 29);
             assert.deepEqual([tiles.filter(x => x === 'egg').length, tiles.filter(x => x === 'card').length, tiles.filter(x => x === 'pack').length, tiles.filter(x => x === 'being').length], [5, 5, 3, 3]);
-            assert.equal((await tab.textContent('#nest-unwrap [data-box-where]')).trim(), 'Vejce jsou ve skladu, dospělí tvorové jsou v Sovím lese, mladý tvor je v hnízdě, karty jsou ve Sbírce karet, balíčky karet čekají v Hnízdě na otevření a ostatní je v zásobě Hnízda.');
+            assert.equal((await tab.textContent('#nest-unwrap [data-box-where]')).trim(), 'Vejce jsou ve skladu, dospělí tvorové jsou venku v krajině, mladý tvor je v hnízdě, karty jsou ve Sbírce karet, balíčky karet čekají v Hnízdě na otevření a ostatní je v zásobě Hnízda.');
             await unwrapFits(tab, `${label}: velký balíček otevřený`);
             await shot(tab, `balicek-velky-${sfx}`);
             s = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));

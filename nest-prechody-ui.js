@@ -90,7 +90,7 @@
             let tubs = [];
             try {
                 const state = current();
-                const ids = ctx.view === 'nest' ? Nest.forest(state).slice(ctx.forestPage * Nest.PERCHES, (ctx.forestPage + 1) * Nest.PERCHES) : [Nest.nestId(state)];
+                const ids = ctx.view === 'nest' ? Nest.forest(state, 'les').slice(ctx.forestPage * Nest.PERCHES, (ctx.forestPage + 1) * Nest.PERCHES) : [Nest.nestId(state)];
                 owls = ids.filter(id => id && state.c[id] && state.c[id].hatched).map(id => Nest.owlArt(Nest.lookOf(state.c[id]), ctx.view === 'nest' ? 5 : Nest.creatureView(state, id, today()).phase || 5));
                 tubs = kad.files([...Nest.forest(state), Nest.nestId(state)].filter(id => id && state.c[id] && state.c[id].hatched).map(id => Nest.lookOf(state.c[id])));
             } catch (error) { owls = []; }
@@ -112,6 +112,7 @@
         const GHOST_ATTRS = ['id', 'data-action', 'data-nest-screen', 'data-nest-stage', 'data-nest-swipe', 'data-nest-creature', 'data-forest-box', 'data-forest-wrap', 'data-nest-fx', 'data-nest-feathers', 'data-perch'];
         const stripGhost = (copy) => {
             for (const node of [copy, ...copy.querySelectorAll('*')]) {
+                if (node.hasAttribute('data-nest-stage')) node.classList.add('hn-stage-copy'); // drží usazení tvora v pelíšku
                 for (const name of GHOST_ATTRS) node.removeAttribute(name);
             }
             copy.setAttribute('aria-hidden', 'true');
@@ -725,7 +726,8 @@
         // posouvání stránky (scéna má touch-action: pan-y), vodorovně = swipe. Netýká se cedulek a tlačítek scény ani tažení věcí
         // z inventáře (začíná pod scénou); z tvora jde přejet také, klepnutí po přejetí se zahodí (pomazlení podržením se pohybem
         // zruší samo). Na kraji pořadí se obrazovka jen pružně pohne. Při „omezit pohyb“ se přepne hned.
-        const SWIPE_SKIP = 'button:not([data-nest-creature]), a, input, [data-care-drag], [data-cure-drag], [data-place-switch]';
+        // Tah smí začít i na přepravce se skladem (stojí u levého kraje, odkud se táhne doprava)
+        const SWIPE_SKIP = 'button:not([data-nest-creature]):not([data-action="nest-sklad"]), a, input, [data-care-drag], [data-cure-drag], [data-place-switch]';
         let swipe = null;
         const swipeNeighbors = () => {
             const places = shownPlaces(load());

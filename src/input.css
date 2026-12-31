@@ -2726,7 +2726,7 @@ button.pas-odkaz { text-decoration: underline; text-decoration-color: rgb(110 76
 .hn-plaque svg { color: #f3c66d; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.5)); }
 .hn-plaque:active { translate: 0 2px; box-shadow: inset 0 0 0 1px rgb(255 214 150 / 0.24), inset 0 1px 0 rgb(255 236 200 / 0.22), 0 0 0 rgb(24 15 8 / 0.6), 0 3px 6px -3px rgb(0 0 0 / 0.55); }
 /* Obraz scény v rámu: tenká tmavá linka, světlá paspartu a jemný stín (stín, ne okraj: vrstvy scény sedí na pixel) */
-#nest-screen [data-nest-stage], #nest-krmitko [data-nest-stage], #nest-forest [data-forest-wrap] { box-shadow: 0 0 0 1px rgb(96 62 30 / 0.5), 0 0 0 3px rgb(255 249 234 / 0.75), 0 0 0 4px rgb(150 108 62 / 0.32), 0 10px 20px -12px rgb(60 35 10 / 0.65); }
+#nest-screen [data-nest-stage], #nest-krmitko [data-nest-stage], #nest-forest [data-forest-wrap], #nest-krajina [data-krajina-wrap] { box-shadow: 0 0 0 1px rgb(96 62 30 / 0.5), 0 0 0 3px rgb(255 249 234 / 0.75), 0 0 0 4px rgb(150 108 62 / 0.32), 0 10px 20px -12px rgb(60 35 10 / 0.65); }
 /* Voliéra je užší (nebo nižší) než místo pro ni: kolem ní pokračuje týž les dokreslený do stran, nahoru i dolů (sovi-les-siroky*,
    nest-ui.js fitForest ho usadí přesně pod obrázek voliéry, bez stínu a švu). Pod ním rozmazaný a ztmavený týž les: ukáže se, než se
    dokreslený les načte, a jen za jeho kraji, které se do něj rozplynou (velmi široká nebo vysoká plocha, telefon na šířku) */
@@ -2788,7 +2788,7 @@ button.pas-odkaz { text-decoration: underline; text-decoration-color: rgb(110 76
     .hn-badge { color: #2a1b0d; background-color: #dcbb80; box-shadow: 0 0 0 2px #33281d; }
     .hn-tabs { background-color: rgb(0 0 0 / 0.34); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6), 0 1px 0 rgb(255 230 190 / 0.06); }
     .hn-tab-on { box-shadow: inset 0 0 0 1px var(--hn-line), inset 0 1px 0 rgb(255 236 200 / 0.12), 0 2px 5px -1px rgb(0 0 0 / 0.7); }
-    #nest-screen [data-nest-stage], #nest-krmitko [data-nest-stage], #nest-forest [data-forest-wrap] { box-shadow: 0 0 0 1px rgb(0 0 0 / 0.7), 0 0 0 3px rgb(104 78 50 / 0.55), 0 0 0 4px rgb(0 0 0 / 0.45), 0 12px 24px -12px rgb(0 0 0 / 0.95); }
+    #nest-screen [data-nest-stage], #nest-krmitko [data-nest-stage], #nest-forest [data-forest-wrap], #nest-krajina [data-krajina-wrap] { box-shadow: 0 0 0 1px rgb(0 0 0 / 0.7), 0 0 0 3px rgb(104 78 50 / 0.55), 0 0 0 4px rgb(0 0 0 / 0.45), 0 12px 24px -12px rgb(0 0 0 / 0.95); }
 }
 
 /* Hnízdo (nest-ui.js): sovička nebo vejce na mechu v dutině stromu. Box je čtverec 62 % výšky scény, nohy (88 % obrázku) stojí na
@@ -3316,12 +3316,16 @@ button.pas-odkaz { text-decoration: underline; text-decoration-color: rgb(110 76
    --hn-bed nastaví nest-ui.js fitScene v px scény podle DomovyUi.BED_PX (pixely pozadí), jinde je 0.
    Mládě a vejce se zanoří úměrně své velikosti: box tvora podle --hn-bed-k (fitScene), box efektů podle své --hn-scale.
    --hn-bed-y (DomovyUi.BED_Y) posune všechny stejně, když plocha leží jinde než mech v dubu (zídka: horní deska kamene) */
-[data-nest-stage] .hn-spot { top: calc(5.4% + var(--hn-bed-y, 0px) + var(--hn-bed, 0px) * var(--hn-bed-k, 1)); }
-[data-nest-stage] .hn-fxbox { top: calc(5.4% + var(--hn-bed-y, 0px) + var(--hn-bed, 0px) * var(--hn-scale, 1)); }
+:is([data-nest-stage], .hn-stage-copy, .hn-ride) .hn-spot { top: calc(5.4% + var(--hn-bed-y, 0px) + var(--hn-bed, 0px) * var(--hn-bed-k, 1)); }
+:is([data-nest-stage], .hn-stage-copy, .hn-ride) .hn-fxbox { top: calc(5.4% + var(--hn-bed-y, 0px) + var(--hn-bed, 0px) * var(--hn-scale, 1)); }
 /* Pelíšek mimo střed scény (potok, jezírko): tvor, vejce i efekty o --hn-bed-x vodorovně (fitScene podle DomovyUi.BED_X) */
-[data-nest-stage] .hn-spot, [data-nest-stage] .hn-fxbox { left: calc(50% + var(--hn-bed-x, 0px)); }
+:is([data-nest-stage], .hn-stage-copy, .hn-ride) .hn-spot, :is([data-nest-stage], .hn-stage-copy, .hn-ride) .hn-fxbox { left: calc(50% + var(--hn-bed-x, 0px)); }
 [data-nest-place="krmitko"] .hn-spot, [data-nest-place="krmitko"] .hn-fxbox { top: 13.62%; height: 52.7%; }
 .hn-due { background: #f0b43c; box-shadow: 0 0 0 1.5px #3a2817, 0 0 6px rgb(255 200 90 / 0.8); }
+/* Sklad vajec ve scéně (nest-sklad-ui.js): kulička u nového vejce zlehka pulzuje */
+@media (prefers-reduced-motion: no-preference) { .hn-sklad-new { animation: hn-sklad-new 1.8s ease-in-out infinite; } }
+@keyframes hn-sklad-new { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.28); } }
+.hn-sklad-tag { color: #3a2407; background-color: #f0b43c; }
 .hn-star-warm { background: #ffe6b8; box-shadow: 0 0 4px 1px rgb(255 190 120 / 0.75); }
 /* Posun Hnízdo ↔ Vánoční krmítko (nest-ui.js switchTo): vlastní vrstva nad obsahem (pod okny) s kopiemi obou obrazovek vedle sebe;
    animuje se jen transform. Nesouvisí s přechodem do Sovího lesa (.hn-trip). */
@@ -9925,3 +9929,26 @@ body:has(#conquest-hub) #app-header { display: none; }
 @keyframes hnBzNow { from { opacity: 0.1; } to { opacity: 0.75; } }
 @keyframes hnBzTwinkle { from { opacity: 0.45; } to { opacity: 1; } }
 @keyframes hnBzRays { to { transform: scale(1.12); opacity: 0.8; } }
+
+/* Krajina z dálky a místa v ní (nest-krajina-ui.js, nest-les-ui.js fitKraj; docs/sovicka/198-prostredi-dospelych.md). Let kreslí plátno,
+   kopie obyvatel (.hn-ride) jede s kamerou jen přes transform a opacity */
+.hn-ride { transform-origin: 0 0; will-change: transform, opacity; pointer-events: none; overflow: visible; }
+.hn-ride, .hn-ride * { animation-play-state: paused !important; }
+.hn-land-pin { pointer-events: auto; width: 1.55rem; height: 1.55rem; translate: -50% -50%; color: #ffe9ad; background: rgb(60 38 22 / 0.86); box-shadow: 0 0 0 1.5px #ffe9ad, 0 2px 5px rgb(0 0 0 / 0.5); }
+.hn-land-pin.hn-land-home { width: 0.8rem; height: 0.8rem; background: #ffe9ad; box-shadow: 0 0 0 2px rgb(60 38 22 / 0.86), 0 2px 5px rgb(0 0 0 / 0.5); }
+.hn-land-pin::before { content: ''; position: absolute; inset: calc((100% - 44px) / 2); border-radius: 9999px; }
+.hn-land-pin[aria-pressed="true"] { z-index: 2; scale: 1.25; background: #a3264f; box-shadow: 0 0 0 2px #fff, 0 0 12px 3px rgb(255 233 173 / 0.9); }
+.hn-land-gift { width: 1.15rem; height: 1.15rem; right: -0.6rem; top: -0.6rem; }
+/* Místo mimo les: kolem obrazu je krajina, ne rozmazaný les */
+#nest-forest [data-forest-wrap]:has([data-kraj]:not([data-kraj="les"]))::before { background: none; }
+#nest-forest [data-forest-wrap]:has([data-kraj]:not([data-kraj="les"])) [data-forest-ext] { -webkit-mask-image: none; mask-image: none; }
+/* Drobný tvor má plochu na klepnutí aspoň 44 px */
+.hn-kraj-perch::before { content: ''; position: absolute; inset: min(0px, calc((100% - 44px) / 2)); }
+/* Tvor ve vodě: co je pod hladinou, není vidět, na hladině je světlý kroužek a slabý odraz (--hn-voda = hladina v % čtverce) */
+.hn-plave { -webkit-mask-image: linear-gradient(180deg, #000 calc(var(--hn-voda) - 1.5%), transparent calc(var(--hn-voda) + 1.5%)); mask-image: linear-gradient(180deg, #000 calc(var(--hn-voda) - 1.5%), transparent calc(var(--hn-voda) + 1.5%)); }
+.hn-odraz { top: calc(2 * var(--hn-voda) - 100%); height: 100%; transform: scaleY(-1); opacity: 0.3; -webkit-mask-image: linear-gradient(180deg, transparent calc(var(--hn-voda) - 30%), #000 var(--hn-voda), transparent var(--hn-voda)); mask-image: linear-gradient(180deg, transparent calc(var(--hn-voda) - 30%), #000 var(--hn-voda), transparent var(--hn-voda)); }
+.hn-hladina { left: 8%; width: 84%; top: calc(var(--hn-voda) - 5%); height: 10%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 255 255 / 0) 56%, rgb(255 255 255 / 0.42) 74%, rgb(255 255 255 / 0) 100%); }
+/* Dárek leží vedle tvora u nohou, nepřekrývá ho */
+.hn-gift-r { left: 86%; bottom: 8%; }
+.hn-gift-l { right: 86%; bottom: 8%; }
+.hn-pair-kraj { width: 1.4rem; translate: -50% -50%; }

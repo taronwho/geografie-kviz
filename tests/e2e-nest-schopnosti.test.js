@@ -314,7 +314,8 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
         const { context, tab, problems } = await open({ share: 'files' });
         await openNest(tab);
         await tab.click('[data-action="nest-forest"]');
-        await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="drak"]');
+        await tab.waitForSelector('[data-nest-screen="forest"]');
+        await nav.landTo(tab, 'hory');
         await tab.click('[data-action="nest-owl"][data-id="drak"]');
         await tab.waitForSelector('#dialog-overlay [data-nest-profile="drak"]');
         await assertFits(tab, 'profil tvora v lese');
@@ -335,7 +336,7 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
         assert.match(shared.name, /^mudrlant-karta-uhlik-dra-/);
         await tab.click('#dialog-overlay [data-close]');
         // Album: karta tvora v kapse alba, vyjmutá karta otevře profil na Kartách
-        await tab.click('[data-action="nest-home"]').catch(() => {});
+        await nav.landTo(tab, 'nest');
         await tab.waitForSelector('[data-nest-screen="nest"]');
         await tab.click('[data-action="nest-menu"]');
         await tab.click('#dialog-overlay [data-menu="album"]');

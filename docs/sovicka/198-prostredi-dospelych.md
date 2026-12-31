@@ -91,4 +91,16 @@ Uživatel: „tam na té mapě žádná hnízda nejsou, jak to bude udělané, a
 - Nejdřív lípa jako zkouška, po schválení ostatní základní hnízda a pak domovy.
 - 31. 12. 2026 hotové lety z krmítka, louky, Nebeské terasy, pravěké mýtiny, dračí sluje a skalního štítu (nejdřív místa tvorů, které hráči mají). Výchozí poloha v krajině je v `scripts/krajina-pokus/mapa-hnizd.py`, přesná v `scripts/krajina-pokus/lety/vrstvy.json`.
 - Hnízdo má v krajině **skutečnou velikost** vůči stromům: krmítko je jako krabice od bot a visí na velkém smrku, list na louce se z dálky ztratí mezi květinami.
-- Z louky se kamera napřed skloní: obzor s oblohou odjede nahoru a pod ním se otevře louka.
+- Louka je od 31. 12. 2026 bez oblohy (přání uživatele), takže se od ní letí rovnou, bez sklápění kamery.
+
+### 198.8 Hotovo v aplikaci (31. 12. 2026)
+- Data: `nest-kraje.js` (kdo kam patří, body tvorů, jejich velikost, poloha hnízd a kroky letů). Ve stavu hry se nic nemění, dospělý venku má dál `w = 'forest'` a kraj se pozná z druhu. Dárky, učení, parťák, strážce i páry fungují všude stejně.
+- Obrazovka Krajina a lety kamery: `nest-krajina-ui.js`. Kreslí se na plátno, tvorové letí jako kopie skutečných prvků a na konci stojí na bod přesně (`tests/e2e-nest-krajina.test.js`). Obrázky letu se stáhnou předem. Když se nestihnou do 3,5 s, nebo má hráč omezený pohyb, obrazovky se jen prolnou. Klepnutí let přeskočí.
+- **Mapa zůstává volná** (uživatel 31. 12. 2026: „Popisky tam takhle být nemůžou mapa není. Vůbec vidět“). Na místech jsou jen malé značky, větší s ikonou pro místa s obyvateli (s dárkem v rohu) a menší tečky pro hnízda. Klepnutí na značku ukáže název a kdo tam bydlí na místě spodních tlačítek, letí se tlačítkem Letět nebo druhým klepnutím.
+- Na mapě jsou jen místa, kde někdo bydlí, a hnízda s tvorem nebo vejcem. Tajemná hnízda na ní nejsou.
+- Hnízda s vlastním letem: lípa, krmítko, louka, Nebeská terasa, Pravěká mýtina, Dračí sluj, Skalní štít. Ostatní se zatím v krajině měkce rozplynou.
+- **Žádný rozmazaný rámeček** (uživatel 31. 12. 2026: „Hlavně je vždycky nějaký rozmazaný rámeček dokola“). Za okraji krajiny je panorama `krajina-pano-<doba>`, na kterém krajina leží přesně uprostřed. Rozostřené zůstává jen úplně za ním ve velmi širokém okně.
+- **Stejné světlo hnízda a okolí** (uživatel: „jiná osvětlení těsně kolem toho hnízda než v okolí“). Lípa stojí v háji ve stejném teplém světle jako krajina a do světla hnízda se změní celý obraz naráz. Kolem krmítka pokračuje světlý zimní les, který je i v hnízdě za ním. Pravěká mýtina je z výšky skutečná mýtina a svah s loukou je jeden obraz. Obraz s jiným úhlem pohledu nebo pozadím se přidává až při přiblížení (`near` v `nest-krajina-ui.js`).
+- **Ovládání se vynoří pozvolna** (uživatel: „teď to tak jakoby rychle blikne a přijde mi to rušivé“). Před letem mizí 0,45 s, po doletu se objevuje celou sekundu a klepnout na něj jde hned.
+- **Tvor sedí v pelíšku po celý let** (uživatel: „až se to úplně přiblíží teprve skočí na správné místo“). Usazení `--hn-bed` platí i pro kopii tvora v letu (`.hn-ride` v `src/input.css`), hlídá test.
+- Když leží sníh, je předposlední obraz lípy zasněžený (`let-lipa-zima`) a zelená se do něj promění přes celou obrazovku. Celá zasněžená krajina zatím není.

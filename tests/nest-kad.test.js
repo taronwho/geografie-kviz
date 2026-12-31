@@ -62,7 +62,7 @@ test('rozměry kádě: skript, styl i kód mají stejná čísla', () => {
     assert.ok(css.includes(`.hn-v-kadi { transform: ${Kad.POSE}; transform-origin: 50% 88%; }`), 'poloha tvora v kádi');
     // Les, kopie pod prstem, cesta do lesa i stahování předem počítají s kádí
     const les = read('nest-les-ui.js');
-    assert.ok(les.includes('kad.wrap(Nest.lookOf(c)') && les.includes('kad.wrap(d.sp, liveOwlCut('));
+    assert.ok(les.includes('(les ? kad.wrap : (look, inner) => inner)(Nest.lookOf(c)') && les.includes("(ctx.kraj === 'les' ? kad.wrap : (look, inner) => inner)(d.sp, liveOwlCut("));
     assert.ok(read('nest-prechody-ui.js').includes('kad.wrap(owl.sp'));
     assert.ok(read('nest-ui.js').includes('kad.files('));
 });

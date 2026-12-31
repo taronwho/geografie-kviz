@@ -32,6 +32,9 @@ obrázky `docs/OBRAZKY.md` oddíl 60; testy `tests/nest-karty.test.js`, `tests/e
   barva se ustálí až v dospělosti). Karta vejce má třídu podle vejce: vzácné vejce jako vzácná sova, super vejce jako super tvor
   v běžné barvě, legendární vejce jako super tvor ve vzácné barvě. Los je ze semínka hráče a id tvora (`<id>|karta|e`, `|f2`), stejný
   na všech zařízeních. Pojistka počítá jen losy, ne vyleštěné styly.
+- **Věta o šanci a popisek** (31. 12. 2026, dotaz uživatele „Šance na vzácnost základní karty 1 %?“): Základní karta z legendárního vejce má
+  opravdu šanci 1 %, věta z ní ale dělala vzácnou. „Šance na tuto vzácnost byla X %“ je proto v odhalení každé karty až od Neobvyklé, celá
+  tabulka zůstává v okně Šance. Na kartě vejce je „Vejce · Legendární vejce“ místo dvakrát stejného nápisu.
 - **Vaječné styly** (jen pro karty vajec, jediná tabulka `EGG_STYLE_TIER`, čísla 36–45 a od 6. 12. 2026 i 86–103, celkem 28):
   - Obyčejná: Mechové hnízdo, Slaměné hnízdo v dubu, Hnízdo v rozkvetlé louce, Hnízdo pod střechou.
   - Neobvyklá: Sněžné hnízdo, Pouštní hnízdo, Podzimní hnízdo, Hnízdo v květináči na okně.
