@@ -117,12 +117,20 @@ test('Hnízdo: animace zážitku', { skip: !chromium && 'Playwright není nainst
             assert.equal(g.dirs, 0);
             if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `zazitek-${viewport.width}-${colorScheme}.png`) });
             await gone(tab, 6000);
-            // Pod animací je scéna hotová: karta má hotovo a znovu se animace nespustí
+            // Užít si jde opakovat jen pro radost (31. 12. 2026): animace běží znovu, bez peříček a bez zápisu, záložka zůstane
+            const before = await tab.evaluate(() => localStorage.getItem('mudrlant.hnizdo'));
             await tab.click('[data-nest-screen="jezirko"] [data-action="nest-tab"][data-tab="domov"]');
-            await tab.waitForSelector(`${card}[data-ready="0"]`);
-            await tab.click(card);
-            await tab.waitForTimeout(250);
-            assert.equal(await tab.locator(ZZ).count(), 0);
+            for (let i = 0; i < 2; i++) {
+                await tab.waitForSelector(`${card}[data-ready="1"]`);
+                assert.match(await tab.textContent(card), /Znovu pro radost/);
+                await tab.click(card);
+                await tab.waitForSelector(`${ZZ}[data-podoba="cela"]`);
+                assert.equal(await tab.locator(ZZ).count(), 1);
+                await gone(tab, 6000);
+            }
+            const feathers = (text) => { const s = JSON.parse(text); return JSON.stringify([s.g, Object.values(s.c).map(c => c.done)]); };
+            assert.equal(feathers(await tab.evaluate(() => localStorage.getItem('mudrlant.hnizdo'))), feathers(before), 'opakování nic nezapíše');
+            if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `zazitek-znovu-${viewport.width}-${colorScheme}.png`) });
             // Druhý tvor týž den: zase celá a s radou
             await goHome(tab, 'potok');
             await tab.click('[data-nest-screen="potok"] [data-need="domov"]');

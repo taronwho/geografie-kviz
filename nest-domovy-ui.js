@@ -439,8 +439,9 @@
         };
         // Karta oblíbené péče v záložce Užít si (Nest.extrasOf: id 'domov', label, icon a text z tabulky domovů)
         const careCard = (x) => ({
-            item: '', kind: 'extra', need: 'domov', name: x.label, art: x.art, icon: x.icon, ready: !x.today, free: true, why: 'Na dnes už hotovo.',
-            effect: x.today ? 'Hotovo' : 'Oblíbené', say: x.today ? '' : `Oblíbené, ${plural(x.feathers || 0, 'peříčko', 'peříčka', 'peříček')}`
+            item: '', kind: 'extra', need: 'domov', name: x.label, art: x.art, icon: x.icon, ready: true, free: true, why: '',
+            // Podruhé a dál v témže dni jen pro radost, peříčka jsou jednou denně (přání hráče 31. 12. 2026)
+            effect: x.today ? 'Znovu pro radost' : 'Oblíbené', say: x.today ? 'Znovu jen pro radost, peříčka už dnes byla' : `Oblíbené, ${plural(x.feathers || 0, 'peříčko', 'peříčka', 'peříček')}`
         });
         return { careCard, eligible, emptyHtml, hatchHome, homeAt, moveHome, moveOption, news, openPlaces, placeIcon };
     };
