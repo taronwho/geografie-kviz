@@ -277,7 +277,7 @@
         koruna: {
             name: 'Hnízdo ve větvích', short: 'Větve', where: 'v hnízdě ve větvích', to: 'do hnízda ve větvích',
             text: 'Hnízdo z proutků v koruně stromu, s listím kolem a výhledem do krajiny.',
-            sp: [], hosts: ['kos', 'stehlik', 'sojka', 'straka', 'holub', 'havran', 'krkavec', 'drozd', 'kolibrik', 'cetie', 'penkava', 'mlynarik', 'zvonek', 'cizek', 'dlask', 'krivka', 'brkoslav', 'kralicek', 'kane', 'orel'], plan: [],
+            sp: [], hosts: ['kos', 'stehlik', 'sojka', 'straka', 'holub', 'havran', 'krkavec', 'drozd', 'kolibrik', 'cetie', 'penkava', 'mlynarik', 'zvonek', 'cizek', 'dlask', 'krivka', 'brkoslav', 'kralicek', 'kane', 'orel', 'zluva', 'spacek', 'strizlik'], plan: [],
             care: { label: 'Houpat se ve větru', icon: 'leaf', text: 'Větve se pomalu houpou a listí šumí.',
                 guest: {
                     kos: { text: 'Větve se houpou a kos k tomu zpívá. Nejradši ráno a večer, z nejvyššího místa v okolí.' },
@@ -300,6 +300,9 @@
                     kralicek: { text: 'Králíček poskakuje mezi smrkovými jehličkami a při houpání jen zavibruje zlatou korunkou.' },
                     kane: { text: 'Káně se klidně houpe na nejvyšší větvi a ostrým zrakem sleduje louku dole.' },
                     orel: { text: 'Orel mořský roztáhne mohutná křídla do větru a pyšně ukáže bílý ocas.' }
+                    zluva: { text: 'Žluva má i vlastní hnízdo zavěšené mezi větvemi jako houpací síť. Houpání je pro ni jako doma.' },
+                    spacek: { text: 'Špaček se na větvi houpe a předvádí, které ptačí hlasy už se naučil.' },
+                    strizlik: { text: 'Střízlík vztyčí ocásek, nadechne se a zpívá tak hlasitě, že je slyšet přes celý les.' }
                 } }
         },
         // Bažina (29. 12. 2026, oddíl 177): podle Pausania vyrostla lernská Hydra pod platanem u pramene

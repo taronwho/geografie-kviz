@@ -38,7 +38,7 @@
     const EFFECTS = {
         sycek: [''], vyrecek: [''], kralici: ['zzz', ''], virginsky: ['prorazi'], brylaty: ['terc utok2'], americky: [HEAL], trpaslici: [''], krahujova: [''], cap: [''], varan: [''], gekon: [''], agama: ['zzz'], vazka: [''],
         palena: ['zasah 1'], kalous: ['vlajka vydrz1 sova'], kulisek: ['vlajka utok1 sova'], rousny: [HEAL], belavy: ['klicek utok1'], bradaty: ['oko', ''], vyr: ['zasah 2'], blakiston: ['pohar vydrz2'],
-        kos: ['vlajka vydrz1'], mandarinka: ['vlajka vydrz1'], kvesal: [HEAL], vrabec: ['kuratko'], plamenak: ['klicek vydrz1'], papuchalk: ['pohar karta'], kolibrik: [HEAL], husa: ['vlajka vydrz1 ptak'], labut: ['koruna vydrz1'],
+        kos: ['vlajka vydrz1'], spacek: ['vlajka vydrz1'], mandarinka: ['vlajka vydrz1'], kvesal: [HEAL], vrabec: ['kuratko'], plamenak: ['klicek vydrz1'], papuchalk: ['pohar karta'], kolibrik: [HEAL], husa: ['vlajka vydrz1 ptak'], labut: ['koruna vydrz1'],
         kakadu: ['vlajka utok1'], ara: ['prorazi'], sojka: ['oko', ''], strakapoud: ['prorazi'], dlask: ['prorazi'], holub: [HEAL], brhlik: ['klicek vydrz1'], postolka: [''], albatros: ['koruna zasah1'], slepice: ['kuratko'],
         pstros: ['terc utok2'], jesterka: ['klicek utok1'], zelvicka: ['lucerna 1'], raptor: ['pohar blesk'], pterodaktyl: ['zasah 1'], axolotl: ['naplast'], hydra: ['naplast'], bazilisek: ['zasah 2'], svetluska: ['lucerna 1'], garuda: ['zasah 2'], aruna: ['lucerna 1'], cikavac: ['koruna vydrz2'], jednorozec: ['naplast 2'], tarantule: ['zzz'],
         snek: ['klicek vydrz1'], rumenice: ['ostny 1'], dracek: ['plamen 1'], fenix: ['zivot'], bennu: ['zivot'], robot: ['naplast 2'], cinskydrak: ['naplast 2'], noh: ['karta znovu'], krtnik: ['koruna zasah4'], salamandra: ['plamen 1'],
