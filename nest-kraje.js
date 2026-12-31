@@ -52,7 +52,7 @@
             akacie: { archaeopteryx: 1, pterodaktyl: 1.4, bennu: 1.3 }
         },
         prales: {
-            vetev: { tukan: 0.95, ara: 1.1, kakadu: 1, kolibrik: 0.65, chameleon: 0.9 },
+            vetev: { tukan: 0.95, ara: 1.1, kakadu: 1, kolibrik: 0.65, chameleon: 0.9, leguan: 1 },
             list: { strasna: 0.9, dvoubarva: 0.9, barvirska: 0.9, trojbarva: 0.9, rohatka: 1, tarantule: 0.95, golias: 0.95 },
             zem: { tinama: 0.7, naga: 1.15 }
         },
@@ -64,7 +64,7 @@
         }
     };
     // Výška tvora v jeho obrázku v % (chodidla má každý v 88 %), ať velikost z KDO platí pro tvora, ne pro prázdné místo nad ním
-    const VYSKA = { vrabec: 73, cap: 77, vlastovka: 52, kachna: 74, stehlik: 72, postolka: 74, snezna: 72, lednacek: 73, tukan: 71, plamenak: 80, papuchalk: 72, kivi: 71, pav: 69, kolibrik: 64, husa: 72, labut: 73, pelikan: 77, kakadu: 75, ara: 70, alkoun: 69, tlustozoby: 71, kvesal: 53, mandelik: 53, mandarinka: 59, cetie: 65, emu: 78, tinama: 70, sokol: 71, kulik: 74, vlhovec: 65, dudek: 73, vlha: 78, zvonek: 51, chameleon: 55, jesterka: 55, uzovka: 71, varan: 66, kareta: 46, gekon: 40, agama: 53, dracek: 80, fenix: 82, axolotl: 72, tucnak: 80, robot: 80, raptor: 81, pterodaktyl: 80, albatros: 80, slepice: 81, pstros: 85, ptakopysk: 77, zelvicka: 54, noh: 83, hipogryf: 82, krtnik: 70, beruska: 50, naga: 69, salamandra: 57, kokatrice: 79, wyverna: 76, amfisbaena: 78, garuda: 80, aruna: 77, cikavac: 79, lochneska: 70, jednorozec: 73, vazka: 57, svetluska: 48, tarantule: 50, snek: 51, rumenice: 42, golias: 49, chobotnice: 57, jezura: 64, konik: 74, mlok: 41, strasna: 62, dvoubarva: 55, barvirska: 60, trojbarva: 58, rohatka: 56, yatagarasu: 66, triceratops: 66, stegosaurus: 53, brachiosaurus: 77, archaeopteryx: 74, koi: 53, krevetka: 50, hydra: 54, bazilisek: 74, ohnivak: 65, cinskydrak: 56, bennu: 80, dodo: 80, origami: 55, motyl: 78 };
+    const VYSKA = { zluva: 56, spacek: 62, strizlik: 74, kane: 51, orel: 51, leguan: 51, vrabec: 73, cap: 77, vlastovka: 52, kachna: 74, stehlik: 72, postolka: 74, snezna: 72, lednacek: 73, tukan: 71, plamenak: 80, papuchalk: 72, kivi: 71, pav: 69, kolibrik: 64, husa: 72, labut: 73, pelikan: 77, kakadu: 75, ara: 70, alkoun: 69, tlustozoby: 71, kvesal: 53, mandelik: 53, mandarinka: 59, cetie: 65, emu: 78, tinama: 70, sokol: 71, kulik: 74, vlhovec: 65, dudek: 73, vlha: 78, zvonek: 51, chameleon: 55, jesterka: 55, uzovka: 71, varan: 66, kareta: 46, gekon: 40, agama: 53, dracek: 80, fenix: 82, axolotl: 72, tucnak: 80, robot: 80, raptor: 81, pterodaktyl: 80, albatros: 80, slepice: 81, pstros: 85, ptakopysk: 77, zelvicka: 54, noh: 83, hipogryf: 82, krtnik: 70, beruska: 50, naga: 69, salamandra: 57, kokatrice: 79, wyverna: 76, amfisbaena: 78, garuda: 80, aruna: 77, cikavac: 79, lochneska: 70, jednorozec: 73, vazka: 57, svetluska: 48, tarantule: 50, snek: 51, rumenice: 42, golias: 49, chobotnice: 57, jezura: 64, konik: 74, mlok: 41, strasna: 62, dvoubarva: 55, barvirska: 60, trojbarva: 58, rohatka: 56, yatagarasu: 66, triceratops: 66, stegosaurus: 53, brachiosaurus: 77, archaeopteryx: 74, koi: 53, krevetka: 50, hydra: 54, bazilisek: 74, ohnivak: 65, cinskydrak: 56, bennu: 80, dodo: 80, origami: 55, motyl: 78 };
     const NOHY = 0.883;
     const ME = {};
     for (const [kraj, types] of Object.entries(KDO)) for (const [t, who] of Object.entries(types)) for (const [sp, v] of Object.entries(who)) ME[sp] = { kraj, t, v };

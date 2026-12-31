@@ -197,6 +197,9 @@
         kane: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: ['prelet'], ab: { vedeni: { atk: 1 } }, role: 'krouží nad bojištěm a sílí za vědění' },
         orel: { g: 'ptak', t: 'V', c: 4, a: 4, h: 5, kw: ['prelet'], ab: {}, role: 'silný dravec s bílým ocasem' },
         leguan: { g: 'plaz', t: 'V', c: 2, a: 2, h: 4, kw: [], ab: { vedeni: { heroHp: 2 } }, role: 'odolný ještěr, léčí za vědění' },
+        zluva: { g: 'ptak', t: 'B', c: 3, a: 3, h: 4, kw: [], ab: { vedeni: { atk: 1 } }, role: 'zlatý zpěvák z korun stromů, za vědění posílí útok' },
+        spacek: { g: 'ptak', t: 'B', c: 2, a: 2, h: 3, kw: [], ab: { play: { buffOther: 1 } }, role: 'hejnový pták, posílí ostatní' },
+        strizlik: { g: 'ptak', t: 'B', c: 1, a: 1, h: 3, kw: ['hlidka'], ab: {}, role: 'nejmenší Hlídka s velkým hlasem' },
         krkavec: { g: 'ptak', t: 'V', c: 5, a: 4, h: 5, kw: ['prelet'], ab: { vedeni: { draw: 1 } }, role: 'silný chytrý letec' },
         alkoun: { g: 'ptak', t: 'V', c: 4, a: 4, h: 4, kw: ['first'], ab: {}, role: 'rychlý potápěč z útesu' },
         tlustozoby: { g: 'ptak', t: 'V', c: 4, a: 3, h: 5, kw: ['hlidka'], ab: { vedeni: { hp: 1 } }, role: 'odolná Hlídka, sílí za vědění' },
@@ -394,7 +397,7 @@
         pstros: 'ptak', hyl: 'ptak', ptakopysk: 'savec', jezura: 'savec', beruska: 'bezob', vazka: 'bezob', svetluska: 'bezob', tarantule: 'bezob',
         rohac: 'bezob', snek: 'bezob', rumenice: 'bezob', tesarik: 'bezob', golias: 'bezob',
         havran: 'ptak', krkavec: 'ptak', kareta: 'plaz', chobotnice: 'bezob',
-        alkoun: 'ptak', tlustozoby: 'ptak', kvesal: 'ptak', mandelik: 'ptak', mandarinka: 'ptak', drozd: 'ptak', cetie: 'ptak', emu: 'ptak', tinama: 'ptak', sokol: 'ptak', kulik: 'ptak', vlhovec: 'ptak', dudek: 'ptak', vlha: 'ptak', modrinka: 'ptak', penkava: 'ptak', parukarka: 'ptak', mlynarik: 'ptak', zvonek: 'ptak', cizek: 'ptak', dlask: 'ptak', krivka: 'ptak', brkoslav: 'ptak', kralicek: 'ptak', kane: 'ptak', orel: 'ptak', leguan: 'plaz',
+        alkoun: 'ptak', tlustozoby: 'ptak', kvesal: 'ptak', mandelik: 'ptak', mandarinka: 'ptak', drozd: 'ptak', cetie: 'ptak', emu: 'ptak', tinama: 'ptak', sokol: 'ptak', kulik: 'ptak', vlhovec: 'ptak', dudek: 'ptak', vlha: 'ptak', modrinka: 'ptak', penkava: 'ptak', parukarka: 'ptak', mlynarik: 'ptak', zvonek: 'ptak', cizek: 'ptak', dlask: 'ptak', krivka: 'ptak', brkoslav: 'ptak', kralicek: 'ptak', kane: 'ptak', orel: 'ptak', leguan: 'plaz', zluva: 'ptak', spacek: 'ptak', strizlik: 'ptak',
         triceratops: 'plaz', stegosaurus: 'plaz', brachiosaurus: 'plaz', archaeopteryx: 'plaz', koi: 'plaz', krevetka: 'bezob', dodo: 'ptak'
     };
     const groupRule = (nestSpecies, id) => {

@@ -324,7 +324,11 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
     });
 
     await t.test('Soví les a Tržnice: dospělé sovy, dárek, nákup, vejce a sklad', async () => {
-        const { context, tab, problems } = await open({ entries: withNest(seeded({ growth: 20, forest: 7, feathers: 200 })) });
+        // Semínko, se kterým dnešní první vejce patří na strom: vejce do zvláštního domova by místo do skladu šlo rovnou tam
+        const start = seeded({ growth: 20, forest: 7, feathers: 200 });
+        start.seed = Array.from({ length: 60 }, (_, i) => `test-trh-${i}`).find(seed => Nest.buyEgg({ ...start, seed }, day, Nest.marketEggs({ ...start, seed }, day)[0].id).place === 'sklad');
+        assert.ok(start.seed);
+        const { context, tab, problems } = await open({ entries: withNest(start) });
         await tab.click('#nest-row');
         await tab.waitForSelector('[data-nest-screen="nest"]');
         await tab.click('[data-action="nest-forest"]');

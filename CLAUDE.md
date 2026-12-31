@@ -173,6 +173,7 @@ Body obnovy:
 - `7a7be0f2` (30. 12. 2026): nasazený Obsidiánový motýl, stav před schématem 140 (šest vzácných tvorů, Vyhřáté skály, vzory na vejce, skutečná vejce v Tržnici; schéma 139, PR #595, živě `mudrlant-2ab9785`).
 - `94aa5a6e` (30. 12. 2026): nasazení zvonka, čížka a dlaska, stav před schématem 142 (vstup do účtu: věk, podmínky a přezdívka; schéma 141, PR #598, živě `mudrlant-dd92e3c`).
 - `72e61ad5` (31. 12. 2026): nasazený stav před krajinou z dálky (místa pro dospělé tvory, lety kamery, nové ovládání Sovího lesa; schéma 143, PR #605, živě `mudrlant-2a0a1d9`).
+- `a7268f90` (31. 12. 2026): nasazená krajina, sklad vajec a Užít si opakovaně, stav před schématem 145 (žluva, špaček, střízlík; schéma 144, PR #611, živě `mudrlant-fec36be`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.
