@@ -280,6 +280,10 @@
         };
     };
 
+    // --- Odkaz na český článek ve výsledku. Data her mají jen číslo položky Wikidat, stránka Wikidat z něj přesměruje rovnou na článek ---
+    const wikiHtml = (item) => (item && /^Q\d+$/.test(item.q || '')
+        ? `<a data-hadej-wiki href="https://www.wikidata.org/wiki/Special:GoToLinkedPage/cswiki/${item.q}" target="_blank" rel="noopener noreferrer" aria-label="${esc(item.n)} na Wikipedii" class="hadej-mapa-btn btn-3d-light"><i data-lucide="book-open" class="h-4 w-4 shrink-0"></i> Wikipedie</a>` : '');
+
     // --- Fotka z Commons: náhled, při chybě původní soubor, pak nic (rámeček zůstane s obrázkem hry) ---
     const photoHtml = (item, core, { cls = '', width = 500, alt = '' } = {}) => (item && item.im && item.ih && core && core.commonsPhotoUrl
         ? `<img data-hadej-photo src="${esc(core.commonsPhotoUrl(item.im, item.ih, width))}" data-alt-src="${esc(core.commonsFileUrl(item.im, item.ih))}" alt="${esc(alt)}" class="${cls}" decoding="async" draggable="false">` : '');
@@ -354,5 +358,5 @@
         };
     };
 
-    return { ICONS, SUGGEST_LIMIT, esc, calmOf, dayLabel, introHtml, loadingHtml, errorHtml, headHtml, watchMore, swapPlay, fitAnswer, guessBarHtml, suggestItemsHtml, attachGuess, attachTyped, photoHtml, wirePhotos, countUp, sparks, xpHtmlOf, dataLoader };
+    return { ICONS, SUGGEST_LIMIT, esc, calmOf, dayLabel, introHtml, loadingHtml, errorHtml, headHtml, watchMore, swapPlay, fitAnswer, guessBarHtml, suggestItemsHtml, attachGuess, attachTyped, wikiHtml, photoHtml, wirePhotos, countUp, sparks, xpHtmlOf, dataLoader };
 });
