@@ -162,3 +162,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [154. Hnízdo – obloha a hvězdy u božského vejce, Muse Image 2 (427 kreditů), prompty](obrazky/154-hvezdna-obloha.md)
 - [155. Ozdoby do scény a hůl (30. 12. 2026)](obrazky/155-ozdoby-do-sceny.md)
 - [156. Krajina z dálky a přiblížení na místa (31. 12. 2026, ukázka ke schválení)](obrazky/156-krajina.md)
+- [157. Hnízdo – káně lesní, orel mořský a leguán zelený: fáze 1–5, roztažená křídla a přírodní vejce (26 obrázků přes Gemini API, ~10,3 Kč)](obrazky/157-kane-a-orel.md)
