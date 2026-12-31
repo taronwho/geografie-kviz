@@ -1,6 +1,6 @@
 -- Aktualizace databáze ze schématu 144 na 145 (žluva hajní, špaček obecný a střízlík obecný, ptáci z ČR; docs/sovicka/211-zluva-spacek-strizlik.md).
 -- Celý supabase/schema.sql je přes 1 MB a SQL Editor v Supabase ho odmítne („Query is too large“). Tenhle soubor obsahuje jen změny
--- oproti schématu 144: katalog Hnízda (nest_admin_catalog) a verze schématu (145).
+-- oproti schématu 144: katalog Hnízda (nest_admin_catalog), domov leguána (nest_domov_of) a verze schématu (145).
 -- Stávající data se nemění. Po spuštění: select schema_version(); musí vrátit 145.
 
 create or replace function public.nest_admin_catalog() returns jsonb
@@ -190,6 +190,27 @@ language sql immutable set search_path = public as $$
             "beruska", "vazka", "svetluska", "tarantule",
             "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice"]'::jsonb)
 $$;
+
+-- Leguán zelený bydlí v pralese stejně jako v aplikaci, aby šel nabídnout na Burze (ve schématu 144 chyběl).
+create or replace function public.nest_domov_of(p_sp text) returns text
+language sql immutable set search_path = public as $$
+    select d.domov from (values
+        ('raptor', 'pravek'), ('pterodaktyl', 'pravek'), ('axolotl', 'jezirko'), ('chameleon', 'prales'), ('jesterka', 'zidka'),
+        ('slepice', 'dvorek'), ('beruska', 'louka'), ('robot', 'dilna'), ('kokatrice', 'hrad'), ('fenix', 'ohen'), ('salamandra', 'sopka'),
+        ('dracek', 'sluj'), ('wyverna', 'stit'), ('hipogryf', 'horska'), ('amfisbaena', 'oaza'), ('pstros', 'savana'), ('ptakopysk', 'potok'),
+        ('zelvicka', 'ctyrlistky'), ('kareta', 'laguna'), ('chobotnice', 'laguna'), ('konik', 'laguna'), ('tucnak', 'kra'), ('albatros', 'utes'), ('noh', 'nebesa'), ('naga', 'lotos'), ('krtnik', 'nora'),
+        ('vazka', 'jezirko'), ('mlok', 'jezirko'), ('svetluska', 'louka'), ('tarantule', 'prales'), ('rohac', 'kmen'),
+        ('snek', 'louka'), ('rumenice', 'louka'), ('tesarik', 'kmen'), ('golias', 'prales'),
+        ('strasna', 'prales'), ('dvoubarva', 'prales'), ('barvirska', 'prales'), ('trojbarva', 'prales'), ('rohatka', 'prales'),
+        ('uzovka', 'zidka'), ('varan', 'haj'), ('gekon', 'skaly'), ('agama', 'skaly'), ('leguan', 'prales'), ('jezura', 'haj'),
+        ('garuda', 'usvit'), ('aruna', 'usvit'), ('cikavac', 'vcelin'),
+        ('lochneska', 'jezero'), ('jednorozec', 'paseka'), ('yatagarasu', 'svatyne'), ('hydra', 'bazina'), ('bazilisek', 'hrad'),
+        ('ohnivak', 'sad'), ('cinskydrak', 'vodopad'), ('bennu', 'oaza'), ('dodo', 'mauricius'), ('origami', 'dilna'), ('motyl', 'obsidian'),
+        ('triceratops', 'pravek'), ('stegosaurus', 'pravek'), ('brachiosaurus', 'pravek'), ('archaeopteryx', 'pravek'),
+        ('koi', 'tun'), ('krevetka', 'tun')
+    ) as d (sp, domov) where d.sp = p_sp
+$$;
+revoke all on function public.nest_domov_of(text) from public, anon, authenticated;
 
 create or replace function public.schema_version() returns integer
 language sql immutable as $$ select 145 $$;

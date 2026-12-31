@@ -19,7 +19,7 @@ Uživatel chtěl tři české ptáky z plánu (oddíl 58, část 8). Jsou běžn
 
 ### Schéma 145
 
-`aktualizace-144-na-145.sql` jen přidá tři druhy do seznamů (vejce, burza, dárky, karty duelu). Data hráčů nemění.
+`aktualizace-144-na-145.sql` jen přidá tři druhy do seznamů (vejce, burza, dárky, karty duelu). Zároveň doplňuje, že leguán bydlí v pralese (`nest_domov_of`), bez toho by nešel nabídnout na Burze. Data hráčů nemění.
 
 ### Opravy káně, orla a leguána (oddíl 210)
 
