@@ -6287,7 +6287,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hadej-guesses-row > .hadej-pill { flex: none; white-space: nowrap; }
 /* Hádej, kde jsem, výsledek (hadej-kde-vysledek-ui.js): tlačítko a okno Mapa tipů, pořadová čísla tipů stejná na mapě i v seznamu */
 /* Výsledek: Mapa tipů, Nápovědy a Zápis hádanky jako tlačítka přes celou šířku, seznam je v okně */
-.hadej-okna > .hadej-mapa-btn { flex: 1 1 0; justify-content: center; min-height: 2.75rem; }
+.hadej-okna > .hadej-mapa-btn { flex: 1 1 auto; justify-content: center; min-height: 2.75rem; padding-inline: 0.4rem; }
 .hadej-okna > .hadej-mapa-btn + .min-w-0 { flex: 2 1 0; }
 .hadej-okno > .hadej-hints, .hadej-okno > .hadej-clues { flex: none; max-height: min(66vh, 34rem); }
 .hadej-mapa-btn { display: inline-flex; min-height: 2.25rem; flex: none; align-items: center; gap: 0.35rem; border-radius: 0.9rem; background: #fff; padding: 0.3rem 0.7rem; font-size: 13px; font-weight: 800; white-space: nowrap; color: #41454a; }
