@@ -620,6 +620,22 @@ for _n, _base, _eyes in (
     ('kralicek-3', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (574.0, 528.5, 22.0, 20.0)}]),
     ('kralicek-4', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (586.0, 496.5, 23.0, 21.0)}]),
     ('kralicek-5', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (572.5, 472.5, 24.0, 22.0)}]),
+    # žluva hajní, špaček obecný a střízlík obecný (31. 12. 2026, docs/obrazky/157-zluva-spacek-strizlik.md)
+    ('zluva-1', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (580.4, 651.4, 33, 32)}]),
+    ('zluva-2', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (585.7, 585, 33.8, 32.8)}]),
+    ('zluva-3', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (654.4, 462.8, 27, 26.5)}]),
+    ('zluva-4', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (688.5, 445.1, 28.5, 28), 'kuze': (650, 440)}]),
+    ('zluva-5', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (708.1, 412.9, 28, 28.6), 'kuze': (668, 420)}]),
+    ('spacek-1', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (582.3, 593.5, 28, 28)}]),
+    ('spacek-2', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (610.6, 500, 27, 26)}]),
+    ('spacek-3', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (686.7, 432.8, 23, 20.5)}]),
+    ('spacek-4', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (697.5, 398.6, 24, 23)}]),
+    ('spacek-5', {**_KOI, 'w': 5.0, 'grow': 6, 'bulge': 0, 'skin_tol': 200, 'line': (14, 6, 12), 'vicko': ((150, 132, 170), 0.18)}, [{'ell': (712, 357.8, 25, 24)}]),
+    ('strizlik-1', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (612.6, 554.8, 43, 41)}]),
+    ('strizlik-2', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (612.3, 455, 39.3, 37.5)}]),
+    ('strizlik-3', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (626.5, 428.5, 39, 38.5)}]),
+    ('strizlik-4', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (656.3, 310.5, 39, 37.8)}]),
+    ('strizlik-5', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (653, 297.8, 42, 39.3)}]),
 ):
     EYES[f'hnizdo-{_n}'] = {'make': VSE, 'base': _base, 'eyes': _eyes}
 # Modřinka: víčko pokračuje v tmavém pruhu přes oko, prstenec kolem oka je ale hlavně obrys oka a světlé tváře. Místo je kousek pruhu
