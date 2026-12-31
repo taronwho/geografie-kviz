@@ -59,7 +59,7 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 - [x] **Ježura krátkozobá** (ve hře Ježura australská) — kromě ptakopyska jediný další vejcorodý savec *(přidáno 22. 12. 2026, oddíl 89)*
 - [x] **Gekon leopardí** — roztomilé tečky, velké oči a „úsměv“ (hotovo 30. 12. 2026, oddíl 193)
 - [x] **Agama vousatá** — přátelská, drobné ostny kolem hlavy (hotovo 30. 12. 2026, oddíl 193)
-- [ ] **Leguán zelený** — hřeben na zádech, živé odstíny
+- [x] **Leguán zelený** — hřeben na zádech, živé odstíny *(přidáno 31. 12. 2026, schéma 144, oddíl 207)*
 - [ ] **Krokodýlek / kajman** — krátký čumáček, dobře vypadají velké oči
 - [ ] **Rosnička zelená** — výrazné oči a barvy *(4 pralesničky a rohatka Boieova přidány navíc 27. 12. 2026, oddíl 136)*
 - [x] **Mlok skvrnitý** — černé tělo se žlutými skvrnami *(přidáno 27. 12. 2026, schéma 120, oddíl 136)*
@@ -164,8 +164,8 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 
 #### Dravci (6)
 
-- [ ] **Káně lesní** (*Buteo buteo*) — náš nejběžnější dravec, krouží nad loukami a poli
-- [ ] **Orel mořský** (*Haliaeetus albicilla*) — náš největší dravec se žlutým zobákem a bílým ocasem
+- [x] **Káně lesní** (*Buteo buteo*) — náš nejběžnější dravec, krouží nad loukami a poli *(přidáno 31. 12. 2026, schéma 144, oddíl 210)*
+- [x] **Orel mořský** (*Haliaeetus albicilla*) — náš největší dravec se žlutým zobákem a bílým ocasem *(přidáno 31. 12. 2026, schéma 144, oddíl 210)*
 - [ ] **Krahujec obecný** (*Accipiter nisus*) — obratný lesní lovec s příčně pruhovanou hrudí
 - [ ] **Jestřáb lesní** (*Astur gentilis*) — silný lesní dravec s bílým nadočním proužkem
 - [ ] **Luňák červený** (*Milvus milvus*) — rezavý dravec s výrazně vykrojeným vidlicovitým ocasem
