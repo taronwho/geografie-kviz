@@ -472,7 +472,7 @@ test('Schopnosti v profilu: kdy tvor roste podle toho, kde je (hnízdo, les bez 
     let s = Nest.settle(young({ forest }), DAY, NOW).state;
     const html = (id) => Profile.skillsHtml(s, id, DAY);
     assert.match(html('tvor'), /data-grows[^>]*><i[^>]*><\/i><span>Roste každý den, kdy se o (ni|něj) postaráš\./);
-    assert.match(html('mistr'), /V lese už neroste\. Vyber (ji|ho) za parťáka nebo strážce a bude se dál zlepšovat\./);
+    assert.match(html('mistr'), /Venku už neroste\. Vyber (ji|ho) za parťáka nebo strážce a bude se dál zlepšovat\./);
     s = Nest.setHelper(s, 'pt', 'mistr', DAY, NOW).state;
     assert.match(html('mistr'), /Jako parťák roste pomaleji, asi jednou týdně, když hraješ\./);
     s = Nest.setHelper(s, 'gd', 'mistr', DAY, NOW).state;

@@ -506,6 +506,8 @@
             for (const node of [copy, ...copy.querySelectorAll('*')]) for (const name of ['id', 'data-action', 'data-nest-stage', 'data-forest-box', 'data-nest-creature', 'data-perch', 'data-slot', 'data-id', 'data-nest-swipe', 'data-owl-id', 'data-nest-screen', 'data-nest-fx']) node.removeAttribute(name);
             copy.setAttribute('aria-hidden', 'true');
             copy.className = 'hn-ride absolute left-0 top-0';
+            // Obraz místa mívá vlastní posun v rámu, polohu kopie určuje jen transform
+            copy.style.left = '0px'; copy.style.top = '0px';
             return copy;
         };
         // Kde na obrazovce (v ploše letu) je obraz místa
