@@ -104,3 +104,6 @@ Uživatel: „tam na té mapě žádná hnízda nejsou, jak to bude udělané, a
 - **Ovládání se vynoří pozvolna** (uživatel: „teď to tak jakoby rychle blikne a přijde mi to rušivé“). Před letem mizí 0,45 s, po doletu se objevuje celou sekundu a klepnout na něj jde hned.
 - **Tvor sedí v pelíšku po celý let** (uživatel: „až se to úplně přiblíží teprve skočí na správné místo“). Usazení `--hn-bed` platí i pro kopii tvora v letu (`.hn-ride` v `src/input.css`), hlídá test.
 - Když leží sníh, je předposlední obraz lípy zasněžený (`let-lipa-zima`) a zelená se do něj promění přes celou obrazovku. Celá zasněžená krajina zatím není.
+- **Návrat do posledního hnízda** (uživatel: „mělo by se to vrátit do toho hnízda, kde jsem byl naposledy“). Zpět do hnízda z krajiny i Hnízdo v Sovím lese vedou tam, kde byl hráč naposledy (`homeTarget`), dřív les vedl vždy do dubu.
+- **Plynulejší let** (uživatel: „někdy trochu seká“). Zmenšeniny, měkké okraje a dekódované obrazy se připraví před startem, plátno za letu má nejvýš 1,5násobné rozlišení. Zpomalený zkušební prohlížeč: typický snímek 40 → 20 ms, zaškobrtnutí nad 50 ms z 22–50 na 2–13 za let.
+- **Odloženo:** cesta z krajiny do dubu má vést přes Soví les (branou do lesa a odtud původním přechodem do dubu). Uživatel 31. 12. 2026: „asi by měla jít přes soví les“, hned potom „to teď asi neřeš“.
