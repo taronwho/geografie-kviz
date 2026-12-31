@@ -22,7 +22,7 @@
     // --- Rod podle krátkého jména na kartě (Beruška ona, Šnek on, Kuřátko ono) ---
     const FEMALE = ['palena', 'pustovka', 'krahujova', 'snezna', 'sykora', 'vlastovka', 'kachna', 'cervenka', 'sojka', 'straka', 'postolka', 'kareta', 'chobotnice', 'husa', 'labut', 'slepice', 'jesterka', 'uzovka', 'zelvicka', 'beruska', 'vazka',
         'svetluska', 'tarantule', 'rumenice', 'naga', 'salamandra', 'kokatrice', 'wyverna', 'amfisbaena', 'jezura', 'lochneska', 'hydra', 'cetie', 'tinama',
-        'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'krevetka', 'vlha', 'modrinka', 'penkava', 'parukarka', 'krivka', 'zluva', 'agama', 'mandarinka'];
+        'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'krevetka', 'vlha', 'modrinka', 'penkava', 'parukarka', 'krivka', 'kane', 'zluva', 'agama', 'mandarinka'];
     const genderOf = (id) => (FEMALE.includes(id) ? 'f' : id === 'kure' || K.EGGS[id] ? 'n' : 'm');
     const FORMS = {
         ho: ['ho', 'ji', 'ho'], mu: ['mu', 'jí', 'mu'], nej: ['něj', 'ni', 'něj'], nem: ['něm', 'ní', 'něm'], sam: ['sám', 'sama', 'samo'], a: ['', 'a', 'o'],
@@ -129,7 +129,7 @@
         bradaty: REVEAL,
         vyr: [hit(2)],
         blakiston: [{ art: 'stat-vydrz', s: 'Když útokem porazí tvora, vrátí se {mu} 2 výdrže.', d: 'Když zaútočí, porazí tvora a {sam} zůstane na poli, vrátí se {mu} 2 ztracené výdrže. Když tvora porazí při obraně, nevrátí se nic.' }],
-        kos: [BUFF_OTHER], mandarinka: [BUFF_OTHER], kvesal: [HEAL_TEAM],
+        kos: [BUFF_OTHER], mandarinka: [BUFF_OTHER], spacek: [BUFF_OTHER], kvesal: [HEAL_TEAM],
         vrabec: [{ w: 'play', art: 'karta-vrabec', s: '{zahraj}, přiletí i druhý vrabec s útokem 1 a výdrží 1.', d: '{zahraj}, přiletí na pole i druhý vrabec s útokem 1 a výdrží 1. Když už na [tvém poli|poli soupeře] není volné místo, nepřiletí.' }],
         plamenak: [GROW],
         papuchalk: [{ art: 'rub', s: 'Když útokem porazí tvora, [vezmeš si|soupeř si vezme] kartu z balíčku.', d: 'Když zaútočí, porazí tvora a {sam} zůstane na poli, [vezmeš si|soupeř si vezme] 1 kartu z balíčku. Když tvora porazí při obraně, kartu [nedostaneš|nedostane].' }],

@@ -27,7 +27,7 @@ test('formy jen u druhů, které je v přírodě mají; ostatní sovy jen Původ
     // kakadu, ara), dva plazi ze schématu 97 (užovka stromová, varan krajkový) a osm běžných ptáků ze schématu 100 (oddíl 92).
     // Od schématu 101 i devět bezobratlých, dřív super vzácných (oddíl 97), od 108 havran, krkavec, kareta a chobotnice (oddíl 111)
     // a od 115 osm vzácných ptáků s pestrými vejci (oddíl 113), od 27. 12. 2026 koník, mlok a pět žab (oddíl 147), od 28. 12. 2026 kapr koi (oddíl 150). Všichni mají pohádkové barvy jako super tvorové.
-    assert.equal(OWLS.length, 96);
+    assert.equal(OWLS.length, 102);
     const forms = { pustik: ['seda', 'rezava'], vyrecek: ['seda', 'rezava'], palena: ['tmavoprsa'], belavy: ['tmava'], americky: ['seda'] };
     for (const sp of OWLS.filter(sp => !Nest.isPaintSp(sp))) {
         assert.deepEqual(Nest.colorsFor(sp), ['puvodni', ...(forms[sp] || []), 'mesicni'], sp);

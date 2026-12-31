@@ -1,4 +1,4 @@
--- Aktualizace databáze ze schématu 143 na 144 (žluva hajní, špaček obecný a střízlík obecný, ptáci z ČR; docs/sovicka/210-zluva-spacek-strizlik.md).
+-- Aktualizace databáze ze schématu 143 na 144 (křivka obecná, brkoslav severní a králíček obecný, ptáci z ČR; docs/sovicka/197-krivka-brkoslav-kralicek.md).
 -- Celý supabase/schema.sql je přes 1 MB a SQL Editor v Supabase ho odmítne („Query is too large“). Tenhle soubor obsahuje jen změny
 -- oproti schématu 143: katalog Hnízda (nest_admin_catalog) a verze schématu (144).
 -- Stávající data se nemění. Po spuštění: select schema_version(); musí vrátit 144.
@@ -51,9 +51,6 @@ language sql immutable set search_path = public as $$
                 ('krivka', 'bezne', 70, 'malba', '[]', false, false),
                 ('brkoslav', 'bezne', 70, 'malba', '[]', false, false),
                 ('kralicek', 'bezne', 70, 'malba', '[]', false, false),
-                ('zluva', 'bezne', 70, 'malba', '[]', false, false),
-                ('spacek', 'bezne', 70, 'malba', '[]', false, false),
-                ('strizlik', 'bezne', 70, 'malba', '[]', false, false),
                 ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'bezne', 70, 'malba', '[]', false, false),
                 ('uzovka', 'vzacne', 70, 'malba', '[]', false, false), ('varan', 'vzacne', 70, 'malba', '[]', false, false),
                 ('tlustozoby', 'vzacne', 70, 'malba', '[]', false, false), ('kvesal', 'vzacne', 70, 'malba', '[]', false, false),
@@ -182,7 +179,7 @@ language sql immutable set search_path = public as $$
             "americky", "sykora", "kos", "vrabec", "cap", "vlastovka", "kachna", "cervenka", "stehlik", "sojka", "straka",
             "strakapoud", "holub", "brhlik", "postolka", "havran", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
             "blakiston", "trpaslici", "lednacek", "tukan", "plamenak", "papuchalk", "kivi", "pav", "kolibrik", "husa", "labut",
-            "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec", "dudek", "vlha", "modrinka", "penkava", "parukarka", "mlynarik", "zvonek", "cizek", "dlask", "krivka", "brkoslav", "kralicek", "zluva", "spacek", "strizlik",
+            "pelikan", "kakadu", "ara", "krkavec", "alkoun", "drozd", "cetie", "emu", "tinama", "sokol", "kulik", "vlhovec", "dudek", "vlha", "modrinka", "penkava", "parukarka", "mlynarik", "zvonek", "cizek", "dlask", "krivka", "brkoslav", "kralicek", "kane", "orel", "leguan",
             "chameleon", "jesterka", "uzovka", "varan", "gekon", "agama", "tlustozoby", "kvesal", "mandelik", "mandarinka", "kareta", "konik", "mlok", "strasna", "dvoubarva", "barvirska", "trojbarva", "rohatka", "koi",
             "beruska", "vazka", "svetluska", "tarantule",
             "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice"]'::jsonb)

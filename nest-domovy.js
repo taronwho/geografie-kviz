@@ -46,7 +46,7 @@
         prales: {
             name: 'Deštný prales', short: 'Prales', where: 'v deštném pralese', to: 'do deštného pralesa',
             text: 'Mechem obrostlá větev v pralese plném lian, orchidejí a listů velkých jako deštník.',
-            sp: ['chameleon', 'tarantule', 'golias', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka'], hosts: ['tukan', 'ara', 'kakadu', 'kolibrik', 'brylaty', 'tinama', 'kvesal'], plan: ['leguán', 'bazilišek zelený'],
+            sp: ['chameleon', 'leguan', 'tarantule', 'golias', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka'], hosts: ['tukan', 'ara', 'kakadu', 'kolibrik', 'brylaty', 'tinama', 'kvesal'], plan: ['bazilišek zelený'],
             care: { label: 'Osvěžit se v dešti', icon: 'droplets', text: 'Teplé kapky z listů osvěží. V deštném pralese prší skoro každý den.',
                 guest: {
                     tukan: { label: 'Utrhnout si plod', icon: 'leaf', text: 'Dlouhým zobákem tukan dosáhne i na plody na tenkých větvičkách, které by ho neunesly.' },
@@ -277,7 +277,7 @@
         koruna: {
             name: 'Hnízdo ve větvích', short: 'Větve', where: 'v hnízdě ve větvích', to: 'do hnízda ve větvích',
             text: 'Hnízdo z proutků v koruně stromu, s listím kolem a výhledem do krajiny.',
-            sp: [], hosts: ['kos', 'stehlik', 'sojka', 'straka', 'holub', 'havran', 'krkavec', 'drozd', 'kolibrik', 'cetie', 'penkava', 'mlynarik', 'zvonek', 'cizek', 'dlask', 'krivka', 'brkoslav', 'kralicek', 'zluva', 'spacek', 'strizlik'], plan: [],
+            sp: [], hosts: ['kos', 'stehlik', 'sojka', 'straka', 'holub', 'havran', 'krkavec', 'drozd', 'kolibrik', 'cetie', 'penkava', 'mlynarik', 'zvonek', 'cizek', 'dlask', 'krivka', 'brkoslav', 'kralicek', 'kane', 'orel', 'zluva', 'spacek', 'strizlik'], plan: [],
             care: { label: 'Houpat se ve větru', icon: 'leaf', text: 'Větve se pomalu houpou a listí šumí.',
                 guest: {
                     kos: { text: 'Větve se houpou a kos k tomu zpívá. Nejradši ráno a večer, z nejvyššího místa v okolí.' },
@@ -298,6 +298,8 @@
                     krivka: { text: 'Křivka se ve větru drží na smrkové větvi a zkříženým zobákem zručně vylupuje semínka ze šišek.' },
                     brkoslav: { text: 'Brkoslav se načepýří s chocholkou a z větve vyhlíží červené jeřabiny a šípky.' },
                     kralicek: { text: 'Králíček poskakuje mezi smrkovými jehličkami a při houpání jen zavibruje zlatou korunkou.' },
+                    kane: { text: 'Káně se klidně houpe na nejvyšší větvi a ostrým zrakem sleduje louku dole.' },
+                    orel: { text: 'Orel mořský roztáhne mohutná křídla do větru a pyšně ukáže bílý ocas.' }
                     zluva: { text: 'Žluva má i vlastní hnízdo zavěšené mezi větvemi jako houpací síť. Houpání je pro ni jako doma.' },
                     spacek: { text: 'Špaček se na větvi houpe a předvádí, které ptačí hlasy už se naučil.' },
                     strizlik: { text: 'Střízlík vztyčí ocásek, nadechne se a zpívá tak hlasitě, že je slyšet přes celý les.' }
