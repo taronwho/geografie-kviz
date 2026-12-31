@@ -59,6 +59,15 @@ test('okno Novinka: nadpis a krátké texty bez tří teček', () => {
     for (const line of Ohlaseni.LINES) assert.doesNotMatch(line, /(…|\.\.\.)/);
 });
 
+test('okno Novinka: Sklad vajec má vlastní značku a krátké texty', () => {
+    assert.ok(Nest.HINT_IDS.includes(Ohlaseni.SKLAD.HINT));
+    const seen = Nest.seeHint(started(), 'novinkaSklad', DAY).state;
+    assert.equal(Nest.parse(JSON.parse(JSON.stringify(seen))).nap.novinkaSklad, DAY);
+    assert.equal(Nest.burzaNewsFor(seen), true, 'Burza čeká na další návštěvu');
+    assert.equal(Ohlaseni.SKLAD.TITLE, 'Novinka: Sklad vajec');
+    assert.match(Ohlaseni.SKLAD.LINES.join(' '), /přepravce vlevo dole.*Zlatá kulička znamená nové vejce/);
+});
+
 test('tip Burza v žárovce: po okně Novinka se zapíše jako viděný bez započítání do dne', () => {
     const before = Tips.parse({ day: DAY, n: 1, lastAt: 5, seen: ['dnesni'] });
     const after = Tips.markSeen(before, 'burza');

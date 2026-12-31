@@ -112,6 +112,7 @@
         const GHOST_ATTRS = ['id', 'data-action', 'data-nest-screen', 'data-nest-stage', 'data-nest-swipe', 'data-nest-creature', 'data-forest-box', 'data-forest-wrap', 'data-nest-fx', 'data-nest-feathers', 'data-perch'];
         const stripGhost = (copy) => {
             for (const node of [copy, ...copy.querySelectorAll('*')]) {
+                if (node.hasAttribute('data-nest-stage')) node.classList.add('hn-stage-copy'); // drží usazení tvora v pelíšku
                 for (const name of GHOST_ATTRS) node.removeAttribute(name);
             }
             copy.setAttribute('aria-hidden', 'true');
