@@ -1,0 +1,50 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:#000}canvas{display:block;width:390px;height:844px}</style><canvas id=c></canvas>
+<script>
+// Let z hnízda do krajiny: vrstvy do sebe zapadají, kamera se jen vzdaluje
+const Q=new URLSearchParams(location.search),DPR=+Q.get('d')||2,W=390*DPR,H=844*DPR,A=16/9;
+const cv=document.getElementById('c');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.imageSmoothingQuality='high';
+const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+let L=[],P0,P1;
+const load=u=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u});
+// zmenšeniny, ať se drobné vrstvy netřpytí
+const mips=i=>{const m=[i];let w=i.naturalWidth,h=i.naturalHeight;while(w>90){w=w>>1;h=h>>1;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(m[m.length-1],0,0,w,h);m.push(c)}return m};
+window.hotovo=(async()=>{
+  const R=(await (await fetch('vrstvy.json')).json())[Q.get('h')];
+  // absolutní poloha v krajině (zlomky její šířky a výšky)
+  let x=0,y=0,w=1;L=[];
+  for(const [n,dx,dy,dw] of R){x+=dx*w;y+=dy*w;w*=dw;L.push({x,y,w,m:mips(await load(n))})}
+
+  const D=L[L.length-1];D.cely=mips(await load(Q.get('h')+'-cely.webp'));
+  if(Q.get('h')==='louka'){D.bez=mips(await load('louka-bez.webp'));L[2].dal=mips(await load('louka-2dal.webp'))}
+  const last=L[L.length-1];
+  // pohled: výška displeje = výška obrázku, šířka se ořízne
+  const v=(l,cx)=>{const vw=l.w*(W/H)*A;return{h:l.w,cx:Math.min(l.x+l.w-vw/2,Math.max(l.x+vw/2,cx)),cy:l.y+l.w/2}};
+  P0=v(last,last.x+last.w/2);P1=v(L[0],last.x+last.w/2);
+})();
+const ease=t=>{const e=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;return .55*sm(0,1,t)+.45*e(t)};
+const T=document.createElement('canvas');T.width=W;T.height=H;const tg=T.getContext('2d');
+window.snimek=t=>{
+  const q=ease(t),h=P0.h*Math.pow(P1.h/P0.h,q),f=(h-P0.h)/(P1.h-P0.h);
+  const cx=P0.cx+(P1.cx-P0.cx)*f,cy=P0.cy+(P1.cy-P0.cy)*f,vw=h*(W/H)*A;
+  const sx=W/vw,sy=H/h,vx=cx-vw/2,vy=cy-h/2;
+  let od=0;
+  // vnější vrstvy, které jsou celé zakryté, se nekreslí
+  L.forEach((l,i)=>{const o=l.w*.17;if(i<L.length-1&&vx>=l.x+o&&vy>=l.y+o&&vx+vw<=l.x+l.w-o&&vy+h<=l.y+l.w-o)od=i});
+  const D=L[L.length-1],pom=h/D.w,sklop=!!D.bez&&pom<1.8;
+  for(let i=od;i<L.length;i++){const l=L[i],pw=l.w*sx,ph=l.w*sy;if(pw<3)continue;
+    const kresli=(m,al)=>{if(al<=0)return;let k=0;while(k<m.length-1&&m[k+1].width>=pw)k++;const i=m[k],iw=i.naturalWidth||i.width,ih=i.naturalHeight||i.height;
+      // jen viditelný výřez zdroje
+      const u0=Math.max(0,(vx-l.x)/l.w),v0=Math.max(0,(vy-l.y)/l.w),u1=Math.min(1,(vx+vw-l.x)/l.w),v1=Math.min(1,(vy+h-l.y)/l.w);if(u1<=u0||v1<=v0)return;
+      g.globalAlpha=al;g.drawImage(i,u0*iw,v0*ih,(u1-u0)*iw,(v1-v0)*ih,(l.x+u0*l.w-vx)*sx,(l.y+v0*l.w-vy)*sy,(u1-u0)*pw,(v1-v0)*ph)};
+    if(sklop&&l===D){
+      // sklopení kamery: obloha s kopci odjede nahoru, pod obzorem se otevře louka
+      const X=(l.x-vx)*sx,Y=(l.y-vy)*sy,u=sm(1,1.42,pom),d=Math.max(Y,u*.62*H),o0=Y+.235*ph-d,o1=Y+.33*ph-d,cele=l.cely[0];
+      const pas=(c,a0,a1)=>{const G=c.createLinearGradient(0,a0,0,a1);G.addColorStop(0,'rgba(0,0,0,0)');G.addColorStop(1,'#000');c.globalCompositeOperation='destination-in';c.globalAlpha=1;c.fillStyle=G;c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over'};
+      tg.clearRect(0,0,W,H);tg.globalAlpha=1;tg.drawImage(cv,0,0);pas(tg,o0,o1);
+      g.globalAlpha=1;const roz=1+.12*u;g.drawImage(cele,0,0,cele.naturalWidth,cele.naturalHeight*.6,W/2-(W/2-X)*roz,Y-d,pw*roz,ph*.6);g.drawImage(T,0,0);
+      const al=1-sm(1.02,1.3,pom);if(al>0){tg.clearRect(0,0,W,H);tg.drawImage(cele,X,Y,pw,ph);pas(tg,Y+.235*ph,Y+.33*ph);g.globalAlpha=al;g.drawImage(T,0,0)}
+      kresli(l.bez,1);continue}
+    if(l.bez){kresli(l.bez,1)}else if(0){const z=sm(1,2.1,h/l.w);kresli(l.bez,1);kresli(l.m,1-z)}else if(l.dal){const z=sm(1.1,3,h/l.w);kresli(l.m,1);kresli(l.dal,z)}else kresli(l.m,1);
+    if(l.cely&&!l.bez)kresli(l.cely,1-sm(1,1.045,h/l.w))}
+};
+</script>

@@ -37,3 +37,20 @@ Obrazy pro krajinu z dálky (plán ve `docs/sovicka/198-prostredi-dospelych.md`,
 - Druhý obrázek se do uzlu `eleven_image_transform` vkládá přes `assets: {"lipa": {"type": "image", "reference": {"generation_id": "<id>"}}}` (nebo `content_asset_id`).
 - Prostřední stupeň vyšel: uzel `ajkXulKBi1KZju9zNKjD`, generace `h8lW2hGRFeyMRYuyA72e` (použitá) a `UyqIScT1cQ0MW9d53bml`. Zdroje: `branding/krajina/lipa-v-krajine.webp`, `lipa-okoli.webp`, `hory.webp`.
 - Skládání `scripts/krajina-pokus/lipa.py` a `lipa.html`: krajina, lípa v krajině, lípa s okolím a dnešní hnízdo leží na sobě ve stejném místě. Kamera jen couvá (5 s ven, 3 s zpět), prosluněný háj za kmenem během couvání plynule pohasne, jinak by strom zdálky svítil.
+
+### Lety ze šesti hnízd (31. 12. 2026)
+Model `gemini-nano-banana-3` 4K (859 kr.), kde není uvedeno jinak. Zdroje `branding/krajina/lety/`, skládání `scripts/krajina-pokus/lety/` (`vrstvy.py` srovná barvy okrajů a udělá měkké masky, `let.html` kreslí let na plátno, `nahraj.js` ukládá snímky).
+
+Postup: (1) dnešní obrázek hnízda uprostřed plátna, domalovat okolí, (2) okolí vložit do výřezu krajiny ve skutečné velikosti a nechat zmizet obdélník, (3) z výsledku výřez kolem hnízda, do něj zpět dnešní obrázek a znovu zahladit. Každý krok sedí na předchozí bod po bodu. Pokyn: „only make the rectangle disappear, sharpen the soft blurred surroundings, keep everything within the rectangle EXACTLY as it is, in the same place and size“.
+
+| hnízdo | okolí (1) | v krajině (2) | zblízka (3) |
+| --- | --- | --- | --- |
+| louka | `JO7Hh6gtVvJHx23ZVenB` | `zmljNYY3tndU6UuaVEwi` | `rXTRCCGODOq5GVUKBsCC` |
+| pravěk | `h08C0mwGx5sMXhLYyoiY` | `y3uwUmWVMFoUcvj8pyxO` | `Lo4yoeUPxkxaQcXZVNkY` |
+| sluj | `GH8oYvHJpEKmSoSRcoyZ` | `ni0Z8c3mc3Q7MF0Phw1S` | `WKHRMq1WlPkXEP1HipCW` |
+| štít | `Om3Ryc6SO6uToHBc1owB` | `oVWNybch2td4eFOXNzM0` | `e3EqxHBzJ9r0ia11Olp8` |
+| Nebesa | `bcGvR9WMWY7rL3AxH1sU` (první verze `ZvMs6fBkP15pvLop8WCY` měla stuhy ve vzduchu) | `REdOMrluL6aIHEExCsZ7` | `cwVRkb42SEZzfTANxFi8` |
+
+**Krmítko** má o stupeň víc, protože je ve skutečnosti malé: svah jen se smrky `2tLK2HLfTw09KzpPN1Zg` → celý smrk s maličkým krmítkem `YERhyo1Eyw4zzYywyYcW` → krmítko ve větvích `LHSbNfKlZ7DeiKq5htIr`, zostřené `muse-image-2` (61 kr.) `ufVfMz82hDAGPoi30pzd` (použité, druhá verze `KvZnW6nceCP1Eg1dx6ky`). Nepoužité: `91hyM986q5aRIj6erAJ8`, `0qe4KV8Xgz5NWQ5ZrOFl` (krmítko velké jako chata), `JF7Cn5xnwEdh9QI2TaPR` (jiné větve). `muse-image-2` bere předlohu nejvýš 4096 px vysokou, větší se nejdřív zmenší uzlem.
+
+**Nové obrázky Nebeské terasy** (stuhy uvázané na sloupu, 2K, 458 kr. za kus): den `pmHUyptSdzdDo4OTAPV4` (druhý návrh `TnFzoXWlBeYTOmEPoadG`), soumrak `7w1VCq2ELBMyaefGeHh6`, noc `KYXrVadq9tirBZ7LYFUj`.

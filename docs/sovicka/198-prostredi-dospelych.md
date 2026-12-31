@@ -89,3 +89,6 @@ Uživatel: „tam na té mapě žádná hnízda nejsou, jak to bude udělané, a
 - Domov uvnitř (kurník, dílna, jeskyně, sluj) opustí kamera dveřmi, oknem nebo ústím jeskyně. V krajině je vidět chaloupka nebo otvor ve skále. Z Podvodní zahrady se vynoří nad hladinu.
 - Drobný obrázek hnízda se do krajiny kreslí jako samostatná vrstva jen tomu, kdo ho má.
 - Nejdřív lípa jako zkouška, po schválení ostatní základní hnízda a pak domovy.
+- 31. 12. 2026 hotové lety z krmítka, louky, Nebeské terasy, pravěké mýtiny, dračí sluje a skalního štítu (nejdřív místa tvorů, které hráči mají). Výchozí poloha v krajině je v `scripts/krajina-pokus/mapa-hnizd.py`, přesná v `scripts/krajina-pokus/lety/vrstvy.json`.
+- Hnízdo má v krajině **skutečnou velikost** vůči stromům: krmítko je jako krabice od bot a visí na velkém smrku, list na louce se z dálky ztratí mezi květinami.
+- Z louky se kamera napřed skloní: obzor s oblohou odjede nahoru a pod ním se otevře louka.
