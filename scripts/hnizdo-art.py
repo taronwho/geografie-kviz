@@ -195,7 +195,8 @@ DOMOV_SRC = os.path.join(SRC, 'domovy')
 DOMOV_CROP = (0, 8, 768, 1360)
 DOMOV_SIZE = (768, 1360)   # hotové pozadí domova, poměr stran ostatních pozadí (1080 : 1912)
 DOMOV_MAX = 240_000        # nejvýš tolik bajtů (hlídá tests/hnizdo-art.test.js)
-DOMOV_CROPS = {'utes': (13.8, 0.3, 710.5, 1257.8), 'oaza': (12.0, 136.3, 700.1, 1239.4), 'hrad': (25.3, 0, 701.4, 1241.7),
+DOMOV_CROPS = {'nebesa': (0, 0, 1530, 2720),   # stuhy uvázané na sloupu (31. 12. 2026), stejné místo hnízda jako dřív
+               'utes': (13.8, 0.3, 710.5, 1257.8), 'oaza': (12.0, 136.3, 700.1, 1239.4), 'hrad': (25.3, 0, 701.4, 1241.7),
                'laguna': (17.6, 61.0, 742.7, 1314.9), 'dilna': (15.9, 0.1, 734.2, 1299.9), 'stit': (0, 56.3, 700.1, 1239.4),
                'jezirko': (38.0, 71.5, 730.0, 1292.4), 'prales': (19.7, 86.0, 728.7, 1290.0), 'savana': (9.4, 49.1, 749.3, 1326.5),
                'kmen': (66.6, 0, 628.9, 1113.3), 'haj': (38.7, 150.0, 692.5, 1226.0), 'tajne': (49.0, 172.0, 680.0, 1203.9),
