@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 M = {
  'Domácí louka': ('#ffd94d', {'tun': ('Podvodní zahrada', 38, 61.5),  'dvorek': ('Kurník', 14, 64), 'zidka': ('Kamenná zídka', 15, 73),
    'louka': ('Rozkvetlá louka', 31, 66), 'vcelin': ('Kvetoucí včelín', 44, 68), 'sad': ('Sad se zlatými jablky', 33, 74), 'dilna': ('Vynálezcova dílna', 45, 75), 'ctyrlistky': ('Čtyřlístková louka', 36, 91)}),
- 'Les': ('#8df58a', {'paseka': ('Kouzelná paseka', 71, 36), 'lipa': ('Lípa u potoka', 49, 54), 'nest': ('Hlavní dub', 61, 46), 'kmen': ('Starý kmen', 60, 57), 'koruna': ('Hnízdo ve větvích', 50, 40), 'jezirko': ('Lesní jezírko', 84, 42), 'bazina': ('Bažina u platanu', 50, 61), 'zeland': ('Novozélandský les', 86, 31), 'potok': ('Australský potok', 34, 38)}),
+ 'Les': ('#8df58a', {'paseka': ('Kouzelná paseka', 71, 36), 'lipa': ('Lípa u potoka', 53, 62), 'nest': ('Hlavní dub', 61, 46), 'kmen': ('Starý kmen', 60, 57), 'koruna': ('Hnízdo ve větvích', 50, 40), 'jezirko': ('Lesní jezírko', 84, 42), 'bazina': ('Bažina u platanu', 70, 64), 'zeland': ('Novozélandský les', 86, 31), 'potok': ('Australský potok', 34, 38)}),
  'Pobřeží': ('#6fe0ff', {'laguna': ('Písečná pláž', 52, 82), 'utes': ('Mořský útes', 57, 91), 'jezero': ('Zátoka u jezera', 87, 69), 'mauricius': ('Ostrovní les', 86, 79)}),
  'Savana a poušť': ('#ffa23e', {'pahorek': ('První pahorek', 25, 32.5), 'oaza': ('Pouštní oáza', 13, 30), 'savana': ('Savana s akácií', 21, 20), 'duny': ('Zlaté duny', 13, 24), 'skaly': ('Vyhřáté skály', 13, 38), 'haj': ('Blahovičníkový háj', 17, 44)}),
  'Prales pod vodopádem': ('#ff8fd0', {'pravek': ('Pravěká mýtina', 52, 32), 'vodopad': ('Vodopád v soutěsce', 67, 19), 'prales': ('Deštný prales', 74, 26), 'lotos': ('Lotosová zahrada', 60, 27)}),
