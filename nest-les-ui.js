@@ -486,7 +486,10 @@
             ghost.className = 'hn-perch-ghost';
             ghost.setAttribute('aria-hidden', 'true');
             ghost.dataset.perchGhost = d.id;
-            ghost.innerHTML = `<div class="hn-drag-lift">${kad.sticker(d.sp, img(Nest.owlArt(d.sp, 5), 'h-full w-full object-contain'))}</div>`;
+            // Bez krémového okraje, stejně jako na větvi (maska scény)
+            ghost.dataset.light = lesLight(timeOfDay());
+            ghost.innerHTML = `<div class="hn-drag-lift">${kad.wrap(d.sp, liveOwlCut(d.sp, 5, img(Nest.owlArt(d.sp, 5), 'absolute inset-0 h-full w-full object-contain')))}</div>`;
+            ghost.querySelectorAll('[data-cut]').forEach(el => { el.style.setProperty('--hn-cut', `url("${el.dataset.cut}")`); });
             ghost.style.width = `${d.size}px`;
             ghost.style.height = `${d.size}px`;
             document.body.appendChild(ghost);
