@@ -28,7 +28,7 @@ Každý božský tvor má vlastní domov a hráč ho má jen jednou, takže mís
 - Nejdřív jeden obraz krajiny a ukázka jediného přiblížení ke schválení, teprve potom další místa.
 
 ### 198.4 Rozmístění tvorů (návrh 31. 12. 2026, čeká na schválení)
-Připomínka uživatele k první ukázce: „Prázdný les, prázdný les a najednou se objeví ten soví les s místy pro tvory. To nevypadá vůbec plynule.“ Ke druhé ukázce: „Už z dálky jsou vidět velcí tvorové a vypadá to, že jsou to nějací obři. Klidně se ten soví les může skrývat jakoby trochu dál a začne být postupně vidět, až kamera vjede do otvoru lesa.“ Proto platí: **nic se nezjeví naráz a velikosti musí sedět**. Branou je zvenku vidět jen hluboký les a mlha, Soví les se z ní vynořuje až po vjezdu dovnitř. U otevřených míst jsou tvorové z dálky drobní.
+Připomínka uživatele k první ukázce: „Prázdný les, prázdný les a najednou se objeví ten soví les s místy pro tvory. To nevypadá vůbec plynule.“ Ke druhé ukázce: „Už z dálky jsou vidět velcí tvorové a vypadá to, že jsou to nějací obři. Klidně se ten soví les může skrývat jakoby trochu dál a začne být postupně vidět, až kamera vjede do otvoru lesa.“ Proto platí: **nic se nezjeví naráz a velikosti musí sedět**. Ke třetí ukázce: „Teď se zase objeví z ničeho nic ten soví les.“ Cíl se proto nikdy neprolíná ani neodkrývá z mlhy. Stojí na svém místě od začátku, jen je opravdu daleko (Soví les na konci lesní pěšiny za branou) a roste letem kamery. U otevřených míst jsou tvorové z dálky drobní.
 
 Proti 198.2 je míst šest: k pěti krajům přibyl Prales pod vodopádem, protože tropičtí tvorové nemají kam jinam patřit.
 
