@@ -304,8 +304,8 @@ test('texty: zprávy v rodu strážce, karta Nálady, K čemu podle pírek, bez 
     assert.equal(means('o', 2), 'Od 3 pírek jako strážce zažene parazity a hlídá nepořádek.');
     assert.equal(means('o', 3), 'Jako strážce zažene parazity a hlídá nepořádek, s 5 pírky oddálí i nemoc.');
     assert.equal(means('o', 5), 'Jako strážce zažene parazity, hlídá nepořádek a oddálí nemoc o den.');
-    assert.equal(means('h', 2), 'Od 3 pírek si jako strážce hraje s mládětem a v lese občas něco najde.');
-    assert.equal(means('h', 4), 'Jako strážce si jednou za týden hraje s mládětem a v lese občas něco najde.');
-    assert.equal(means('h', 5), 'Jako strážce si každý třetí den hraje s mládětem a v lese občas něco najde.');
+    assert.equal(means('h', 2), 'Od 3 pírek si jako strážce hraje s mládětem a venku občas něco najde.');
+    assert.equal(means('h', 4), 'Jako strážce si jednou za týden hraje s mládětem a venku občas něco najde.');
+    assert.equal(means('h', 5), 'Jako strážce si každý třetí den hraje s mládětem a venku občas něco najde.');
     for (const t of ['o', 'h']) for (const n of [1, 3, 5]) assert.match(means(t, n), /^[^.]+\.$/, 'jedna věta');
 });

@@ -292,14 +292,15 @@ test('Hnízdo oddíl 31: profil tvora a okno Víc', { skip: !chromium && 'Playwr
         const { context, tab, problems } = await open({ viewport: { width: 390, height: 780 } });
         await openNest(tab);
         await tab.click('[data-action="nest-forest"]');
-        await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="drak"]');
+        await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="kal"]');
+        await nav.landTo(tab, 'hory');
         await tab.waitForSelector('[data-nest-trip]', { state: 'detached', timeout: 8000 }).catch(() => {});
         await tab.click('[data-action="nest-owl"][data-id="drak"]');
         await tab.waitForSelector(`${profile('drak')}[data-tab="o"]`);
         assert.equal(await tab.textContent('#dialog-title'), 'Uhlík');
         assert.match(await tab.textContent('#dialog-overlay [data-profile-hero]'), /Dráček [♂♀] · pohádkový tvor/);
         const sexDrak = await tab.getAttribute('#dialog-overlay [data-profile-sex]', 'data-profile-sex');
-        assert.ok((await tab.textContent('#dialog-overlay [data-profile-hero]')).includes(`${sexDrak === 'm' ? 'Dospělý' : 'Dospělá'} · v Sovím lese`));
+        assert.ok((await tab.textContent('#dialog-overlay [data-profile-hero]')).includes(`${sexDrak === 'm' ? 'Dospělý' : 'Dospělá'} · v horách v oblacích`));
         assert.match(await tab.textContent('#dialog-overlay [data-profile-hero] [data-nest-color="kostliva"]'), /Kostlivá/);
         assert.match(await tab.textContent('#dialog-overlay [data-profile-panel="o"]'), /Znamení úplňku/);
         assert.equal((Nest.parse(await nestState(tab))).c.drak.pet, DAY, 'klepnutí sovu i pohladí');
@@ -353,6 +354,7 @@ test('Hnízdo oddíl 31: profil tvora a okno Víc', { skip: !chromium && 'Playwr
         await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
         await tab.waitForSelector('[data-nest-screen="forest"][data-perch-move] [data-perch-bar]');
         await tab.click('[data-action="nest-perch-cancel"]');
+        await nav.landTo(tab, 'les');
         // Vypustit jinou sovu natrvalo; nejdřív rychlé druhé klepnutí na tutéž sovu (do Nest.PET_DECAY jako při hlazení v hnízdě)
         // profil znovu neotevře, jen dál hladí (hlášení hráče 2. 12. 2026); po delší pauze stejné klepnutí profil otevře znovu.
         // Čas stránky stojí a posouvá ho jen test, takže na rychlosti stroje nezáleží
@@ -397,6 +399,7 @@ test('Hnízdo oddíl 31: profil tvora a okno Víc', { skip: !chromium && 'Playwr
         assert.equal(await taps('kal', 900), 2, 'druhé klepnutí hladí dál');
         await tab.waitForSelector(profile('kal'));
         await closeDialog(tab);
+        await nav.landTo(tab, 'rybnik');
         assert.equal(await taps('axo', 150), 2);
         await tab.waitForTimeout(800);
         assert.equal(await tab.$('#dialog-overlay'), null, 'dvojité klepnutí profil neotevře');
@@ -513,7 +516,8 @@ test('Hnízdo oddíl 31: profil tvora a okno Víc', { skip: !chromium && 'Playwr
             }
             await closeDialog(tab);
             await tab.click('[data-action="nest-forest"]');
-            await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="drak"]');
+            await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="kal"]');
+        await nav.landTo(tab, 'hory');
             await tab.waitForSelector('[data-nest-trip]', { state: 'detached', timeout: 8000 }).catch(() => {});
             await tab.click('[data-action="nest-owl"][data-id="drak"]');
             await tab.waitForSelector(profile('drak'));

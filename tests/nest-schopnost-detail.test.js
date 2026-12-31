@@ -76,10 +76,10 @@ test('Vysvětlení schopnosti: dospělý bez role, s rolí, plná vlastnost a ta
     const fm = (id, f, m) => (Nest.isMasc(s.c[id]) ? m : f);
     // Moudrost dospělého v lese bez role roste učením v lese (oddíl 47); ostatní vlastnosti bez role ne
     const k = rows(s, 'kal', 'm');
-    assert.equal(k.how, `Roste, když se s ${fm('kal', 'ní', 'ním')} v lese učíš (Učit se v profilu).`);
+    assert.equal(k.how, `Roste, když se s ${fm('kal', 'ní', 'ním')} učíš (Učit se v profilu).`);
     assert.match(k.now, /pírk/);
     assert.ok(!/Dnes/.test(k.now), 'dospělý nemá dnešní poznámku');
-    assert.equal(rows(s, 'kal', 'h').how, `${fm('kal', 'Dospělá', 'Dospělý')} roste už jen jako parťák nebo strážce v lese.`);
+    assert.equal(rows(s, 'kal', 'h').how, `${fm('kal', 'Dospělá', 'Dospělý')} roste už jen jako parťák nebo strážce.`);
     assert.equal(rows(s, 'kal', 'h').now, 'Teď neroste.');
     const kp = rows(s, 'kal', 'p');
     assert.equal(kp.how, 'Dospělému tvorovi Pouto roste, jen když je tvůj parťák.');

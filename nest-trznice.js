@@ -155,7 +155,7 @@
                 // Kde (V hnízdě, V jezírku, Na pravěké mýtině): domov podle tabulky domovů
                 const at = isDomov(place) ? DOMOVY[place].where.charAt(0).toUpperCase() + DOMOVY[place].where.slice(1) : 'V hnízdě';
                 // Podmětem je název druhu (dospělý dráček, dospělá želvička): shoda podle rodu druhu
-                if (isAdult(other)) return fail(input, sp ? `${at} ${sp.g === 'm' ? `bydlí dospělý ${who}. Nejdřív ho` : `bydlí dospělá ${who}. Nejdřív ji`} pošli do Sovího lesa.` : `${at} je dospělá sova. Nejdřív ji pošli do Sovího lesa.`);
+                if (isAdult(other)) return fail(input, sp ? `${at} ${sp.g === 'm' ? `bydlí dospělý ${who}. Nejdřív ho` : `bydlí dospělá ${who}. Nejdřív ji`} pošli do krajiny.` : `${at} je dospělá sova. Nejdřív ji pošli do Sovího lesa.`);
                 if (other.hatched) return fail(input, sp ? `${at} už je mládě.` : `${at} už je sovička.`);
             }
             other.w = 'sklad'; other.st = today; other.at = bump(other.at, now);

@@ -101,7 +101,7 @@
     // dospělost zůstaly překvapením (přání hráče 30. 11. 2026). Počítadlo Objeveno = druhy a barvy, které už u hráče vyrostly (zůstávají
     // i po odchodu tvora).
     const Cards = Nest.Cards;
-    const GROUP_NAMES = ['V hnízdě', 'V Sovím lese'];
+    const GROUP_NAMES = ['V hnízdě', 'Venku v krajině'];
     const groupOf = (c) => (!c || !c.hatched || !c.sp ? -1 : Nest.inHome(c) || c.w === 'wait' ? 0 : c.w === 'forest' ? 1 : -1);
     // Karta vzpomínky (okno Vzpomínky): 'd' karta tvora, 'e' karta vejce, '' žádná. Jen vlastní tvor, který odletěl nebo byl vypuštěn
     // do divočiny, a vychladlé vejce s kartou; tvor předaný jinému hráči (dar, výměna, Burza) či do dobrých rukou v Tržnici odnesl

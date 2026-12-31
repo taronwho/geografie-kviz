@@ -42,11 +42,11 @@ test('Vzít domů: krmítko, domov a víc obsazených hnízd', () => {
     const krm = make({ a: adult('Alfa', { sp: 'hyl' }), b: adult('Beta', { sp: 'hyl', w: 'krmitko' }) });
     assert.equal(itemOf(krm, 'a', 'bring').text, 'Vrátí se do Vánočního krmítka. Beta odtud odejde do Sovího lesa.');
     const domov = make({ a: adult('Alfa', { sp: 'dracek' }), b: adult('Beta', { sp: 'dracek', w: Nest.placeOf({ sp: 'dracek' }) }) });
-    assert.equal(itemOf(domov, 'a', 'bring').text, `Vrátí se ${Nest.SITE_INFO[Nest.placeOf({ sp: 'dracek' })].to}. Beta odtud odejde do Sovího lesa.`);
+    assert.equal(itemOf(domov, 'a', 'bring').text, `Vrátí se ${Nest.SITE_INFO[Nest.placeOf({ sp: 'dracek' })].to}. Beta odtud odejde do hor v oblacích.`);
     // Postavená lípa, v obou hnízdech dospělí: hráč si místo vybere v okně; s jedním volným hnízdem prázdné hnízdo
     const bd = { 'lipa|1': ago(9), 'lipa|2': ago(8), 'lipa|3': ago(7) };
     const two = make({ a: adult('Alfa'), b: adult('Beta', { w: 'nest' }), c: adult('Gama', { w: 'lipa' }) }, { bd });
-    assert.equal(itemOf(two, 'a', 'bring').text, 'Vybereš si, kam půjde. Kdo tam teď bydlí, odejde do Sovího lesa.');
+    assert.equal(itemOf(two, 'a', 'bring').text, 'Vybereš si, kam půjde. Kdo tam teď bydlí, odejde do krajiny.');
     const free = make({ a: adult('Alfa'), b: adult('Beta', { w: 'nest' }) }, { bd });
     assert.equal(itemOf(free, 'a', 'bring').text, 'Vrátí se domů do prázdného hnízda.');
 });

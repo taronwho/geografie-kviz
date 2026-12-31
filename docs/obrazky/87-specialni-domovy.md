@@ -21,7 +21,7 @@ Názvy jsou pracovní, texty ve hře určí agent logiky. Soubory: zdroj `brandi
 | `prales` | Mechová větev v pralese | chameleon | plochý mechový polštář na vodorovné větvi |
 | `zidka` | Kamenná zídka | ještěrka | velký plochý kámen na vršku zídky s mateřídouškou |
 | `dvorek` | Kurník na dvorku | slepice | kulaté slaměné hnízdo na bedýnce |
-| `louka` | Louka s lopuchem | beruška | velký list lopuchu v trávě |
+| `louka` | Louka s lopuchem | beruška | velký list lopuchu v trávě (od 31. 12. 2026 bez oblohy, zdroj v díle 156) |
 | `dilna` | Vynálezcova dílna | robot | prošívaný polštář na ponku |
 | `hrad` | Zřícenina hradu | kokatrice | hnízdo z kamenů a slámy mezi cimbuřím |
 | `sopka` | Sopečná jeskyně | salamandra | lože z teplých tmavých oblázků se žhavým středem ve výklenku |

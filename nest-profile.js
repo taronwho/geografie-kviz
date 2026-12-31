@@ -58,7 +58,7 @@
         : !c.re ? Nest.eggLookName(c.eg.s) : Nest.isNatural(c) ? 'Přírodní, jak vypadá doopravdy' : `Nabarvené, ${Nest.eggPatternName(c.eg.s)}`);
     // Kde tvor je (věta do hlavičky a do řádku Kde je)
     const placeText = (state, c) => {
-        if (c.w === 'forest') return 'v Sovím lese';
+        if (c.w === 'forest') return Nest.krajWord(c.sp, 'kde');
         if (c.w === 'sklad') return 've skladu vajec';
         if (c.w === 'wait') return 'u babičky sovy';
         if (c.w === 'krmitko') return 've Vánočním krmítku';
@@ -260,9 +260,9 @@
         const role = sk.partner && sk.guardian ? 'parťák a strážce' : sk.partner ? 'parťák' : sk.guardian ? 'strážce' : '';
         return !v.adult ? `Roste každý den, kdy se o ${fem(c, 'ni', 'něj')} postaráš.`
             : c.w === 'forest' && role ? `Jako ${role} roste pomaleji, asi jednou týdně, když hraješ.`
-                : c.w === 'forest' ? `V lese už neroste. Vyber ${fem(c, 'ji', 'ho')} za parťáka nebo strážce a bude se dál zlepšovat.`
+                : c.w === 'forest' ? `Venku už neroste. Vyber ${fem(c, 'ji', 'ho')} za parťáka nebo strážce a bude se dál zlepšovat.`
                     : Nest.isDivineSp(c.sp) ? 'Dospělý božský tvor už neroste.'
-                    : `${fem(c, 'Dospělá', 'Dospělý')} už neroste. Pošli ${fem(c, 'ji', 'ho')} do lesa a vyber za parťáka nebo strážce.`;
+                    : `${fem(c, 'Dospělá', 'Dospělý')} už neroste. Pošli ${fem(c, 'ji', 'ho')} ${Nest.krajWord(c.sp, 'kam')} a vyber za parťáka nebo strážce.`;
     };
     const skillsHtml = (state, id, today, opts = {}) => {
         const ro = Boolean(opts.readOnly);
@@ -373,8 +373,8 @@
     const bringText = (state, id, to, empty = `Vrátí se ${to}.`) => {
         const other = Nest.bringSwap(state, id);
         if (!other) return empty;
-        if (Nest.HOMES.filter(place => Nest.canBringHome(state, id, place)).length > 1) return 'Vybereš si, kam půjde. Kdo tam teď bydlí, odejde do Sovího lesa.';
-        return `Vrátí se ${to}. ${state.c[other].name || Nest.SPECIES[state.c[other].sp].short} odtud odejde do Sovího lesa.`;
+        if (Nest.HOMES.filter(place => Nest.canBringHome(state, id, place)).length > 1) return 'Vybereš si, kam půjde. Kdo tam teď bydlí, odejde do krajiny.';
+        return `Vrátí se ${to}. ${state.c[other].name || Nest.SPECIES[state.c[other].sp].short} odtud odejde ${Nest.krajWord(state.c[other].sp, 'kam')}.`;
     };
     const moreItems = (state, id, today, opts = {}) => {
         const c = state.c[id];
@@ -432,7 +432,7 @@
             list.push(actBtn('data-profile-act="gd"', icon('za-strazce', lucide(sk.guardian ? 'circle-check' : 'shield-check', 'h-5 w-5'), 'h-7 w-7 -my-1'), sk.guardian ? 'Strážce' : 'Za strážce', { on: sk.guardian }));
             list.push(actBtn('data-profile-act="perch"', icon('prestehovat', lucide('map-pin', 'h-5 w-5'), 'h-7 w-7 -my-1'), 'Přestěhovat'));
         } else if (!inDuel && home(c) && Nest.isAdult(c)) {
-            list.push(actBtn('data-profile-act="forest"', icon('do-lesa', lucide('trees', 'h-5 w-5'), 'h-7 w-7 -my-1'), 'Do lesa', { primary: true }));
+            list.push(actBtn('data-profile-act="forest"', icon('do-lesa', lucide('trees', 'h-5 w-5'), 'h-7 w-7 -my-1'), Nest.krajOf(c.sp) === 'les' ? 'Do lesa' : 'Do krajiny', { primary: true }));
         }
         if (inDuel && c.hatched && c.w !== 'memory') list.push(actBtn('data-profile-act="hrdina"', lucide(opts.hero ? 'circle-check' : 'crown', 'h-5 w-5'), opts.hero ? 'Hrdina' : 'Za hrdinu', { on: Boolean(opts.hero) }));
         if (inDuel) list.push(actBtn('data-duel-play', 'swords', 'Hrát karetní duel', { primary: true }));

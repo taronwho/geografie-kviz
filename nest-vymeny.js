@@ -54,7 +54,7 @@
         // ze skladu a dospělý z lesa
         if (mode !== 'market' && !giftKind(c)) {
             if (!c.hatched) return `${verb} jde vejce ze skladu.`;
-            return isAdult(c) ? `${verb} jde tvor ze Sovího lesa. Nejdřív ho pošli do lesa.` : `Mladý tvor potřebuje tvou péči. ${verb} jde až dospělý tvor ze Sovího lesa.`;
+            return isAdult(c) ? `${verb} jde až tvor, který bydlí v krajině. Nejdřív ho tam pošli.` : `Mladý tvor potřebuje tvou péči. ${verb} jde až dospělý tvor, který bydlí v krajině.`;
         }
         if (cardEscrow(c).length) return 'Karta tohoto tvora je na Burze. Nejdřív ji stáhni z Burzy.';
         if (c.dr && dayNum(today) - dayNum(c.dr) < GIFT_REGIFT_DAYS) return `${mode === 'gift' ? 'Dárek od kamaráda jde darovat dál' : mode === 'market' ? 'Tvora od jiného hráče jde prodat' : 'Tvora od kamaráda jde vyměnit'} až od ${shortDay(addDays(c.dr, GIFT_REGIFT_DAYS))}`;

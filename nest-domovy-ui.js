@@ -336,12 +336,12 @@
                 ? `Ve skladu ${eggs >= 2 && eggs <= 4 ? 'čekají' : 'čeká'} ${plural(eggs, 'vejce', 'vejce', 'vajec')}, ${eggs > 1 ? 'která' : 'které'} sem patří.`
                 : stored.length
                 ? `U babičky sovy ${stored.length >= 2 && stored.length <= 4 ? 'čekají' : 'čeká'} ${plural(stored.length, 'mládě', 'mláďata', 'mláďat')}, ${stored.length > 1 ? 'která' : 'které'} sem patří.`
-                : adult ? `${adult.name || 'Tvor'} je v Sovím lese a může se sem vrátit.`
+                : adult ? `${adult.name || 'Tvor'} je ${Nest.krajWord(adult.sp, 'kde')} a může se sem vrátit.`
                     : guest ? `${guest.name || 'Mládě'} se sem hodí víc než do hnízda a může se přestěhovat.`
                         : `${who.length ? `Z tvorů, které znáš, sem patří ${join(who)}. ` : ''}${crown ? 'Vejce, které sem patří, půjde rovnou sem.' : 'Až se ti vylíhne mládě, které sem patří, nastěhuje se rovnou sem.'}`;
             const button = stored.length
                 ? `<button type="button" data-action="nest-pick-egg" data-place="${place}" class="${BTN} w-full"><i data-lucide="${eggs ? 'archive' : 'house'}" class="h-4 w-4"></i>${eggs ? `Vložit do hnízda (${stored.length})` : `Vzít od babičky (${stored.length})`}</button>`
-                : adult ? `<button type="button" data-action="nest-bring" data-id="${esc(away[0])}" class="${BTN} w-full"><i data-lucide="trees" class="h-4 w-4"></i>Vzít ze Sovího lesa</button>`
+                : adult ? `<button type="button" data-action="nest-bring" data-id="${esc(away[0])}" class="${BTN} w-full"><i data-lucide="trees" class="h-4 w-4"></i>Vzít ${Nest.krajWord(state.c[away[0]].sp, 'z')}</button>`
                     : guest ? `<button type="button" data-action="nest-move-home" data-id="${esc(guests[0])}" data-to="${place}" class="${BTN} w-full"><i data-lucide="house" class="h-4 w-4"></i>Přestěhovat sem</button>` : '';
             return `
                 <div id="nest-${place}" data-nest-screen="${place}" data-nest-empty data-nest-domov="${place}" class="fade-in ${ROOT}">
@@ -432,7 +432,7 @@
                 return { place: r.wait, fresh: false, title: `Patří ${info(r.wait).to}`, text: `Teď tam bydlí ${(who && who.name) || 'jiný tvor'}. Mládě počká ${Nest.whereOf(state.c[r.id].w)}, až se tam uvolní místo.` };
             }
             if (!r.moved) return Nest.isTajne(state.c[r.id].w) ? { place: state.c[r.id].w, fresh: false, title: `Zatím ${Nest.whereOf(state.c[r.id].w)}`, text: 'Hnízda na stromě jsou teď obsazená. Až se některé uvolní, můžeš tam mládě přestěhovat.' } : null;
-            const left = r.left && state.c[r.left] ? ` ${state.c[r.left].name || 'Dospělý tvor'} teď bydlí v Sovím lese.` : '';
+            const left = r.left && state.c[r.left] ? ` ${state.c[r.left].name || 'Dospělý tvor'} teď bydlí ${Nest.krajWord(state.c[r.left].sp, 'kde')}.` : '';
             if (!info(r.moved)) return { place: r.moved, fresh: false, title: `Bydlí ${Nest.whereOf(r.moved)}`, text: `Mládě se tam hned přestěhovalo.${left}` };
             return r.fresh ? { place: r.moved, fresh: true, title: `Nový domov: ${info(r.moved).name}`, text: `Mládě se tam z hnízda hned nastěhovalo.${left}` }
                 : { place: r.moved, fresh: false, title: info(r.moved).name, text: `Mládě se z hnízda hned nastěhovalo ${info(r.moved).to}.${left}` };

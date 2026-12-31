@@ -45,7 +45,7 @@
         return result.ok ? '' : result.reason;
     };
     // Co bude s tím, kdo místo uvolní
-    const fate = (c) => (c.hatched ? `${nameOf(c)} odejde do Sovího lesa. Vyměnit zpátky je můžeš kdykoli.`
+    const fate = (c) => (c.hatched ? `${nameOf(c)} odejde ${Nest.krajWord(c.sp, 'kam')}. Vyměnit zpátky je můžeš kdykoli.`
         : `Vejce se vrátí do skladu, zahřáté dny mu zůstanou. ${Nest.storeKeeps(c) ? 'Ve skladu nevychladne.' : `Ve skladu vydrží ${Nest.STORE_DAYS} dní.`}`);
     const card = (label, c, attr) => `<div ${attr} class="hn-panel flex items-center gap-3 rounded-2xl px-3 py-2">
             ${thumb(c, 'h-14 w-14 shrink-0')}
@@ -95,7 +95,7 @@
                 <span class="shrink-0 rounded-xl bg-brand-700 px-2.5 py-1.5 text-[12.5px] font-black text-white">${other ? 'Vyměnit' : from === 'forest' ? 'Sem' : 'Vložit'}</span>
             </button>`;
         }).join('');
-        const note = swap ? 'Vejce z hnízda se vrátí do skladu, zahřáté dny mu zůstanou.' : adults ? 'Kdo v hnízdě bydlí, odejde do Sovího lesa.' : '';
+        const note = swap ? 'Vejce z hnízda se vrátí do skladu, zahřáté dny mu zůstanou.' : adults ? 'Kdo v hnízdě bydlí, odejde do krajiny.' : '';
         const title = swap ? 'Všude je obsazeno' : from === 'forest' ? `Kam ${c.name ? `půjde ${c.name}` : 'půjde'}?` : c.hatched ? 'Kam mládě půjde?' : list.some(special) ? 'Kam vejce vložíš?' : 'Do kterého hnízda?';
         const shown = Object.fromEntries(list.map(p => [p, Nest.homeId(state, p) || '']));
         dialog(title, `<div data-place-choice class="flex flex-col gap-2">${rows}${note ? `<p data-place-note class="px-0.5 text-[12.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${note}</p>` : ''}</div>`, (event) => {

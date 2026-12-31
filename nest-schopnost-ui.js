@@ -32,8 +32,8 @@
         // Oddíl 47: Odvaha a Hravost podle počtu pírek n (statečný a hravý strážce, hravé sovy v lese; nest-strazce.js)
         o: (c, n = 1) => (n >= 5 ? 'Jako strážce zažene parazity, hlídá nepořádek a oddálí nemoc o den.'
             : n >= 3 ? 'Jako strážce zažene parazity a hlídá nepořádek, s 5 pírky oddálí i nemoc.' : 'Od 3 pírek jako strážce zažene parazity a hlídá nepořádek.'),
-        h: (c, n = 1) => (n >= 5 ? 'Jako strážce si každý třetí den hraje s mládětem a v lese občas něco najde.'
-            : n >= 3 ? 'Jako strážce si jednou za týden hraje s mládětem a v lese občas něco najde.' : 'Od 3 pírek si jako strážce hraje s mládětem a v lese občas něco najde.'),
+        h: (c, n = 1) => (n >= 5 ? 'Jako strážce si každý třetí den hraje s mládětem a venku občas něco najde.'
+            : n >= 3 ? 'Jako strážce si jednou za týden hraje s mládětem a venku občas něco najde.' : 'Od 3 pírek si jako strážce hraje s mládětem a venku občas něco najde.'),
         p: () => 'Zvedá Talent a je potřeba k párování.'
     };
     // Postup k dalšímu pírku slovy (dílky z SPARK_COST se hráči neukazují, pírko se vybarvuje po šestinách)
@@ -74,9 +74,9 @@
         else if (adult && t === 'p') how = ADULT_BOND;
         else if (adult && role) how = `Jako ${sk.partner ? 'parťák' : 'strážce'} roste pomalu, když ${GROW[t](c)}.`;
         // Moudrost dospělého bez role roste učením v Sovím lese (oddíl 47, Nest.learnGrows)
-        else if (adult && t === 'm' && Nest.learnGrows(c)) how = `Roste, když se s ${fem(c, 'ní', 'ním')} v lese učíš (Učit se v profilu).`;
-        else if (adult && t === 'm') how = `Roste v Sovím lese, když se s ${fem(c, 'ní', 'ním')} učíš.`;
-        else if (adult) how = `${fem(c, 'Dospělá', 'Dospělý')} roste už jen jako parťák nebo strážce v lese.`;
+        else if (adult && t === 'm' && Nest.learnGrows(c)) how = `Roste, když se s ${fem(c, 'ní', 'ním')} učíš (Učit se v profilu).`;
+        else if (adult && t === 'm') how = `Roste ${Nest.krajWord(c.sp, 'kde')}, když se s ${fem(c, 'ní', 'ním')} učíš.`;
+        else if (adult) how = `${fem(c, 'Dospělá', 'Dospělý')} roste už jen jako parťák nebo strážce.`;
         else if (t === 'p') how = `Roste, když se s ${fem(c, 'ní', 'ním')} mazlíš a ${care}.`;
         else how = `Roste, když ${GROW[t](c)} a ${care}.`;
         row('how', 'sprout', 'Jak roste', how);

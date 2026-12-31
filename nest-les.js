@@ -2,10 +2,12 @@
 // vypuštění do divočiny, větve po stránkách a stěhování, dárky sov v lese a úroveň moudrosti dospělých v lese.
 // nest.js volá create(ctx) na místě, kde kód dřív byl (pořadí se nemění): ctx dává pomocníky a tabulky nest.js, výstupy jsou
 // dál ve veřejném API Nest.* beze změny. Čistá logika bez DOMu a bez sítě; v Node přes require, v prohlížeči se načte před nest.js.
-(function (root, create) {
+(function (root, factory) {
+    const Kraje = typeof module === 'object' && module.exports ? require('./nest-kraje.js') : root.MudrlantNestKraje;
+    const create = (ctx) => factory(ctx, Kraje);
     if (typeof module === 'object' && module.exports) module.exports = { create };
     else root.MudrlantNestLes = { create };
-})(typeof self !== 'undefined' ? self : this, (ctx) => {
+})(typeof self !== 'undefined' ? self : this, (ctx, Kraje) => {
     'use strict';
     const {
         bump, clone, eggTier, ensureSeed, fail, GAME_ITEMS, grant, has, homeId, HOMES, inHome, isAdult, isCreatureSp, kindOf, lastCare, MAX_PERCH,
@@ -73,24 +75,28 @@
 
     // --- Soví les: dospělé sovy, pohlazení a dárky ---
     const PERCHES = 6;
-    const forest = (state) => Object.keys(state.c).filter(id => state.c[id].w === 'forest').sort((a, b) => (state.c[a].at - state.c[b].at) || (a < b ? -1 : 1));
-    // Větve v lese: { číslo větve: id }. Sova s vybranou větví (pe ≥ 0) sedí na ní (o stejnou větev z dvou zařízení rozhodne novější
-    // stěhování), ostatní v pořadí příletu na první volné. Větve 0–5 jsou 1. stránka, 6–11 druhá…
-    const forestSlots = (state) => {
-        const ids = forest(state);
-        const slots = {};
-        const placed = ids.filter(id => state.c[id].pe >= 0).sort((a, b) => (state.c[b].peAt - state.c[a].peAt) || (a < b ? -1 : 1));
-        const seated = new Set();
-        for (const id of placed) { const p = state.c[id].pe; if (!has(slots, p)) { slots[p] = id; seated.add(id); } }
-        let next = 0;
-        for (const id of ids) {
-            if (seated.has(id)) continue;
-            while (has(slots, next)) next++;
-            slots[next] = id;
-        }
-        return slots;
+    // Dospělí venku; kraj = jen ti, kdo v něm bydlí (podle druhu, nest-kraje.js, oddíl 198)
+    const krajOf = (sp) => Kraje.krajOf(sp);
+    const forest = (state, kraj = '') => Object.keys(state.c).filter(id => state.c[id].w === 'forest' && (!kraj || krajOf(state.c[id].sp) === kraj)).sort((a, b) => (state.c[a].at - state.c[b].at) || (a < b ? -1 : 1));
+    // Místa v kraji (v lese větve): { číslo místa: id }. Tvor s vybraným místem (pe ≥ 0) je na něm (o stejné místo z dvou zařízení
+    // rozhodne novější stěhování), ostatní v pořadí příchodu na prvním volném, kam se hodí (do vody jen vodní). V lese jsou větve 0–5
+    // 1. stránka, 6–11 druhá…
+    const forestSlots = (state, kraj = 'les') => Kraje.arrange(state.c, forest(state, kraj), kraj);
+    const krajPerPage = (kraj = 'les') => Kraje.perPage(kraj);
+    const forestPages = (state, kraj = 'les') => Math.max(1, Math.ceil((Math.max(-1, ...Object.keys(forestSlots(state, kraj)).map(Number)) + 1) / krajPerPage(kraj)));
+    // Kde tvor venku je: { kraj, slot, page }, nebo null
+    const forestSpot = (state, id) => {
+        const c = state.c[id];
+        if (!c || c.w !== 'forest') return null;
+        const kraj = krajOf(c.sp);
+        const slots = forestSlots(state, kraj);
+        const slot = Number(Object.keys(slots).find(key => slots[key] === id));
+        return { kraj, slot, page: Math.floor(slot / krajPerPage(kraj)) };
     };
-    const forestPages = (state) => Math.max(1, Math.ceil((Math.max(-1, ...Object.keys(forestSlots(state)).map(Number)) + 1) / PERCHES));
+    // Kraje, kde někdo bydlí (Soví les vždycky): [{ id, n }]
+    const krajList = (state) => Kraje.ORDER.map(id => ({ id, n: forest(state, id).length })).filter(k => k.n || k.id === 'les');
+    // Slova o kraji tvora: 'kde' (v Sovím lese), 'kam' (do Sovího lesa), 'z' (ze Sovího lesa), 'name'
+    const krajWord = (sp, form = 'kde') => Kraje.KRAJE[krajOf(sp)][form];
     // Přestěhovat sovu na jinou větev (i na jinou stránku); obsazenou větev si sovy vymění. Při prvním stěhování se ostatním sovám
     // jejich větve zapamatují (samočinná změna, čas jen o 1 vyšší: přebije starší stav z účtu, ne stěhování z jiného zařízení), ať se
     // nic samo nepřeskupí, když se nějaká větev uvolní.
@@ -98,7 +104,9 @@
         const c = input.c[id];
         if (!c || c.w !== 'forest') return fail(input, 'Tahle sova v lese není.');
         if (!Number.isInteger(slot) || slot < 0 || slot >= MAX_PERCH) return fail(input, 'Tahle větev neexistuje.');
-        const slots = forestSlots(input);
+        const kraj = krajOf(c.sp);
+        if (!Kraje.fits(kraj, slot, c.sp)) return fail(input, 'Sem se tenhle tvor nehodí.');
+        const slots = forestSlots(input, kraj);
         const from = Number(Object.keys(slots).find(key => slots[key] === id));
         if (from === slot) return { state: input, ok: true, moved: false, swapped: '' };
         const state = clone(input);
@@ -190,7 +198,7 @@
 
     return {
         PERCHES, RELEASE_FEATHERS, WISDOM_GIFT, WISDOM_MAX, WISDOM_REWARDS, WISDOM_XP, bringBlock, bringHome, bringSwap, canBringHome, claimGift, forest, forestPages,
-        forestSlots, giftReady, homeFor, learnWisdom, memories, movePerch, release, sendToForest, wisdomGiftChance, wisdomLevel, wisdomOf,
+        forestSlots, forestSpot, krajList, krajOf, krajPerPage, krajWord, giftReady, homeFor, learnWisdom, memories, movePerch, release, sendToForest, wisdomGiftChance, wisdomLevel, wisdomOf,
         wisdomReady
     };
 });

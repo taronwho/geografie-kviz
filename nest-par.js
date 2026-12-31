@@ -12,8 +12,8 @@
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
     const {
-        addCreature, addDays, AUTO_AT, cleanName, clone, COLOR_IDS, COLORS, colorsFor, creatureSex, eggSpec, ensureSeed, fail, FIXED_SEX, forestSlots, GAME_ITEMS, grant, growOf,
-        has, hash, ID, inHome, inSit, isAdult, isDay, isObject, isReadySp, isSuperSp, isTajne, tajneInfo, maxDay, minDay, newCreature, PERCHES, pickWeighted, rand,
+        addCreature, addDays, AUTO_AT, cleanName, clone, COLOR_IDS, COLORS, colorsFor, creatureSex, eggSpec, ensureSeed, fail, FIXED_SEX, forestSlots, krajList, krajOf, krajPerPage, krajWord, GAME_ITEMS, grant, growOf,
+        has, hash, ID, inHome, inSit, isAdult, isDay, isObject, isReadySp, isSuperSp, isTajne, tajneInfo, maxDay, minDay, newCreature, pickWeighted, rand,
         SPECIES, SPECIES_IDS, STORE_MAX, stored, devDone, rollColor, traitsOf
     } = ctx;
 
@@ -54,8 +54,8 @@
     const ready = (c) => Boolean(c) && c.w === 'forest' && c.hatched && isAdult(c) && pairSp(c.sp);
     const sameLuck = (state, a, b) => rand(state.seed || 'semeno', `par|${[a, b].sort().join('|')}`) < PAIR_SAME;
     // Soused na dvojici větví (větev 2k a 2k + 1, vždy na stejné stránce)
-    const slotOf = (state, id) => { const slots = forestSlots(state); const at = Object.keys(slots).find(key => slots[key] === id); return at === undefined ? -1 : Number(at); };
-    const neighborOf = (state, id, slots = forestSlots(state)) => {
+    const slotOf = (state, id) => { const slots = forestSlots(state, krajOf(state.c[id].sp)); const at = Object.keys(slots).find(key => slots[key] === id); return at === undefined ? -1 : Number(at); };
+    const neighborOf = (state, id, slots = state.c[id] ? forestSlots(state, krajOf(state.c[id].sp)) : {}) => {
         const at = Object.keys(slots).find(key => slots[key] === id);
         return at === undefined ? '' : slots[Number(at) ^ 1] || '';
     };
@@ -70,15 +70,17 @@
         if (sexOf(state, a) === sexOf(state, b) && !sameLuck(state, a, b)) return 'stejne';
         return '';
     };
-    // Všechny páry v lese: [{ a, b, slot (první větev dvojice), same }]
+    // Všechny páry venku: [{ a, b, kraj, slot (první místo dvojice), page, same }]
     const pairs = (state, today) => {
-        const slots = forestSlots(state);
         const out = [];
+        for (const { id: kraj } of krajList(state)) {
+        const slots = forestSlots(state, kraj);
         for (const key of Object.keys(slots).map(Number).filter(n => n % 2 === 0).sort((x, y) => x - y)) {
             const a = slots[key];
             const b = slots[key + 1];
             if (!a || !b || pairBlock(state, a, b, today)) continue;
-            out.push({ a, b, slot: key, page: Math.floor(key / PERCHES), same: sexOf(state, a) === sexOf(state, b) });
+            out.push({ a, b, kraj, slot: key, page: Math.floor(key / krajPerPage(kraj)), same: sexOf(state, a) === sexOf(state, b) });
+        }
         }
         return out;
     };
@@ -209,7 +211,7 @@
     const originOf = (state, id) => {
         const c = state.c[id];
         if (!c) return { z: '', text: '' };
-        if (c.rd) return c.rd.z === 'par' ? { z: 'par', text: 'Z páru v Sovím lese' } : { z: 'adopce', text: 'Adoptované vejce' };
+        if (c.rd) return c.rd.z === 'par' ? { z: 'par', text: c.hatched || knownEgg(state, c) ? `Z páru ${krajWord(c.sp)}` : 'Od páru jiného hráče' } : { z: 'adopce', text: 'Adoptované vejce' };
         if (c.dr) return c.od === 'Mudrlant' ? { z: 'mudrlant', text: 'Dárek od Mudrlanta' } : { z: 'hrac', text: c.od ? `Od jiného hráče: ${c.od}` : 'Od jiného hráče' };
         if (c.bal) return { z: 'balicek', text: 'Z balíčku karet' };
         const rules = [
@@ -223,10 +225,11 @@
         const hit = rules.find(([re]) => re.test(born));
         return hit ? { z: hit[1], text: hit[2] } : { z: '', text: 'Původ se nezapsal' };
     };
-    const WHERE_TEXT = { forest: 'v Sovím lese', sklad: 've skladu vajec', wait: 'u babičky sovy', krmitko: 've Vánočním krmítku' };
+    const WHERE_TEXT = { sklad: 've skladu vajec', wait: 'u babičky sovy', krmitko: 've Vánočním krmítku' };
     const whereText = (c) => {
         if (!c) return '';
         if (c.w === 'memory') return c.end === 'wild' ? 'v divočině' : ['gift', 'trade', 'sold', 'burza'].includes(c.end) ? 'u jiného hráče' : 've vzpomínkách';
+        if (c.w === 'forest') return krajWord(c.sp);
         return WHERE_TEXT[c.w] || (isTajne(c.w) ? tajneInfo(c.w).where : 'v hnízdě');
     };
     // Rodič, jak ho ukázat: živý tvor ve hře (stejné semínko a druh), jinak zápis z rodokmenu
@@ -254,17 +257,17 @@
             return { can: true, partner, same, since: (c.pr && c.pr.i === partner && c.pr.d) || today, due, full: Boolean(due) && due <= today && stored(state).length >= STORE_MAX };
         }
         if (!isAdult(c)) return { can: false, why: 'Pár si najde až v dospělosti.' };
-        if (c.w !== 'forest') return { can: false, why: 'Teď není v Sovím lese.' };
+        if (c.w !== 'forest') return { can: false, why: `Teď není ${krajWord(c.sp)}.` };
         const own = pouto(state, id, today);
         if (own < PAIR_POUTO) return { can: false, why: `Na pár je potřeba Pouto ${PAIR_POUTO}, teď má ${own}.` };
         const nb = neighborOf(state, id);
-        if (!nb) return { can: false, why: 'Vedlejší větev je volná.' };
+        if (!nb) return { can: false, why: 'Místo hned vedle je volné.' };
         const nc = state.c[nb];
         const nname = nc.name || (SPECIES[nc.sp] ? SPECIES[nc.sp].short : 'Soused');
         const block = pairBlock(state, id, nb, today);
-        if (block === 'druh' || block === 'ready') return { can: false, why: `Na vedlejší větvi je ${nname}, jiný druh.` };
-        if (block === 'pouto-b') return { can: false, why: `${nname} z vedlejší větve má málo Pouta.` };
-        return { can: false, why: `S tvorem ${nname} z vedlejší větve pár netvoří.` };
+        if (block === 'druh' || block === 'ready') return { can: false, why: `Hned vedle bydlí ${nname}, jiný druh.` };
+        if (block === 'pouto-b') return { can: false, why: `${nname} hned vedle má málo Pouta.` };
+        return { can: false, why: `S tvorem ${nname} hned vedle pár netvoří.` };
     };
     // Vejce, u kterého hráč druh zná: od jeho vlastního páru. U vejce od jiného hráče (dárek, výměna, Burza) se rodiče i druh ukážou až po vylíhnutí
     const knownEgg = (state, c) => Boolean(c && !c.hatched && c.rd && !c.dr && SPECIES[c.sp]) && c.rd.h === seedMark(state);
@@ -330,7 +333,7 @@
     // Partner na vedlejší větev: nový dospělý stejného druhu (opačného pohlaví, nebo stejného, který s tvorem pár opravdu utvoří)
     const devPair = (input, id, today, now = Date.now(), same = false) => {
         const c = input.c[id];
-        if (!ready(c)) return fail(input, 'Partnera jde najít jen dospělému v Sovím lese (ne super vzácnému tvorovi).');
+        if (!ready(c)) return fail(input, 'Partnera jde najít jen dospělému, který už bydlí venku (ne super vzácnému tvorovi).');
         const state = clone(input);
         const seed = ensureSeed(state);
         const at = slotOf(state, id);
