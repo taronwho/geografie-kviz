@@ -3808,6 +3808,9 @@ button.pas-odkaz { text-decoration: underline; text-decoration-color: rgb(110 76
 .hn-fxbox > .hn-sip { display: none; }
 /* Bublina „Pamatuju si“ (nest-ui.js sayLater): vždy celá ve scéně nahoře, s cedulkami hnízd vpravo (.hn-say-side) končí před nimi;
    ocásek míří dolů k tvorovi. Spící tvor mumlá ze spaní (.hn-say-sleep: kurzíva, tlumenější). */
+/* Počítadlo hnízd pod tvorem (1/9) leží na místě bubliny: dokud tvor mluví, ustoupí */
+[data-nest-stage] [data-place-dots] { transition: opacity 200ms ease; }
+[data-nest-stage]:has(.hn-say) [data-place-dots] { opacity: 0; }
 .hn-say {
     left: 0.5rem; top: 0.5rem; z-index: 3; width: max-content; max-width: min(calc(100% - 1rem), 20rem); padding: 0.4rem 0.65rem;
     border-radius: 1rem; color: #3a2716; background: rgb(255 251 240 / 0.96); box-shadow: 0 0 0 1px rgb(133 92 50 / 0.3), 0 6px 14px -6px rgb(30 15 5 / 0.6);
