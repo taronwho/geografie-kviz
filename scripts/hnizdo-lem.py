@@ -26,7 +26,15 @@ def cisti(d, f, okno):
     zbyt = (reg & (a > 90)).sum()
     g = np.asarray(Image.fromarray((nd.binary_dilation(reg, iterations=1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.6))).astype(np.float32) / 255
     m[..., 3] = (a * (1 - np.clip(g * 1.25, 0, 1))).astype(np.uint8)
-    Image.fromarray(m).save(p, quality=80, method=6); return zbyt
+    # Uložit bezztrátově (jako hnizdo-art.py) a stejné místo uvolnit i v masce s křídly, kde vrstva křídel nic nekreslí
+    Image.fromarray(m).save(p, lossless=True, quality=100, method=4)
+    k = f'{A}/hnizdo-{d}-{f}-kridla'
+    if os.path.exists(f'{k}-scena.webp'):
+        w = np.asarray(Image.open(f'{k}.webp').convert('RGBA').resize((512, 512)))[..., 3]
+        q = np.asarray(Image.open(f'{k}-scena.webp').convert('RGBA')).copy()
+        q[..., 3] = np.where(w < 10, np.minimum(q[..., 3], m[..., 3]), q[..., 3])
+        Image.fromarray(q).save(f'{k}-scena.webp', lossless=True, quality=100, method=4)
+    return zbyt
 if __name__ == '__main__':
     jen = [x for x in sys.argv[1:] if not x.startswith('--')]
     for d in jen or KDE:
