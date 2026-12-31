@@ -726,7 +726,8 @@
         // posouvání stránky (scéna má touch-action: pan-y), vodorovně = swipe. Netýká se cedulek a tlačítek scény ani tažení věcí
         // z inventáře (začíná pod scénou); z tvora jde přejet také, klepnutí po přejetí se zahodí (pomazlení podržením se pohybem
         // zruší samo). Na kraji pořadí se obrazovka jen pružně pohne. Při „omezit pohyb“ se přepne hned.
-        const SWIPE_SKIP = 'button:not([data-nest-creature]), a, input, [data-care-drag], [data-cure-drag], [data-place-switch]';
+        // Tah smí začít i na přepravce se skladem (stojí u levého kraje, odkud se táhne doprava)
+        const SWIPE_SKIP = 'button:not([data-nest-creature]):not([data-action="nest-sklad"]), a, input, [data-care-drag], [data-cure-drag], [data-place-switch]';
         let swipe = null;
         const swipeNeighbors = () => {
             const places = shownPlaces(load());
