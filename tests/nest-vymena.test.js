@@ -40,7 +40,7 @@ test('co jde darovat: vejce ze skladu a dospělý z lesa, mladý tvor ani tvor d
     assert.equal(y.ok, false);
     assert.match(y.reason, /Mladý tvor potřebuje tvou péči/);
     const home = player('alice', { kal: adult({ w: 'nest' }) });
-    assert.match(Nest.canGift(home, 'kal', DAY).reason, /Nejdřív ho pošli do lesa/);
+    assert.match(Nest.canGift(home, 'kal', DAY).reason, /Nejdřív ho tam pošli/);
     assert.equal(Nest.canGift(s, 'nikdo', DAY).ok, false);
     for (const r of [Nest.canGift(s, 'tvor', DAY), Nest.canGift(home, 'kal', DAY)]) assert.doesNotMatch(r.reason, /…|\.\.\.$/);
 });

@@ -168,7 +168,7 @@ test('Hnízdo oddíl 37: páry, rodokmen, novinky a návštěvy', { skip: !chrom
             await tab.waitForSelector('#dialog-overlay [data-pedigree="tvor"]');
             assert.equal(await tab.locator('#dialog-overlay [data-pedigree-parent]').count(), 2);
             assert.match(await tab.locator('#dialog-overlay [data-pedigree-origin]').textContent(), /Z páru v Sovím lese/);
-            assert.match(await tab.locator(`#dialog-overlay [data-pedigree-parent="${F}"]`).textContent(), /Hvězda\s*♀[\s\S]*V Sovím lese/);
+            assert.match(await tab.locator(`#dialog-overlay [data-pedigree-parent="${F}"]`).textContent(), /Hvězda\s*♀[\s\S]*[Vv] Sovím lese/);
             await assertFits(tab, `${label}: rodokmen mláděte`);
             await assertClean(tab, `${label}: rodokmen mláděte`);
             await shot(tab, `par-rodokmen-${viewport.width}-${colorScheme}`);

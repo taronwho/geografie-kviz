@@ -159,6 +159,8 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
         const id = Object.keys(grown.c).find(key => grown.c[key].sp === 'tucnak');
         const les = await open({ state: seen(Nest.sendToForest(grown, id, DAY, 60).state), viewport: { width: 390, height: 780 } });
         await les.tab.click('[data-action="nest-forest"]');
+        await les.tab.waitForSelector('[data-nest-screen="forest"]');
+        await nav.landTo(les.tab, 'hory'); // tučňák bydlí nahoře u ledové vody
         await les.tab.waitForSelector('[data-action="nest-owl"]');
         await les.tab.waitForTimeout(500);
         const told = await klepej(les.tab, '[data-action="nest-owl"]');
@@ -264,7 +266,7 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
             await tab.waitForSelector('[data-nest-screen="utes"][data-nest-empty][data-nest-domov="utes"]');
             await tab.waitForTimeout(300);
             const panel = await tab.textContent('[data-nest-screen="utes"] [data-nest-empty-panel]');
-            assert.match(panel, /je v Sovím lese/);
+            assert.match(panel, /je na pobřeží/);
             assert.doesNotMatch(panel, /…|\.\.\./);
             await fitOk(tab, `${label} prázdný útes`);
             await shot(tab, `prazdny-utes-${viewport.width}-${colorScheme}`);
@@ -283,7 +285,7 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
         await tab.waitForSelector('[data-nest-screen="jezirko"][data-nest-empty]');
         await tab.waitForTimeout(300);
         const panel = await tab.textContent('[data-nest-screen="jezirko"] [data-nest-empty-panel]');
-        assert.match(panel, /je v Sovím lese/);
+        assert.match(panel, /je na louce u rybníka/);
         assert.doesNotMatch(panel, /vejce|vajec/i, 'o vejci ve skladu nic');
         assert.equal(await tab.$('[data-nest-screen="jezirko"] [data-nest-empty-panel] [data-action="nest-pick-egg"]'), null, 'vejce se do domova nevkládá');
         await fitOk(tab, 'prázdné jezírko');
@@ -361,7 +363,7 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
         await tab.waitForTimeout(300);
         await tab.click('[data-nest-screen="tajne1"] [data-action="nest-hatch"]');
         await tab.waitForSelector('#dialog-overlay [data-hatch-home]', { timeout: 15000 });
-        assert.match(await tab.textContent('#dialog-overlay [data-hatch-home]'), /Mládě se z hnízda hned nastěhovalo do dračí sluje\. .+ teď bydlí v Sovím lese\./);
+        assert.match(await tab.textContent('#dialog-overlay [data-hatch-home]'), /Mládě se z hnízda hned nastěhovalo do dračí sluje\. .+ teď bydlí v horách v oblacích\./);
         await fitOk(tab, 'okno jména, nastěhování');
         await shot(tab, 'lihnuti-nastehovani-390-dark');
         assert.deepEqual(problems, []);

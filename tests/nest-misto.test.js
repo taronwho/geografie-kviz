@@ -76,7 +76,7 @@ test('Vzít do hnízda k dospělému: zeptá se, ukáže ho a řekne, že odejde
     const free = press(make({ a: adult('Alfa') }), 'a', 'nest-bring');
     assert.deepEqual([free.out.dialogs.length, free.homes()], [0, { a: 'nest' }]);
     const two = press(make({ a: adult('Alfa'), b: adult('Beta', { w: 'nest' }), c: adult('Gama', { w: 'lipa' }) }, LIPA), 'a', 'nest-bring');
-    assert.match(plain(two.last.html), /Vymění se s: Beta Vyměnit .*Vymění se s: Gama Vyměnit Kdo v hnízdě bydlí, odejde do Sovího lesa\.$/);
+    assert.match(plain(two.last.html), /Vymění se s: Beta Vyměnit .*Vymění se s: Gama Vyměnit Kdo v hnízdě bydlí, odejde do krajiny\.$/);
     // Domov a krmítko (bez výběru místa) se ptají taky
     const home = Nest.placeOf({ sp: 'dracek' });
     const sluj = press(make({ a: adult('Alfa', { sp: 'dracek' }), b: adult('Beta', { sp: 'dracek', w: home }) }), 'a', 'nest-bring');

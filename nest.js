@@ -30,6 +30,7 @@
     // (nest-par.js), upozornění při problému (nest-upozorneni.js), rodné jméno a zvykání na nové jméno (nest-jmeno.js), obaly dárků (nest-obaly.js)
     const Karty = typeof module === 'object' && module.exports ? require('./nest-karty.js') : root.MudrlantNestKarty;
     const Trznice = typeof module === 'object' && module.exports ? require('./nest-trznice.js') : root.MudrlantNestTrznice;
+    const Kraje = typeof module === 'object' && module.exports ? require('./nest-kraje.js') : root.MudrlantNestKraje;
     const Les = typeof module === 'object' && module.exports ? require('./nest-les.js') : root.MudrlantNestLes;
     const Vymeny = typeof module === 'object' && module.exports ? require('./nest-vymeny.js') : root.MudrlantNestVymeny;
     // Výměna čehokoliv mezi přáteli: balíček za balíček (nest-smena.js, docs/sovicka/44-vymena-cehokoliv.md)
@@ -3128,7 +3129,7 @@
     // Soví les: do lesa a domů, vypuštění, větve, dárky a úroveň moudrosti (docs/SOVICKA.md oddíly 14 a 26; nest-les.js)
     const {
         PERCHES, RELEASE_FEATHERS, WISDOM_GIFT, WISDOM_MAX, WISDOM_REWARDS, WISDOM_XP, bringBlock, bringHome, bringSwap, canBringHome, claimGift, forest, forestPages,
-        forestSlots, giftReady, homeFor, learnWisdom, memories, movePerch, release, sendToForest, wisdomGiftChance, wisdomLevel, wisdomOf,
+        forestSlots, forestSpot, giftReady, krajList, krajOf, krajPerPage, krajWord, homeFor, learnWisdom, memories, movePerch, release, sendToForest, wisdomGiftChance, wisdomLevel, wisdomOf,
         wisdomReady
     } = Les.create({
         bump, clone, eggTier, ensureSeed, fail, GAME_ITEMS, grant, has, homeId, HOMES, inHome, isAdult, isCreatureSp, kindOf, lastCare, MAX_PERCH,
@@ -3203,7 +3204,7 @@
         devPair, devPairEgg, devVisit, greetVisit, keepsWarm, kidsOf, knownEgg, mergePar, originOf, pairInfo, pairNews, pairOf, pairs, pairSp, parColor, pedigree,
         seeNews, seedMark, settlePairs, sexOf, sexSign, sexWord, visitOf
     } = Par.create({
-        addCreature, addDays, AUTO_AT, cleanName, clone, COLOR_IDS, COLORS, colorsFor, creatureSex, eggSpec, ensureSeed, fail, FIXED_SEX, forestSlots, GAME_ITEMS,
+        addCreature, addDays, AUTO_AT, cleanName, clone, COLOR_IDS, COLORS, colorsFor, creatureSex, eggSpec, ensureSeed, fail, FIXED_SEX, forestSlots, krajList, krajOf, krajPerPage, krajWord, GAME_ITEMS,
         grant, growOf, has, hash, ID, inHome, inSit, isAdult, isDay, isObject, isReadySp, isSuperSp, isTajne, tajneInfo: Domovy.tajneInfo, maxDay, minDay, newCreature, PERCHES, pickWeighted,
         rand, rollColor, SPECIES, SPECIES_IDS, STORE_MAX, stored, devDone: (...args) => devDone(...args), serialOf: (...args) => serialOf(...args),
         traitsOf: (...args) => traitsOf(...args)
@@ -5278,7 +5279,7 @@
         EGG_SHAPES, EGG_COLORS, EGG_TIERS, eggTierName, EGG_PRICE, STORE_MAX, STORE_DAYS, storeKeeps, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER, PARASITE_FROM, DIRTY_AFTER, PARASITE_AFTER, MESS_LEVELS, dirtDays, messInfo,
         OFFER_AFTER_ANSWERS, OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, SURPRISE_SUPER, SURPRISE_RARE, VYZVA_MAX, VYZVA_FEATHERS, PERCHES, MARKET_ITEMS, inSeason, marketItems, CHEST_DECO,
         dayNum, dayKey, addDays, hash, rand, emptyState, parse, forAccount, isEmpty, effDays, addEff, inSit, activeSit,
-        growth, phaseOf, phaseInfo, scaleOf, hatchReady, ZRANI, ZRANI_TEXTS, eggAlt, eggAsks, eggSps, hatchAt, ripen, ripening, isAdult, eggInNest, waiting, sendToForest, bringBlock, bringHome, bringSwap, canBringHome, release, RELEASE_FEATHERS, tournamentReward, TOURNAMENT_EGG_PAUSED, chestReward, CHEST_EGG, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, nounMasc, creatureSex, mood, warning, nestId, stored, forest, memories,
+        growth, phaseOf, phaseInfo, scaleOf, hatchReady, ZRANI, ZRANI_TEXTS, eggAlt, eggAsks, eggSps, hatchAt, ripen, ripening, isAdult, eggInNest, waiting, sendToForest, bringBlock, bringHome, bringSwap, canBringHome, release, RELEASE_FEATHERS, tournamentReward, TOURNAMENT_EGG_PAUSED, chestReward, CHEST_EGG, forestSlots, forestPages, forestSpot, krajList, krajOf, krajPerPage, krajWord, Kraje, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, nounMasc, creatureSex, mood, warning, nestId, stored, forest, memories,
         balance, commonCount, settle, care, cure, boost, hatch, rename, pet, reward, offerDue, acceptOffer, declineOffer,
         // Oddíl 41: rodné jméno a zvykání dospělého na nové jméno
         JMENO_DNY, cancelRename, nameInfo, devNameNow, nameFor, namesFor,

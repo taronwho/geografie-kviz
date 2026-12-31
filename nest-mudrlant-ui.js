@@ -106,7 +106,7 @@
         const BOX_ADD = {
             e: ['egg', 'Přidat vejce', 'BOX_EGG_MAX', 'vajec', 'Klepnutím na vejce ho z balíčku zase odebereš.', (c) => ({ art: thumb(c, 'h-8 w-8'), name: `${Nest.eggName(c)}${grownText(c)}` })],
             k: ['karta', 'Přidat kartu', 'BOX_CARD_MAX', 'karet', 'Klepnutím na kartu ji z balíčku zase odebereš.', (k) => ({ art: chosenCard(k), name: `karta ${Nest.SPECIES[k.sp].short}, ${styleName(k.s)}` })],
-            t: ['tvor', 'Přidat tvora', 'BOX_BEING_MAX', 'tvory', 'Dospělý přijde do lesa, mladý do volného hnízda.', (c) => ({ art: thumb(BalickyUi ? BalickyUi.beingLook(Nest, c) : c, 'h-8 w-8'), name: `${c.name || Nest.SPECIES[c.sp].short}${grownText(c)}` })],
+            t: ['tvor', 'Přidat tvora', 'BOX_BEING_MAX', 'tvory', 'Dospělý přijde do krajiny, mladý do volného hnízda.', (c) => ({ art: thumb(BalickyUi ? BalickyUi.beingLook(Nest, c) : c, 'h-8 w-8'), name: `${c.name || Nest.SPECIES[c.sp].short}${grownText(c)}` })],
             u: ['pomucka', 'Přidat pomůcku', '', '', 'Nejvýš tolik, kolik jich hráč může mít. Klepnutím na pomůcku ji zase odebereš.', ([id, n]) => ({ art: `${PomuckyUi ? PomuckyUi.picHtml({ img, Nest }, id, 'h-8 w-8') : ''}<span class="hn-chip absolute -right-1 -top-1.5 rounded-full px-1 text-[9.5px] font-black tabular-nums">${n}</span>`, name: `${Nest.POMUCKY[id].name} ${n}×` })],
             p: ['pack', 'Přidat balíček karet', 'BOX_PACK_MAX', 'balíčky karet', 'Klepnutím na balíček ho zase odebereš.', (t) => ({ art: packPic(t, 'h-9 w-[1.6rem]'), name: Nest.packTypeName(t) })]
         };

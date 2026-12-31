@@ -637,7 +637,7 @@ test('vzpomínka není v albu, otevře se ze Vzpomínek: karty jen u vypuštěn�
     assert.deepEqual(Album.albumCards(s).map(x => `${x.id}${x.ck ? `|${x.ck}` : ''}`), ['zije|e', 'zije']);
     assert.deepEqual(Album.orderedCards(s, 'tvorove').map(x => x.ak), ['t:zije:e', 't:zije']);
     assert.doesNotMatch(Album.albumHtml(s), /Vzpomínky/);
-    assert.match(Album.albumHtml(s), /V Sovím lese 2/);
+    assert.match(Album.albumHtml(s), /Venku v krajině 2/);
     // Ve Vzpomínkách se otevře karta jen vlastního vypuštěného či odletěného tvora a vychladlého vejce s kartou
     const kinds = Object.fromEntries(Object.keys(s.c).map(id => [id, Album.memoryCard(s.c[id])]));
     assert.deepEqual(kinds, { zije: '', divo: 'd', odlet: 'd', dar: '', vymena: '', prodej: '', burza: '', trh: '', studene: 'e', bezkarty: '' });

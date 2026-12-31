@@ -314,7 +314,8 @@ test('Hnízdo oddíl 23: sběratelská karta, schopnosti, parťák a strážce, 
         const { context, tab, problems } = await open({ share: 'files' });
         await openNest(tab);
         await tab.click('[data-action="nest-forest"]');
-        await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="drak"]');
+        await tab.waitForSelector('[data-nest-screen="forest"]');
+        await nav.landTo(tab, 'hory');
         await tab.click('[data-action="nest-owl"][data-id="drak"]');
         await tab.waitForSelector('#dialog-overlay [data-nest-profile="drak"]');
         await assertFits(tab, 'profil tvora v lese');

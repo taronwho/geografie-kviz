@@ -285,7 +285,7 @@
         const miniUrls = new Map(); // malé obrázky karet v řadě (klíč = tvor, karta a styl)
         const profileScene = (c) => {
             const tod = timeOfDay(pragueHour());
-            if (c.w === 'forest') return lesBg(tod);
+            if (c.w === 'forest') { const kraj = Nest.krajOf(c.sp); return kraj === 'les' ? lesBg(tod) : `${Nest.ART}/krajina/${kraj}-${tod}.webp`; }
             // Vejce má pozadí podle toho, kde se zahřívá (Nest.kindFor: Tajemné hnízdo, krmítko, nebo strom), tvor podle svého domova
             const kind = Nest.kindFor(c);
             return Nest.sceneArt(Nest.inHome(c) ? c.w : kind === 'tajne' ? Nest.tajneSlots(c)[0] : kind, tod);
@@ -550,10 +550,9 @@
                     deps.closeDialog();
                     ctl.forestMove = id;
                     ctl.forestPick = id;
-                    const slots = Nest.forestSlots(load());
-                    const at = Number(Object.keys(slots).find(key => slots[key] === id));
-                    if (Number.isFinite(at)) ctl.forestPage = Math.floor(at / Nest.PERCHES);
-                    if (ctl.view === 'forest') render(); else open('forest');
+                    const at = Nest.forestSpot(load(), id);
+                    if (at) { ctl.kraj = at.kraj; ctl.forestPage = at.page; }
+                    if (ctl.view === 'forest') render(); else { ctl.view = 'forest'; render(); }
                     return;
                 }
                 if (what === 'forest') { confirmSend(id, backToProfile(id)); return; }
