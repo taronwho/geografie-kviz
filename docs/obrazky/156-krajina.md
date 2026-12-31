@@ -101,4 +101,4 @@ Rozmazaný okraj krajiny, jiné světlo kolem hnízd a obloha u berušky. Vše `
 Celkem 12 obrazů po 859 kr. a jeden za 61 kr., asi 10 400 kr. Denní vrstvy a scénu louky z nich skládá `scripts/krajina-pokus/lety/opravy.py`. Jeden let se přegeneruje `JEN=louka python3 scripts/krajina-vrstvy.py hnizda`. Lípa se stmívá podle vlastní scény, okolí listu má vlastní soumrak a noc.
 
 ### Soubory pro aplikaci
-`python3 scripts/krajina-vrstvy.py [krajina|mista|hnizda|les]` udělá ze zdrojů v `branding/krajina/` soubory `icons/hnizdo/krajina/` (WebP, 124 souborů, asi 25 MB, stahují se jen potřebné): krajina, místa s měkkým průhledným okrajem, vrstvy letů `let-<hnízdo>-<krok>` a vrstvy vjezdu do lesa `les-*`, vše pro den, soumrak a noc.
+`python3 scripts/krajina-vrstvy.py [krajina|mista|hnizda|les]` udělá ze zdrojů v `branding/krajina/` soubory `icons/hnizdo/krajina/` (WebP, 121 souborů, asi 25 MB, stahují se jen potřebné): krajina, místa s měkkým průhledným okrajem, vrstvy letů `let-<hnízdo>-<krok>` a vrstvy vjezdu do lesa `les-*`, vše pro den, soumrak a noc.
