@@ -552,6 +552,8 @@ Edit this image: change only the time of day to a calm clear night. A dark blue 
 
 #### Nebeská terasa (`nebesa`, noh)
 
+**Nové obrázky od 31. 12. 2026:** uživatel si všiml, že některé stuhy visí jen tak ve vzduchu. Všechny tři doby mají stuhy uvázané na sloupu, hnízdo zůstalo na stejném místě. Generace a kredity jsou v oddílu 156, zdroje níž jsou původní.
+
 ##### 2563. `nebesa-den.jpg` – Nebeská terasa, den – ✅ použito
 
 ```
