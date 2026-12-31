@@ -62,7 +62,7 @@ Kdo dýchá pod vodou (kapr koi, krevetka, mořský koník, axolotl, chobotnice)
 Celá káď je za tvorem, přední stěna s vodou před ním, takže nohy zmizí v kádi a hladina jde tvorovi po bocích. Kareta a Lochneska dýchají
 vzduch a sedí jako ostatní.
 
-- `nest-kad-ui.js`: `wrap` pro les a cestu z hnízda do lesa a zpátky, `sticker` pro kopii pod prstem při stěhování, `files` pro stažení
+- `nest-kad-ui.js`: `wrap` pro les, cestu z hnízda do lesa a zpátky i kopii pod prstem při stěhování, `files` pro stažení
   předem. Při stěhování mezi větvemi jde káď s tvorem. Při pohlazení a v klidu poskočí jen tvor, káď i její stín stojí. Při cestě z hnízda
   se káď na začátku objeví a při cestě domů na konci zmizí. Vypuštěný tvor se i s kádí rozplyne, tvor bez křídel odejde stranou.
 - Z jednoho obrázku dělá `scripts/hnizdo-kad.py` celou káď i přední stěnu (prompt a cena v `docs/obrazky/126-ryba-kreveta-dinosauri.md`).

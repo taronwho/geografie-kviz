@@ -614,18 +614,32 @@ test('talent zesílil: oznámení jednou za úroveň a tvora (c.tn), čištění
 });
 
 test('dnešní péče: body dne pro Pouto (strop 4), rada podle toho, co dnes ještě nebylo, velká péče; jen mládě, kterému Pouto roste', () => {
-    const kid = (act, more = {}) => young({ sp: 'hyl', hatchedAgo: 10, grown: 8, act, extra: { sb: { p: 3 }, ...more } });
+    const kid = (n, more = {}) => young({ sp: 'hyl', hatchedAgo: 10, grown: 8, extra: { sb: { p: 3 }, ...(n ? { pc: { [DAY]: n } } : {}), ...more } });
     const care = (s) => Nest.careToday(s, s.c.tvor, 'tvor', DAY);
-    assert.deepEqual(care(kid(null)), { points: 0, of: 4, big: false, tip: 'pet' });
-    assert.deepEqual(care(kid({ [DAY]: { p: 1 } })), { points: 1, of: 4, big: false, tip: 'pet' });
-    assert.equal(care(kid({ [DAY]: { p: 3 } }, { pet: DAY })).tip, 'jidlo', 'pomazlený: oblíbené jídlo');
-    assert.equal(care(kid({ [DAY]: { p: 3 } }, { pet: DAY, done: { hlad: DAY } })).tip, 'spanek', 'nakrmený: uspat pro radost');
-    assert.deepEqual(care(kid({ [DAY]: { p: 7 } })), { points: 4, of: 4, big: true, tip: '' }, 'strop zobrazení 4');
+    assert.deepEqual(care(kid(0)), { points: 0, of: 4, big: false, tip: 'pet' });
+    assert.deepEqual(care(kid(1)), { points: 1, of: 4, big: false, tip: 'pet' });
+    assert.equal(care(kid(3, { pet: DAY })).tip, 'jidlo', 'pomazlený: oblíbené jídlo');
+    assert.equal(care(kid(3, { pet: DAY, done: { hlad: DAY } })).tip, 'spanek', 'nakrmený: uspat pro radost');
+    assert.deepEqual(care(kid(7)), { points: 4, of: 4, big: true, tip: '' }, 'strop zobrazení 4');
     // Pomazlení přidá 2 body jen poprvé za den
-    let s = kid({ [DAY]: { p: 1 } });
+    let s = kid(1);
     s = Nest.pet(s, 'tvor', DAY).state;
     assert.deepEqual(care(s), { points: 3, of: 4, big: false, tip: 'jidlo' });
     assert.equal(care(Nest.pet(s, 'tvor', DAY).state).points, 3);
+    // Péče o jiného tvora se nepočítá (31. 12. 2026: tvor bez péče ukazoval 4 ze 4), ani starý společný záznam dne
+    const two = young({ sp: 'hyl', hatchedAgo: 10, grown: 8, act: { [DAY]: { p: 9 } }, extra: { sb: { p: 3 } }, forest: { mistr: { sp: 'hyl' } } });
+    assert.equal(care(Nest.pet(two, 'mistr', DAY).state).points, 0);
+    assert.equal(Nest.note(kid(1), 'spanek', { today: DAY, id: 'tvor' }).state.c.tvor.pc[DAY], 2, 'uspání pro radost uspanému tvorovi');
+    assert.equal(Nest.note(kid(1), 'spanek', { today: DAY }).changed, false);
+    // Dva telefony: vyšší počet bodů dne, uložení i načtení záznam zachová
+    assert.deepEqual(Nest.merge(kid(3), kid(2), DAY, NOW).c.tvor.pc, { [DAY]: 3 });
+    assert.deepEqual(Nest.parse(kid(3)).c.tvor.pc, { [DAY]: 3 });
+    // Pouto poroste jen tomu, kdo velkou péči dostal; do 30. 12. 2026 platí i starý společný záznam
+    const late = '2027-01-10';
+    const lone = { ...kid(0).c.tvor, grown: [] };
+    assert.equal(Nest.poutoDay(lone, { p: 9 }, late), false);
+    assert.equal(Nest.poutoDay({ ...lone, pc: { [late]: 4 } }, null, late), true);
+    assert.equal(Nest.poutoDay(lone, { p: 9 }, DAY), true);
     // Rada v rodu podle pohlaví tvora (hýl je vždy sameček, slepice samička) a velká péče
     const c = s.c.tvor;
     assert.equal(TalentUi.careTip(c, { tip: 'pet' }, DAY), 'Pomazli ho: podrž na něm prst.');
@@ -641,7 +655,7 @@ test('dnešní péče: body dne pro Pouto (strop 4), rada podle toho, co dnes je
     // Bez ukazatele: dospělý (péče mu Pouto nezvedá), Pouto na 5 pírkách, profil z Burzy
     const grown = young({ forest: { mistr: { sp: 'hyl' } } });
     assert.equal(Nest.careToday(grown, grown.c.mistr, 'mistr', DAY), null);
-    assert.equal(care(kid(null, { sb: { p: 30 } })), null);
+    assert.equal(care(kid(0, { sb: { p: 30 } })), null);
     assert.doesNotMatch(Profile.skillsHtml(s, 'tvor', DAY, { readOnly: true }), /data-care-today/);
 });
 

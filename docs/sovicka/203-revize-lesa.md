@@ -20,3 +20,6 @@ Uživatel 30. 12. 2026: „A ještě revizi uživatelského prostředí sovího 
 - Místo k sezení se vybere podle druhu, přesouvání zůstane.
 - Den, soumrak, noc a zasněžená podoba na Vánoce. Obraz se připraví ve vrstvách, ať jde později rozhýbat (oddíl 172).
 - Souvisí s oddílem 198 (víc krajů): les je první z nich a stejné ovládání převezmou ostatní.
+
+### 203.4 Upřesnění (31. 12. 2026)
+Uživatel chce současný obraz lesa a přechod do něj zachovat. Nový obraz z 203.3 se proto nedělá. Platí úpravy ovládání (203.2) a drobnosti v současném obrazu, vodní a velcí tvorové později odejdou do vlastních míst (oddíl 198.3).

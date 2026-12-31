@@ -2,7 +2,7 @@
 // Talent druhu (TALENTS v nest.js) působí jen u dospělého strážce, jeho úroveň (★ až ★★★) ale roste s Poutem už u mláděte. Tady je:
 // - postup k další hvězdičce talentu (talentNext): z pírek Pouta a rozpracovaného pírka (Nest.traitProgress) ve dvanáctinách,
 // - co by talent dělal teď (talentLine): dárek a rytmus podle úrovně, výjimky (fénix, axolotl, Kvočna) svým pevným rytmem,
-// - dnešní péče pro Pouto (careToday): body dne state.act[den].p do POUTO_CARE a co ještě pomůže (pomazlit, oblíbené jídlo, uspat),
+// - dnešní péče pro Pouto (careToday): body dne toho tvora (c.pc) do POUTO_CARE a co ještě pomůže (pomazlit, oblíbené jídlo, uspat),
 // - oznámení, že talent zesílil (settleTalentUp): jednou za úroveň a tvora, c.tn = nejvyšší oznámená úroveň (2 nebo 3; čištění
 //   cleanTalent a sloučení mergeTalent na maximum, databázové schéma se nemění).
 // nest.js volá create(ctx) za oddílem talentů; výstupy jsou ve veřejném API Nest.*. Čistá logika bez DOMu a bez sítě.
@@ -11,7 +11,7 @@
     else root.MudrlantNestTalent = { create };
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
-    const { guardianId, isAdult, isMasc, NEEDS, POUTO_CARE, TALENT_EVERY, TALENTS, talentStars, traitProgress, traitsOf } = ctx;
+    const { guardianId, isAdult, isDay, isMasc, isObject, NEEDS, num, POUTO_CARE, TALENT_EVERY, TALENTS, talentStars, traitProgress, traitsOf } = ctx;
 
     // Pouto, při kterém talent dosáhne úrovně: ★ hned, ★★ při 3 pírkách, ★★★ při 5
     const TALENT_FROM = { 1: 1, 2: 3, 3: 5 };
@@ -46,13 +46,33 @@
         return { stars, next: talentNext(pouto, progress ? progress.p : null), line: talentLine(state, c, id, stars), fixed: Boolean(t.every || t.egg) };
     };
 
+    // Body péče má každý tvor svoje (c.pc: den → body, posledních CARE_KEEP dní; dřív společné v state.act[den].p, takže se tvorovi
+    // započítala i péče o ostatní). Co jde poznat z tvora samého (první péče a pomazlení dne), platí i bez záznamu.
+    const CARE_KEEP = 7;
+    const CARE_CAP = 200;
+    const cleanDays = (raw) => {
+        const out = {};
+        if (isObject(raw)) for (const day of Object.keys(raw).filter(isDay).sort().slice(-CARE_KEEP)) if (num(raw[day], CARE_CAP)) out[day] = num(raw[day], CARE_CAP);
+        return out;
+    };
+    const cleanCare = (raw, out) => { const pc = cleanDays(raw.pc); if (out.hatched && Object.keys(pc).length) out.pc = pc; };
+    const mergeCare = (x, y, out) => {
+        const pc = { ...(x.pc || {}) };
+        for (const [day, n] of Object.entries(y.pc || {})) pc[day] = Math.max(pc[day] || 0, n);
+        delete out.pc;
+        cleanCare({ pc }, out);
+    };
+    const knownCare = (c, day) => (Object.entries(c.done || {}).some(([n, d]) => NEEDS[n] && d === day) ? 1 : 0) + (c.pet === day ? 2 : 0);
+    const carePoints = (c, day) => Math.max((c.pc && c.pc[day]) || 0, knownCare(c, day));
+    const addCare = (c, day, n) => { c.pc = cleanDays({ ...(c.pc || {}), [day]: Math.min(CARE_CAP, ((c.pc && c.pc[day]) || 0) + n) }); };
+
     // Dnešní péče pro Pouto (jen mládě, kterému Pouto ještě roste): body dne (strop zobrazení POUTO_CARE), velká péče a rada,
     // co ještě pomůže, přednostně to, co dnes ještě nebylo: pomazlit (c.pet), oblíbené jídlo (hlad dnes ještě není), uspat pro radost
     const careToday = (state, c, id, today) => {
         if (!c || !c.hatched || isAdult(c)) return null;
         const prog = traitProgress(state, c, id, today);
         if (!prog || prog.p === null) return null;
-        const points = (((state.act || {})[today] || {}).p) || 0;
+        const points = carePoints(c, today);
         const big = points >= POUTO_CARE;
         const tip = big ? '' : c.pet !== today ? 'pet' : NEEDS.hlad && (c.done || {}).hlad !== today ? 'jidlo' : 'spanek';
         return { points: Math.min(points, POUTO_CARE), of: POUTO_CARE, big, tip };
@@ -72,5 +92,5 @@
     const cleanTalent = (raw, out) => { if (out.hatched && (raw.tn === 2 || raw.tn === 3)) out.tn = raw.tn; };
     const mergeTalent = (x, y, out) => { const tn = Math.max(x.tn || 0, y.tn || 0); if (out.hatched && tn >= 2) out.tn = tn; };
 
-    return { TALENT_FROM, careToday, cleanTalent, mergeTalent, rhythmText, settleTalentUp, talentLine, talentNext, talentView };
+    return { TALENT_FROM, addCare, carePoints, careToday, cleanCare, cleanTalent, mergeCare, mergeTalent, rhythmText, settleTalentUp, talentLine, talentNext, talentView };
 });

@@ -12,6 +12,9 @@ const BalicekUi = require('../nest-balicek-ui.js');
 const BalickyUi = require('../nest-balicky-ui.js');
 const ObsahUi = require('../nest-balicek-obsah-ui.js');
 
+// Hodiny stojí v poledne: procházky trvají i minutu a mezi nimi by se jinak mohla změnit denní doba scény (v 5, 7, 17 a 20 hodin)
+require('node:test').mock.timers.enable({ apis: ['Date'], now: new Date('2027-01-10T11:00:00Z') });
+
 const D = '2027-01-10';
 const day = (n) => Nest.addDays(D, n);
 const copy = (value) => JSON.parse(JSON.stringify(value));

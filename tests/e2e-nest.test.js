@@ -2072,7 +2072,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
                 ['nalada', '[data-item=""]', 'pomazlit se zdarma', (s, d) => s.c['e-prvni'].done.nalada === d],
                 ['nalada', '[data-item=""]', 'pohladit znovu', (s, a) => ((s.act || {})[a.d] || {}).h > a.h],
                 ['odpocinek', '[data-item="lampicka"]', 'lampička', (s, d) => s.c['e-prvni'].done.odpocinek === d],
-                ['odpocinek', '[data-item=""]', 'uspat znovu', (s, a) => ((s.act || {})[a.d] || {}).p > a.p],
+                ['odpocinek', '[data-item=""]', 'uspat znovu', (s, a) => (s.c['e-prvni'].pc || {})[a.d] > a.p],
                 ['voda', '[data-item=""]', 'miska s vodou', (s, d) => s.c['e-prvni'].done.voda === d],
                 ['uklid', '[data-need="uklid"]', 'úklid', (s, d) => s.c['e-prvni'].done.uklid === d],
                 ['zima', '[data-need="zima"][data-item="sala"]', 'šála (zima)', (s, d) => s.c['e-prvni'].done.zima === d],
@@ -2086,7 +2086,7 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
                 const before = await nestState(tab);
                 const act = (before.act || {})[today] || {};
                 await dragCard(tab, client, `${sel}[data-ready="1"]`, label);
-                await waitNest(tab, check, /\(s, a\)/.test(String(check)) ? { d: today, h: act.h || 0, p: act.p || 0 } : today, label);
+                await waitNest(tab, check, /\(s, a\)/.test(String(check)) ? { d: today, h: act.h || 0, p: (before.c['e-prvni'].pc || {})[today] || 0 } : today, label);
                 if (await tab.$('#dialog-overlay')) await closeDialog(tab);
             }
             // Babička sova (záložka Hlídání): přetažení otevře okno hlídání
@@ -2304,8 +2304,8 @@ test('Hnízdo: věci z inventáře přetažením, stránky lesa, hýlek, pohrát
         assert.match(await tab.textContent(cardSel('')), /Uspat znovu/);
         await tab.click(cardSel(''));
         await tab.waitForSelector('[data-nest-creature].hn-do-sleep');
-        // (od oddílu 23 se hraní a uspání pro radost zapíše jen do záznamu dne pro schopnosti, state.act; jinak se nic nezmění)
-        const plain = (text) => { const st = Nest.parse(JSON.parse(text)); delete st.act; return JSON.stringify(st); };
+        // (od oddílu 23 se hraní a uspání pro radost zapíše jen do záznamu dne pro schopnosti, state.act a body péče tvora c.pc; jinak se nic nezmění)
+        const plain = (text) => { const st = Nest.parse(JSON.parse(text)); delete st.act; delete st.c['e-prvni'].pc; return JSON.stringify(st); };
         assert.equal(plain(await tab.evaluate(() => localStorage.getItem('mudrlant.hnizdo'))), plain(before), 'stav beze změny: žádná peříčka, růst ani útrata');
         // Krmení: na dnes hotovo, karta je vidět, ale nejde použít ani přetáhnout
         await pickTab(tab, 'hlad');

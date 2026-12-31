@@ -1,0 +1,55 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>
+html,body{margin:0;height:100%;background:#0d1a12;overflow:hidden}#o{position:absolute;inset:0;overflow:hidden}
+.v{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,opacity}
+#opar{background:radial-gradient(ellipse at 52% 52%,rgb(255 232 150/.95) 0,rgb(240 196 90/.85) 45%,rgb(150 130 50/.7) 100%)}
+</style><div id="o"></div><script>
+const W=1168,H=2064,V=(id,src,x,y,w,h,z,z0=1)=>({id,src,x,y,w,h,z,z0});
+// z = hloubka roviny za krajinou (záporná = blíž ke kameře), měřítko = S0·z0/(D+z)
+const KX=W/2,KY=H/2, G={x:844,y:1012};
+const FK=.17; // měřítko lesa: na konci letu (D=-.0?+d) vyplní displej
+const L=[];
+const o=document.getElementById('o');
+function add(v){const e=document.createElement(v.src?'img':'div');e.className='v';e.id=v.id;if(v.src)e.src=v.src;v.n=({krajina:2160,brana:1620,brana2:1530,rybnik:1836,dub:1836,les:1080,siroky:2160,siroky2:2160,vnitrek:810,nitro:1836,oblouk:1836,oblouk2:1836,zavoj:540,mlha:560,podklad:560}[v.id]||512)/2/v.w;e.style.width=v.w*v.n+'px';e.style.height=v.h*v.n+'px';if(v.zi)e.style.zIndex=v.zi;o.append(e);v.e=e;L.push(v);return v}
+let vw=innerWidth,vh=innerHeight,S0=Math.max(vw/W,vh/H);
+const C=new URLSearchParams(location.search).get('cil')||'les';
+const R={x:.05*W+.525*.4*W,y:.35*H+.47*.4*H}, RS=1.56; // rybník: střed záběru a měřítko (px na jednotku krajiny)
+const T=C==='les'?G:R, d=.12,zB=.12,QL=.44*.36*310*.40894/390,Q=QL,De=C==='les'?Q-d:S0/RS;
+const sf=Math.max(vw/1080,vh/1912), les=sf*QL/S0;
+
+{const w=310,h=w*3245/1836,x=G.x-.498*w,y=G.y-.5816*h; // vnitřek lesa, na konci pěšiny stojí dva stromy Sovího lesa
+ add({id:'nitro',src:'nitro.webp',x,y,w,h,z:zB,pev:1});
+ add({id:'oblouk',src:'oblouk.webp',x:x+.318*w,y:y+.38*h,w:.36*w,h:.36*h,z:zB,pev:1});
+ const LL={x:G.x-1080*les,y:G.y-1356*les,w:2160*les,h:2712*les,z:zB,pev:1};
+ add({...LL,id:'siroky2',src:'siroky-m2.webp'});add({...LL,id:'siroky',src:'siroky-m.webp'});
+ add({id:'les',src:'sovi-les-den.webp',x:G.x-540*les,y:G.y-956*les,w:1080*les,h:1912*les,z:zB,pev:1});
+ // obyvatelé lesa sedí na policích po celý let
+ const PO=[['pustik',33,18],['sykora',69,28.5],['kalous',32,37.5],['strakapoud',71,49],['sojka',29,60.5],['vyr',71,70]];
+ PO.forEach(([n,x,y],i)=>{const w=270,px=x/100*1080,py=(1912-1680)/2+y/100*1680+8;
+  add({id:'t'+i,src:`hnizdo-${n}-5.webp`,x:G.x+(px-540-w/2)*les,y:G.y+(py-956-w)*les,w:w*les,h:w*les,z:zB,pev:1})});
+ add({...LL,id:'zavoj',src:'zavoj.webp'});}
+add({id:'krajina',src:'krajina.webp',x:0,y:0,w:W,h:H,z:0});
+{add({id:'brana',src:'brana.webp',x:648,y:639,w:420,h:742,z:0});
+add({id:'brana2',src:'brana2.webp',x:648+420*.267974,y:639+742*.3125,w:420*.411765,h:742*.411765,z:0});}
+add({id:'rybnik',src:'rybnik.webp',x:.05*W,y:.35*H,w:.4*W,h:.4*H,z:0});
+// obyvatelé rybníka: střed x a dotyk y v % výsledného záběru, šířka v % (vzadu menší, vpředu větší)
+[['zvonek',21,40.3,15],['holub',90,56.3,18],['labut',56,58.5,23],['kachna',37,65,21],['cap',24,76,25],['mlok',62,77,21]].forEach(([n,x,y,w],i)=>{const ww=w/100*390*1.25/RS;
+ add({id:'q'+i,src:`r-${n}.webp`,x:R.x+(x/100-.5)*390/RS-ww/2,y:R.y+(y/100-.5)*844/RS-ww*600/640,w:ww,h:ww,z:0})});
+const cl=(t,a=0,b=1)=>Math.min(b,Math.max(a,t)),sm=(a,b,t)=>{t=cl((t-a)/(b-a));return t*t*(3-2*t)};
+const ez=t=>t*t*t*(t*(6*t-15)+10), op=(i,v)=>{const e=document.getElementById(i);if(e)e.style.opacity=v};
+// dráha do lesa: rychlost se řídí tím, co je právě nejblíž (brána, potom oblouk), aby nic neproletělo skokem
+const DR=(()=>{const n=4000,D0=1,D1=De,t=[0];let m=0;for(let i=1;i<=n;i++){const D=D0+(D1-D0)*(i-.5)/n;m+=1/(D+d)+.9/(Math.abs(D-.03)+.05)*(D>-.03?1:.35);t.push(m)}
+ return u=>{const c=u*m;let a=0,b=n;while(b-a>1){const k=a+b>>1;t[k]<c?a=k:b=k}return D0+(D1-D0)*(a+(c-t[a])/(t[b]-t[a]))/n}})();
+window.snimek=function(t){t=cl(t);const u=ez(t);let D,cx,cy;
+  if(C==='les'){D=DR(.55*u+.45*sm(0,1,t));const w=D>0?D*sm(.04,.75,D):0;cx=T.x-(T.x-KX)*w;cy=T.y-(T.y-KY)*w;}
+  else{D=Math.exp(Math.log(De)*u);const k=(1-D)/(1-De);cx=KX+(T.x-KX)*k;cy=KY+(T.y-KY)*k;}
+  for(const v of L){const den=D+v.z,f=(v.z===d||v.pev)?1:1+v.z;
+    if(den<=.005){v.e.style.visibility='hidden';continue}v.e.style.visibility='';
+    const s=S0*f/den;
+    v.e.style.transform=`translate3d(${vw/2+(v.x-cx)*s}px,${vh/2+(v.y-cy)*s}px,0) scale(${s/v.n})`;}
+  const S=D>.02?1/D:50; // S = přiblížení proti pohledu z dálky
+  op('brana',sm(1.25,2.2,S));op('brana2',sm(2.6,4,S));op('rybnik',sm(1.15,1.9,S));
+  {const f=Math.max(0,Math.log((D+d)/QL)/Math.log((1+d)/QL)),p=QL/(D+d);op("zavoj",.62*Math.pow(f,.8));op('siroky',sm(.74,.96,p));}
+  op('les',sm(.985,.999,Q/(D+d)));
+};
+snimek(0);
+</script>
