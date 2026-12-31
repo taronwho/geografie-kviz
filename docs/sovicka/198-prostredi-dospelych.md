@@ -19,3 +19,10 @@ Každý božský tvor má vlastní domov a hráč ho má jen jednou, takže mís
 - Kraj se ukáže, až v něm někdo bydlí. Prázdné kraje hra neprozrazuje.
 - Každý kraj potřebuje malované pozadí pro den, soumrak a noc a místa k sezení podle kraje (větve, skály, kameny u vody).
 - K rozhodnutí před stavbou: rozdělení druhů po jednom, páry z různých krajů a jak se mezi kraji přechází.
+
+### 198.3 Krajina z dálky a přiblížení (přání uživatele 31. 12. 2026)
+- **Soví les i přechod Hnízdo ↔ Soví les zůstávají, jak jsou.** Uživatel: „tam už je celkem vymakaný ten animovaný přechod z hlavního hnízda do lesa a zpět“.
+- Nad kraji je jeden obraz krajiny z dálky. Klepnutím na místo se kamera plynule přiblíží k němu, jedno z míst je Soví les. Zpět se stejnou cestou oddálí.
+- Z lesa jde odejít do krajiny, z ostatních hnízd vede do krajiny nový přechod.
+- Přiblížení se skládá jako let do lesa (`nest-prechody-ui.js`): krajina, širší záběr místa a samotné místo, usazené podle změřených kotev, aby při prolnutí nic neposkočilo ani se nerozmazalo.
+- Nejdřív jeden obraz krajiny a ukázka jediného přiblížení ke schválení, teprve potom další místa.
