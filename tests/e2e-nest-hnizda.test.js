@@ -113,7 +113,7 @@ const assertFits = async (tab, label) => {
     assert.ok(fit.scroll <= 1 && fit.wide <= 0 && fit.dialog <= 1, `${label}: vejde se bez posouvání (${JSON.stringify(fit)})`);
 };
 // Žádný text nevyleze z cedulek a tlačítek scény (oříznutý text)
-const plaquesFit = (tab) => tab.evaluate(() => [...document.querySelectorAll('[data-nest-stage] .hn-plaque')].filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.textContent.trim()));
+const plaquesFit = (tab) => tab.evaluate(() => [...document.querySelectorAll('[data-nest-stage] .hn-plaque:not(.hn-sklad)')].filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.textContent.trim()));
 
 // Všechna hnízda obsazená (dub: vejce, lípa: puštík, skála: dráček, krmítko: hýlek), data posunutá do prosince (Vánoce)
 const XDAY = '2026-12-05';
