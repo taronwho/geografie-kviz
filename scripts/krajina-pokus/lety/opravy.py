@@ -42,22 +42,27 @@ def okoli():
 # 3. Denní vrstvy letů
 R = {'pravek': [('k2', 'pra4', .38, .18, .28), ('pra4', 'pra3', .32, .37, .36), ('pra3', I + 'domov-pravek-den.webp', .39, .39, .22)],
      'louka': [('k2', 'lou2', .17, .52, .28), ('lou2', 'svah2', .25, .30, .5), ('svah2', 'louB', .26, .26, .48), ('louB', 'lou1', .25, .25, .5), ('lou1', I + 'domov-louka-den.webp', .2788, .2801, .4424)],
-     'krmitko': [('k2', 'krmB', .26, 0, .28), ('krmB', 'krm3', .38, .38, .24), ('krm3', 'krm5', .4417, .3856, .2486), ('krm5', 'krmZ', .25, .25, .5), ('krmZ', I + 'krmitko-den.webp', .28, .28, .44)],
-     'lipa': [('k2', 'lipG', .39, .46, .28), ('lipG', 'ls1', .29, .34, .42), ('ls1', I + 'lipa-den.webp', .2789, .2794, .4423)]}
+     'krmitko': [('k2', 'krmB', .26, 0, .28), ('krmB', 'krmH', .38, .38, .24), ('krmH', 'krmS', .3419, .3914, .2712), ('krmS', 'krmA', .25, .25, .5), ('krmA', I + 'krmitko-den.webp', .28, .28, .44)],
+     'lipa': [('k2', 'lipT', .39, .46, .28), ('lipT', 'ls1', .29, .34, .42), ('ls1', I + 'lipa-den.webp', .2789, .2794, .4423)]}
 def vrstvy():
     J = json.load(open(T + 'scripts/krajina-pokus/lety/vrstvy.json'))
     for h, ls in R.items():
         J[h] = [['k2.webp', 0, 0, 1]]
         for n, (p, c, x, y, w) in enumerate(ls):
-            last = n == len(ls) - 1; CW, CH = (1620, 2880) if c in ('krm3', 'krmB', 'lipG', 'svah2', 'pra4') else (1080, 1920)
+            last = n == len(ls) - 1; CW, CH = (1620, 2880) if c in ('krmH', 'krmB', 'lipT', 'svah2', 'pra4') else (1080, 1920)
             a = cv2.resize(im(c), (CW, CH), interpolation=cv2.INTER_AREA).astype(np.float32); prev = im(p); ph, pw = prev.shape[:2]
             reg = cv2.resize(prev[int(y * ph):int((y + w) * ph), int(x * pw):int((x + w) * pw)], (CW, CH)).astype(np.float32)
             yy, xx = np.mgrid[0:CH, 0:CW]; e = np.minimum(np.minimum(xx, CW - 1 - xx) / CW, np.minimum(yy, CH - 1 - yy) / CH)
             nz = cv2.resize(np.random.default_rng(1).random((24, 14)).astype(np.float32), (CW, CH), interpolation=cv2.INTER_CUBIC) - .5
-            al = sm(.004, .14 if last else .2 if c in ('svah2', 'louB') else .13, e + nz * .05 * sm(0, .05, e))
+            cely = c == 'ls1'  # přidává se až přes celou obrazovku (near v nest-krajina-ui.js): vlastní světlo, jen úzký měkký okraj
+            al = sm(.004, .05, e) if cely else sm(.004, .14 if last else .2 if c in ('svah2', 'louB') else .13, e + nz * .05 * sm(0, .05, e))
             df = cv2.resize(cv2.GaussianBlur(cv2.resize(reg - a, (270, 480)), (0, 0), 15), (CW, CH))
-            a = np.clip(a + df * (1 - sm(.0, .3, e))[..., None], 0, 255)
+            if not cely: a = np.clip(a + df * (1 - sm(.0, .3, e))[..., None], 0, 255)
             Image.fromarray(np.dstack([a[..., ::-1], al * 255]).round().astype(np.uint8), 'RGBA').save(f'{V}{h}-{n + 1}.webp', quality=84, method=4, alpha_quality=80)
             J[h].append([f'{h}-{n + 1}.webp', x, y, w])
     json.dump(J, open(T + 'scripts/krajina-pokus/lety/vrstvy.json', 'w'))
+# 4. Zasněžené okolí lípy (předposlední obraz letu, když leží sníh)
+def zima():
+    a = cv2.resize(im('ls1z'), (1080, 1920), interpolation=cv2.INTER_AREA)
+    cv2.imwrite(V + 'lipa-zima.webp', a, [cv2.IMWRITE_WEBP_QUALITY, 86])
 for k in sys.argv[1:]: globals()[k]()

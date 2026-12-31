@@ -51,6 +51,7 @@
     // Hledání a filtr Jen co si můžu dovolit v Burze › Nabídky (nest-burza-filtr-ui.js)
     const BurzaFiltr = typeof module === 'object' && module.exports ? require('./nest-burza-filtr-ui.js') : root.MudrlantNestBurzaFiltr;
     // Výměna čehokoliv mezi přáteli v Burze › Kamarádi › Výměny (nest-smena-ui.js, docs/sovicka/44-vymena-cehokoliv.md)
+    const SkladUi = typeof module === 'object' && module.exports ? require('./nest-sklad-ui.js') : root.MudrlantNestSkladUi;
     const SmenaUi = typeof module === 'object' && module.exports ? require('./nest-smena-ui.js') : root.MudrlantNestSmenaUi;
     // Do hnízda: výběr místa a otázka, když je obsazeno (nest-misto-ui.js, docs/sovicka/108-dva-ucty-a-do-hnizda.md)
     const MistoUi = typeof module === 'object' && module.exports ? require('./nest-misto-ui.js') : root.MudrlantNestMistoUi;
@@ -763,9 +764,12 @@
                 <button type="button" data-action="nest-menu" aria-label="Další možnosti: zásoba, sklad vajec, hlídání" class="${SCENE_MORE}"><i data-lucide="ellipsis" class="h-4 w-4"></i>Víc</button>
             </div>`;
         // Z dubu vede cesta přímo do Sovího lesa (stojí v něm), z ostatních hnízd do krajiny z dálky, kde si hráč vybere místo
-        const outBtn = (place) => (place === 'nest' || !krajina.open(load())
+        // Přepravka se skladem vajec nad tlačítkem ven (nest-sklad-ui.js)
+        const sklad = SkladUi.create({ deps, Nest, ART, img, plural, load: () => current() });
+        const wayOut = (place) => (place === 'nest' || !krajina.open(load())
             ? `<button type="button" data-action="nest-forest" class="${SCENE_BTN}"><i data-lucide="trees" class="ml-1.5 h-4 w-4"></i>Soví les</button>`
             : `<button type="button" data-action="nest-land-open" aria-label="Do krajiny: všechna místa z dálky" class="${SCENE_BTN}"><i data-lucide="mountain" class="ml-1.5 h-4 w-4"></i>Do krajiny</button>`);
+        const outBtn = (place) => sklad.button() + wayOut(place);
         const homeChip = () => `<button type="button" data-action="nest-home" aria-label="Zpět do Hnízda" class="${CHIP} !pl-1.5">${img(`${ART}/ikona-hnizdo.webp`, 'h-7 w-7 -my-1 object-contain')}<span>Hnízdo</span></button>`;
         // Burza (oddíl 34) v záhlaví Hnízda (vedle Tržnice) i Tržnice (vedle peříček): jen se zapnutými výměnami, stejně jako řádek ve Víc;
         // jen obrázek košíku s cenovkou bez nápisu (přání hráče 11. 12. 2026), stejně jako Tržnice vedle, název nese aria-label a title
@@ -1483,7 +1487,7 @@
         // Tržnice a zásoba: obrazovka Tržnice, zásoba, posilovače, hlídání, nákup a prodej (nest-trznice-ui.js)
         const { buyNow, confirmBuy, confirmBuyEgg, confirmSell, confirmSellItem, marketHtml, openSit, useBoost, watchShop } = TrzniceUi.create({
             Album, ART, BTN, BTN_SOFT, burzaChip, cap, CHIP, current, daysText, deps, eggImg, esc, feather, fem, H1, here, hereId, HINT, homeChip, img,
-            kindWord, load, MARKET_CATS, Nest, now, plural, ROOT, save, shortDate, sound, SUB, thumb, today,
+            kindWord, load, MARKET_CATS, Nest, now, plural, ROOT, save, shortDate, sklad, sound, SUB, thumb, today,
             takeOver: (...args) => realvejce.openTake(...args),
             dialog: (...args) => dialog(...args), step: (...args) => step(...args), open: (...args) => open(...args), react: (...args) => react(...args), render: (...args) => render(...args),
             get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
@@ -1859,6 +1863,7 @@
         };
         // ----- Navigace -----
         const render = () => {
+            if (view !== 'market' || marketTab !== 'sklad') sklad.leave();
             // Prázdné Vánoční krmítko se nenabízí (Nest.krmitkoShown): kdo by do něj zamířil (zpět z Tržnice), skončí v hnízdě v dubu
             if (view === 'krmitko' && !Nest.krmitkoShown(load())) { view = 'nest'; lastHome = 'nest'; }
             // Domov, který hráč nemá (oddíl 72), se taky nenabízí
@@ -1870,7 +1875,10 @@
                 if (seen.ok && seen.state && !Nest.hintSeen(load(), 'krajina')) save(seen.state);
                 paint(krajina.krajinaHtml(), 'krajina');
             } else if (view === 'forest') paint(forestHtml(), 'forest');
-            else if (view === 'market') { paint(marketHtml(), 'market'); watchShop(root()); }
+            else if (view === 'market') {
+                if (marketTab === 'sklad') sklad.look(current());
+                paint(marketHtml(), 'market'); watchShop(root());
+            }
             else if (isHome(view) && view !== 'nest') paint(nestHtml(view), view);
             else paint(nestHtml(), 'nest');
         };
@@ -2120,6 +2128,7 @@
             'nest-forest': () => { forestPick = ''; if (view === 'nest' && root()) travel('forest'); else if (isHome(view) && root()) switchTo('forest', 1); else open('forest'); },
             'nest-market': (button) => { if (button && button.dataset.tab) marketTab = button.dataset.tab; open('market'); },
             'nest-patterns': () => vzory.open({ tab: 'koupit' }),
+            'nest-sklad': () => { marketTab = 'sklad'; open('market'); },
             'nest-market-tab': (button) => { marketTab = button.dataset.tab; render(); },
             'nest-market-cat': (button) => { marketCat = button.dataset.cat; render(); },
             'nest-buy': (button) => confirmBuy(button.dataset.item),

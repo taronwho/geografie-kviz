@@ -22,7 +22,7 @@
         stats daily dailyQuiz chain boss modes gold statistiky skladacka sorting snack duelXp bonussync
         look looks ageSeen avatarColor avatarParts owlAvatar settings session openChallenges finishedChallenges
         mystery weekendQuiz vahy hadej-co hadej-kde mapaHra archiv bossOdpovedi cistyDen answerStats.queue
-        review mistakes pulnoc nestLearn leagueSeasons conquest conquestFinale conquestAsked conquestInvitesSeen conquestKicked`);
+        review mistakes pulnoc nestLearn nestSklad leagueSeasons conquest conquestFinale conquestAsked conquestInvitesSeen conquestKicked`);
     const OWN = names('hnizdo hnizdoUcet hnizdoUcty ochranaUcty bonusUcty duel duelUcty');
     const PHONE = names(`variant sound reviewOn tutorial tips account news schemaSeen errors cas casRekl history dnesHry hrajDal mapGap
         fakt wiki pohyb misto zvukTurnaj zvukHry conquestZvuky hnizdo-predem duelZarizeni cq.lite mystery-zare nestAlbumBig nestBurzaDruh nestProfileTab nestSpinTip nestPetTip nestUkazatele zazitekRady zazitekLite
@@ -157,7 +157,7 @@
         },
         cistyDen: (value, id) => (value.u === id ? value : null),
         'answerStats.queue': (value, id) => (value.user === id ? value : null),
-        review: whole, mistakes: whole, pulnoc: whole, nestLearn: whole,
+        review: whole, mistakes: whole, pulnoc: whole, nestLearn: whole, nestSklad: whole,
         // Nejlepší liga jen vlastní: ta zapamatovaná může být z druhého účtu, v odpovědi serveru je ta pravá
         leagueSeasons: (value, id) => (value.user === id ? { ...value, best: obj(obj(value.data).best).league || null, bestMonth: obj(obj(value.data).best).month || null, own: 1 } : null),
         conquest: whole, conquestFinale: whole, conquestAsked: whole, conquestInvitesSeen: whole, conquestKicked: whole
@@ -270,7 +270,7 @@
             const have = new Set(mine.map(id));
             return [...other.filter(card => !have.has(id(card))), ...mine];
         },
-        mistakes: join2, nestLearn: join2, conquestFinale: join2, conquestKicked: join2, conquest: over, conquestInvitesSeen: over,
+        mistakes: join2, nestLearn: join2, nestSklad: join2, conquestFinale: join2, conquestKicked: join2, conquest: over, conquestInvitesSeen: over,
         pulnoc: (mine, other, add) => {
             const all = join2(mine, other, add);
             for (const [year, row] of Object.entries(obj(all.seasons))) if (isObject(row)) row.xp = Math.max(num(obj(obj(mine.seasons)[year]).xp), num(obj(obj(other.seasons)[year]).xp));

@@ -522,18 +522,18 @@ test('karta vejce: každé vejce včetně běžného ji dostane, hned jak leží
     assert.equal(Nest.eggCardClass(plain.c.be), 'sova');
     assert.equal(Nest.extraView(plain, 'be', 'e').className, 'Běžné vejce');
     const common = Nest.cardData(plain, 'be', DAY, 'e');
-    assert.deepEqual([common.species, common.tier, common.born], ['Běžné vejce', 'bezne', null]);
+    assert.deepEqual([common.species, common.tier, common.born], ['Vejce', 'bezne', null]);
     assert.equal(Nest.eggCardClass(a.c.su), 'barva', 'Šupinaté vejce je legendární');
     assert.equal(Nest.eggCardClass({ ...a.c.su, eg: { s: 'vodni', c: 'kremova' }, sp: 'axolotl' }), 'super');
     assert.equal(Nest.eggCardClass(a.c.le), 'barva');
     // Data karty vejce: jméno vejce, bez spoileru druhu; vzácné vejce se přebarví jako ve hře
     const d = Nest.cardData(a, 'vz', DAY, 'e');
     assert.equal(d.name, 'Modré vzácné vejce');
-    assert.equal(d.species, 'Vzácné vejce');
+    assert.deepEqual([d.species, d.tierWord], ['Vejce', 'Vzácné vejce'], 'vzácnost vejce je na kartě jen jednou');
     assert.equal(d.tints.length, 2);
     assert.match(d.serial, /^VEJ-26-[2-9A-Z]{4}$/);
     assert.equal(d.born, null);
-    assert.equal(Nest.cardData(a, 'le', DAY, 'e').species, 'Legendární vejce');
+    assert.equal(Nest.cardData(a, 'le', DAY, 'e').tierWord, 'Legendární vejce');
     assert.doesNotMatch(JSON.stringify(Nest.cardData(a, 'le', DAY, 'e')), /Noh|noh/, 'karta vejce neprozradí tvora');
     // Odhalení se zapíše; další usazení nic nepřelosuje
     const seen = Nest.seeExtra(a, 'vz', 'e').state;
@@ -958,6 +958,7 @@ test('rub karty: odhalení přiletí rubem své vzácnosti, kapsa alba bez tvora
     for (const tier of Cards.TIER_IDS) {
         const style = Cards.stylesIn(tier)[0];
         const html = Ui.revealHtml({ name: 'Tvor', roll: { k: 'd', d: DAY, s: style, t: tier }, styles: { [style]: { name: 'Styl' } }, chance: 1, logo: 'icons/logo.webp' });
+        assert.equal(html.includes('Šance na tuto vzácnost byla 1 %.'), !['zakladni', 'obycejna'].includes(tier), `věta o šanci až od Neobvyklé (${tier})`);
         const back = html.match(/<span class="hn-reveal-back ([^"]+)" data-card-back="([^"]+)">/);
         assert.ok(back, tier);
         assert.equal(back[1], Cards.backOf(tier).cls, tier);

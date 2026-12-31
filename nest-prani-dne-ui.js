@@ -62,14 +62,17 @@
     const spot = (area, size, hit) => {
         for (const side of ['dole', 'nahore']) {
             let right = area.width - MARGIN;
+            let left = MARGIN;
             let box = size(right - MARGIN);
             const rows = () => (side === 'dole' ? [area.floor - box.h, area.floor] : [area.ceil, area.ceil + box.h]);
             const [top, bottom] = rows();
             const wall = Math.min(...area.blocks.filter(b => b.t < bottom + 2 && b.b > top - 2).map(b => b.l - 6), right);
-            if (wall < right) { right = wall; box = size(right - MARGIN); }
+            // Vlevo může být přepravka se skladem vajec (nest-sklad-ui.js): bublina začne až za ní
+            const crate = Math.max(...(area.lefts || []).filter(b => b.t < bottom + 2 && b.b > top - 2).map(b => b.r + 8), left);
+            if (wall < right || crate > left) { right = wall; left = crate; box = size(right - left); }
             const [y, end] = rows();
             if (y < area.ceil || end > area.floor) continue;
-            const x = Math.round(clamp(area.cx - box.w / 2, MARGIN, right - box.w));
+            const x = Math.round(clamp(area.cx - box.w / 2, left, right - box.w));
             // (ocásek míří k tvorovi, i on má mít místo)
             const rect = { l: x, r: x + box.w, t: side === 'dole' ? y - TAIL + 2 : y, b: side === 'dole' ? end : end + TAIL - 2 };
             if (hit(rect)) continue;
@@ -184,12 +187,13 @@
         };
         const areaOf = (stage, s) => {
             const rel = (node) => { const r = node.getBoundingClientRect(); return { l: r.left - s.left, t: r.top - s.top, r: r.right - s.left, b: r.bottom - s.top, on: r.width > 0 }; };
-            const low = [...stage.querySelectorAll('[data-action="nest-forest"], [data-action="nest-photo"], [data-action="nest-menu"], [data-action="nest-build"], [data-place-dots]')].map(rel).filter(r => r.on && r.t > s.height / 2);
+            const low = [...stage.querySelectorAll('[data-action="nest-forest"], [data-action="nest-land-open"], [data-action="nest-photo"], [data-action="nest-menu"], [data-action="nest-build"], [data-place-dots]')].map(rel).filter(r => r.on && r.t > s.height / 2);
             const tags = [...stage.querySelectorAll('[data-nest-tags] > *')].map(rel);
             const owl = stage.querySelector('[data-nest-creature="owl"]');
             return {
                 width: s.width, floor: Math.min(...low.map(r => r.t), s.height) - 5, ceil: Math.max(6, ...tags.map(r => r.b + 5)), cx: owl ? owl.offsetLeft : s.width / 2,
-                blocks: [...stage.querySelectorAll('[data-place-switch] > *')].map(rel).filter(r => r.on)
+                blocks: [...stage.querySelectorAll('[data-place-switch] > *')].map(rel).filter(r => r.on),
+                lefts: [...stage.querySelectorAll('[data-action="nest-sklad"]')].map(rel).filter(r => r.on)
             };
         };
         // Nejužší bublina, která má pořád stejně řádků: řádky jsou vyrovnané a bublina nezabírá víc scény, než musí
@@ -272,7 +276,7 @@
             }
             const s = stage.getBoundingClientRect();
             seen = `${Math.round(s.width)}x${Math.round(s.height)}`;
-            const where = [here(), pics.map(pic => pic.getAttribute('src')).join(), owl.querySelector('.hn-scale').dataset.scale, seen, stage.querySelectorAll('[data-place-switch] > :not(.hidden)').length, stage.querySelectorAll('[data-nest-tags] > *').length, Boolean(stage.querySelector('.hn-visit'))].join('|');
+            const where = [here(), pics.map(pic => pic.getAttribute('src')).join(), owl.querySelector('.hn-scale').dataset.scale, seen, stage.querySelectorAll('[data-place-switch] > :not(.hidden)').length, stage.querySelectorAll('[data-nest-tags] > *').length, Boolean(stage.querySelector('.hn-visit'))].join('|') + (stage.querySelector('[data-action="nest-sklad"]') ? '|sklad' : '');
             const name = nameOf(state, hereId(state));
             if (talk) settle(stage, [() => thanksHtml(talk, { feather })], `${where}|diky|${talk.text}`);
             else settle(stage, [false, ...(w.status === 'missing' ? [true] : [])].map(short => () => bubbleHtml(w, name, { short, itemArt: Nest.itemArt })), `${where}|${w.id}|${w.kind}|${w.status}|${w.text}`);
