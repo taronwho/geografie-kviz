@@ -71,3 +71,10 @@ Průlet ze čtvrté ukázky uživatel schválil („myslím že už dobré“). 
 - Místo i tvorové stojí na svém místě od prvního snímku, nic se neprolíná.
 - Tvorové ve scénách nemají krémový okraj samolepky (přání uživatele 31. 12. 2026), kreslí se s maskou `-scena.webp` jako v Hnízdě.
 - Nad vodopádem je horská louka místa Hory v oblacích.
+
+### 198.6 Kde v krajině leží jednotlivá hnízda (31. 12. 2026)
+Souřadnice všech hnízd a domovů jsou v `scripts/krajina-pokus/mapa-hnizd.py` (procenta obrazu krajiny, skript nakreslí i náhled). Odtud kamera při odletu z hnízda vystoupá a sem se při návratu vrátí.
+- Domov leží v prostředí, které k němu patří: pouštní v dunách, horské v horách, mořské u zátoky.
+- Na telefonu je vidět jen střed obrazu, proto žádné hnízdo neleží u kraje.
+- V krajině jsou vidět jen hnízda, která hráč má, a nic nenaznačuje, že existují další.
+- Tajemné hnízdo v krajině své místo nemá, aby poloha neprozradila, kdo se vylíhne.
