@@ -173,7 +173,7 @@
                 // Znovu ještě ten den (pohrát si, uspat): péče se nemění, obrazovka se nepřekreslí, jen se znovu přehraje animace;
                 // do dne se zapíše hraní (Hravost) či uspání (Pouto) pro radost (oddíl 23)
                 // Když si tvor tuhle hračku dnes přál, přání se splní i teď (oddíl 137): zápis navazuje na stav z péče
-                const noted = Nest.note(result.state, need === 'nalada' ? 'znovu' : 'spanek', { today: today() });
+                const noted = Nest.note(result.state, need === 'nalada' ? 'znovu' : 'spanek', { today: today(), id: hereId(before) });
                 if (noted.changed || result.prani) save(noted.state);
                 refillNeed(hereId(before), need);
                 hlasy.care(CARE_FX[need], itemId, lookHere());

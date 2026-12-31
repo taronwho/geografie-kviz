@@ -32,14 +32,13 @@ test('v kádi stojí jen kdo dýchá pod vodou, ve všech barvách, bez obrázk�
     try {
         assert.ok(!kad.needs('koi'));
         assert.equal(kad.wrap('koi', '<b></b>'), '<b></b>');
-        assert.equal(kad.sticker('koi', '<b></b>'), '<b></b>');
         assert.deepEqual(kad.files(['koi']), []);
     } finally { Kad.ready = ready; }
 });
 
 test('tvor je před zadní stěnou a za přední: v lese se světlem scény, pod prstem jako samolepka', () => {
     withKad(() => {
-        for (const html of [kad.wrap('koi', '<b>tvor</b>'), kad.sticker('koi', '<b>tvor</b>')]) {
+        for (const html of [kad.wrap('koi', '<b>tvor</b>')]) {
             const order = ['data-kad="vzadu"', '<b>tvor</b>', 'data-kad="vpredu"'].map(part => html.indexOf(part));
             assert.ok(order[0] >= 0 && order[0] < order[1] && order[1] < order[2], html);
             assert.doesNotMatch(html, /style=/);
@@ -63,7 +62,7 @@ test('rozměry kádě: skript, styl i kód mají stejná čísla', () => {
     assert.ok(css.includes(`.hn-v-kadi { transform: ${Kad.POSE}; transform-origin: 50% 88%; }`), 'poloha tvora v kádi');
     // Les, kopie pod prstem, cesta do lesa i stahování předem počítají s kádí
     const les = read('nest-les-ui.js');
-    assert.ok(les.includes('kad.wrap(') && les.includes('kad.sticker('));
+    assert.ok(les.includes('kad.wrap(Nest.lookOf(c)') && les.includes('kad.wrap(d.sp, liveOwlCut('));
     assert.ok(read('nest-prechody-ui.js').includes('kad.wrap(owl.sp'));
     assert.ok(read('nest-ui.js').includes('kad.files('));
 });

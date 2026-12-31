@@ -161,3 +161,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [153. Zasněžený dub, lípa a skála (30. 12. 2026)](obrazky/153-zasnezena-hnizda.md)
 - [154. Hnízdo – obloha a hvězdy u božského vejce, Muse Image 2 (427 kreditů), prompty](obrazky/154-hvezdna-obloha.md)
 - [155. Ozdoby do scény a hůl (30. 12. 2026)](obrazky/155-ozdoby-do-sceny.md)
+- [156. Krajina z dálky a přiblížení na místa (31. 12. 2026, ukázka ke schválení)](obrazky/156-krajina.md)
