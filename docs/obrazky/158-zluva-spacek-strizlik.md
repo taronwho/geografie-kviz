@@ -1,6 +1,6 @@
 ## 158. Hnízdo – žluva hajní, špaček obecný a střízlík obecný (31. 12. 2026)
 
-Muse Image 2 přes ElevenLabs, flow `7Wpo6YW0J72Po2aGrZtp`, každý obrázek jednou, 61 kreditů za kus, celkem 21 obrázků a 1 281 kreditů. Rozřez archů `scripts/rozrez-faze.py`.
+Muse Image 2 přes ElevenLabs, flow `7Wpo6YW0J72Po2aGrZtp`, každý obrázek jednou, 61 kreditů za kus, celkem 21 obrázků a 1 281 kreditů. Křídla fáze 1 (tři obrázky) hra nepoužívá, holátko se protřepe kódem, proto v repozitáři nejsou. Příště je negenerovat. Rozřez archů `scripts/rozrez-faze.py`.
 
 První dospělý střízlík byl moc rezavý, nahradila ho úprava téhož obrázku. Vejce z archu dostala hladký obrys, vínovou linku, světlý lem a stín jako ostatní přírodní vejce. Skvrny žluvího vejce u okraje jsou po této úpravě celé.
 
