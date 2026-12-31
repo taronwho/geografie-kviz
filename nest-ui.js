@@ -2180,7 +2180,7 @@
             },
             // Oddíl 47: nález hravých sov v lese (jednou denně za celý les)
             'nest-find': () => StrazceUi.claimFind({ load, save, today, toast: deps.showToast, sound, render }),
-            'nest-home': () => { if (deps.touch) deps.touch(); forestMove = ''; if (view === 'krajina') krajina.home(); else if (view === 'forest' && kraj !== 'les') krajina.fly({ view: 'nest' }); else if (view === 'forest') { finishPage(); travel('nest'); } else { view = view === 'market' ? lastHome : 'nest'; render(); } },
+            'nest-home': () => { if (deps.touch) deps.touch(); forestMove = ''; if (view === 'krajina') krajina.home(); else if (view === 'forest') { finishPage(); if (kraj !== 'les' || krajina.homeTarget() !== 'nest') krajina.home(); else travel('nest'); } else { view = view === 'market' ? lastHome : 'nest'; render(); } },
             'nest-send': (button) => confirmSend(button.dataset.id),
             'nest-bring': (button) => misto.choose(button.dataset.id, 'forest', (target) => bring(button.dataset.id, target)),
             'nest-pick-egg': (button) => openPickEgg(button && isHome(button.dataset.place) ? button.dataset.place : 'nest'),

@@ -220,6 +220,14 @@ test('Krajina z dálky: značky, let na místo a k hnízdu, obyvatelé, dárky',
         assert.match(await tab.innerText('[data-krajina-card]'), /Bydlí tu Vichr/);
         await tab.click('[data-krajina-card] [data-action="nest-land"]');
         await screen(tab, 'stit');
+        // Zpátky do hnízda, kde hráč byl naposledy, i když mezitím navštívil Soví les
+        await tab.click('[data-action="nest-land-open"]');
+        await screen(tab, 'krajina');
+        await tab.click('.hn-land-pin[data-kraj="les"]');
+        await tab.click('[data-krajina-card] [data-action="nest-land"]');
+        await screen(tab, 'forest');
+        await tab.click('[data-nest-screen="forest"] [data-action="nest-home"]');
+        await screen(tab, 'stit');
         await tab.click('[data-action="nest-send"]');
         await tab.waitForSelector('#dialog-overlay');
         assert.match(await tab.innerText('#dialog-overlay'), /do hor v oblacích/);
