@@ -49,13 +49,13 @@ Proti 198.2 je míst šest: k pěti krajům přibyl Prales pod vodopádem, proto
 | Louka a rybník | větev, plot a molo | Vrabec domácí, Vlaštovka obecná, Stehlík obecný, Zvonek zelený, Dudek chocholatý, Vlhovec červenokřídlý, Cetie jižní, Mandelík fialovoprsý, Vlha pestrá, Poštolka obecná, Sokol stěhovavý, Šídlo královské, Světluška větší, Kvesal chocholatý, Origami ptáček, Robot Šroubek |
 | Pobřeží | moře | Kareta obrovská, Chobotnice karibská, Mořský koník, Lochneská příšera, Pelikán bílý |
 | Pobřeží | skála | Papuchalk severní, Alkoun úzkozobý, Alkoun tlustozobý, Albatros stěhovavý |
-| Pobřeží | ledová kra | Tučňák císařský |
 | Savana a poušť | tráva | Pštros dvouprstý, Emu hnědý, Triceratops, Stegosaurus, Brachiosaurus, Velociraptor |
 | Savana a poušť | kámen a písek | Varan krajkový, Agama vousatá, Gekon leopardí, Ježura australská, Amfisbaena |
 | Savana a poušť | větev akácie | Archaeopteryx, Pterodaktyl, Bennu |
 | Prales pod vodopádem | větev | Tukan obrovský, Ara ararauna, Kakadu žlutočečelatý, Kolibřík rubínový, Chameleon pardálí |
 | Prales pod vodopádem | list a kámen | Pralesnička strašná, Pralesnička dvoubarevná, Pralesnička barvířská, Pralesnička trojbarvá, Rohatka Boieova, Sklípkan barevný, Goliáš obrovský |
 | Prales pod vodopádem | zem | Tinama větší, Nága |
+| Hory v oblacích | ledové jezero | Tučňák císařský |
 | Hory v oblacích | skála | Dráček, Wyverna, Hydra, Bazilišek, Kokatrice, Ohnivá salamandra, Krtník, Sovice sněžná |
 | Hory v oblacích | horská louka | Jednorožec, Hipogryf, Cikavac, Čínský drak |
 | Hory v oblacích | výšina v oblacích | Fénix, Pták Noh, Pták z rodu garudů, Aruna, pták úsvitu, Yatagarasu, Pták Ohnivák, Obsidiánový motýl |
@@ -77,6 +77,7 @@ Souřadnice všech hnízd a domovů jsou v `scripts/krajina-pokus/mapa-hnizd.py`
 - Domov leží v prostředí, které k němu patří: pouštní v dunách, horské v horách, mořské u zátoky.
 - **Hlavní dub stojí v lese vedle Sovího lesa**, vlevo od brány (uživatel 31. 12. 2026: „hlavní dub je přece v lese“). Tak je to i na dnešním obrazu cesty do lesa. Dub v popředí krajiny se proto z ukázky odstraní a z lesa se odlétá branou ven.
 - Polohy odpovídají pozadí domova: krmítko mezi zasněženými jehličnany, lípa u vody, První pahorek ve vodě, Kouzelná paseka v lese.
+- Ledová kra leží nahoře u zasněžených hor v dálce, ne v teplém moři (uživatel 31. 12. 2026). S ní i dospělý tučňák: ledové jezero v Horách v oblacích.
 - Na telefonu je vidět jen střed obrazu, proto žádné hnízdo neleží u kraje.
 - V krajině jsou vidět jen hnízda, která hráč má, a nic nenaznačuje, že existují další.
 - Tajemné hnízdo v krajině své místo nemá, aby poloha neprozradila, kdo se vylíhne.
