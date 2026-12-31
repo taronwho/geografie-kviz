@@ -40,7 +40,8 @@ def pano():
 def okoli():
     for t, n in (('soumrak', 'louS'), ('noc', 'louN')): cv2.imwrite(f'{V}louka-4-{t}.webp', cv2.resize(im(n), (1080, 1920), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 86])
 # 3. Denní vrstvy letů
-R = {'louka': [('k2', 'lou2', .17, .52, .28), ('lou2', 'svah', .25, .30, .5), ('svah', 'louB', .26, .26, .48), ('louB', 'lou1', .25, .25, .5), ('lou1', I + 'domov-louka-den.webp', .2788, .2801, .4424)],
+R = {'pravek': [('k2', 'pra4', .38, .18, .28), ('pra4', 'pra3', .32, .37, .36), ('pra3', I + 'domov-pravek-den.webp', .39, .39, .22)],
+     'louka': [('k2', 'lou2', .17, .52, .28), ('lou2', 'svah2', .25, .30, .5), ('svah2', 'louB', .26, .26, .48), ('louB', 'lou1', .25, .25, .5), ('lou1', I + 'domov-louka-den.webp', .2788, .2801, .4424)],
      'krmitko': [('k2', 'krmB', .26, 0, .28), ('krmB', 'krm3', .38, .38, .24), ('krm3', 'krm5', .4417, .3856, .2486), ('krm5', 'krmZ', .25, .25, .5), ('krmZ', I + 'krmitko-den.webp', .28, .28, .44)],
      'lipa': [('k2', 'lipG', .39, .46, .28), ('lipG', 'ls1', .29, .34, .42), ('ls1', I + 'lipa-den.webp', .2789, .2794, .4423)]}
 def vrstvy():
@@ -48,12 +49,12 @@ def vrstvy():
     for h, ls in R.items():
         J[h] = [['k2.webp', 0, 0, 1]]
         for n, (p, c, x, y, w) in enumerate(ls):
-            last = n == len(ls) - 1; CW, CH = (1620, 2880) if c in ('krm3', 'krmB', 'lipG') else (1080, 1920)
+            last = n == len(ls) - 1; CW, CH = (1620, 2880) if c in ('krm3', 'krmB', 'lipG', 'svah2', 'pra4') else (1080, 1920)
             a = cv2.resize(im(c), (CW, CH), interpolation=cv2.INTER_AREA).astype(np.float32); prev = im(p); ph, pw = prev.shape[:2]
             reg = cv2.resize(prev[int(y * ph):int((y + w) * ph), int(x * pw):int((x + w) * pw)], (CW, CH)).astype(np.float32)
             yy, xx = np.mgrid[0:CH, 0:CW]; e = np.minimum(np.minimum(xx, CW - 1 - xx) / CW, np.minimum(yy, CH - 1 - yy) / CH)
             nz = cv2.resize(np.random.default_rng(1).random((24, 14)).astype(np.float32), (CW, CH), interpolation=cv2.INTER_CUBIC) - .5
-            al = sm(.004, .14 if last else .2 if c in ('svah', 'louB') else .13, e + nz * .05 * sm(0, .05, e))
+            al = sm(.004, .14 if last else .2 if c in ('svah2', 'louB') else .13, e + nz * .05 * sm(0, .05, e))
             df = cv2.resize(cv2.GaussianBlur(cv2.resize(reg - a, (270, 480)), (0, 0), 15), (CW, CH))
             a = np.clip(a + df * (1 - sm(.0, .3, e))[..., None], 0, 255)
             Image.fromarray(np.dstack([a[..., ::-1], al * 255]).round().astype(np.uint8), 'RGBA').save(f'{V}{h}-{n + 1}.webp', quality=84, method=4, alpha_quality=80)

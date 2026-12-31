@@ -216,17 +216,18 @@
             if (!covered) drawFolk(s, cam, world.folk, t, deep.ghost ? deep.kraj : '');
             if (!layers) return;
             const n = layers.length;
-            // Krmítko: scéna hnízda má za krmítkem rozostřené světlé pozadí, zdálky by kolem něj svítilo. Dokud je malé, stačí krmítko
-            // namalované v obrazu pod ní (stejné na stejném místě), pozadí se rozostří až s posledním přiblížením
-            const near = (l, i) => (deep.home === 'krmitko' && i === n - 1 ? sm(0.62, 1, l.w * cam.k / s.W) : 1);
+            // Bližší obraz, který by zdálky vypadal jako vlepený (jiný úhel pohledu nebo jiné světlo), se přidává až s přiblížením. Do té doby
+            // stačí to, co je na stejném místě namalované v obrazu pod ním: [vrstva, od, do] v podílu šířky obrazovky
+            const [nearAt, near0, near1] = { krmitko: [n - 1, 0.62, 1], louka: [2, 0.55, 1.25], pravek: [1, 0.55, 1.25] }[deep.home] || [n, 0, 1];
+            const near = (i) => (i >= nearAt ? sm(near0, near1, layers[nearAt].w * cam.k / s.W) : 1);
             for (let i = Math.max(0, from); i < n - 1; i++) {
                 const l = layers[i];
-                inCam(s, cam, art(`let-${deep.home}-${i + 1}`, t), l, near(l, i));
+                inCam(s, cam, art(`let-${deep.home}-${i + 1}`, t), l, near(i));
             }
             const l = layers[n - 1];
             const whole = deep.scene; // obraz hnízda, jak je na obrazovce (v zimě zasněžený)
             const X = cam.x + l.x * cam.k, Y = cam.y + l.y * cam.k, pw = l.w * cam.k, ph = pw * LAST;
-            inCam(s, cam, art(`let-${deep.home}-${n}`, t), l, near(l, n - 1), LAST);
+            inCam(s, cam, art(`let-${deep.home}-${n}`, t), l, near(n - 1), LAST);
             put(s, soften(whole, 0.07), X, Y, pw, ph, 1 - sm(1, deep.snow ? 1.9 : 1.045, pom));
         };
         // Krajina s otvorem v bráně lesa (skrz něj je vidět dovnitř)

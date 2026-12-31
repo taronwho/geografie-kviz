@@ -82,5 +82,23 @@ Vstup je denní obraz, `gemini-nano-banana-3` 4K, 859 kr. za kus. Pokyn: „Reli
 
 Prales z dálky (bez velkých větví a listů): `pdWWqgSGQFSDzQd0r1VN`, 859 kr., noc a soumrak se z něj dopočítají podle pralesa.
 
+### Opravy podle připomínek uživatele (31. 12. 2026)
+Rozmazaný okraj krajiny, jiné světlo kolem hnízd a obloha u berušky. Vše `gemini-nano-banana-3` 4K, 859 kr. za kus, vstup je vždy obraz s vloženým menším obrazem na daném místě a pokyn „obdélník zmizí, okolí i střed zůstanou přesně na místě, stejné světlo“.
+
+| obraz | generace | poznámka |
+| --- | --- | --- |
+| Panorama krajiny (krajina na 20 %, 20 %, šířka 60 %) | `Cx9ReZeHs1QD5S14Gy0f` | den, shoda středu 0,998 |
+| Panorama za soumraku a v noci | `KLIcZXsm7yNOi5MPyaKW`, `ay9vgya6ruVxTedrId5X` | přesvětlení dne |
+| Okolí listu na louce za soumraku a v noci | `H2ohqJzF6q8D22WDvVOQ`, `HL3EGxqegx6XqM6T90Ao` | přesvětlení `JO7Hh6gtVvJHx23ZVenB`, z nich je i scéna louky bez oblohy |
+| Svah z výšky (25 %, 30 %, šířka 50 % obrazu svahu) | `9SKSo9vjM7SksoS0DG6Q` | podklad dalšího řádku |
+| Svah s loukou vcelku | `EIgWhxj2LyTViecVdUBv` | použitý |
+| Louka zblízka bez kostkatých keřů | `Zfhenjf7yijdy4qGkSac` | použitý |
+| Lípa v prosluněném háji | `NnonQOVCr16T4l6xH0An` | použitý |
+| Krmítko v tmavých větvích | `dGjMKkaWkObFNXfks9DP` | použitý |
+| Pravěká mýtina z výšky | `HfTWfyoLHqSpiygcgnUh` | použitý |
+| Nepoužité pokusy o svah | `oOO6zJByG738DZ7qvpfH`, `AduXp1XYL5Lhv52vJZ6j` (`muse-image-2`, 61 kr.) | první louku přiblížil, druhý vymazal květy |
+
+Celkem 12 obrazů po 859 kr. a jeden za 61 kr., asi 10 400 kr. Denní vrstvy a scénu louky z nich skládá `scripts/krajina-pokus/lety/opravy.py`. Jeden let se přegeneruje `JEN=louka python3 scripts/krajina-vrstvy.py hnizda`. Lípa se stmívá podle vlastní scény, okolí listu má vlastní soumrak a noc.
+
 ### Soubory pro aplikaci
-`python3 scripts/krajina-vrstvy.py [krajina|mista|hnizda|les]` udělá ze zdrojů v `branding/krajina/` soubory `icons/hnizdo/krajina/` (WebP, 115 souborů, asi 22 MB, stahují se jen potřebné): krajina, místa s měkkým průhledným okrajem, vrstvy letů `let-<hnízdo>-<krok>` a vrstvy vjezdu do lesa `les-*`, vše pro den, soumrak a noc.
+`python3 scripts/krajina-vrstvy.py [krajina|mista|hnizda|les]` udělá ze zdrojů v `branding/krajina/` soubory `icons/hnizdo/krajina/` (WebP, 124 souborů, asi 25 MB, stahují se jen potřebné): krajina, místa s měkkým průhledným okrajem, vrstvy letů `let-<hnízdo>-<krok>` a vrstvy vjezdu do lesa `les-*`, vše pro den, soumrak a noc.
