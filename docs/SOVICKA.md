@@ -219,3 +219,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [209. Sklad vajec přímo v hnízdě (31. 12. 2026)](sovicka/209-sklad-vajec-v-hnizde.md)
 - [210. Káně lesní, orel mořský a leguán zelený (31. 12. 2026, schéma 144)](sovicka/210-kane-a-orel.md)
 - [211. Žluva hajní, špaček obecný a střízlík obecný (31. 12. 2026, schéma 145)](sovicka/211-zluva-spacek-strizlik.md)
+- [212. Rosnička zelená (1. 1. 2027, schéma 146)](sovicka/212-rosnicka.md)
