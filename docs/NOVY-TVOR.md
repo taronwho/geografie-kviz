@@ -59,3 +59,5 @@ Každý druh má kartu a duel zůstává vyrovnaný (pravidlo uživatele 25. 12.
 3. Když některá skupina výrazně převáží nebo zaostane, napsat to uživateli a navrhnout, jaké typy tvorů doplnit.
 
 Co se nepovedlo nebo nezkontrolovalo, napíše se do zápisu výslovně.
+
+**Křídla (1. 1. 2027):** na snímku s roztaženými křídly nesmí na boku zůstat složené křídlo. Kontroluje se archem těla s vrstvou křídel ve všech fázích, vzor promptu je v `docs/obrazky/159-dvojita-kridla.md`.
