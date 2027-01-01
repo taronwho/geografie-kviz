@@ -755,14 +755,14 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             const o = lastCall(db, 'dev_market_system_offer').body;
             assert.deepEqual([o.p_kind, o.p_price, o.p_mode, o.p_hours, o.p_note], ['egg', { f: 80, i: { vetvicky: 10 } }, 'auction', 24, 'Start burzy']);
             assert.equal(o.p_payload.c.col, 'pulnocni', 'barva dospělého jde i na Burzu');
-            assert.match(await tab.textContent('#dialog-overlay [data-mudr-status]'), /Na burze:[^]*dražba do/);
+            assert.match(await tab.textContent('#dialog-overlay [data-mudr-status]'), /Na Burze:[^]*dražba do/);
             // Pevná cena: bez hodin (p_hours null) a bez časového omezení
             await tab.click('#dialog-overlay [data-mudr-mode="fixed"]');
             await tab.click('#dialog-overlay [data-mudr-offer]');
             await tab.waitForFunction(() => /bez časového omezení/.test((document.querySelector('#dialog-overlay [data-mudr-status]') || {}).textContent || ''));
             const fixed = lastCall(db, 'dev_market_system_offer').body;
             assert.deepEqual([fixed.p_mode, fixed.p_hours], ['fixed', null]);
-            assert.match(await tab.textContent('#dialog-overlay [data-mudr-status]'), /Na burze:[^]*pevná cena bez časového omezení\./);
+            assert.match(await tab.textContent('#dialog-overlay [data-mudr-status]'), /Na Burze:[^]*pevná cena bez časového omezení\./);
 
             // Přehled: dárky po 3 na stránce, nahoře naplánovaný (den a čas, komu, Zrušit), Vzít zpět jen u čekajících ve schránce
             await tab.click('#dialog-overlay [data-mudr-tab="list"]');
@@ -797,7 +797,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             assert.equal(lastCall(db, 'dev_nest_grant_cancel').body.p_id, rows[0].id);
             await tab.click('#dialog-overlay [data-mudr-sub="offers"]');
             await tab.waitForSelector(`#dialog-overlay [data-mudr-row="${id('f')}"] [data-mudr-cancel]`);
-            assert.match(await tab.textContent(`#dialog-overlay [data-mudr-row="${id('f')}"]`), /Dražba · Na burze · vede Eva Mistr \(140\)/);
+            assert.match(await tab.textContent(`#dialog-overlay [data-mudr-row="${id('f')}"]`), /Dražba · Na Burze · vede Eva Mistr \(140\)/);
             assert.match(await tab.textContent(`#dialog-overlay [data-mudr-row="${id('0')}"]`), /Prodáno: Petr Svoboda/);
             await assertFits(tab, `${label}: Přehled, nabídky`);
             await noDots(tab, `${label}: Přehled, nabídky`);
@@ -1289,7 +1289,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await noDots(tab, `${label}: Burza, balíček překvapení`);
             await shot(tab, `burza-balicek-prekvapeni-${sfx}`);
             await tab.click('#dialog-overlay [data-mudr-offer]');
-            await tab.waitForFunction(() => /Na burze: Balíček překvapení, pevná cena bez časového omezení\./.test((document.querySelector('#dialog-overlay [data-mudr-status]') || {}).textContent || ''));
+            await tab.waitForFunction(() => /Na Burze: Balíček překvapení, pevná cena bez časového omezení\./.test((document.querySelector('#dialog-overlay [data-mudr-status]') || {}).textContent || ''));
             const mo = lastCall(db, 'dev_market_system_offer').body;
             assert.deepEqual([mo.p_kind, mo.p_payload.s, mo.p_mode, mo.p_hours, mo.p_price.f], ['balicek', 1, 'fixed', null, 50]);
             assert.ok(Nest.boxOf(mo.p_payload), 'obsah projde kontrolou');
@@ -1475,7 +1475,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.fill('#mudr-f', '30');
             await assertFits(tab, `${label}: Burza bez pomůcek`);
             await tab.click(D + '[data-mudr-offer]');
-            await status(/Na burze/);
+            await status(/Na Burze/);
             assert.deepEqual(lastCall(db, 'dev_market_system_offer').body.p_payload, { v: 1, b: { f: 20 } });
             // Přehled: samotná pomůcka se jmenuje podle sebe a nese obrázek
             await tab.click(D + '[data-mudr-tab="list"]');
@@ -1690,7 +1690,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.waitForFunction(() => /bez časového omezení/.test((document.querySelector('#dialog-overlay [data-mudr-status]') || {}).textContent || ''));
             const o = lastCall(db, 'dev_market_system_offer').body;
             assert.deepEqual([o.p_kind, o.p_payload, o.p_mode, o.p_hours, o.p_price.f], ['pack', { v: 1, p: { t: 'zlata' } }, 'fixed', null, 40]);
-            assert.match(await tab.textContent('#dialog-overlay [data-mudr-status]'), /Na burze: Zlatý balíček, pevná cena bez časového omezení\./);
+            assert.match(await tab.textContent('#dialog-overlay [data-mudr-status]'), /Na Burze: Zlatý balíček, pevná cena bez časového omezení\./);
             // Zpět na Dárek: balíček karet jde i darovat, Balíček věcí má pořád to, co v něm bylo
             await tab.click('#dialog-overlay [data-mudr-tab="gift"]');
             await tab.waitForSelector('#dialog-overlay [data-mudrlant="gift"] [data-mudr-kind="pack"][aria-pressed="true"]');
