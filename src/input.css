@@ -8684,7 +8684,7 @@ button.dv-side > b { margin-top: 4px; }
 .dv-low.dv-small .dk-atk, .dv-low.dv-small .dk-hp { font-size: 0.78em; }
 /* Malá místa v balíčku ukazují jen tvora, cenu a jméno, síla by jméno zakryla */
 .dv-mini .dk-atk, .dv-mini .dk-hp { display: none; }
-.dv-mini .dk-name b { letter-spacing: -0.068em; }
+.dv-mini .dk-name b { letter-spacing: -0.085em; }
 .dv-low .dv-two ~ .dk-atk, .dv-low .dv-two ~ .dk-hp { bottom: 20px; }
 /* Půjčený tvor má modrý okraj, slabý nebo drahý navíc oranžový */
 .dv-lent .dk-card { box-shadow: 0 0 0 0.42em #17375f, 0 0 0 1em #5bb2f0, 0 0.7em 1.1em 0.3em rgb(20 8 4 / 0.45); }
