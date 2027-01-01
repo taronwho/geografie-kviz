@@ -6254,6 +6254,18 @@
     const duelSaves = window.MudrlantDuelNacteni && Nest ? window.MudrlantDuelNacteni.createSaves({ read: readJson, write: keepJson, uid: duelHolder }) : null;
     // Dnešní XP z duelů a výhry jdou do účtu, až bude duel otevřený všem (OPEN v duel-nacteni.js)
     const duelSaved = window.MudrlantDuelNacteni && window.MudrlantDuelNacteni.OPEN ? window.MudrlantDuelNacteni : null;
+    // Oblečení Mudrlanta stejné na všech zařízeních účtu (look-ucet.js, docs/sovicka/214-obleceni-v-uctu.md)
+    const LookUcet = Look && window.MudrlantLookUcet ? window.MudrlantLookUcet : null;
+    const lookUcet = LookUcet ? LookUcet.create({ read: readJson, write: keepJson }) : null;
+    // Úroveň nebo odměny z účtu odemkly věci, které Mudrlant podle účtu nosí, ale telefon je ještě neznal (hrálo se na něm bez účtu)
+    const refitOwl = () => {
+        if (!lookUcet || devActive() || !lookUcet.chosen()) return;
+        const before = JSON.stringify(Look.prefs(lookContext()));
+        lookUcet.settle();
+        Look.reload();
+        if (JSON.stringify(Look.prefs(lookContext())) !== before) redressOwl();
+    };
+    const redressOwl = () => { Look.reload(); applyLook(); updateProfileButton(); updateControlsUI(); };
     // Moduly s počítadly (sčítají se přes zařízení)
     const bonusCounted = () => ({
         skladacka: Puzzle ? Puzzle.parse(readJson(Puzzle.STORAGE_KEY)) : null,
@@ -6272,12 +6284,14 @@
         snack: Snack && { key: Snack.STORAGE_KEY, parse: Snack.parse },
         stats: Stats && { key: Stats.KEY, parse: Stats.parse },
         hnizdo: Nest && { key: Nest.KEY, parse: Nest.parse },
-        duel: duelSaved && BonusSync && { key: duelSaved.XP_KEY, parse: BonusSync.duelState }
+        duel: duelSaved && BonusSync && { key: duelSaved.XP_KEY, parse: BonusSync.duelState },
+        obleceni: LookUcet && { key: LookUcet.KEY, parse: (value) => LookUcet.clean(value) || null }
     }).filter(([, part]) => part));
     // Sloučené stavy do zařízení přes parse modulů; vrací, jestli se něco změnilo. failed() = některý se nezapsal (plné úložiště)
     const bonusWrite = (states, failed = () => {}) => {
         let changed = false;
         for (const [part, value] of Object.entries(states)) {
+            if (part === 'obleceni') { if (lookUcet && value && lookUcet.wear(value)) redressOwl(); continue; }
             const { key, parse } = bonusParts[part] || {};
             if (!key || !value) continue;
             const next = parse(value);
@@ -6338,6 +6352,7 @@
         postup.watch(window);
         if (Look) Look.useStore(postup, () => lookWaits);
     }
+    if (lookUcet && !devActive() && lookUcet.settle()) Look.reload();
     bonusCopied();
     if (nestUcty) nestUcty.use();
     let nestFor = nestUcty ? nestUcty.owner() : ''; // čí Hnízdo tahle karta ukazuje
@@ -6388,6 +6403,7 @@
         passport: Passport ? Passport.parse(readJson(Passport.KEY)) : null,
         obor: Obor ? loadObor() : null,
         ...bonusCounted(),
+        obleceni: lookUcet ? lookUcet.state() : null,
         hnizdo: Nest ? Nest.parse(readJson(Nest.KEY)) : null
     });
     // Patří počítadla v zařízení účtu id? (nebo zatím nikomu, pak si je první přihlášený vezme)
@@ -6856,7 +6872,7 @@
         } catch (error) { /* bez sítě nebo sloupce zůstanou odměny v zařízení */ } finally {
             syncingRewards = false;
             if (known && ochranaCtl) ochranaCtl.synced(user.id);
-            if (known) releaseLook();
+            if (known) { releaseLook(); refitOwl(); }
             if (rewardsAgain) { rewardsAgain = false; syncRewards(); }
         }
     };
@@ -9861,7 +9877,7 @@
             // Sova titulu jako profilovka z účtu (nové zařízení): převezme se, když tu žádná zvolená není
             const accountPose = Owl && myProfile.owl ? (Owl.parseOwl(myProfile.owl) || {}).pose : null;
             if (accountPose && !ctx.prefs.pose) Look.setPref('pose', accountPose, ctx);
-            if (Oblek) Oblek.adopt(myProfile.owl, ctx);
+            if (Oblek && !(lookUcet && lookUcet.chosen())) Oblek.adopt(myProfile.owl, ctx);
         } finally { adoptingLook = false; }
         const now = Look.prefs(ctx);
         const pushFrame = now.frame !== 'zadny' && now.frame !== (myProfile.frame || 'zadny');
@@ -9894,9 +9910,12 @@
         const art = Owl && Owl.owlAvatarHtml ? Owl.owlAvatarHtml({ robe: prefs.robe, acc: prefs.acc }, 'h-full w-auto', 'h-20 -my-4 drop-shadow-lg') : '';
         showCelebration('vitez', 'Celý look', `${look.title} – celá sada tématu ${look.topicTitle}`, 'badge', art);
     };
+    let lookUcetTimer = null;
     if (Look) Look.onChange((prefs, key) => {
         if (key === 'acc' && !adoptingLook) celebrateLook(prefs);
         if (key === 'robeColor') touchTip('robeColor');
+        // Oblečení zvolené hráčem jde do účtu (zkouška vývojáře ne)
+        if ((key === 'acc' || key === 'robe' || key === 'robeColor') && lookUcet && !adoptingLook && !devActive()) { lookUcet.noted(); clearTimeout(lookUcetTimer); lookUcetTimer = setTimeout(() => syncBonus(), 1200); }
         if ((key === 'acc' || key === 'robe' || key === 'robeColor') && myProfile && myProfile.owl) {
             updateProfileButton();
             paintChallenges();

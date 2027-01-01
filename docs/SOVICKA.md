@@ -221,3 +221,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [211. Žluva hajní, špaček obecný a střízlík obecný (31. 12. 2026, schéma 145)](sovicka/211-zluva-spacek-strizlik.md)
 - [212. Rosnička zelená (1. 1. 2027, schéma 146)](sovicka/212-rosnicka.md)
 - [213. Korunka na kartě zvoleného hrdiny (1. 1. 2027)](sovicka/213-korunka-hrdiny.md)
+- [214. Mudrlant vypadá na všech zařízeních stejně (1. 1. 2027)](sovicka/214-obleceni-v-uctu.md)

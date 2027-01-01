@@ -334,4 +334,37 @@ test('postup bonusových funkcí v účtu', { skip: !chromium && 'Playwright nen
             await context.close();
         }
     });
+
+    await t.test('oblečení Mudrlanta: druhý telefon ho převezme, další změna se vrátí zpátky a motiv zůstane každému jeho', async () => {
+        Object.assign(account, { row: null, old: false, big: false, offline: false, beforeSave: null, hold: null });
+        profiles['u-1'] = { ...profiles['u-1'], xp: 60000 };
+        const progress = { xp: 60000, counters: {}, badges: {} };
+        const wardrobe = async (tab) => { await nav.go(tab, 'ja'); await tab.click('[data-ja="owl"]'); await tab.waitForSelector('[data-owl-slot="oblek"]'); };
+        const look = async (tab) => (await storage(tab, 'mudrlant.look')) || {};
+        const a = await open({ seed: { 'mudrlant.progress': progress, 'mudrlant.look': { theme: 'les' } } });
+        await wardrobe(a.tab);
+        await a.tab.click('[data-owl-slot="oblek"]');
+        await a.tab.click('[data-robe-pick="modra"]');
+        await a.tab.click('[data-owl-slot="neck"]');
+        await a.tab.click('[data-owl-pick="neck:sala"]');
+        await until(() => account.row && account.row.data.obleceni && (account.row.data.obleceni.acc.neck || {}).id === 'sala', 'oblečení se do účtu nezapsalo', 40000);
+        assert.equal(account.row.data.obleceni.robe, 'modra');
+        // Nový telefon, kde hráč ještě nic nezvolil
+        const b = await open({ seed: { 'mudrlant.look': { theme: 'ocean' } } });
+        await until(async () => (await look(b.tab)).robe === 'modra', 'oblečení z účtu nedorazilo');
+        assert.equal((await look(b.tab)).theme, 'ocean', 'motiv zůstal');
+        await wardrobe(b.tab);
+        await shot(b.tab, 'obleceni-druhy-telefon');
+        await until(() => b.tab.evaluate(() => (window.MudrlantLook.prefs().acc.neck || {}).id === 'sala'), 'Mudrlant nemá šálu na sobě, i když ji úroveň z účtu odemkla');
+        await b.tab.click('[data-owl-slot="oblek"]');
+        await b.tab.click('[data-robe-pick="zelena"]');
+        await until(() => account.row.data.obleceni.robe === 'zelena', 'změna z druhého telefonu se nezapsala', 40000);
+        await a.tab.reload();
+        await nav.waitForHome(a.tab);
+        await until(async () => (await look(a.tab)).robe === 'zelena', 'první telefon změnu nedostal');
+        assert.deepEqual([(await look(a.tab)).theme, (await look(a.tab)).acc.neck.id], ['les', 'sala']);
+        assert.deepEqual([...a.problems, ...b.problems], []);
+        await a.context.close();
+        await b.context.close();
+    });
 });
