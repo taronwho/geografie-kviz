@@ -75,3 +75,7 @@ Rosol kolem vajíčka je ve skutečnosti čirý a bezbarvý, vejce ho ale měla 
 - Tmavý obrys, krémový okraj a kuličky jsou beze změny, takže se druhy dál liší kuličkou. Jen pralesnička barvířská má světlou spodní půlku o chlup teplejší, dřív byla celá šedá.
 - Přegenerovaná vejce, masky scény, skořápky, masky nátěru a tabulka v `nest-nater.js` (rohatce se horní kraj skořápky posunul o 1 bod). Obrysy pro praskliny (`scripts/vejce-obrys.py`) zůstaly stejné.
 - Kontrola: arch před a po ve zvětšení 2× na světlém i tmavém podkladu, tři nabarvená vejce, praskliny a obě skořápky.
+
+## Pulci bez nohou (1. 1. 2027)
+
+Uživatel se zeptal, jestli mají ostatní žáby pulce v pořádku. Pralesnička strašná, dvoubarevná a barvířská a rohatka měly nohy nebo jejich náznak už ve fázi 1. Pulec po vylíhnutí žádné nemá, nejdřív rostou zadní (fáze 2) a přední až nakonec. Všichni čtyři jsou z jednoho archu 2 × 2: ElevenLabs, flow `7Wpo6YW0J72Po2aGrZtp`, generace `XnadnHakZHLwWmFQkJW1`, `muse-image-2`, 61 kreditů, předloha stylu pulec rosničky. Zadání: pravý pulec bez nohou, vejčité tělo, svalnatý ocas s průsvitným lemem nahoře i dole, černé oko; strašná olivově zlatá, dvoubarevná tmavě šedá s oranžovým hřbetem, barvířská štíhlá modrošedá, rohatka mohutná písková s tečkami a širokou tlamou. Pralesnička trojbarevná byla správně a zůstala. Larvy mloka a axolotla nohy mají.
