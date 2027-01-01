@@ -236,7 +236,7 @@
     //   tomuhle účtu už dřív otevřel a teď se čeká na odpověď }
     const create = (ctx) => {
         const people = () => (ctx.lide ? ctx.lide() : null);
-        const load = () => plan(ctx.nestState(), ctx.today(), ctx.getPrep(), ctx.getHero());
+        const load = () => { const p = plan(ctx.nestState(), ctx.today(), ctx.getPrep(), ctx.getHero()); Karta.setHero(p.hero.ref); return p; };
         const motion = Mrizka.create({ reduced: ctx.reduced, speed: ctx.speed });
         const hrdina = Hrdina.create({ ...ctx, motion, changed: () => render() });
 

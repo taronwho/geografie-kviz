@@ -23,6 +23,8 @@ const nestOf = () => {
     return nest;
 };
 const rowsOf = (tab) => tab.$$eval('[data-duel-hrdina] [data-hr-row]', rows => rows.map(row => row.textContent)).then(list => list.map(plain));
+// Karty s korunkou: hrdina může být v balíčku i jako karta (přání uživatele 1. 1. 2027), korunku má právě jeho karta
+const crowns = (tab) => tab.$$eval('.dk-crown', list => list.map(el => el.closest('[aria-label]').getAttribute('aria-label')));
 const openFrom = async (tab, sel) => { await tab.click(sel); await tab.waitForSelector('[data-duel-hrdina] .hr-one'); };
 const pick = async (tab, id) => { await tab.click(`.hr-one[data-id="${id}"]`); await tab.waitForSelector(`.hr-one[data-id="${id}"][aria-checked="true"]`); };
 const confirm = async (tab) => { await tab.click('[data-duel-act="hrdina-ok"]'); await tab.waitForSelector('[data-duel-hrdina]', { state: 'detached' }); };
@@ -58,6 +60,10 @@ test('Karetní duel: výběr hrdiny z obou obrazovek, uloží se jen pro duel a 
         await tab.click('[data-duel-act="foe"][data-id="oriska"]');
         await tab.waitForSelector('[data-duel="balicek"][data-ready="1"]');
         assert.match(await textOf(tab, 'button.dv-side'), /Bělinka Změnit hrdinu/);
+        const marked = await crowns(tab);
+        assert.equal(marked.length, 1, `${label}: korunka na jediné kartě`);
+        assert.match(marked[0], /^Bělinka, .*tvůj hrdina/);
+        await shot(tab, `${width}-${scheme}-balicek`);
         await openFrom(tab, 'button.dv-side');
         assert.equal(await tab.getAttribute('.hr-one[aria-checked="true"]', 'data-id'), 't1');
         await pick(tab, 't4');
@@ -71,6 +77,7 @@ test('Karetní duel: výběr hrdiny z obou obrazovek, uloží se jen pro duel a 
         await confirm(tab);
         assert.equal((await P.saved(tab)).hero, '');
         assert.match(await textOf(tab, 'button.dv-side'), /Hůhů/);
+        assert.match((await crowns(tab)).join('|'), /^Hůhů, [^|]*tvůj hrdina[^|]*$/, `${label}: korunka přešla na parťáka`);
         assert.equal(await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')).pt), 't0');
         await P.assertFits(tab, `${label}: příprava balíčku`);
         // Zvolený hrdina jde do hry

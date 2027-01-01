@@ -142,6 +142,7 @@
             const me = st.p[ME];
             const foe = st.p[FOE];
             const myTurn = st.cur === ME && st.phase !== 'mulligan' && st.phase !== 'over';
+            Karta.setHero(me.hero.ref); // korunka na kartě tvora, který je zároveň hrdina
             for (const s of [ME, FOE]) {
                 const hp = q(`[data-du-hp="${s}"]`);
                 setHtml(hp, `${icon('stat-vydrz')}<b>${Math.max(0, st.p[s].hp)}</b>`);
