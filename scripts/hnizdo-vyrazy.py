@@ -10,7 +10,7 @@
 # ukousnutý maskou scény (kontrola_masky) a mrknutí se zavřenýma oběma očima (kontrola_mrknuti). S --oci jen oči, s --lem
 # jen lem, masky a mrknutí, s --barvy navíc mrknutí ve všech barvách.
 # Tečky při skládání uklidí clean_rim (tělo) a clean_layer (výraz), schválené drobnosti jsou v SPECKS_KEEP.
-import glob, os, re, sys
+import glob, math, os, re, sys
 import numpy as np
 try: import cv2
 except ImportError: cv2 = None  # kontrola se bez opencv obejde, kreslení ne
@@ -522,6 +522,20 @@ for _n, _make, _base, _eyes in (
 ):
     EYES[f'hnizdo-{_n}'] = {'make': _make, 'base': _base, 'eyes': _eyes}
 EYES['hnizdo-yatagarasu-5']['vzory'] = {'kintsugi': {'make': VSE, 'base': {**_YATA, 'brow': None, 'line': (18, 10, 18), 'vicko': ((148, 142, 152), 0.32)}}}
+# Axolotl 1–4 (1. 1. 2027, docs/obrazky/162-axolotl-faze.md): obě oči jsou šikmé elipsy (střed, poloosy, náklon), proto mnohoúhelník.
+# Dospělý má výrazy z generátoru
+def _sikme(cx, cy, rx, ry, ang):
+    c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    return [(round(cx + rx * math.cos(u) * c - ry * math.sin(u) * s, 1), round(cy + rx * math.cos(u) * s + ry * math.sin(u) * c, 1)) for u in (2 * math.pi * i / 28 for i in range(28))]
+_AXOLOTL = {**_BAJNY, 'line': (72, 10, 32), 'w': 5.5, 'grow': 5, 'bulge': 0.05, 'lid_rim': 0, 'brow': None}
+for _n, _w, _a, _b in (
+    (1, 5, (307.5, 776.3, 22.1, 30.1, 15.4), (488.5, 779.4, 27.5, 31.1, -10.4)),
+    (2, 5.5, (273.2, 715.4, 24.5, 34.0, 14.6), (478.5, 718.1, 30.9, 34.8, -15.4)),
+    (3, 5.5, (305.2, 567.8, 24.3, 33.4, 15.7), (506.9, 569.4, 30.7, 34.2, -14.6)),
+    (4, 5.5, (278.8, 405.4, 24.8, 34.2, 13.3), (483.9, 407.2, 31.0, 34.7, -14.0)),
+):
+    EYES[f'hnizdo-axolotl-{_n}'] = {'make': VSE, 'base': {**_AXOLOTL, 'w': _w}, 'eyes': [
+        {'poly': _sikme(*_a), 'in': 1, 'sparks': _S2, 'tear': (-0.5, 0.9, 0.32)}, {'poly': _sikme(*_b), 'in': -1, 'sparks': _S2, 'tear': (-0.5, 0.9, 0.32)}]}
 # archaeopteryx, koi a krevetka 28. 12. 2026
 # (docs/obrazky/126-ryba-kreveta-dinosauri.md): všechny výrazy z vlastního těla, obočí se nekreslí (archaeopteryx má vlastní, koi má nad
 # okem červenou skvrnu). Archaeopteryx: grow sahá za tmavý stín a záhyb nad okem a nízké skin_tol drží šedou kůži čenichu mimo víčko,

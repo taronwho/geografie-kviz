@@ -102,7 +102,7 @@ const toOffer = async (tab) => {
     }
     assert.fail('nabídka parťáka v tréninku Zeměpisu');
 };
-const ADVICE = /^(Tohle vím jistě: .+\.|Určitě .+\. To znám\.|.+! Tím jsem si jistá\.|Jasně, že .+\.|Myslím, že je to .+\.|Asi .+, ale jistá si nejsem\.|Nejspíš .+\.|Řekla bych .+\.|Je to .+, nebo .+\. Víc nevím\.|Buď .+, nebo .+\.|Jedno z těch dvou: .+, nebo .+\.|Nevím, ale .+ to určitě není\.|.+ to nebude\.|Vím jen, že .+ je špatně\.|Netuším, tipla bych .+\.|Hádám .+, ale jen naslepo\.|Nevím\. Zkusila bych .+\.|Tohle opravdu nevím, promiň\.|Tady ti neporadím, to neznám\.|Na tohle si nevzpomenu\. Promiň\.)$/;
+const ADVICE = /^(Tohle vím jistě: .+\.|Určitě .+\. To znám\.|.+! Tím jsem si jistá\.|Jasně že .+\.|Myslím, že je to .+\.|Asi .+, ale jistá si nejsem\.|Nejspíš .+\.|Řekla bych .+\.|Je to .+, nebo .+\. Víc nevím\.|Buď .+, nebo .+\.|Jedno z těch dvou: .+, nebo .+\.|Nevím, ale .+ to určitě není\.|.+ to nebude\.|Vím jen, že .+ je špatně\.|Netuším, tipla bych .+\.|Hádám .+, ale jen naslepo\.|Nevím\. Zkusila bych .+\.|Tohle opravdu nevím, promiň\.|Tady ti neporadím, to neznám\.|Na tohle si nevzpomenu\. Promiň\.)$/;
 
 test('Přivolat parťáka v tréninku', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const server = await startServer();
