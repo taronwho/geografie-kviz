@@ -23,7 +23,7 @@ test('Animaci má voda, vítr ve větvích, květy, déšť a vyhřívání, ost
     for (const [sp, w, , care] of all) (who[`${w}: ${care.label}`] = who[`${w}: ${care.label}`] || []).push(sp);
     for (const key of Object.keys(who)) who[key].sort();
     assert.deepEqual(who, {
-        'jezirko: Zaplavat si': ['axolotl', 'kachna', 'labut', 'mandarinka', 'mlok', 'vazka'],
+        'jezirko: Zaplavat si': ['axolotl', 'kachna', 'labut', 'mandarinka', 'mlok', 'rosnicka', 'vazka'],
         'laguna: Zabrouzdat si v mělčině': ['chobotnice', 'kareta', 'konik', 'plamenak'],
         'potok: Zalovit v potoce': ['ptakopysk'],
         'utes: Ponořit se do vln': ['alkoun', 'tlustozoby'],
