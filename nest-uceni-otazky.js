@@ -735,10 +735,10 @@ ba18|Kde prý žije Lochnesská příšera?|Ve Skotsku|V Irsku|V Norsku|Na Islan
 sp1|Kolik hráčů má na hřišti jeden fotbalový tým?|Jedenáct|Deset|Devět|Dvanáct|Fotbalový míč z klasických dílků se skládá z dvanácti pětiúhelníků a dvaceti šestiúhelníků.
 sp2|Kolik hokejistů jednoho týmu je na ledě i s brankářem?|Šest|Pět|Sedm|Osm|Hokejový puk se před zápasem mrazí, aby po ledě lépe klouzal a tolik neskákal.
 sp3|Kolik minut trvá fotbalový zápas bez přestávky?|90|60|80|120|Fotbalista za jeden zápas naběhá kolem deseti kilometrů.
-sp4|Kolik kilometrů měří maraton?|Asi 42|Asi 10|Asi 21|Asi 100|Maraton se běhá na památku posla, který prý běžel z Marathonu do Athén s dobrou zprávou.
+sp4|Kolik kilometrů měří maraton?|Asi 42|Asi 10|Asi 21|Asi 100|Maraton se běhá na památku posla, který prý běžel z Marathonu do Atén s dobrou zprávou.
 sp5|Kolik kruhů je v olympijském znaku?|Pět|Čtyři|Šest|Sedm|Pět kruhů znamená pět částí světa. Z jejich barev a z bílé se daly složit vlajky všech tehdejších států.
 sp6|Jak často se konají letní olympijské hry?|Jednou za čtyři roky|Každý rok|Jednou za dva roky|Jednou za deset let|Olympijský oheň zapalují v řecké Olympii zrcadlem od slunce a pak ho běžci nesou až na místo her.
-sp7|Kde se konaly první novodobé olympijské hry?|V Athénách|V Paříži|V Londýně|V Římě|Olympijské hry obnovil Pierre de Coubertin. Vítězové v Athénách roku 1896 dostávali stříbrné medaile, ne zlaté.
+sp7|Kde se konaly první novodobé olympijské hry?|V Aténách|V Paříži|V Londýně|V Římě|Olympijské hry obnovil Pierre de Coubertin. Vítězové v Aténách roku 1896 dostávali stříbrné medaile, ne zlaté.
 sp8|Který český běžec vyhrál v Helsinkách tři zlaté medaile?|Emil Zátopek|Roman Šebrle|Jan Železný|Josef Masopust|Emil Zátopek v Helsinkách 1952 vyhrál i maraton, který do té doby nikdy neběžel.
 sp9|Ve kterém sportu vynikl Jan Železný?|V hodu oštěpem|Ve skoku vysokém|V plavání|V cyklistice|Jan Železný vyhrál tři olympiády a hodil oštěpem 98,48 metru, skoro na délku fotbalového hřiště.
 sp10|Která česká gymnastka získala sedm olympijských zlatých?|Věra Čáslavská|Martina Navrátilová|Dana Zátopková|Ester Ledecká|Věra Čáslavská cvičila na olympiádě v Mexiku i na mexickou lidovou píseň a místní si ji zamilovali.
@@ -807,7 +807,7 @@ ja5|Jak končí přísloví „Kdo jinému jámu kopá“?|Sám do ní padá|Ten
 ja6|Jak končí přísloví „Jablko nepadá daleko“?|Od stromu|Od koše|Od zahrady|Od hlavy|Přísloví říká, že děti bývají podobné rodičům. Jabloň ale ze semínka skoro nikdy nemá stejná jablka.
 ja7|Jak končí přísloví „Jedna vlaštovka“?|Jaro nedělá|Létá sama|Hnízdo nestaví|Mráz přivolá|Vlaštovky se k nám vracejí z Afriky v dubnu. První z nich ještě občas zažije sníh.
 ja8|Jak končí přísloví „Ranní ptáče“?|Dál doskáče|Dlouho spí|Krásně zpívá|Žížalu nechá|V angličtině ranní ptáče chytí žížalu. Kos opravdu začíná zpívat dávno před východem slunce.
-ja9|Co znamená nosit dříví do lesa?|Dělat něco zbytečného|Pomáhat hajnému|Topit v kamnech|Stavět krmelec|Staří Řekové říkali místo dříví do lesa: nosit sovy do Athén. Sov tam totiž bylo dost.
+ja9|Co znamená nosit dříví do lesa?|Dělat něco zbytečného|Pomáhat hajnému|Topit v kamnech|Stavět krmelec|Staří Řekové říkali místo dříví do lesa: nosit sovy do Atén. Sov tam totiž bylo dost.
 ja10|Co znamená rčení házet flintu do žita?|Vzdát to|Začít bojovat|Jít na lov|Zasít obilí|Rčení připomíná vojáka, který odhodí zbraň do obilí a uteče. Dnes to říkáme tomu, kdo to moc brzy vzdává.
 ja11|Co znamená rčení mít máslo na hlavě?|Mít něco na svědomí|Mít mastné vlasy|Být bohatý|Být ospalý|Kdo má podle rčení máslo na hlavě, neměl by chodit na slunce. Rozteklo by se a prozradilo ho.
 ja12|Co znamená rčení chodit kolem horké kaše?|Mluvit vyhýbavě|Mít velký hlad|Dobře vařit|Bát se ohně|Kolem horké kaše chodí v rčení kocour, protože se chce najíst, ale bojí se, že se spálí.

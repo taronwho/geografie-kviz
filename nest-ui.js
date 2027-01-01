@@ -1675,7 +1675,7 @@
             }).join('');
             dialog(krm ? 'Vložit do krmítka' : place === Nest.CROWN ? 'Vložit do hnízda ve větvích' : domov ? `Od babičky: ${Nest.SITE_INFO[place].short}` : 'Vložit vejce do hnízda', `
                 <div class="flex flex-col gap-2">
-                    ${rows || (domov ? '<p data-pick-empty class="hn-panel hn-ink-2 rounded-2xl px-3 py-3 text-[13px] font-semibold leading-snug">U babičky sovy teď nikdo nečeká.</p>' : '') || (krm ? '<p data-pick-empty class="hn-panel hn-ink-2 rounded-2xl px-3 py-3 text-[13px] font-semibold leading-snug">Ve skladu není žádné Vánoční vejce. Přináší ho o Vánocích Kvíz dne.</p>' : '<p data-pick-empty class="hn-panel hn-ink-2 rounded-2xl px-3 py-3 text-[13px] font-semibold leading-snug">Sklad je prázdný. Vejce koupíš v Tržnici za peříčka.</p>')}
+                    ${rows || (domov ? '<p data-pick-empty class="hn-panel hn-ink-2 rounded-2xl px-3 py-3 text-[13px] font-semibold leading-snug">U babičky sovy teď nikdo nečeká.</p>' : '') || (krm ? '<p data-pick-empty class="hn-panel hn-ink-2 rounded-2xl px-3 py-3 text-[13px] font-semibold leading-snug">Ve skladu není žádné vánoční vejce. Přináší ho o Vánocích Kvíz dne.</p>' : '<p data-pick-empty class="hn-panel hn-ink-2 rounded-2xl px-3 py-3 text-[13px] font-semibold leading-snug">Sklad je prázdný. Vejce koupíš v Tržnici za peříčka.</p>')}
                     ${krm || domov ? '' : `<button type="button" data-pick-market class="${rows ? BTN_SOFT : BTN} w-full">${img(`${ART}/ikona-trznice.webp`, 'h-6 w-6 object-contain')}Koupit vejce v Tržnici</button>`}
                 </div>`, (event) => {
                 if (event.target.closest('[data-pick-market]')) { deps.closeDialog(); marketTab = 'vejce'; open('market'); return; }

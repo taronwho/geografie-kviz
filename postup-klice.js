@@ -20,7 +20,7 @@
     const GUEST = 'host';
     const SWAP = names(`progress learned passport obor goals week rewards prestige prestige-seen perks tourXp freezeLog
         stats daily dailyQuiz chain boss modes gold statistiky skladacka sorting snack duelXp bonussync
-        look looks ageSeen avatarColor avatarParts owlAvatar settings session openChallenges finishedChallenges
+        look lookUcet looks ageSeen avatarColor avatarParts owlAvatar settings session openChallenges finishedChallenges
         mystery weekendQuiz vahy hadej-co hadej-kde mapaHra archiv bossOdpovedi cistyDen answerStats.queue
         review mistakes pulnoc nestLearn nestSklad leagueSeasons conquest conquestFinale conquestAsked conquestInvitesSeen conquestKicked`);
     const OWN = names('hnizdo hnizdoUcet hnizdoUcty ochranaUcty bonusUcty duel duelUcty');
