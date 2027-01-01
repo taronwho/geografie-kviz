@@ -32,7 +32,7 @@
         jezirko: {
             name: 'Lesní jezírko', short: 'Jezírko', where: 'v lesním jezírku', to: 'do lesního jezírka',
             text: 'Klidné lesní jezírko s lekníny, orobincem a vrbou nad vodou.',
-            sp: ['axolotl', 'vazka', 'mlok'], hosts: ['kachna', 'labut', 'lednacek', 'cetie', 'vlhovec', 'mandarinka'], plan: ['rosnička'],
+            sp: ['axolotl', 'vazka', 'mlok', 'rosnicka'], hosts: ['kachna', 'labut', 'lednacek', 'cetie', 'vlhovec', 'mandarinka'], plan: [],
             care: { label: 'Zaplavat si', icon: 'waves', text: 'Voda v jezírku je čistá a chladivá. Mezi lekníny se plave nejlíp.',
                 guest: {
                     kachna: { text: 'Hlava pod vodou, ocásek nahoře. Kachna divoká tak sbírá potravu z mělkého dna.' },
@@ -46,7 +46,7 @@
         prales: {
             name: 'Deštný prales', short: 'Prales', where: 'v deštném pralese', to: 'do deštného pralesa',
             text: 'Mechem obrostlá větev v pralese plném lian, orchidejí a listů velkých jako deštník.',
-            sp: ['chameleon', 'leguan', 'rosnicka', 'tarantule', 'golias', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka'], hosts: ['tukan', 'ara', 'kakadu', 'kolibrik', 'brylaty', 'tinama', 'kvesal'], plan: ['bazilišek zelený'],
+            sp: ['chameleon', 'leguan', 'tarantule', 'golias', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka'], hosts: ['tukan', 'ara', 'kakadu', 'kolibrik', 'brylaty', 'tinama', 'kvesal'], plan: ['bazilišek zelený'],
             care: { label: 'Osvěžit se v dešti', icon: 'droplets', text: 'Teplé kapky z listů osvěží. V deštném pralese prší skoro každý den.',
                 guest: {
                     tukan: { label: 'Utrhnout si plod', icon: 'leaf', text: 'Dlouhým zobákem tukan dosáhne i na plody na tenkých větvičkách, které by ho neunesly.' },
@@ -414,7 +414,7 @@
     const ZEM_IDS = TAJNE_IDS.filter(id => !TUNKA_IDS.includes(id));
     const isTunka = (place) => TUNKA_IDS.includes(place);
     // Druhy, jejichž vejce nebo jikry leží ve vodě (axolotl, mlok a vážka ve sladké, chobotnice a koník v moři)
-    const WATER_SP = ['axolotl', 'mlok', 'vazka', 'rohatka', 'koi', 'krevetka', 'chobotnice', 'konik', 'lochneska', 'hydra', 'cinskydrak'];
+    const WATER_SP = ['axolotl', 'mlok', 'vazka', 'rohatka', 'rosnicka', 'koi', 'krevetka', 'chobotnice', 'konik', 'lochneska', 'hydra', 'cinskydrak'];
     const inWater = (sp) => WATER_SP.includes(sp);
     // Pták ze země a od vody, který nemá domov zadarmo: hráč mu ho postaví (nest-domov-stavba.js)
     // Hnízdo ve větvích se nepočítá: kdo do něj patří, má na stromě být a v dubu mu nic nechybí (oddíl 171)

@@ -17529,7 +17529,7 @@
         const cup = `<div data-bcol="cup" class="flex w-[84px] shrink-0 snap-start flex-col">
             <div class="sticky top-0 z-10 bg-slate-50 pb-1 dark:bg-slate-900"><p class="wrap-anywhere text-[11px] font-black leading-tight text-slate-800 dark:text-slate-100">Vítěz</p><p class="wrap-anywhere text-[10px] font-bold leading-tight text-slate-500 dark:text-slate-400">turnaje</p></div>
             <div class="flex flex-1 flex-col items-center justify-center gap-1 text-center">
-                ${uiArt('turnaj-pohar', `h-14 w-14${champion ? '' : ' opacity-40 grayscale'}`)}
+                ${uiArt('turnaj-pohar', `h-14 w-14${champion ? '' : ' opacity-50 grayscale'}`)}
                 ${champion ? `<button type="button" data-bp="${escapeHtml(bracket.champion)}" data-bk="cup" aria-pressed="${ctx.focus === bracket.champion}" aria-label="${escapeHtml(`${playerName(champion.player)}: vítěz turnaje, zvýraznit cestu pavoukem`)}" class="flex w-full flex-col items-center gap-0.5 rounded-lg px-0.5 py-0.5 ${ctx.focus === bracket.champion ? 'bg-gold-100 dark:bg-gold-900/40' : ''}">${avatarHtml(champion.player, 'h-7 w-7 text-sm')}<span class="wrap-anywhere break-words text-[11px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(playerName(champion.player))}</span></button>` : '<span class="text-[10px] font-bold text-slate-400 dark:text-slate-500">zatím nikdo</span>'}
             </div>
         </div>`;
