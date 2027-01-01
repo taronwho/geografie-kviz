@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <!-- Stejná CSP jako index.html (GitHub Pages hlavičky neposílá) -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://upload.wikimedia.org https://gibs.earthdata.nasa.gov; connect-src 'self' https://cs.wikipedia.org https://commons.wikimedia.org https://upload.wikimedia.org https://*.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="description" content="Mudrlant – ochrana osobních údajů a podmínky použití.">
+    <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#212326" media="(prefers-color-scheme: dark)">
+    <title>Ochrana osobních údajů a podmínky použití – Mudrlant</title>
+    <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="stylesheet" href="styl-16b0cf37e522.css">
+</head>
+<body class="legal-page font-sans text-slate-800 dark:text-slate-100">
+    <div class="mx-auto min-h-full w-full max-w-md border-x border-slate-200 bg-slate-50 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+        <header class="sticky top-0 z-10 flex items-center gap-3 border-b-4 border-slate-200/70 bg-slate-50 px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))] dark:border-slate-800 dark:bg-slate-900">
+            <a href="./" class="btn-3d-light flex h-11 shrink-0 items-center gap-2 rounded-2xl bg-white px-3 text-sm font-black text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                <svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                Zpět do hry
+            </a>
+            <div class="min-w-0">
+                <h1 class="wrap-anywhere text-lg font-black leading-tight">Soukromí a podmínky</h1>
+                <p class="wrap-anywhere text-xs text-slate-500 dark:text-slate-400">Ochrana osobních údajů a podmínky použití</p>
+            </div>
+        </header>
+
+        <main class="legal-body px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-4">
+            <nav class="mb-4 rounded-2xl bg-white p-3 text-sm shadow-sm dark:bg-slate-800" aria-label="Obsah">
+                <p class="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Obsah</p>
+                <ul class="mt-1 list-none pl-0">
+                    <li><a href="#udaje">Ochrana osobních údajů</a></li>
+                    <li><a href="#smazani">Jak smazat účet a stáhnout data</a></li>
+                    <li><a href="#podminky">Podmínky použití</a></li>
+                    <li><a href="#kontakt">Kontakt</a></li>
+                </ul>
+            </nav>
+
+            <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">Platí od 31. 12. 2026. Hru Mudrlant provozuje Ing. Tadeáš Pešek, <a href="mailto:podpora@mudrlant.eu">podpora@mudrlant.eu</a>. Když píšeme „my“, myslíme provozovatele.</p>
+
+            <h2 id="udaje">Ochrana osobních údajů</h2>
+            <p>Hrát můžeš bez účtu. S účtem ukládáme tvůj postup a přezdívku. Reklamy ani sledování tu nejsou a účet můžeš kdykoli smazat.</p>
+
+            <h3>Hra bez účtu</h3>
+            <p>Když se nepřihlásíš, tvoje hra zůstává jen v tvém zařízení. Nastavení, postup, výsledky, série i chyby k zopakování se ukládají do <strong>úložiště prohlížeče</strong> (localStorage). Na náš server se bez účtu pošle jen technické hlášení, když v aplikaci nastane chyba, a zašifrovaná hra, když si řekneš o její převod. Služby, ze kterých se stahuje aplikace a obrázky, vidí tvou IP adresu. Obojí popisujeme dál na této stránce. Uloženou hru smažeš vymazáním dat webu v prohlížeči nebo odinstalováním aplikace.</p>
+
+            <h3 id="prevod">Převod hry na novou adresu</h3>
+            <p>Když si hru převádíš ze staré adresy na mudrlant.eu, tvoje zařízení ji celou zašifruje a uloží na náš server. Otevřít ji jde jen kódem, který vidíš na obrazovce. Ten nám aplikace neposílá, takže obsah nepřečteme ani my. Dokud kód nepoužiješ a hraješ dál na staré adrese, zařízení uloženou hru samo doplňuje. Server ji smaže <strong>48 hodin po posledním uložení</strong>. Pak si 90 dní pamatuje jen to, že převod proběhl, bez údaje o tom, komu patřil.</p>
+
+            <h3>Přihlášení účtem Google</h3>
+            <p>Účet slouží k profilu, výzvám a turnajům s ostatními hráči. Přihlášení zajišťuje služba <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Supabase</a> společně s Googlem. Při přihlášení nám Google předá a Supabase uloží:</p>
+            <ul>
+                <li><strong>identifikátor účtu Google</strong>, tedy stálé číslo, podle kterého k tobě patří data,</li>
+                <li><strong>e-mailovou adresu</strong>, kterou vidíš jen ty v Nastavení,</li>
+                <li><strong>jméno</strong> z účtu Google a případně adresu profilového obrázku. Hra je nepoužívá a ostatní hráči je neuvidí.</li>
+            </ul>
+            <p>Přezdívku si vybereš po přihlášení. Než to uděláš, jmenuješ se třeba „Hráč 1234“. Heslo k Googlu nikdy nevidíme ani neukládáme.</p>
+
+            <h3>Co ukládáme na serveru, když máš účet</h3>
+            <ul>
+                <li><strong>Věk a souhlas:</strong> jen to, že potvrzuješ věk aspoň 16 let, a kterou verzi podmínek máš přijatou a kdy. Měsíc a rok narození nám aplikace neposílá.</li>
+                <li><strong>Profil:</strong> přezdívka, zvolený obrázek a barva, úroveň a zkušenosti (XP), odznaky, rámeček, titul, vitrína a nastavení přijímaných výzev. <em>Ostatní přihlášení hráči vidí tvou přezdívku, obrázek, úroveň, odznaky, rámeček, titul, vitrínu, rating, ligu, výsledky výzev a turnajů a souhrn tvé úspěšnosti.</em></li>
+                <li><strong>Výzvy a výsledky:</strong> výzvy, které zakládáš a hraješ, soupeři, počet správných odpovědí a bodů i po jednotlivých otázkách, aby šla rozehraná výzva dohrát na jiném zařízení, a čas dokončení.</li>
+                <li><strong>Rating a jeho historie:</strong> změny ratingu po výzvách, liga, týdenní žebříček.</li>
+                <li><strong>Turnaje:</strong> přihlášení do turnaje, hlasování o tématu, zápasy, odpovědi po otázkách, výsledky, upozornění a připsané zkušenosti (XP).</li>
+                <li><strong>Skupiny:</strong> ve kterých skupinách jsi a od kdy, skupiny, které zakládáš (název, ikona a kód), výzvy, které posíláš skupině, a kolik zkušeností (XP) získáváš každý týden. <em>Členové skupiny vidí tvou přezdívku a obrázek, tvé body z Kvízu dne (dnes a za týden) a XP za tento týden.</em> Kdo ve skupině není, ji nevidí.</li>
+                <li><strong>Výsledky her dne</strong> (Kvíz dne, Víkendový kvíz, Tajemná otázka, Řetězovka dne, Řazení dne, Skládačka dne, Váhy dne a obě hry Hádej): body, počet pokusů, tahů nebo nápověd, čas a co přesně se ten den hrálo, kvůli pořadí dne. <em>Tvou přezdívku, obrázek a výsledek vidí v pořadí dne ostatní přihlášení hráči.</em></li>
+                <li><strong>Postup v učení a minihrách:</strong> které položky témat už umíš, razítka Cestovního pasu, rozehraný Můj obor a pečeti okruhů, sbírka Skládačky, odehraná Řazení dne, rekord Jednohubky, série Kvízu dne a souhrnná čísla Statistik, aby ti zůstaly i na jiném zařízení. <em>Vidíš je jen ty.</em></li>
+                <li><strong>Hnízdo:</strong> tvoji tvorové a jejich jména, vejce, karty, předměty a peříčka, aby ti zůstaly i na jiném zařízení. Dárky, výměny a nabídky na Burze a s kým proběhly. <em>Jména a podobu tvorů, které daruješ, vyměníš nebo nabídneš na Burze, vidí i druhá strana, u Burzy ostatní přihlášení hráči.</em> Tvory, které si přeješ do Hnízda přidat, vidí s tvou přezdívkou jen provozovatel hry.</li>
+                <li><strong>Karetní duel:</strong> zkušenosti (XP), výhry a liga. Rozehraný duel proti počítači zůstává jen v zařízení. Duel proti jinému hráči běží na serveru.</li>
+                <li><strong>Přátelé a další hry s ostatními:</strong> žádosti o přátelství a přátelé, čas poslední návštěvy (vidí ho jen přátelé), hry Dobývání a vybavení do nich, výsledky společných her dne a zápasů s Bossem týdne, reakce po zápase, zablokovaní hráči a nahlášení, která pošleš, i s tvou poznámkou.</li>
+                <li><strong>Další údaje ze hry:</strong> pozvánky a kdo koho pozval, výzvy o peříčka, Čisté dny, ochrany série, dárky a odměny.</li>
+                <li><strong>Upozornění, jen když si je zapneš:</strong> adresa pro doručení, kterou vytvoří tvůj prohlížeč, její klíče a volba, o čem chceš upozornění dostávat. Odesílá je náš program na serverech společnosti GitHub a doručuje je služba tvého prohlížeče (Google, Mozilla, Apple nebo Microsoft). Vypnutím v Nastavení se adresa z databáze smaže.</li>
+                <li><strong>Technické údaje:</strong> čas vytvoření účtu a čas posledního přihlášení.</li>
+            </ul>
+            <p>Chyby k zopakování a denní série témat zůstávají jen v zařízení. Když se na jednom zařízení střídá víc účtů, má každý svůj postup zvlášť.</p>
+            <p>Údaje používáme jen k tomu, aby hra fungovala. Neprodáváme je, nepředáváme je k reklamním účelům a neprofilujeme tě.</p>
+
+            <h3 id="statistiky">Souhrnné statistiky odpovědí</h3>
+            <p>Když hraješ s účtem, aplikace po dohrané hře pošle, které otázky ti přišly, zda byla odpověď správná a u špatné odpovědi i to, kterou možnost máš vybranou. Server je jen přičte do <strong>anonymních počítadel u každé otázky</strong>: kolikrát se ukázala, kolikrát ji hráči uhodli a které nesprávné možnosti volí nejčastěji. Kdo, kdy a jak odpověděl, se neukládá. Proti zneužití si server u tvého účtu nejvýš dvě hodiny pamatuje počet odeslaných odpovědí a otisky započtených otázek.</p>
+            <p>Počítadla slouží k tomu, abychom po odpovědi mohli ukázat, kolik hráčů otázku uhodlo, a abychom našli chybné otázky a dávali je méně často. Z počítadel nejde poznat, kdo odpovídal, proto zůstávají i po smazání účtu. Bez účtu se do nich nic neposílá.</p>
+
+            <h3>Chyby v aplikaci</h3>
+            <p>Když v aplikaci nastane technická chyba, pošle se nám její popis, místo v programu, adresa stránky bez parametrů, typ prohlížeče, verze aplikace a čas, i bez účtu. Neukládáme, komu se chyba stala. Hlášení slouží jen k opravě chyb.</p>
+
+            <h3>Kde data leží a kdo s nimi pracuje</h3>
+            <ul>
+                <li><strong>Supabase</strong> provozuje databázi a přihlášení. Databáze leží v Irsku, tedy v Evropské unii, na serverech Amazon Web Services.</li>
+                <li><strong><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub</a></strong> (USA) ukládá soubory aplikace a zašifrované zálohy a odesílá upozornění. Na staré adrese hry ti aplikaci posílá a vidí při tom tvou IP adresu.</li>
+                <li><strong><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare</a></strong> (USA) ti posílá aplikaci z adresy mudrlant.eu. Zpracuje při tom tvou IP adresu a technické údaje spojení (čas, požadovaný soubor, typ prohlížeče), aby web doručil a chránil před útoky. Přeposílá také e-maily podpoře.</li>
+                <li><strong><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google</a></strong> (USA) ověřuje přihlášení a provozuje schránku podpory.</li>
+            </ul>
+            <p>Některé z těchto firem sídlí mimo Evropskou unii. GitHub, Cloudflare a Google jsou zapojené do rámce EU–USA pro ochranu osobních údajů. U společnosti Supabase, která má zázemí v USA a Singapuru, chrání údaje standardní smluvní doložky Evropské komise. Na požádání ti pošleme podrobnosti.</p>
+            <p>Data putují šifrovaným spojením a noční zálohy jsou zašifrované.</p>
+
+            <h3>Co odchází dalším službám během hry</h3>
+            <p>Aplikace si při hře stahuje obrázky a texty z těchto služeb. Každá při tom dostane tvou <strong>IP adresu</strong> a běžné technické údaje prohlížeče, jako každý web, který otevřeš. Nic dalšího o tobě jim neposíláme:</p>
+            <ul>
+                <li><a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy" target="_blank" rel="noopener noreferrer">Wikimedia Foundation</a> – popisy položek z české Wikipedie a obrázky z Wikimedia Commons,</li>
+                <li><a href="https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-user-privacy" target="_blank" rel="noopener noreferrer">NASA</a> – snímky Země pro nápovědu z družice,</li>
+                <li>Supabase – při přihlášení a používání účtu, při převodu hry a při odeslání hlášení o chybě,</li>
+                <li>Google – při přihlášení.</li>
+            </ul>
+            <p>Mapa ve výsledku otázky je součást aplikace a od nikoho dalšího se nestahuje. Web openstreetmap.org (<a href="https://wiki.osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer">OpenStreetMap Foundation</a>) se otevře, až když klepneš na odkaz „Otevřít mapu“.</p>
+
+            <h3>Denní zajímavost a umělá inteligence</h3>
+            <p>Zajímavosti „Tento den v dějinách“ jsou připravené předem a jsou součástí hry: krátké texty na všechny dny roku napsala umělá inteligence a údaje v nich jsou ověřené ve dvou zdrojích. Při hraní žádný text nevzniká a <strong>kvůli zajímavosti z tvého zařízení nic nikam neposíláme</strong>. Až když klepneš na „Číst víc na Wikipedii“, otevře se web Wikipedie.</p>
+
+            <h3>Reklamy, sledování a cookies</h3>
+            <p>Aplikace <strong>nemá reklamy, analytiku ani sledovací nástroje</strong> a nepoužívá sledovací cookies. Přihlášení se pamatuje v úložišti prohlížeče (localStorage), ne v cookies. Google si při přihlášení na svých stránkách může nastavit vlastní cookies podle svých zásad.</p>
+
+            <h3 id="doby">Jak dlouho údaje uchováváme</h3>
+            <ul>
+                <li><strong>Údaje účtu:</strong> dokud účet existuje. Nepoužívané účty sami nemažeme.</li>
+                <li><strong>Duel proti jinému hráči:</strong> průběh a balíčky hodinu po konci hry, znění otázek 7 dní, výsledek 90 dní.</li>
+                <li><strong>Záznamy o odeslaných upozorněních:</strong> 14 dní.</li>
+                <li><strong>Hlášení technických chyb:</strong> 90 dní.</li>
+                <li><strong>Nahlášení hráčů a otázek a e-maily podpoře:</strong> 1 rok.</li>
+                <li><strong>Zálohy databáze:</strong> 30 dní, měsíční zálohy nejdéle rok. Slouží jen k obnově při poruše.</li>
+            </ul>
+
+            <h3 id="po-smazani">Co se stane po smazání účtu</h3>
+            <p><strong>Smažeme</strong> profil, postup, Hnízdo i s tvory a kartami, výsledky, rating, výzvy, přátele a účast v turnajích. Společné záznamy zmizí celé: výzva, kterou máš založenou, i s výsledky soupeřů, a zápasy turnajů, které máš odehrané, z historie turnaje. Ze skupin zmizíš. Skupinu, kterou máš založenou, převezme nejdéle přidaný člen. Když v ní nikdo další není, smaže se. Ratingy soupeřů se nemění.</p>
+            <p><strong>Zůstane</strong> jen toto:</p>
+            <ul>
+                <li>výsledek společného duelu u soupeře, který místo tebe uvidí „Smazaný hráč“,</li>
+                <li>tvoje přezdívka u tvorů a karet, které jiný hráč dostal od tebe,</li>
+                <li>záznam o nevyřízené výměně nebo dárku bez tvého jména, aby druhý hráč dostal zpátky svou věc nebo si převzal tu, na které jste se domluvili,</li>
+                <li>zálohy po dobu uvedenou výš.</li>
+            </ul>
+
+            <h3>Jaká máš práva</h3>
+            <p>Můžeš si vyžádat své údaje, nechat je opravit nebo smazat, omezit jejich zpracování a přenést je jinam. Můžeš také podat stížnost u <a href="https://uoou.gov.cz" target="_blank" rel="noopener noreferrer">Úřadu pro ochranu osobních údajů</a>. Přezdívku a obrázek upravíš v Nastavení na kartě Profil. Data stáhneš a účet smažeš přímo v aplikaci, postup je v části <a href="#smazani">Jak smazat účet a stáhnout data</a>. Se vším ostatním napiš na <a href="mailto:podpora@mudrlant.eu">podpora@mudrlant.eu</a>.</p>
+
+            <h3>Proč údaje smíme zpracovávat</h3>
+            <p>Údaje účtu zpracováváme proto, abychom ti mohli poskytovat hru s účtem, tedy plnit podmínky níže (plnění smlouvy). Upozornění posíláme jen s tvým souhlasem, který vypnutím v Nastavení kdykoli odvoláš. Z oprávněného zájmu na bezpečné a fungující hře zpracováváme údaje pro ochranu proti zneužití, zálohy, hlášení chyb, nahlášení hráčů, souhrnné statistiky otázek, doručení webu a odpovědi na tvoje e-maily. Proti tomu můžeš vznést námitku.</p>
+            <p>Údaje nám dávat nemusíš. Bez přihlášení ale nejde založit účet a hrát s ostatními. O tobě nerozhoduje žádný automat tak, aby to mělo právní nebo podobně vážné následky.</p>
+
+            <h3>Děti a věk</h3>
+            <p>Hrát bez účtu může každý bez omezení věku. Účet si může založit jen ten, komu je <strong>aspoň 16 let</strong>. Proto se aplikace před přihlášením ptá na měsíc a rok narození. Když zjistíme, že účet patří někomu mladšímu, smažeme ho. Upozornit nás může i rodič nebo zákonný zástupce na e-mailu <a href="mailto:podpora@mudrlant.eu">podpora@mudrlant.eu</a>.</p>
+
+            <h2 id="smazani">Jak smazat účet a stáhnout data</h2>
+            <p>Účet můžeš smazat kdykoli a důvod nám říkat nemusíš:</p>
+            <ol>
+                <li><strong>V aplikaci:</strong> klepni vpravo nahoře na svůj obrázek → karta <strong>Hra</strong> → dole <strong>Moje data</strong> → <strong>Smazat účet a data</strong> → <strong>Ano, smazat navždy</strong>. Stejné tlačítko najdeš i na záložce Já v části Účet. Účet se smaže okamžitě, aplikace tě odhlásí a vymaže i data uložená v zařízení. Když se na něm střídá víc účtů, zůstane v něm postup těch ostatních a nastavení zařízení.</li>
+                <li><strong>E-mailem:</strong> napiš z e-mailu, kterým se přihlašuješ, na <a href="mailto:podpora@mudrlant.eu">podpora@mudrlant.eu</a> s předmětem „Smazání účtu Mudrlant“. Účet smažeme do 30 dnů a potvrdíme ti to.</li>
+            </ol>
+            <p>Smazání je nevratné: zmizí přezdívka, úroveň, odznaky, Hnízdo s tvory a kartami, přátelé, rating, výsledky i účast v turnajích. Před smazáním si můžeš na stejném místě stáhnout data svého účtu tlačítkem <strong>Stáhnout moje data</strong>. Dostaneš soubor JSON s údaji ze serveru i ze zařízení. Zbylé údaje ti na požádání pošleme e-mailem. Hrát bez účtu můžeš dál.</p>
+            <p><strong>Omezení:</strong> dokud hraješ v běžícím turnaji, smazat účet v aplikaci nejde, protože by zmizely zápasy tvých soupeřů. Počkej, až vypadneš nebo turnaj skončí, nebo nám napiš e-mail. Účet pak smažeme do 30 dnů. Kdyby se přihlašovací záznam nepodařilo smazat hned, aplikace ti to řekne a stačí nám napsat.</p>
+
+            <h2 id="podminky">Podmínky použití</h2>
+            <h3>Hra a obsah</h3>
+            <p>Mudrlant je vědomostní kvíz. Je zdarma, bez reklam a nákupů. Může mít výpadky nebo chyby. Tvoje zákonná práva tím nejsou dotčená.</p>
+            <p>Otázky vznikají automaticky z otevřených dat (Wikidata, Wikipedie, Wikimedia Commons) a mohou obsahovat chyby. Chybu v otázce nahlásíš přímo ve hře, když máš účet. Jinak nám napiš e-mail. Zdroje a licence obsahu jsou na stránce <a href="licence.html">Zdroje a licence</a>. Grafiku a ilustrace jsme vytvořili s pomocí umělé inteligence, podrobnosti jsou na stránce Zdroje a licence. Bez našeho souhlasu je ani název Mudrlant nepoužívej jinde.</p>
+            <h3>Účet a chování</h3>
+            <ul>
+                <li>Účet je pro hráče od 16 let a je jen pro tebe. Měj jen jeden a nikomu ho nepůjčuj.</li>
+                <li><strong>Přezdívka, obrázek profilu, jména tvorů a názvy skupin</strong> nesmí být vulgární, urážlivé, nenávistné ani sexuální a nesmí napodobovat jinou osobu, značku nebo provozovatele hry.</li>
+                <li>Nepodváděj: neobcházej pravidla hry, nezneužívej chyby, neposílej automatizované požadavky a nepokoušej se získat cizí data.</li>
+                <li>Chovej se k ostatním slušně. Když ti někdo vadí, otevři jeho profil, klepni na ⋯ a zvol Nahlásit nebo Zablokovat. Můžeš nám také napsat na <a href="mailto:podpora@mudrlant.eu">podpora@mudrlant.eu</a>. Výzvy od ostatních omezíš v Nastavení → Hra → Přijímané výzvy.</li>
+            </ul>
+            <h3>Porušení pravidel a ukončení účtu</h3>
+            <p>Když porušíš tato pravidla, můžeme změnit tvou přezdívku nebo účet omezit či smazat. Důvod ti napíšeme e-mailem a můžeš se proti tomu ozvat na <a href="mailto:podpora@mudrlant.eu">podpora@mudrlant.eu</a>. Při závažném porušení zasáhneme hned a důvod napíšeme potom. Účet můžeš kdykoli smazat i ty.</p>
+            <h3>Změny</h3>
+            <p>Podmínky a ochranu osobních údajů můžeme upravit, když se změní aplikace nebo předpisy. Novou verzi zveřejníme na této stránce s datem platnosti. O podstatné změně dáme vědět v aplikaci aspoň 14 dní předem. Když s ní nesouhlasíš, můžeš účet smazat.</p>
+            <h3>Rozhodné právo</h3>
+            <p>Tyto podmínky se řídí českým právem. Pokud žiješ v jiné zemi, zůstává ti i ochrana, kterou ti jako spotřebiteli dává její právo.</p>
+
+            <h2 id="kontakt">Kontakt</h2>
+            <p>Provozovatel: Ing. Tadeáš Pešek<br>E-mail: <a href="mailto:podpora@mudrlant.eu">podpora@mudrlant.eu</a><br>Odpovíme nejpozději do 30 dnů.</p>
+
+            <footer class="mt-8 border-t border-slate-200 pt-4 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                <p><a href="licence.html">Zdroje a licence</a> · <a href="./">Zpět do hry</a></p>
+            </footer>
+        </main>
+    </div>
+</body>
+</html>

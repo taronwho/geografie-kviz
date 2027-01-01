@@ -1,0 +1,877 @@
+{
+ "popis": "Odkud jsou zvuky Karetního duelu (oddíl 165). Všechny jdou použít i v prodávané hře. Co se s nahrávkami stalo: sestřih, vrstvení, srovnání hlasitosti, u některých posun výšky a lehká odezva dřevěného stolu (scripts/zvuky-duel.py).",
+ "nahravky": {
+  "card-fan-1": {
+   "soubor": "duel/card-fan-1.ogg",
+   "nazev": "Casino Audio 1.1: card-fan-1.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://kenney.nl/assets/casino-audio",
+   "stazeno": "https://www.npmjs.com/package/@boardgame-studio/plugin-tabletop-sounds",
+   "licence": "CC0 1.0"
+  },
+  "card-fan-2": {
+   "soubor": "duel/card-fan-2.ogg",
+   "nazev": "Casino Audio 1.1: card-fan-2.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://kenney.nl/assets/casino-audio",
+   "stazeno": "https://www.npmjs.com/package/@boardgame-studio/plugin-tabletop-sounds",
+   "licence": "CC0 1.0"
+  },
+  "card-place-1": {
+   "soubor": "duel/card-place-1.ogg",
+   "nazev": "Casino Audio 1.1: card-place-1.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://kenney.nl/assets/casino-audio",
+   "stazeno": "https://www.npmjs.com/package/@boardgame-studio/plugin-tabletop-sounds",
+   "licence": "CC0 1.0"
+  },
+  "card-place-2": {
+   "soubor": "duel/card-place-2.ogg",
+   "nazev": "Casino Audio 1.1: card-place-2.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://kenney.nl/assets/casino-audio",
+   "stazeno": "https://www.npmjs.com/package/@boardgame-studio/plugin-tabletop-sounds",
+   "licence": "CC0 1.0"
+  },
+  "card-place-3": {
+   "soubor": "duel/card-place-3.ogg",
+   "nazev": "Casino Audio 1.1: card-place-3.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://kenney.nl/assets/casino-audio",
+   "stazeno": "https://www.npmjs.com/package/@boardgame-studio/plugin-tabletop-sounds",
+   "licence": "CC0 1.0"
+  },
+  "card-place-4": {
+   "soubor": "duel/card-place-4.ogg",
+   "nazev": "Casino Audio 1.1: card-place-4.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://kenney.nl/assets/casino-audio",
+   "stazeno": "https://www.npmjs.com/package/@boardgame-studio/plugin-tabletop-sounds",
+   "licence": "CC0 1.0"
+  },
+  "card-shove-1": {
+   "soubor": "duel/card-shove-1.ogg",
+   "nazev": "Casino Audio 1.1: card-shove-1.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://kenney.nl/assets/casino-audio",
+   "stazeno": "https://www.npmjs.com/package/@boardgame-studio/plugin-tabletop-sounds",
+   "licence": "CC0 1.0"
+  },
+  "card-shove-2": {
+   "soubor": "duel/card-shove-2.ogg",
+   "nazev": "Casino Audio 1.1: card-shove-2.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://kenney.nl/assets/casino-audio",
+   "stazeno": "https://www.npmjs.com/package/@boardgame-studio/plugin-tabletop-sounds",
+   "licence": "CC0 1.0"
+  },
+  "card-shove-3": {
+   "soubor": "duel/card-shove-3.ogg",
+   "nazev": "Casino Audio 1.1: card-shove-3.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://kenney.nl/assets/casino-audio",
+   "stazeno": "https://www.npmjs.com/package/@boardgame-studio/plugin-tabletop-sounds",
+   "licence": "CC0 1.0"
+  },
+  "card-shove-4": {
+   "soubor": "duel/card-shove-4.ogg",
+   "nazev": "Casino Audio 1.1: card-shove-4.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://kenney.nl/assets/casino-audio",
+   "stazeno": "https://www.npmjs.com/package/@boardgame-studio/plugin-tabletop-sounds",
+   "licence": "CC0 1.0"
+  },
+  "card-shuffle": {
+   "soubor": "duel/card-shuffle.ogg",
+   "nazev": "Casino Audio 1.1: card-shuffle.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://kenney.nl/assets/casino-audio",
+   "stazeno": "https://www.npmjs.com/package/@boardgame-studio/plugin-tabletop-sounds",
+   "licence": "CC0 1.0"
+  },
+  "card-slide-1": {
+   "soubor": "duel/card-slide-1.ogg",
+   "nazev": "Casino Audio 1.1: card-slide-1.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://kenney.nl/assets/casino-audio",
+   "stazeno": "https://www.npmjs.com/package/@boardgame-studio/plugin-tabletop-sounds",
+   "licence": "CC0 1.0"
+  },
+  "card-slide-2": {
+   "soubor": "duel/card-slide-2.ogg",
+   "nazev": "Casino Audio 1.1: card-slide-2.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://kenney.nl/assets/casino-audio",
+   "stazeno": "https://www.npmjs.com/package/@boardgame-studio/plugin-tabletop-sounds",
+   "licence": "CC0 1.0"
+  },
+  "card-slide-3": {
+   "soubor": "duel/card-slide-3.ogg",
+   "nazev": "Casino Audio 1.1: card-slide-3.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://kenney.nl/assets/casino-audio",
+   "stazeno": "https://www.npmjs.com/package/@boardgame-studio/plugin-tabletop-sounds",
+   "licence": "CC0 1.0"
+  },
+  "card-slide-4": {
+   "soubor": "duel/card-slide-4.ogg",
+   "nazev": "Casino Audio 1.1: card-slide-4.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://kenney.nl/assets/casino-audio",
+   "stazeno": "https://www.npmjs.com/package/@boardgame-studio/plugin-tabletop-sounds",
+   "licence": "CC0 1.0"
+  },
+  "card-slide-5": {
+   "soubor": "duel/card-slide-5.ogg",
+   "nazev": "Casino Audio 1.1: card-slide-5.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://kenney.nl/assets/casino-audio",
+   "stazeno": "https://www.npmjs.com/package/@boardgame-studio/plugin-tabletop-sounds",
+   "licence": "CC0 1.0"
+  },
+  "card-slide-6": {
+   "soubor": "duel/card-slide-6.ogg",
+   "nazev": "Casino Audio 1.1: card-slide-6.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://kenney.nl/assets/casino-audio",
+   "stazeno": "https://www.npmjs.com/package/@boardgame-studio/plugin-tabletop-sounds",
+   "licence": "CC0 1.0"
+  },
+  "card-slide-7": {
+   "soubor": "duel/card-slide-7.ogg",
+   "nazev": "Casino Audio 1.1: card-slide-7.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://kenney.nl/assets/casino-audio",
+   "stazeno": "https://www.npmjs.com/package/@boardgame-studio/plugin-tabletop-sounds",
+   "licence": "CC0 1.0"
+  },
+  "card-slide-8": {
+   "soubor": "duel/card-slide-8.ogg",
+   "nazev": "Casino Audio 1.1: card-slide-8.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://kenney.nl/assets/casino-audio",
+   "stazeno": "https://www.npmjs.com/package/@boardgame-studio/plugin-tabletop-sounds",
+   "licence": "CC0 1.0"
+  },
+  "rana-mekka": {
+   "soubor": "duel/rana-mekka.flac",
+   "nazev": "Impact Sounds: impactSoft_heavy_001.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds/blob/main/kenney_impactsounds/Audio/impactSoft_heavy_001.ogg",
+   "stazeno": "https://www.npmjs.com/package/media-cut-workbench-sounds-sfx",
+   "licence": "CC0 1.0"
+  },
+  "rana-drevo-1": {
+   "soubor": "duel/rana-drevo-1.flac",
+   "nazev": "Impact Sounds: impactWood_medium_000.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds/blob/main/kenney_impactsounds/Audio/impactWood_medium_000.ogg",
+   "stazeno": "https://www.npmjs.com/package/media-cut-workbench-sounds-sfx",
+   "licence": "CC0 1.0"
+  },
+  "rana-drevo-2": {
+   "soubor": "duel/rana-drevo-2.flac",
+   "nazev": "Impact Sounds: impactWood_medium_001.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds/blob/main/kenney_impactsounds/Audio/impactWood_medium_001.ogg",
+   "stazeno": "https://www.npmjs.com/package/media-cut-workbench-sounds-sfx",
+   "licence": "CC0 1.0"
+  },
+  "sklo-puk": {
+   "soubor": "duel/sklo-puk.flac",
+   "nazev": "Impact Sounds: impactGlass_heavy_001.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds/blob/main/kenney_impactsounds/Audio/impactGlass_heavy_001.ogg",
+   "stazeno": "https://www.npmjs.com/package/media-cut-workbench-sounds-sfx",
+   "licence": "CC0 1.0"
+  },
+  "sklo-cink": {
+   "soubor": "duel/sklo-cink.flac",
+   "nazev": "Impact Sounds: impactGlass_light_000.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds/blob/main/kenney_impactsounds/Audio/impactGlass_light_000.ogg",
+   "stazeno": "https://www.npmjs.com/package/media-cut-workbench-sounds-sfx",
+   "licence": "CC0 1.0"
+  },
+  "tukani-1": {
+   "soubor": "duel/tukani-1.flac",
+   "nazev": "Micro Pack - CaptSubtle - Melon: Knock the Melon 1.wav",
+   "autor": "Ben Burnes",
+   "adresa": "https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds/blob/main/Micro%20Pack%20-%20CaptSubtle%20-%20Melon/Knock%20the%20Melon%201.wav",
+   "stazeno": "https://www.npmjs.com/package/media-cut-workbench-sounds-sfx",
+   "licence": "CC0 1.0"
+  },
+  "tukani-2": {
+   "soubor": "duel/tukani-2.flac",
+   "nazev": "Micro Pack - CaptSubtle - Melon: Knock the Melon 2.wav",
+   "autor": "Ben Burnes",
+   "adresa": "https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds/blob/main/Micro%20Pack%20-%20CaptSubtle%20-%20Melon/Knock%20the%20Melon%202.wav",
+   "stazeno": "https://www.npmjs.com/package/media-cut-workbench-sounds-sfx",
+   "licence": "CC0 1.0"
+  },
+  "otoceni-listu": {
+   "soubor": "duel/otoceni-listu.flac",
+   "nazev": "bb - Books, Paper, Writing (Jan 2021): Page Turn Fast.wav",
+   "autor": "Ben Burnes",
+   "adresa": "https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds/blob/main/bb%20-%20Books%2C%20Paper%2C%20Writing%20%28Jan%202021%29/Page%20Turn%20Fast.wav",
+   "stazeno": "https://www.npmjs.com/package/media-cut-workbench-sounds-sfx",
+   "licence": "CC0 1.0"
+  },
+  "svih": {
+   "soubor": "duel/svih.flac",
+   "nazev": "Micro Pack - Organic Wooshes: Gentle Swish.wav",
+   "autor": "Ben Burnes",
+   "adresa": "https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds/blob/main/Micro%20Pack%20-%20Organic%20Wooshes/Gentle%20Swish.wav",
+   "stazeno": "https://www.npmjs.com/package/media-cut-workbench-sounds-sfx",
+   "licence": "CC0 1.0"
+  },
+  "tik": {
+   "soubor": "duel/tik.flac",
+   "nazev": "Interface Sounds: tick_001.ogg",
+   "autor": "Kenney (kenney.nl)",
+   "adresa": "https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds/blob/main/kenney_interfacesounds/Audio/tick_001.ogg",
+   "stazeno": "https://www.npmjs.com/package/media-cut-workbench-sounds-sfx",
+   "licence": "CC0 1.0"
+  },
+  "ele-dub-a": {
+   "soubor": "duel/ele-dub-a.mp3",
+   "prompt": "Huge old oak tree creaking softly in the wind, leaves rustling, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-dub-b": {
+   "soubor": "duel/ele-dub-b.mp3",
+   "prompt": "Thick tree branch creaking, acorns dropping on leaves, soft wind, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-jed-a": {
+   "soubor": "duel/ele-jed-a.mp3",
+   "prompt": "Small thick liquid bubbles popping with a soft hiss, poison potion, quiet, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-jed-b": {
+   "soubor": "duel/ele-jed-b.mp3",
+   "prompt": "Sticky bubbling potion drop falling into a small bottle, quiet fizz, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-jezirko-a": {
+   "soubor": "duel/ele-jezirko-a.mp3",
+   "prompt": "Small forest pond, one frog croak, a soft plop and gentle water ripples, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-jezirko-b": {
+   "soubor": "duel/ele-jezirko-b.mp3",
+   "prompt": "Calm lake shore, small water splashes and a frog jumping into water, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-kra-a": {
+   "soubor": "duel/ele-kra-a.mp3",
+   "prompt": "Ice floe cracking and creaking on cold water, small splash, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-kra-b": {
+   "soubor": "duel/ele-kra-b.mp3",
+   "prompt": "Icy wind over frozen sea, ice cracking softly with a deep hollow creak, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-kviz-spatne-a": {
+   "soubor": "duel/ele-kviz-spatne-a.mp3",
+   "prompt": "Two short soft wooden marimba notes falling, gentle wrong answer, not harsh, natural decay",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-kviz-spatne-b": {
+   "soubor": "duel/ele-kviz-spatne-b.mp3",
+   "prompt": "Soft low wooden block knocked twice, second one lower, gentle mistake, natural decay",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-kviz-spravne-a": {
+   "soubor": "duel/ele-kviz-spravne-a.mp3",
+   "prompt": "Two short warm wooden kalimba notes rising, cheerful correct answer, soft, long natural decay",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-kviz-spravne-b": {
+   "soubor": "duel/ele-kviz-spravne-b.mp3",
+   "prompt": "Bright glockenspiel, two quick rising notes, happy and light, soft, long natural decay",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-leceni-a": {
+   "soubor": "duel/ele-leceni-a.mp3",
+   "prompt": "Gentle healing sparkle, soft rising glassy tones, warm, long natural decay",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-leceni-b": {
+   "soubor": "duel/ele-leceni-b.mp3",
+   "prompt": "Small warm wind chimes gently swelling, soothing and healing, soft, long natural decay",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-legenda-b": {
+   "soubor": "duel/ele-legenda-b.mp3",
+   "prompt": "Deep soft drum roll on a wooden table rising into a bright glowing shimmer, majestic, long natural decay",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-lest-odhal-a": {
+   "soubor": "duel/ele-lest-odhal-a.mp3",
+   "prompt": "Soft mysterious magical reveal, quick low shimmer with a light gong, surprising but gentle, long natural decay",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-lest-odhal-b": {
+   "soubor": "duel/ele-lest-odhal-b.mp3",
+   "prompt": "Trap springing with a quick wooden snap and a low mysterious bell, gentle, long natural decay",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-louka-a": {
+   "soubor": "duel/ele-louka-a.mp3",
+   "prompt": "Sunny summer meadow, a bee buzzing past and soft grasshoppers, gentle breeze, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-louka-b": {
+   "soubor": "duel/ele-louka-b.mp3",
+   "prompt": "Quiet summer meadow, crickets chirping and one skylark singing far away, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-lucerna-a": {
+   "soubor": "duel/ele-lucerna-a.mp3",
+   "prompt": "Small oil lantern being lit, soft whoosh of a tiny flame and a light glass clink, close-mic, dry, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-lucerna-b": {
+   "soubor": "duel/ele-lucerna-b.mp3",
+   "prompt": "Match struck and an old lantern wick catching fire, warm little flame, close-mic, dry, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-lucerna-pryc-a": {
+   "soubor": "duel/ele-lucerna-pryc-a.mp3",
+   "prompt": "Small candle flame gently blown out, one short soft puff of breath, close-mic, dry, fading into silence",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-lucerna-pryc-b": {
+   "soubor": "duel/ele-lucerna-pryc-b.mp3",
+   "prompt": "Lantern flame snuffed out, tiny glass door closing, soft and short, close-mic, fading into silence",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-muj-tah-b": {
+   "soubor": "duel/ele-muj-tah-b.mp3",
+   "prompt": "Warm wooden kalimba, two gentle rising notes, inviting, close-mic, long natural decay",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-nalezeno-a": {
+   "soubor": "duel/ele-nalezeno-a.mp3",
+   "prompt": "Wooden chair pulled up to a wooden table, someone sits down, then one small warm bell note, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-nalezeno-b": {
+   "soubor": "duel/ele-nalezeno-b.mp3",
+   "prompt": "Small brass bell on a wooden door jingling softly as a guest enters, friendly, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-pomucka-a": {
+   "soubor": "duel/ele-pomucka-a.mp3",
+   "prompt": "Small leather pouch with a drawstring pulled open, short dry rustle, close-mic, fading into silence",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-pomucka-b": {
+   "soubor": "duel/ele-pomucka-b.mp3",
+   "prompt": "Hand rummaging in a small canvas bag on a wooden table, quick soft rustle, close-mic, fading into silence",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-posila-a": {
+   "soubor": "duel/ele-posila-a.mp3",
+   "prompt": "Short warm rising magical swell with a soft low drum tap at the end, strengthening, natural decay",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-posila-b": {
+   "soubor": "duel/ele-posila-b.mp3",
+   "prompt": "Warm rising harp glide of a few quick notes, encouraging power up, natural decay",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-prales-a": {
+   "soubor": "duel/ele-prales-a.mp3",
+   "prompt": "Tropical rainforest, one exotic bird call and dripping water on big leaves, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-prales-b": {
+   "soubor": "duel/ele-prales-b.mp3",
+   "prompt": "Jungle at dawn, monkeys and parrots far away, soft humid insects, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-prohra-a": {
+   "soubor": "duel/ele-prohra-a.mp3",
+   "prompt": "Gentle sad woodland melody, low wooden flute, four falling notes, comforting, long natural decay",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-prohra-b": {
+   "soubor": "duel/ele-prohra-b.mp3",
+   "prompt": "Slow quiet kalimba and soft cello, three falling notes, a friendly good try after a lost game, long natural decay",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-remiza-a": {
+   "soubor": "duel/ele-remiza-a.mp3",
+   "prompt": "Neutral playful wooden xylophone phrase of four notes ending open, soft, natural decay",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-remiza-b": {
+   "soubor": "duel/ele-remiza-b.mp3",
+   "prompt": "Soft kalimba phrase of three even notes, neutral and calm, neither happy nor sad, long natural decay",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-skala-a": {
+   "soubor": "duel/ele-skala-a.mp3",
+   "prompt": "Wind blowing softly between sandstone rocks, a few small pebbles rolling down, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-skala-b": {
+   "soubor": "duel/ele-skala-b.mp3",
+   "prompt": "Small rocks tumbling down a mountain cliff with a soft echo, light wind, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-sopka-a": {
+   "soubor": "duel/ele-sopka-a.mp3",
+   "prompt": "Thick lava bubbling with a deep soft low rumble in a cave, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-sopka-b": {
+   "soubor": "duel/ele-sopka-b.mp3",
+   "prompt": "Volcano rumbling softly, lava popping and hissing steam, deep, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-souper-tah-a": {
+   "soubor": "duel/ele-souper-tah-a.mp3",
+   "prompt": "Low wooden marimba, two gentle falling notes, calm, close-mic, long natural decay",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-souper-tah-b": {
+   "soubor": "duel/ele-souper-tah-b.mp3",
+   "prompt": "Two soft low knocks on a wooden table followed by one low warm wooden bell note, calm, natural decay",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-spanek-a": {
+   "soubor": "duel/ele-spanek-a.mp3",
+   "prompt": "Sleepy soft falling music box notes with a small quiet sigh, lullaby, long natural decay",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-spanek-b": {
+   "soubor": "duel/ele-spanek-b.mp3",
+   "prompt": "Very soft slow lullaby on a kalimba, three falling notes, falling asleep, long natural decay",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-vichrice-a": {
+   "soubor": "duel/ele-vichrice-a.mp3",
+   "prompt": "Strong gust of wind rushing through leafy trees, swelling and then calming down into silence",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-vichrice-b": {
+   "soubor": "duel/ele-vichrice-b.mp3",
+   "prompt": "Whirling wind lifting dry leaves in a spiral, whoosh passing by and fading into silence",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-vyhra-b": {
+   "soubor": "duel/ele-vyhra-b.mp3",
+   "prompt": "Joyful short woodland fanfare, wooden flute, kalimba and small bells, warm and triumphant, long natural decay",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-zidka-a": {
+   "soubor": "duel/ele-zidka-a.mp3",
+   "prompt": "Small flat stones stacked on a dry stone wall, three dry rocky clicks, a few crickets, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "ele-zidka-b": {
+   "soubor": "duel/ele-zidka-b.mp3",
+   "prompt": "Lizard scurrying over warm dry stones, small stone clicks, quiet insects, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "hnizdo-karta-otoc-a": {
+   "soubor": "duel/hnizdo-karta-otoc-a.mp3",
+   "prompt": "Single trading card flipped over, quick crisp snap",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "hnizdo-karta-vzacna-a": {
+   "soubor": "duel/hnizdo-karta-vzacna-a.mp3",
+   "prompt": "Bright sparkling reveal with small bells, magical and precious, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "hnizdo-karta-vzacna-b": {
+   "soubor": "duel/hnizdo-karta-vzacna-b.mp3",
+   "prompt": "Bright sparkling reveal with small bells, magical and precious, fading away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "hnizdo-vejce-lihnuti-a": {
+   "soubor": "duel/hnizdo-vejce-lihnuti-a.mp3",
+   "prompt": "Egg shell breaking open into pieces, then one tiny happy chirp",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "hnizdo-vejce-lihnuti-b": {
+   "soubor": "duel/hnizdo-vejce-lihnuti-b.mp3",
+   "prompt": "Egg shell breaking open into pieces, then one tiny happy chirp",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "hnizdo-vejce-lihnuti-vzacne-a": {
+   "soubor": "duel/hnizdo-vejce-lihnuti-vzacne-a.mp3",
+   "prompt": "Egg shell breaking open with a bright magical shimmer that fades away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "hnizdo-vejce-lihnuti-vzacne-b": {
+   "soubor": "duel/hnizdo-vejce-lihnuti-vzacne-b.mp3",
+   "prompt": "Egg shell breaking open with a bright magical shimmer that fades away",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "hnizdo-vejce-prasklina-a": {
+   "soubor": "duel/hnizdo-vejce-prasklina-a.mp3",
+   "prompt": "Egg shell cracking slightly, one small crisp crack",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "hnizdo-vejce-prasklina-b": {
+   "soubor": "duel/hnizdo-vejce-prasklina-b.mp3",
+   "prompt": "Egg shell cracking slightly, one small crisp crack",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "3-utok-b": {
+   "soubor": "zkouska/3-utok-b.mp3",
+   "prompt": "Fast short air whoosh, creature lunging forward",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "4-zasah-a": {
+   "soubor": "zkouska/4-zasah-a.mp3",
+   "prompt": "Soft muffled impact with a light claw scratch, cartoon, not violent",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "5-porazeny-d": {
+   "soubor": "zkouska/5-porazeny-d.mp3",
+   "prompt": "Soft airy poof as a small creature disappears, followed by two gentle falling notes of a wooden chime",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "6-legenda-b": {
+   "soubor": "zkouska/6-legenda-b.mp3",
+   "prompt": "Deep magical rumble rising into a bright glowing shimmer, majestic",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "7-vyhra-b": {
+   "soubor": "zkouska/7-vyhra-b.mp3",
+   "prompt": "Joyful short woodland fanfare, wooden flute and small bells, triumphant",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  },
+  "8-muj-tah-b": {
+   "soubor": "zkouska/8-muj-tah-b.mp3",
+   "prompt": "Warm wooden chime, two gentle rising notes, inviting",
+   "licence": "ElevenLabs eleven_text_to_sound_v3 (vytvořeno umělou inteligencí na vlastním účtu)"
+  }
+ },
+ "zvuky": {
+  "duel-michani": {
+   "nazev": "Míchání balíčku",
+   "vybrano": "A",
+   "A": ["card-shuffle"],
+   "B": ["card-fan-1", "card-fan-2", "card-place-1"]
+  },
+  "duel-lizni": {
+   "nazev": "Líznutí karty",
+   "vybrano": "A",
+   "A": ["card-slide-6", "card-slide-7", "card-slide-8"],
+   "B": ["card-shove-1", "card-shove-2", "card-shove-3"]
+  },
+  "duel-zvedni": {
+   "nazev": "Zvednutí karty z ruky",
+   "vybrano": "AB",
+   "A": ["card-slide-3", "card-slide-5", "card-slide-6"],
+   "B": ["otoceni-listu", "svih"]
+  },
+  "duel-zpet": {
+   "nazev": "Karta se vrátí do ruky",
+   "vybrano": "A",
+   "A": ["card-slide-5", "card-slide-6"],
+   "B": ["card-shove-1", "card-shove-2"]
+  },
+  "duel-prejeti": {
+   "nazev": "Přejetí prstem po kartách v ruce",
+   "vybrano": "A",
+   "A": ["card-fan-2"],
+   "B": ["card-fan-1"]
+  },
+  "duel-dopad": {
+   "nazev": "Položení karty na stůl",
+   "vybrano": "A",
+   "A": ["card-place-1", "card-place-3", "card-place-4", "rana-drevo-1"],
+   "B": ["card-place-2", "card-slide-4", "card-slide-5"]
+  },
+  "duel-lest": {
+   "nazev": "Položení Lsti rubem nahoru",
+   "vybrano": "A",
+   "A": ["card-place-2", "card-shove-2"],
+   "B": ["card-place-4"]
+  },
+  "duel-otoc": {
+   "nazev": "Otočení karty",
+   "vybrano": "A",
+   "A": ["hnizdo-karta-otoc-a", "svih"],
+   "B": ["otoceni-listu"]
+  },
+  "duel-vymena": {
+   "nazev": "Výměna karet: zamíchání zpátky do balíčku",
+   "vybrano": "B",
+   "A": ["card-shove-1", "card-shuffle"],
+   "B": ["card-fan-1", "card-place-4"]
+  },
+  "duel-utok": {
+   "nazev": "Útok: karta vyrazí po stole",
+   "vybrano": "A",
+   "A": ["card-shove-1", "card-shove-2", "card-shove-3"],
+   "B": ["3-utok-b", "card-shove-1", "card-shove-2", "card-shove-3"]
+  },
+  "duel-zasah": {
+   "nazev": "Zásah: karta narazí do karty",
+   "vybrano": "A",
+   "A": ["card-slide-1", "card-slide-2", "card-slide-3", "rana-drevo-1", "rana-mekka"],
+   "B": ["4-zasah-a", "card-place-2", "card-slide-4", "card-slide-5"]
+  },
+  "duel-zasah-velky": {
+   "nazev": "Velký zásah",
+   "vybrano": "A",
+   "A": ["card-slide-2", "rana-drevo-1", "rana-mekka"],
+   "B": ["card-place-1", "rana-drevo-1", "rana-mekka"]
+  },
+  "duel-porazeny": {
+   "nazev": "Poražený tvor: karta se odsune na hromádku",
+   "vybrano": "A",
+   "A": ["5-porazeny-d", "card-place-2", "card-place-4", "card-shove-1"],
+   "B": ["card-place-2", "card-place-4", "card-shove-1", "card-shove-4"]
+  },
+  "duel-vyber": {
+   "nazev": "Výběr a řazení karet před hrou",
+   "vybrano": "A",
+   "A": ["card-slide-4", "card-slide-6"],
+   "B": ["card-place-2", "card-place-3"]
+  },
+  "duel-lucerna": {
+   "nazev": "Rozsvícení lucerny",
+   "vybrano": "A",
+   "A": ["ele-lucerna-a"],
+   "B": ["ele-lucerna-b"]
+  },
+  "duel-lucerna-pryc": {
+   "nazev": "Zaplacení lucernou",
+   "vybrano": "B",
+   "A": ["ele-lucerna-pryc-a"],
+   "B": ["ele-lucerna-pryc-b"]
+  },
+  "duel-muj-tah": {
+   "nazev": "Začínáš ty",
+   "vybrano": "A",
+   "A": ["8-muj-tah-b", "rana-drevo-1"],
+   "B": ["ele-muj-tah-b"]
+  },
+  "duel-souper-tah": {
+   "nazev": "Na tahu je soupeř",
+   "vybrano": "B",
+   "A": ["ele-prohra-b", "rana-drevo-1"],
+   "B": ["ele-souper-tah-a"]
+  },
+  "duel-hrdina": {
+   "nazev": "Zásah hrdiny",
+   "vybrano": "A",
+   "A": ["card-slide-2", "rana-drevo-1", "rana-mekka"],
+   "B": ["rana-mekka", "tukani-2"]
+  },
+  "duel-stit": {
+   "nazev": "Štít praskne",
+   "vybrano": "B",
+   "A": ["rana-drevo-1", "sklo-cink", "sklo-puk"],
+   "B": ["ele-kra-a", "sklo-cink", "sklo-puk"]
+  },
+  "duel-odraz": {
+   "nazev": "Zásah o štít",
+   "vybrano": "A",
+   "A": ["card-slide-4", "rana-drevo-2", "sklo-cink"],
+   "B": ["sklo-cink", "tukani-1"]
+  },
+  "duel-leceni": {
+   "nazev": "Léčení",
+   "vybrano": "A",
+   "A": ["ele-leceni-a"],
+   "B": ["ele-leceni-b"]
+  },
+  "duel-posila": {
+   "nazev": "Posílení",
+   "vybrano": "A",
+   "A": ["ele-muj-tah-b", "ele-posila-a", "ele-prohra-b"],
+   "B": ["ele-posila-a"]
+  },
+  "duel-jed": {
+   "nazev": "Jed",
+   "vybrano": "A",
+   "A": ["ele-jed-a"],
+   "B": ["ele-jed-b"]
+  },
+  "duel-spanek": {
+   "nazev": "Tvor usne",
+   "vybrano": "B",
+   "A": ["ele-muj-tah-b", "ele-prohra-b"],
+   "B": ["ele-spanek-a"]
+  },
+  "duel-pomucka": {
+   "nazev": "Pomůcka",
+   "vybrano": "A",
+   "A": ["ele-pomucka-a"],
+   "B": ["ele-pomucka-b"]
+  },
+  "duel-vichrice": {
+   "nazev": "Vichřice",
+   "vybrano": "A",
+   "A": ["ele-vichrice-b"],
+   "B": ["ele-vichrice-a"]
+  },
+  "duel-louka": {
+   "nazev": "Prostředí Louka",
+   "vybrano": "A",
+   "A": ["ele-louka-a", "ele-louka-b"],
+   "B": ["ele-louka-a"]
+  },
+  "duel-jezirko": {
+   "nazev": "Prostředí Jezírko",
+   "vybrano": "A",
+   "A": ["ele-jezirko-a"],
+   "B": ["ele-jezirko-b"]
+  },
+  "duel-prales": {
+   "nazev": "Prostředí Prales",
+   "vybrano": "A",
+   "A": ["ele-prales-a"],
+   "B": ["ele-prales-b"]
+  },
+  "duel-zidka": {
+   "nazev": "Prostředí Zídka",
+   "vybrano": "B",
+   "A": ["ele-zidka-a"],
+   "B": ["ele-zidka-b"]
+  },
+  "duel-dub": {
+   "nazev": "Prostředí Starý dub",
+   "vybrano": "A",
+   "A": ["ele-dub-a"],
+   "B": ["ele-dub-b"]
+  },
+  "duel-skala": {
+   "nazev": "Prostředí Skála",
+   "vybrano": "A",
+   "A": ["ele-skala-a"],
+   "B": ["ele-skala-b"]
+  },
+  "duel-kra": {
+   "nazev": "Prostředí Ledová kra",
+   "vybrano": "A",
+   "A": ["ele-kra-a"],
+   "B": ["ele-kra-b"]
+  },
+  "duel-sopka": {
+   "nazev": "Prostředí Sopka",
+   "vybrano": "A",
+   "A": ["ele-sopka-b"],
+   "B": ["ele-sopka-a"]
+  },
+  "duel-prasklina": {
+   "nazev": "Vejce praská",
+   "vybrano": "A",
+   "A": ["hnizdo-vejce-prasklina-a", "hnizdo-vejce-prasklina-b"],
+   "B": ["hnizdo-vejce-lihnuti-a", "hnizdo-vejce-lihnuti-b"]
+  },
+  "duel-lihnuti": {
+   "nazev": "Z vejce se vylíhne tvor",
+   "vybrano": "A",
+   "A": ["ele-muj-tah-b", "hnizdo-vejce-lihnuti-a", "hnizdo-vejce-lihnuti-b"],
+   "B": ["hnizdo-vejce-lihnuti-a", "hnizdo-vejce-lihnuti-b"]
+  },
+  "duel-lihnuti-vzacne": {
+   "nazev": "Vylíhnutí super vzácného a legendárního tvora",
+   "vybrano": "A",
+   "A": ["hnizdo-vejce-lihnuti-vzacne-a"],
+   "B": ["hnizdo-vejce-lihnuti-vzacne-b"]
+  },
+  "duel-rozbite": {
+   "nazev": "Vejce se rozbije",
+   "vybrano": "A",
+   "A": ["hnizdo-vejce-lihnuti-b", "rana-drevo-1"],
+   "B": ["ele-zidka-a", "hnizdo-vejce-prasklina-b"]
+  },
+  "duel-legenda": {
+   "nazev": "Příchod legendárního tvora",
+   "vybrano": "A",
+   "A": ["6-legenda-b", "ele-legenda-b"],
+   "B": ["ele-leceni-a", "ele-legenda-b"]
+  },
+  "duel-lest-odhal": {
+   "nazev": "Lest se spustí",
+   "vybrano": "B",
+   "A": ["ele-lest-odhal-a", "ele-prohra-b", "hnizdo-karta-otoc-a", "svih"],
+   "B": ["ele-lest-odhal-b"]
+  },
+  "duel-vyhra": {
+   "nazev": "Výhra",
+   "vybrano": "A",
+   "A": ["7-vyhra-b", "card-fan-2"],
+   "B": ["ele-muj-tah-b", "ele-prohra-b"]
+  },
+  "duel-prohra": {
+   "nazev": "Prohra",
+   "vybrano": "B",
+   "A": ["ele-muj-tah-b", "ele-prohra-b"],
+   "B": ["ele-prohra-a"]
+  },
+  "duel-remiza": {
+   "nazev": "Remíza",
+   "vybrano": "B",
+   "A": ["ele-remiza-a"],
+   "B": ["ele-muj-tah-b", "ele-prohra-b"]
+  },
+  "duel-nalezeno": {
+   "nazev": "Soupeř si přisedl ke stolu",
+   "vybrano": "B",
+   "A": ["ele-nalezeno-a", "ele-nalezeno-b"],
+   "B": ["ele-nalezeno-b"]
+  },
+  "duel-odveta": {
+   "nazev": "Soupeř chce odvetu: zaťuká na stůl",
+   "vybrano": "B",
+   "A": ["rana-drevo-1"],
+   "B": ["tukani-1"]
+  },
+  "duel-odmena": {
+   "nazev": "Odměna po hře",
+   "vybrano": "B",
+   "A": ["hnizdo-karta-vzacna-a"],
+   "B": ["hnizdo-karta-vzacna-b"]
+  },
+  "duel-rada": {
+   "nazev": "Rada: lístek přisunutý po stole",
+   "vybrano": "B",
+   "A": ["card-shove-4"],
+   "B": ["otoceni-listu"]
+  },
+  "duel-nejde": {
+   "nazev": "Tohle teď zahrát nejde",
+   "vybrano": "A",
+   "A": ["rana-drevo-1"],
+   "B": ["ele-kviz-spatne-b"]
+  },
+  "kviz-spravne": {
+   "nazev": "Správná odpověď",
+   "vybrano": "A",
+   "A": ["ele-kviz-spravne-a"],
+   "B": ["ele-kviz-spravne-b"]
+  },
+  "kviz-spatne": {
+   "nazev": "Špatná odpověď",
+   "vybrano": "B",
+   "A": ["ele-kviz-spatne-a"],
+   "B": ["ele-muj-tah-b", "ele-prohra-b"]
+  },
+  "kviz-odpocet": {
+   "nazev": "Posledních pět vteřin",
+   "vybrano": "A",
+   "A": ["rana-drevo-1"],
+   "B": ["tik"]
+  },
+  "kviz-konec": {
+   "nazev": "Poslední vteřina",
+   "vybrano": "A",
+   "A": ["ele-prohra-b", "rana-drevo-1"],
+   "B": ["rana-drevo-1", "tik"]
+  }
+ }
+}

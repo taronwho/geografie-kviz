@@ -1,0 +1,1886 @@
+[
+ {
+  "id": "sycek",
+  "soubor": "hlas-sycek.mp3",
+  "jmeno": "Sýček obecný",
+  "druhVeHre": "Athene noctua",
+  "druh": "Athene noctua (Scopoli, 1769)",
+  "autor": "Robin Fokker",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "340059141",
+  "stranka": "https://www.inaturalist.org/sounds/1777309",
+  "zvuk": "https://static.inaturalist.org/sounds/1777309.mp3",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "pustik",
+  "soubor": "hlas-pustik.mp3",
+  "jmeno": "Puštík obecný",
+  "druhVeHre": "Strix aluco",
+  "druh": "Strix aluco Linnaeus, 1758",
+  "autor": "luckilucki",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "336717875",
+  "stranka": "https://www.inaturalist.org/sounds/1753983",
+  "zvuk": "https://static.inaturalist.org/sounds/1753983.m4a",
+  "licence": "CC0 1.0",
+  "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "palena",
+  "soubor": "hlas-palena.mp3",
+  "jmeno": "Sova pálená",
+  "druhVeHre": "Tyto alba",
+  "druh": "Tyto alba poensis (Fraser, 1843)",
+  "autor": "le0p0ld_d",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "352319024",
+  "stranka": "https://www.inaturalist.org/sounds/1877355",
+  "zvuk": "https://static.inaturalist.org/sounds/1877355.m4a",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "kalous",
+  "soubor": "hlas-kalous.mp3",
+  "jmeno": "Kalous ušatý",
+  "druhVeHre": "Asio otus",
+  "druh": "Asio otus (Linnaeus, 1758)",
+  "autor": "Demian Hiß",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "363313150",
+  "stranka": "https://www.inaturalist.org/sounds/1964692",
+  "zvuk": "https://static.inaturalist.org/sounds/1964692.m4a",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo, zkrácená pomlka"
+ },
+ {
+  "id": "pustovka",
+  "soubor": "hlas-pustovka.mp3",
+  "jmeno": "Kalous pustovka",
+  "druhVeHre": "Asio flammeus",
+  "druh": "Asio flammeus (Pontoppidan, 1763)",
+  "autor": "Stuart Fisher",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "125087895",
+  "stranka": "https://www.inaturalist.org/sounds/492870",
+  "zvuk": "https://static.inaturalist.org/sounds/492870.mp3",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "vyrecek",
+  "soubor": "hlas-vyrecek.mp3",
+  "jmeno": "Výreček malý",
+  "druhVeHre": "Otus scops",
+  "druh": "Otus scops (Linnaeus, 1758)",
+  "autor": "wa_lu",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "348150334",
+  "stranka": "https://www.inaturalist.org/sounds/1846406",
+  "zvuk": "https://static.inaturalist.org/sounds/1846406.m4a",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo, zkrácená pomlka"
+ },
+ {
+  "id": "kulisek",
+  "soubor": "hlas-kulisek.mp3",
+  "jmeno": "Kulíšek nejmenší",
+  "druhVeHre": "Glaucidium passerinum",
+  "druh": "Glaucidium passerinum (Linnaeus, 1758)",
+  "autor": "Aurelijus Narbutas",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "268415495",
+  "stranka": "https://www.inaturalist.org/sounds/1360087",
+  "zvuk": "https://static.inaturalist.org/sounds/1360087.m4a",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo, zkrácená pomlka"
+ },
+ {
+  "id": "kralici",
+  "soubor": "hlas-kralici.mp3",
+  "jmeno": "Sýček králičí",
+  "druhVeHre": "Athene cunicularia",
+  "druh": "Athene cunicularia (Molina, 1782)",
+  "autor": "Patrícia Mees",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "194495929",
+  "stranka": "https://www.inaturalist.org/sounds/862831",
+  "zvuk": "https://static.inaturalist.org/sounds/862831.m4a",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "virginsky",
+  "soubor": "hlas-virginsky.mp3",
+  "jmeno": "Výr virginský",
+  "druhVeHre": "Bubo virginianus",
+  "druh": "Bubo virginianus (J.F.Gmelin, 1788)",
+  "autor": "Connor Haindfield",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "419972685",
+  "stranka": "https://www.inaturalist.org/sounds/2259717",
+  "zvuk": "https://static.inaturalist.org/sounds/2259717.mp3",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "brylaty",
+  "soubor": "hlas-brylaty.mp3",
+  "jmeno": "Puštík brýlatý",
+  "druhVeHre": "Pulsatrix perspicillata",
+  "druh": "Pulsatrix perspicillata (Latham, 1790)",
+  "autor": "Rajan Rao",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "238520753",
+  "stranka": "https://www.inaturalist.org/sounds/1187981",
+  "zvuk": "https://static.inaturalist.org/sounds/1187981.wav",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "americky",
+  "soubor": "hlas-americky.mp3",
+  "jmeno": "Výreček americký",
+  "druhVeHre": "Megascops asio",
+  "druh": "Megascops asio (Linnaeus, 1758)",
+  "autor": "Jonathan Sowers",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "388039456",
+  "stranka": "https://www.inaturalist.org/sounds/2102865",
+  "zvuk": "https://static.inaturalist.org/sounds/2102865.m4a",
+  "licence": "CC0 1.0",
+  "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "vyr",
+  "soubor": "hlas-vyr.mp3",
+  "jmeno": "Výr velký",
+  "druhVeHre": "Bubo bubo",
+  "druh": "Bubo bubo (Linnaeus, 1758)",
+  "autor": "Aurelijus Narbutas",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "344472119",
+  "stranka": "https://www.inaturalist.org/sounds/1818348",
+  "zvuk": "https://static.inaturalist.org/sounds/1818348.m4a",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "rousny",
+  "soubor": "hlas-rousny.mp3",
+  "jmeno": "Sýc rousný",
+  "druhVeHre": "Aegolius funereus",
+  "druh": "Aegolius funereus (Linnaeus, 1758)",
+  "autor": "Christoph Moning",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "67844845",
+  "stranka": "https://www.inaturalist.org/sounds/157923",
+  "zvuk": "https://static.inaturalist.org/sounds/157923.mp3",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "belavy",
+  "soubor": "hlas-belavy.mp3",
+  "jmeno": "Puštík bělavý",
+  "druhVeHre": "Strix uralensis",
+  "druh": "Strix uralensis Pallas, 1771",
+  "autor": "s_schizik",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "345619978",
+  "stranka": "https://www.inaturalist.org/sounds/1826640",
+  "zvuk": "https://static.inaturalist.org/sounds/1826640.wav",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "trpaslici",
+  "soubor": "hlas-trpaslici.mp3",
+  "jmeno": "Kulíšek trpasličí",
+  "druhVeHre": "Micrathene whitneyi",
+  "druh": "Micrathene whitneyi (J.G.Cooper, 1861)",
+  "autor": "stevemerkley",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "279287963",
+  "stranka": "https://www.inaturalist.org/sounds/1446994",
+  "zvuk": "https://static.inaturalist.org/sounds/1446994.wav",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "sykora",
+  "soubor": "hlas-sykora.mp3",
+  "jmeno": "Sýkora koňadra",
+  "druhVeHre": "Parus major",
+  "druh": "Parus major Linnaeus, 1758",
+  "autor": "Andrew Skotnicki",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "333559701",
+  "stranka": "https://www.inaturalist.org/sounds/1732683",
+  "zvuk": "https://static.inaturalist.org/sounds/1732683.wav",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "kos",
+  "soubor": "hlas-kos.mp3",
+  "jmeno": "Kos černý",
+  "druhVeHre": "Turdus merula",
+  "druh": "Turdus merula Linnaeus, 1758",
+  "autor": "Alexis Tinker-Tsavalas",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "334810354",
+  "stranka": "https://www.inaturalist.org/sounds/1741589",
+  "zvuk": "https://static.inaturalist.org/sounds/1741589.wav",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "vrabec",
+  "soubor": "hlas-vrabec.mp3",
+  "jmeno": "Vrabec domácí",
+  "druhVeHre": "Passer domesticus",
+  "druh": "Passer domesticus (Linnaeus, 1758)",
+  "autor": "Rafael Würtemberger",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "335699386",
+  "stranka": "https://www.inaturalist.org/sounds/1747825",
+  "zvuk": "https://static.inaturalist.org/sounds/1747825.mp3",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "cap",
+  "soubor": "hlas-cap.mp3",
+  "jmeno": "Čáp bílý",
+  "druhVeHre": "Ciconia ciconia",
+  "druh": "Ciconia ciconia ciconia (Linnaeus, 1758)",
+  "autor": "Andy",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "297347230",
+  "stranka": "https://www.inaturalist.org/sounds/1565881",
+  "zvuk": "https://static.inaturalist.org/sounds/1565881.mp3",
+  "licence": "CC0 1.0",
+  "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "vlastovka",
+  "soubor": "hlas-vlastovka.mp3",
+  "jmeno": "Vlaštovka obecná",
+  "druhVeHre": "Hirundo rustica",
+  "druh": "Hirundo rustica Linnaeus, 1758",
+  "autor": "Lauu",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "336364664",
+  "stranka": "https://www.inaturalist.org/sounds/1751851",
+  "zvuk": "https://static.inaturalist.org/sounds/1751851.m4a",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "kachna",
+  "soubor": "hlas-kachna.mp3",
+  "jmeno": "Kachna divoká",
+  "druhVeHre": "Anas platyrhynchos",
+  "druh": "Anas platyrhynchos Linnaeus, 1758",
+  "autor": "Andrejus Gaidamavičius",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "334325932",
+  "stranka": "https://www.inaturalist.org/sounds/1738382",
+  "zvuk": "https://static.inaturalist.org/sounds/1738382.mp3",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "cervenka",
+  "soubor": "hlas-cervenka.mp3",
+  "jmeno": "Červenka obecná",
+  "druhVeHre": "Erithacus rubecula",
+  "druh": "Erithacus rubecula (Linnaeus, 1758)",
+  "autor": "Andrew Skotnicki",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "333336223",
+  "stranka": "https://www.inaturalist.org/sounds/1731822",
+  "zvuk": "https://static.inaturalist.org/sounds/1731822.wav",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "stehlik",
+  "soubor": "hlas-stehlik.mp3",
+  "jmeno": "Stehlík obecný",
+  "druhVeHre": "Carduelis carduelis",
+  "druh": "Carduelis carduelis (Linnaeus, 1758)",
+  "autor": "Andrew Skotnicki",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "333336235",
+  "stranka": "https://www.inaturalist.org/sounds/1731831",
+  "zvuk": "https://static.inaturalist.org/sounds/1731831.wav",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "sojka",
+  "soubor": "hlas-sojka.mp3",
+  "jmeno": "Sojka obecná",
+  "druhVeHre": "Garrulus glandarius",
+  "druh": "Garrulus glandarius (Linnaeus, 1758)",
+  "autor": "Andrejus Gaidamavičius",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "339889307",
+  "stranka": "https://www.inaturalist.org/sounds/1775999",
+  "zvuk": "https://static.inaturalist.org/sounds/1775999.mp3",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "straka",
+  "soubor": "hlas-straka.mp3",
+  "jmeno": "Straka obecná",
+  "druhVeHre": "Pica pica",
+  "druh": "Pica pica (Linnaeus, 1758)",
+  "autor": "orionid",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "333864424",
+  "stranka": "https://www.inaturalist.org/sounds/1735196",
+  "zvuk": "https://static.inaturalist.org/sounds/1735196.m4a",
+  "licence": "CC0 1.0",
+  "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "strakapoud",
+  "soubor": "hlas-strakapoud.mp3",
+  "jmeno": "Strakapoud velký",
+  "druhVeHre": "Dendrocopos major",
+  "druh": "Dendrocopos major (Linnaeus, 1758)",
+  "autor": "Andrew Skotnicki",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "333559706",
+  "stranka": "https://www.inaturalist.org/sounds/1732688",
+  "zvuk": "https://static.inaturalist.org/sounds/1732688.wav",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "holub",
+  "soubor": "hlas-holub.mp3",
+  "jmeno": "Holub hřivnáč",
+  "druhVeHre": "Columba palumbus",
+  "druh": "Columba palumbus Linnaeus, 1758",
+  "autor": "Jono",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "340408095",
+  "stranka": "https://www.inaturalist.org/sounds/1782421",
+  "zvuk": "https://static.inaturalist.org/sounds/1782421.wav",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "brhlik",
+  "soubor": "hlas-brhlik.mp3",
+  "jmeno": "Brhlík lesní",
+  "druhVeHre": "Sitta europaea",
+  "druh": "Sitta europaea Linnaeus, 1758",
+  "autor": "Евгений Маринкин",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "337442531",
+  "stranka": "https://www.inaturalist.org/sounds/1758887",
+  "zvuk": "https://static.inaturalist.org/sounds/1758887.mp3",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "postolka",
+  "soubor": "hlas-postolka.mp3",
+  "jmeno": "Poštolka obecná",
+  "druhVeHre": "Falco tinnunculus",
+  "druh": "Falco tinnunculus Linnaeus, 1758",
+  "autor": "Denis Forzy",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "343986955",
+  "stranka": "https://www.inaturalist.org/sounds/1814330",
+  "zvuk": "https://static.inaturalist.org/sounds/1814330.wav",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "havran",
+  "soubor": "hlas-havran.mp3",
+  "jmeno": "Havran polní",
+  "druhVeHre": "Corvus frugilegus",
+  "druh": "Corvus frugilegus Linnaeus, 1758",
+  "autor": "valentinkempf",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "345881111",
+  "stranka": "https://www.inaturalist.org/sounds/1828396",
+  "zvuk": "https://static.inaturalist.org/sounds/1828396.mp3",
+  "licence": "CC0 1.0",
+  "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "lednacek",
+  "soubor": "hlas-lednacek.mp3",
+  "jmeno": "Ledňáček říční",
+  "druhVeHre": "Alcedo atthis",
+  "druh": "Alcedo atthis (Linnaeus, 1758)",
+  "autor": "Andrew Skotnicki",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "345717845",
+  "stranka": "https://www.inaturalist.org/sounds/1827291",
+  "zvuk": "https://static.inaturalist.org/sounds/1827291.wav",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "tukan",
+  "soubor": "hlas-tukan.mp3",
+  "jmeno": "Tukan obrovský",
+  "druhVeHre": "Ramphastos toco",
+  "druh": "Ramphastos toco P.L.S.Müller, 1776",
+  "autor": "Nicolas Olejnik",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "254641199",
+  "stranka": "https://www.inaturalist.org/sounds/1266708",
+  "zvuk": "https://static.inaturalist.org/sounds/1266708.m4a",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "pav",
+  "soubor": "hlas-pav.mp3",
+  "jmeno": "Páv korunkatý",
+  "druhVeHre": "Pavo cristatus",
+  "druh": "Pavo cristatus Linnaeus, 1758",
+  "autor": "Damien Wallace",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "365289781",
+  "stranka": "https://www.inaturalist.org/sounds/1979792",
+  "zvuk": "https://static.inaturalist.org/sounds/1979792.mp3",
+  "licence": "CC0 1.0",
+  "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "kolibrik",
+  "soubor": "hlas-kolibrik.mp3",
+  "jmeno": "Kolibřík rubínový",
+  "druhVeHre": "Archilochus colubris",
+  "druh": "Archilochus colubris (Linnaeus, 1758)",
+  "autor": "Chase Harris",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "360780285",
+  "stranka": "https://www.inaturalist.org/sounds/1945259",
+  "zvuk": "https://static.inaturalist.org/sounds/1945259.mp3",
+  "licence": "CC0 1.0",
+  "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "labut",
+  "soubor": "hlas-labut.mp3",
+  "jmeno": "Labuť velká",
+  "druhVeHre": "Cygnus olor",
+  "druh": "Cygnus olor (J.F.Gmelin, 1789)",
+  "autor": "Светлана Царахова",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "162719413",
+  "stranka": "https://www.inaturalist.org/sounds/705346",
+  "zvuk": "https://static.inaturalist.org/sounds/705346.m4a",
+  "licence": "CC0 1.0",
+  "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "kakadu",
+  "soubor": "hlas-kakadu.mp3",
+  "jmeno": "Kakadu žlutočečelatý",
+  "druhVeHre": "Cacatua galerita",
+  "druh": "Cacatua galerita (Latham, 1790)",
+  "autor": "smathichong",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "396851165",
+  "stranka": "https://www.inaturalist.org/sounds/2144797",
+  "zvuk": "https://static.inaturalist.org/sounds/2144797.m4a",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "ara",
+  "soubor": "hlas-ara.mp3",
+  "jmeno": "Ara ararauna",
+  "druhVeHre": "Ara ararauna",
+  "druh": "Ara ararauna (Linnaeus, 1758)",
+  "autor": "Vincent Mia Edie Verheyen",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "357322387",
+  "stranka": "https://www.inaturalist.org/sounds/1918790",
+  "zvuk": "https://static.inaturalist.org/sounds/1918790.mp3",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "krkavec",
+  "soubor": "hlas-krkavec.mp3",
+  "jmeno": "Krkavec velký",
+  "druhVeHre": "Corvus corax",
+  "druh": "Corvus corax Linnaeus, 1758",
+  "autor": "Andrejus Gaidamavičius",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "334325951",
+  "stranka": "https://www.inaturalist.org/sounds/1738397",
+  "zvuk": "https://static.inaturalist.org/sounds/1738397.mp3",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "alkoun",
+  "soubor": "hlas-alkoun.mp3",
+  "jmeno": "Alkoun úzkozobý",
+  "druhVeHre": "Uria aalge",
+  "druh": "Uria aalge (Pontoppidan, 1763)",
+  "autor": "Mikael Nyman",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "136259647",
+  "stranka": "https://www.inaturalist.org/sounds/540352",
+  "zvuk": "https://static.inaturalist.org/sounds/540352.m4a",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "cetie",
+  "soubor": "hlas-cetie.mp3",
+  "jmeno": "Cetie jižní",
+  "druhVeHre": "Cettia cetti",
+  "druh": "Cettia cetti (Temminck, 1820)",
+  "autor": "Albert Rainbow",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "343089580",
+  "stranka": "https://www.inaturalist.org/sounds/1806890",
+  "zvuk": "https://static.inaturalist.org/sounds/1806890.wav",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "tinama",
+  "soubor": "hlas-tinama.mp3",
+  "jmeno": "Tinama větší",
+  "druhVeHre": "Tinamus major",
+  "druh": "Tinamus major (J.F.Gmelin, 1789)",
+  "autor": "Tommy Andriollo",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "333843473",
+  "stranka": "https://www.inaturalist.org/sounds/1735080",
+  "zvuk": "https://static.inaturalist.org/sounds/1735080.wav",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "sokol",
+  "soubor": "hlas-sokol.mp3",
+  "jmeno": "Sokol stěhovavý",
+  "druhVeHre": "Falco peregrinus",
+  "druh": "Falco peregrinus Tunstall, 1771",
+  "autor": "Bettina Grieser Johns",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "366617746",
+  "stranka": "https://www.inaturalist.org/sounds/1989672",
+  "zvuk": "https://static.inaturalist.org/sounds/1989672.wav",
+  "licence": "CC0 1.0",
+  "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "kulik",
+  "soubor": "hlas-kulik.mp3",
+  "jmeno": "Kulík zlatý",
+  "druhVeHre": "Pluvialis apricaria",
+  "druh": "Pluvialis apricaria (Linnaeus, 1758)",
+  "autor": "steve b",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "170922237",
+  "stranka": "https://www.inaturalist.org/sounds/758978",
+  "zvuk": "https://static.inaturalist.org/sounds/758978.wav",
+  "licence": "CC0 1.0",
+  "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "vlhovec",
+  "soubor": "hlas-vlhovec.mp3",
+  "jmeno": "Vlhovec červenokřídlý",
+  "druhVeHre": "Agelaius phoeniceus",
+  "druh": "Agelaius phoeniceus (Linnaeus, 1766)",
+  "autor": "Dave L.",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "340227548",
+  "stranka": "https://www.inaturalist.org/sounds/1779079",
+  "zvuk": "https://static.inaturalist.org/sounds/1779079.m4a",
+  "licence": "CC0 1.0",
+  "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "hyl",
+  "soubor": "hlas-hyl.mp3",
+  "jmeno": "Hýl obecný",
+  "druhVeHre": "Pyrrhula pyrrhula",
+  "druh": "Pyrrhula pyrrhula (Linnaeus, 1758)",
+  "autor": "Vlad Bormotov",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "337768744",
+  "stranka": "https://www.inaturalist.org/sounds/1761099",
+  "zvuk": "https://static.inaturalist.org/sounds/1761099.mp3",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "kivi",
+  "soubor": "hlas-kivi.mp3",
+  "jmeno": "Kivi jižní",
+  "druhVeHre": "Apteryx australis",
+  "druh": "Apteryx mantelli Bartlett, 1852",
+  "autor": "Oscar Dove",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "195030148",
+  "stranka": "https://www.inaturalist.org/sounds/866456",
+  "zvuk": "https://static.inaturalist.org/sounds/866456.mp3",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo",
+  "poznamka": "Hlas blízce příbuzného kiviho severního."
+ },
+ {
+  "id": "papuchalk",
+  "soubor": "hlas-papuchalk.mp3",
+  "jmeno": "Papuchalk severní",
+  "druhVeHre": "Fratercula arctica",
+  "druh": "Fratercula arctica (Linnaeus, 1758)",
+  "autor": "Steve Lawson",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "167903634",
+  "stranka": "https://www.inaturalist.org/sounds/742086",
+  "zvuk": "https://static.inaturalist.org/sounds/742086.wav",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "tucnak",
+  "soubor": "hlas-tucnak.mp3",
+  "jmeno": "Tučňák císařský",
+  "druhVeHre": "Aptenodytes forsteri",
+  "druh": "Aptenodytes forsteri G.R.Gray, 1844",
+  "autor": "steve b",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "200575498",
+  "stranka": "https://www.inaturalist.org/sounds/908837",
+  "zvuk": "https://static.inaturalist.org/sounds/908837.wav",
+  "licence": "CC0 1.0",
+  "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "albatros",
+  "soubor": "hlas-albatros.mp3",
+  "jmeno": "Albatros stěhovavý",
+  "druhVeHre": "Diomedea exulans",
+  "druh": "Thalassarche cauta steadi Falla, 1933",
+  "autor": "Richard Littauer",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "267397509",
+  "stranka": "https://www.inaturalist.org/sounds/1352334",
+  "zvuk": "https://static.inaturalist.org/sounds/1352334.m4a",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo",
+  "poznamka": "Hlas příbuzného albatrosa šelfového (Thalassarche)."
+ },
+ {
+  "id": "blakiston",
+  "soubor": "hlas-blakiston.mp3",
+  "jmeno": "Výr Blakistonův",
+  "druhVeHre": "Ketupa blakistoni",
+  "druh": "Bubo bubo (Linnaeus, 1758)",
+  "autor": "Roland Gromes",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "380460158",
+  "stranka": "https://www.inaturalist.org/sounds/2067665",
+  "zvuk": "https://static.inaturalist.org/sounds/2067665.mp3",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo, nižší výška",
+  "poznamka": "Hlas příbuzného výra velkého, posunutý níž."
+ },
+ {
+  "id": "plamenak",
+  "soubor": "hlas-plamenak.mp3",
+  "jmeno": "Plameňák růžový",
+  "druhVeHre": "Phoenicopterus roseus",
+  "druh": null,
+  "autor": "Bidone",
+  "databaze": "Freesound (soubor FSD50K)",
+  "cislo": "67354",
+  "stranka": "https://freesound.org/s/67354/",
+  "licence": "CC0 1.0",
+  "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo",
+  "poznamka": "Autor uvádí jen plameňáka, bez určení druhu."
+ },
+ {
+  "id": "slepice",
+  "soubor": "hlas-slepice.mp3",
+  "jmeno": "Slepice domácí",
+  "druhVeHre": "Gallus gallus domesticus",
+  "druh": "Gallus gallus f. domesticus",
+  "autor": "Damien Wallace",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "336201886",
+  "stranka": "https://www.inaturalist.org/sounds/1750637",
+  "zvuk": "https://static.inaturalist.org/sounds/1750637.mp3",
+  "licence": "CC0 1.0",
+  "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "pelikan",
+  "soubor": "hlas-pelikan.mp3",
+  "jmeno": "Pelikán bílý",
+  "druhVeHre": "Pelecanus onocrotalus",
+  "druh": "Pelecanus onocrotalus",
+  "autor": "Tembrock, Günter",
+  "databaze": "Tierstimmenarchiv, Museum für Naturkunde Berlin",
+  "cislo": "TSA:Pelecanus_onocrotalus_V_1795_3_1",
+  "stranka": "https://suche.tierstimmenarchiv.de/search/showdetails.html?unique_identifier=TSA:Pelecanus_onocrotalus_V_1795_3_1",
+  "licence": "CC BY-SA 3.0 DE",
+  "licenceAdresa": "https://creativecommons.org/licenses/by-sa/3.0/de/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "snezna",
+  "soubor": "hlas-snezna.mp3",
+  "jmeno": "Sovice sněžná",
+  "druhVeHre": "Bubo scandiacus",
+  "druh": "Bubo scandiacus",
+  "autor": "Lütgens, Hans",
+  "databaze": "Tierstimmenarchiv, Museum für Naturkunde Berlin",
+  "cislo": "TSA:Bubo_scandiacus_Lue_57_3_1",
+  "stranka": "https://suche.tierstimmenarchiv.de/search/showdetails.html?unique_identifier=TSA:Bubo_scandiacus_Lue_57_3_1",
+  "licence": "CC BY-SA 3.0 DE",
+  "licenceAdresa": "https://creativecommons.org/licenses/by-sa/3.0/de/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "krahujova",
+  "soubor": "hlas-krahujova.mp3",
+  "jmeno": "Sovice krahujová",
+  "druhVeHre": "Surnia ulula",
+  "druh": "Surnia ulula",
+  "autor": "Tembrock, Günter",
+  "databaze": "Tierstimmenarchiv, Museum für Naturkunde Berlin",
+  "cislo": "TSA:Surnia_ulula_V_1933_17_1",
+  "stranka": "https://suche.tierstimmenarchiv.de/search/showdetails.html?unique_identifier=TSA:Surnia_ulula_V_1933_17_1",
+  "licence": "CC BY-SA 3.0 DE",
+  "licenceAdresa": "https://creativecommons.org/licenses/by-sa/3.0/de/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "bradaty",
+  "soubor": "hlas-bradaty.mp3",
+  "jmeno": "Puštík bradatý",
+  "druhVeHre": "Strix nebulosa",
+  "druh": "Strix nebulosa",
+  "autor": "Lütgens, Hans",
+  "databaze": "Tierstimmenarchiv, Museum für Naturkunde Berlin",
+  "cislo": "TSA:Strix_nebulosa_Lue_58_5_1",
+  "stranka": "https://suche.tierstimmenarchiv.de/search/showdetails.html?unique_identifier=TSA:Strix_nebulosa_Lue_58_5_1",
+  "licence": "CC BY-SA 3.0 DE",
+  "licenceAdresa": "https://creativecommons.org/licenses/by-sa/3.0/de/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "emu",
+  "soubor": "hlas-emu.mp3",
+  "jmeno": "Emu hnědý",
+  "druhVeHre": "Dromaius novaehollandiae",
+  "druh": "Dromaius novaehollandiae",
+  "autor": "Tembrock, Günter",
+  "databaze": "Tierstimmenarchiv, Museum für Naturkunde Berlin",
+  "cislo": "TSA:Dromaius_novaehollandiae_S_1423_6_1",
+  "stranka": "https://suche.tierstimmenarchiv.de/search/showdetails.html?unique_identifier=TSA:Dromaius_novaehollandiae_S_1423_6_1",
+  "licence": "CC BY-SA 3.0 DE",
+  "licenceAdresa": "https://creativecommons.org/licenses/by-sa/3.0/de/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo, složení úseků"
+ },
+ {
+  "id": "pstros",
+  "soubor": "hlas-pstros.mp3",
+  "jmeno": "Pštros dvouprstý",
+  "druhVeHre": "Struthio camelus",
+  "druh": "Dromaius novaehollandiae",
+  "autor": "Tembrock, Günter",
+  "databaze": "Tierstimmenarchiv, Museum für Naturkunde Berlin",
+  "cislo": "TSA:Dromaius_novaehollandiae_S_1423_6_1",
+  "stranka": "https://suche.tierstimmenarchiv.de/search/showdetails.html?unique_identifier=TSA:Dromaius_novaehollandiae_S_1423_6_1",
+  "licence": "CC BY-SA 3.0 DE",
+  "licenceAdresa": "https://creativecommons.org/licenses/by-sa/3.0/de/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo, nižší výška, složení úseků",
+  "poznamka": "Hlas příbuzného emu hnědého, posunutý níž a složený ze tří zadunění."
+ },
+ {
+  "id": "drozd",
+  "soubor": "hlas-drozd.mp3",
+  "jmeno": "Drozd stěhovavý",
+  "druhVeHre": "Turdus migratorius",
+  "druh": "Turdus migratorius Linnaeus, 1766",
+  "autor": "Syd Cannings",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "212399847",
+  "stranka": "https://www.inaturalist.org/sounds/1008855",
+  "zvuk": "https://static.inaturalist.org/sounds/1008855.m4a",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "strasna",
+  "soubor": "hlas-strasna.mp3",
+  "jmeno": "Pralesnička strašná",
+  "druhVeHre": "Phyllobates terribilis",
+  "druh": "Phyllobates lugubris (Schmidt, 1857)",
+  "autor": "John Matthew Erickson",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "247940066",
+  "stranka": "https://www.inaturalist.org/sounds/1232330",
+  "zvuk": "https://static.inaturalist.org/sounds/1232330.m4a",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo, nižší výška",
+  "poznamka": "Trylek příbuzné pralesničky Phyllobates lugubris, posunutý níž."
+ },
+ {
+  "id": "dvoubarva",
+  "soubor": "hlas-dvoubarva.mp3",
+  "jmeno": "Pralesnička dvoubarevná",
+  "druhVeHre": "Phyllobates bicolor",
+  "druh": "Phyllobates lugubris (Schmidt, 1857)",
+  "autor": "John Matthew Erickson",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "247940066",
+  "stranka": "https://www.inaturalist.org/sounds/1232330",
+  "zvuk": "https://static.inaturalist.org/sounds/1232330.m4a",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo, nižší výška",
+  "poznamka": "Trylek příbuzné pralesničky Phyllobates lugubris, posunutý níž."
+ },
+ {
+  "id": "barvirska",
+  "soubor": "hlas-barvirska.mp3",
+  "jmeno": "Pralesnička barvířská",
+  "druhVeHre": "Dendrobates tinctorius",
+  "druh": "Oophaga pumilio (Schmidt, 1857)",
+  "autor": "Noland Martin",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "379759168",
+  "stranka": "https://www.inaturalist.org/sounds/2064234",
+  "zvuk": "https://static.inaturalist.org/sounds/2064234.m4a",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo, nižší výška",
+  "poznamka": "Hlas příbuzné pralesničky Oophaga pumilio, posunutý níž."
+ },
+ {
+  "id": "trojbarva",
+  "soubor": "hlas-trojbarva.mp3",
+  "jmeno": "Pralesnička trojbarvá",
+  "druhVeHre": "Epipedobates tricolor",
+  "druh": "Ameerega trivittata (Spix, 1824)",
+  "autor": "Kristof Zyskowski",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "149294906",
+  "stranka": "https://www.inaturalist.org/sounds/601536",
+  "zvuk": "https://static.inaturalist.org/sounds/601536.wav",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo",
+  "poznamka": "Hlas příbuzné pralesničky Ameerega trivittata."
+ },
+ {
+  "id": "rohatka",
+  "soubor": "hlas-rohatka.mp3",
+  "jmeno": "Rohatka Boieova",
+  "druhVeHre": "Proceratophrys boiei",
+  "druh": "Proceratophrys boiei (Wied-Neuwied, 1824)",
+  "autor": "Patrícia Mees",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "194778231",
+  "stranka": "https://www.inaturalist.org/sounds/864486",
+  "zvuk": "https://static.inaturalist.org/sounds/864486.m4a",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "zkrácení, srovnaná hlasitost, jemný konec, ztlumený šum, omezené pásmo"
+ },
+ {
+  "id": "pohyb-listi",
+  "soubor": "pohyb-listi.mp3",
+  "tvorove": [
+   "jesterka",
+   "chameleon",
+   "zelvicka"
+  ],
+  "casti": [
+   {
+    "druh": null,
+    "autor": "markbolden",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "421791",
+    "stranka": "https://freesound.org/s/421791/",
+    "licence": "CC0 1.0",
+    "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně rychlosti, jemný konec",
+  "jmeno": "Šustění v listí"
+ },
+ {
+  "id": "pohyb-plizeni",
+  "soubor": "pohyb-plizeni.mp3",
+  "tvorove": [
+   "snek",
+   "mlok"
+  ],
+  "casti": [
+   {
+    "druh": null,
+    "autor": "j1987",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "106130",
+    "stranka": "https://freesound.org/s/106130/",
+    "licence": "CC0 1.0",
+    "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně rychlosti, jemný konec",
+  "jmeno": "Plížení"
+ },
+ {
+  "id": "pohyb-cupitani",
+  "soubor": "pohyb-cupitani.mp3",
+  "tvorove": [
+   "tarantule",
+   "rumenice"
+  ],
+  "casti": [
+   {
+    "druh": null,
+    "autor": "Clurky",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "426267",
+    "stranka": "https://freesound.org/s/426267/",
+    "licence": "CC0 1.0",
+    "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně rychlosti, jemný konec",
+  "jmeno": "Cupitání"
+ },
+ {
+  "id": "pohyb-bublinky",
+  "soubor": "pohyb-bublinky.mp3",
+  "tvorove": [
+   "axolotl",
+   "chobotnice",
+   "konik",
+   "krevetka"
+  ],
+  "casti": [
+   {
+    "druh": null,
+    "autor": "Jamsponge",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "411761",
+    "stranka": "https://freesound.org/s/411761/",
+    "licence": "CC0 1.0",
+    "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně rychlosti, jemný konec",
+  "jmeno": "Bublinky"
+ },
+ {
+  "id": "pohyb-syceni",
+  "soubor": "pohyb-syceni.mp3",
+  "tvorove": [
+   "uzovka",
+   "varan"
+  ],
+  "casti": [
+   {
+    "druh": "Elaphe sauromates (Pallas, 1811)",
+    "autor": "Roman",
+    "databaze": "iNaturalist (přes GBIF)",
+    "cislo": "22953885",
+    "stranka": "https://www.inaturalist.org/sounds/35471",
+    "zvuk": "https://static.inaturalist.org/sounds/35471.mp3",
+    "licence": "CC BY 4.0",
+    "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně rychlosti, jemný konec",
+  "jmeno": "Syčení"
+ },
+ {
+  "id": "tesarik",
+  "soubor": "hlas-tesarik.mp3",
+  "jmeno": "Tesařík alpský",
+  "druhVeHre": "Rosalia alpina",
+  "casti": [
+   {
+    "druh": "Rosalia alpina (Linnaeus, 1758)",
+    "autor": "Patrascu Lucian",
+    "databaze": "iNaturalist (přes GBIF)",
+    "cislo": "173467789",
+    "stranka": "https://www.inaturalist.org/sounds/771707",
+    "zvuk": "https://static.inaturalist.org/sounds/771707.mp3",
+    "licence": "CC0 1.0",
+    "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  ],
+  "zmeny": "zkrácení, omezené pásmo, ztlumený šum, srovnaná hlasitost, jemný konec",
+  "poznamka": "Skutečné vrzání tohoto druhu."
+ },
+ {
+  "id": "jezura",
+  "soubor": "hlas-jezura.mp3",
+  "jmeno": "Ježura australská",
+  "druhVeHre": "Tachyglossus aculeatus",
+  "casti": [
+   {
+    "druh": "Erinaceus europaeus Linnaeus, 1758",
+    "autor": "Justin Cormack",
+    "databaze": "iNaturalist (přes GBIF)",
+    "cislo": "264709374",
+    "stranka": "https://www.inaturalist.org/sounds/1328127",
+    "zvuk": "https://static.inaturalist.org/sounds/1328127.wav",
+    "licence": "CC BY 4.0",
+    "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "druh": null,
+    "autor": "markbolden",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "421791",
+    "stranka": "https://freesound.org/s/421791/",
+    "licence": "CC0 1.0",
+    "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  ],
+  "zmeny": "zkrácení, omezené pásmo, ztlumený šum, srovnaná hlasitost, jemný konec",
+  "poznamka": "Volná nahrávka ježury není. Zní čenichání ježka v listí."
+ },
+ {
+  "id": "hnizdo-krmeni",
+  "soubor": "hnizdo-krmeni.mp3",
+  "jmeno": "Krmení",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "b90fBhpQpikX7HSxSbNO",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "hnizdo-koupel",
+  "soubor": "hnizdo-koupel.mp3",
+  "jmeno": "Koupání",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "zxQaK9kODrbxnlDonWgk",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "hnizdo-uklid",
+  "soubor": "hnizdo-uklid.mp3",
+  "jmeno": "Úklid",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "OottPJFLCEaklHcnmktj",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "hnizdo-hracka",
+  "soubor": "hnizdo-hracka.mp3",
+  "jmeno": "Hračka",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "6yhZI4Ti6cD6JZEeo09H",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "hnizdo-decka",
+  "soubor": "hnizdo-decka.mp3",
+  "jmeno": "Dečka",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "odJLBoFKPaLbdAwCe4a2",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "hnizdo-lek",
+  "soubor": "hnizdo-lek.mp3",
+  "jmeno": "Lék a vitamíny",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "x8vy2SlcyZZHozLe4rS3",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "hnizdo-lampa",
+  "soubor": "hnizdo-lampa.mp3",
+  "jmeno": "Lampička",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "iSN21sUIhy43NMIsNkWv",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "hnizdo-kychnuti",
+  "soubor": "hnizdo-kychnuti.mp3",
+  "jmeno": "Kýchnutí",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "20OuW15Cmk3kWpmWvTRt",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "hnizdo-spanek",
+  "soubor": "hnizdo-spanek.mp3",
+  "jmeno": "Spánek",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "7zeES04WNNbBwwM1fWmB",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "hnizdo-kridla",
+  "soubor": "hnizdo-kridla.mp3",
+  "jmeno": "Protřepání křídel",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "7G4FvzDK1kbUBhrsWOZG",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "hnizdo-stavba-1",
+  "soubor": "hnizdo-stavba-1.mp3",
+  "jmeno": "Stavba hnízda",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "0a3kbKKxjtfApAyNiTC5",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "hnizdo-stavba-2",
+  "soubor": "hnizdo-stavba-2.mp3",
+  "jmeno": "Stavba hnízda",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "DCPlr3ZqrfxuqcKtGjo6",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "hnizdo-rust",
+  "soubor": "hnizdo-rust.mp3",
+  "jmeno": "Tvor vyrostl",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "RvD88tTzLEgHFxeKOmb5",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "vejce-prasklina-1",
+  "soubor": "vejce-prasklina-1.mp3",
+  "jmeno": "Vejce praská",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "LD8ltybLXVYt0iQZjGHn",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "vejce-prasklina-2",
+  "soubor": "vejce-prasklina-2.mp3",
+  "jmeno": "Vejce praská",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "dDYixEZNWiRRizS1pH8q",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "vejce-lihnuti-1",
+  "soubor": "vejce-lihnuti-1.mp3",
+  "jmeno": "Vylíhnutí",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "js8DCFEhWGrMBswx0WjZ",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "vejce-lihnuti-2",
+  "soubor": "vejce-lihnuti-2.mp3",
+  "jmeno": "Vylíhnutí",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "8HruGYByJIY0oL0gnfoq",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "vejce-lihnuti-vzacne-1",
+  "soubor": "vejce-lihnuti-vzacne-1.mp3",
+  "jmeno": "Vylíhnutí super vzácného tvora",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "E8Q5pPbL4Z3bA1SsuTCw",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "vejce-lihnuti-vzacne-2",
+  "soubor": "vejce-lihnuti-vzacne-2.mp3",
+  "jmeno": "Vylíhnutí super vzácného tvora",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "uUitl9ULKabRfKBZZjx5",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "vejce-lesteni",
+  "soubor": "vejce-lesteni.mp3",
+  "jmeno": "Leštění vejce",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "7huLjLxaeA5UjtwldFcg",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "vejce-nater",
+  "soubor": "vejce-nater.mp3",
+  "jmeno": "Natírání vejce",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "CJuN7v7W5WJmtnSZLLw4",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "darek-rozbal",
+  "soubor": "darek-rozbal.mp3",
+  "jmeno": "Rozbalení dárku",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "8L6dqniSwQHVgxcZMDPp",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "darek-padak",
+  "soubor": "darek-padak.mp3",
+  "jmeno": "Dárek přistál na padáku",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "fbKrbm9vRD8xruMiWMmK",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "karta-otoc",
+  "soubor": "karta-otoc.mp3",
+  "jmeno": "Otočení karty",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "lUvyE4EUoCXg7UajgRCW",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "karta-vzacna",
+  "soubor": "karta-vzacna.mp3",
+  "jmeno": "Vzácná karta",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "rNGU0rNxqN0ZRAKY7c1m",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "burza-prodej",
+  "soubor": "burza-prodej.mp3",
+  "jmeno": "Nákup a prodej",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "EIDtexTayK2YhrypRoug",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "pirka",
+  "soubor": "pirka.mp3",
+  "jmeno": "Připsání peříček",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "r6noSSsZiAGV1U2vqZK2",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "fenix",
+  "soubor": "hlas-fenix.mp3",
+  "jmeno": "Fénix",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "2EnQkA3DMIUJuL3w5gUg",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "robot",
+  "soubor": "hlas-robot.mp3",
+  "jmeno": "Robot Šroubek",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "JlvElQN0Z021qqZNe2w5",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "raptor",
+  "soubor": "hlas-raptor.mp3",
+  "jmeno": "Velociraptor",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "AXVanLdiGDO42YXCX2l0",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "noh",
+  "soubor": "hlas-noh.mp3",
+  "jmeno": "Pták Noh",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "L5vxXmgr1rXFfzz2Otvq",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "naga",
+  "soubor": "hlas-naga.mp3",
+  "jmeno": "Nága",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "ufuR1qYrok7NruFtkd8g",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "salamandra",
+  "soubor": "hlas-salamandra.mp3",
+  "jmeno": "Ohnivá salamandra",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "85425Fi6mP7jWNCse9iZ",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "kokatrice",
+  "soubor": "hlas-kokatrice.mp3",
+  "jmeno": "Kokatrice",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "vE1wcE7czbSPq2XWk07Q",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "wyverna",
+  "soubor": "hlas-wyverna.mp3",
+  "jmeno": "Wyverna",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "Dn6ZgimqASYFvI8qpS9u",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "garuda",
+  "soubor": "hlas-garuda.mp3",
+  "jmeno": "Pták z rodu Garudů",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "BerCyHPWLIgVvMYVcmAc",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "aruna",
+  "soubor": "hlas-aruna.mp3",
+  "jmeno": "Aruna, pták úsvitu",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "cWirHhHxICukGWHlMJq1",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "cikavac",
+  "soubor": "hlas-cikavac.mp3",
+  "jmeno": "Cikavac",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "Qk1TBeyx5d5PqUeiLLFH",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "lochneska",
+  "soubor": "hlas-lochneska.mp3",
+  "jmeno": "Lochneská příšera",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "ktKpuA5SiwmR1SMa76xr",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "jednorozec",
+  "soubor": "hlas-jednorozec.mp3",
+  "jmeno": "Jednorožec",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "A7hk5dMj4y3GTBoH7W4h",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "yatagarasu",
+  "soubor": "hlas-yatagarasu.mp3",
+  "jmeno": "Yatagarasu",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "9Qa1ULhdLcW1ZLLTFW2u",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "stegosaurus",
+  "soubor": "hlas-stegosaurus.mp3",
+  "jmeno": "Stegosaurus",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "pLPrm6o5vo0xNhEemjHX",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "brachiosaurus",
+  "soubor": "hlas-brachiosaurus.mp3",
+  "jmeno": "Brachiosaurus",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "qOZfTscQL3hOG16hGB2J",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "archaeopteryx",
+  "soubor": "hlas-archaeopteryx.mp3",
+  "jmeno": "Archaeopteryx",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "QQ3h4mZRtAwNFFmmpRh5",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "hnizdo-piti",
+  "soubor": "hnizdo-piti.mp3",
+  "jmeno": "Pití",
+  "casti": [
+   {
+    "druh": null,
+    "autor": "dersuperanton",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "433709",
+    "stranka": "https://freesound.org/s/433709/",
+    "licence": "CC BY 3.0",
+    "licenceAdresa": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   {
+    "druh": null,
+    "autor": "giddster",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "386440",
+    "stranka": "https://freesound.org/s/386440/",
+    "licence": "CC0 1.0",
+    "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně výšky a složení, jemný konec"
+ },
+ {
+  "id": "hnizdo-hlazeni",
+  "soubor": "hnizdo-hlazeni.mp3",
+  "jmeno": "Hlazení",
+  "casti": [
+   {
+    "druh": null,
+    "autor": "happy_boozer",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "411533",
+    "stranka": "https://freesound.org/s/411533/",
+    "licence": "CC0 1.0",
+    "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   {
+    "druh": null,
+    "autor": "jochen1988",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "401825",
+    "stranka": "https://freesound.org/s/401825/",
+    "licence": "CC0 1.0",
+    "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně výšky a složení, jemný konec"
+ },
+ {
+  "id": "vejce-tuk",
+  "soubor": "vejce-tuk.mp3",
+  "jmeno": "Ťuknutí na vejce",
+  "casti": [
+   {
+    "databaze": "ElevenLabs (vytvořený zvuk)",
+    "cislo": "rZfJG0DJ47qVp5feHL6v",
+    "popis": "Small wooden spoon tapping gently twice on a hollow ceramic egg, soft round tock tock, close-mic, natural room decay into silence",
+    "licence": "placený plán ElevenLabs"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně výšky a složení, jemný konec"
+ },
+ {
+  "id": "pterodaktyl",
+  "soubor": "hlas-pterodaktyl.mp3",
+  "jmeno": "Pterodaktyl",
+  "casti": [
+   {
+    "databaze": "ElevenLabs (vytvořený zvuk)",
+    "cislo": "kvpemZtSvFAJGkGVLpUJ",
+    "popis": "Young flying reptile calling like a mix of a heron and a parrot, two warm croaky rising squawks, playful and curious, real organic animal voice, long soft natural decay into silence",
+    "licence": "placený plán ElevenLabs"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně výšky a složení, jemný konec"
+ },
+ {
+  "id": "triceratops",
+  "soubor": "hlas-triceratops.mp3",
+  "jmeno": "Triceratops",
+  "casti": [
+   {
+    "druh": null,
+    "autor": "reinsamba",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "57791",
+    "stranka": "https://freesound.org/s/57791/",
+    "licence": "CC BY 3.0",
+    "licenceAdresa": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   {
+    "druh": null,
+    "autor": "black_trillium",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "397236",
+    "stranka": "https://freesound.org/s/397236/",
+    "licence": "CC0 1.0",
+    "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně výšky a složení, jemný konec"
+ },
+ {
+  "id": "dracek",
+  "soubor": "hlas-dracek.mp3",
+  "jmeno": "Dráček",
+  "casti": [
+   {
+    "databaze": "ElevenLabs (vytvořený zvuk)",
+    "cislo": "UFNFJZ5d0SwikQYO89h5",
+    "popis": "Little dragon cub chirping and purring softly like a baby otter, ending with a small warm puff of fire, cute, real organic animal voice, long soft natural decay into silence",
+    "licence": "placený plán ElevenLabs"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně výšky a složení, jemný konec"
+ },
+ {
+  "id": "krtnik",
+  "soubor": "hlas-krtnik.mp3",
+  "jmeno": "Krtník",
+  "casti": [
+   {
+    "databaze": "ElevenLabs (vytvořený zvuk)",
+    "cislo": "3JLKV4IDg2zIZFy3zgvB",
+    "popis": "Tiny hedgehog like creature making two cute squeaky chirrups and one round soft plop, real organic animal voice, long soft natural decay into silence",
+    "licence": "placený plán ElevenLabs"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně výšky a složení, jemný konec"
+ },
+ {
+  "id": "amfisbaena",
+  "soubor": "hlas-amfisbaena.mp3",
+  "jmeno": "Amfisbaena",
+  "casti": [
+   {
+    "databaze": "ElevenLabs (vytvořený zvuk)",
+    "cislo": "8C6EEqUUX1p6y93icHfq",
+    "popis": "Two small friendly lizards answering each other, one low soft chirr and then one higher soft chirr, real organic animal voice, long soft natural decay into silence",
+    "licence": "placený plán ElevenLabs"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně výšky a složení, jemný konec"
+ },
+ {
+  "id": "husa",
+  "soubor": "hlas-husa.mp3",
+  "jmeno": "Husa domácí",
+  "druhVeHre": "husa",
+  "druh": "Anser anser f. domesticus",
+  "autor": "E. A.",
+  "databaze": "iNaturalist (přes GBIF)",
+  "cislo": "113243654",
+  "stranka": "https://www.inaturalist.org/sounds/407673",
+  "zvuk": "https://static.inaturalist.org/sounds/407673.mp3",
+  "licence": "CC BY 4.0",
+  "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/",
+  "zmeny": "výřez, úprava pásma a hlasitosti, potlačený šum, jemný konec"
+ },
+ {
+  "id": "pohyb-brouk",
+  "soubor": "pohyb-brouk.mp3",
+  "jmeno": "Let velkého brouka",
+  "casti": [
+   {
+    "druh": null,
+    "autor": "klaskatt",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "79931",
+    "stranka": "https://freesound.org/s/79931/",
+    "licence": "CC BY 3.0",
+    "licenceAdresa": "https://creativecommons.org/licenses/by/3.0/"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně rychlosti, jemný konec",
+  "tvorove": [
+   "rohac",
+   "golias"
+  ]
+ },
+ {
+  "id": "pohyb-splouch",
+  "soubor": "pohyb-splouch.mp3",
+  "jmeno": "Šplouchnutí",
+  "casti": [
+   {
+    "druh": null,
+    "autor": "digifishmusic",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "53684",
+    "stranka": "https://freesound.org/s/53684/",
+    "licence": "CC BY 3.0",
+    "licenceAdresa": "https://creativecommons.org/licenses/by/3.0/"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně rychlosti, jemný konec",
+  "tvorove": [
+   "kareta",
+   "koi",
+   "ptakopysk"
+  ]
+ },
+ {
+  "id": "balicek-otevri",
+  "soubor": "balicek-otevri.mp3",
+  "jmeno": "Otevření balíčku karet",
+  "casti": [
+   {
+    "druh": null,
+    "autor": "InspectorJ",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "415765",
+    "stranka": "https://freesound.org/s/415765/",
+    "licence": "CC BY 3.0",
+    "licenceAdresa": "https://creativecommons.org/licenses/by/3.0/"
+   },
+   {
+    "druh": null,
+    "autor": "Anthousai",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "337520",
+    "stranka": "https://freesound.org/s/337520/",
+    "licence": "CC0 1.0",
+    "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   {
+    "druh": null,
+    "autor": "Kodack",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "256508",
+    "stranka": "https://freesound.org/s/256508/",
+    "licence": "CC0 1.0",
+    "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně rychlosti, jemný konec, smíchání nahrávek"
+ },
+ {
+  "id": "hipogryf",
+  "soubor": "hlas-hipogryf.mp3",
+  "jmeno": "Hipogryf",
+  "casti": [
+   {
+    "druh": null,
+    "autor": "stackpool",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "39338",
+    "stranka": "https://freesound.org/s/39338/",
+    "licence": "CC0 1.0",
+    "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/"
+   },
+   {
+    "druh": null,
+    "autor": "YleArkisto",
+    "databaze": "Freesound (soubor FSD50K)",
+    "cislo": "319330",
+    "stranka": "https://freesound.org/s/319330/",
+    "licence": "CC BY 3.0",
+    "licenceAdresa": "https://creativecommons.org/licenses/by/3.0/"
+   }
+  ],
+  "zmeny": "zkrácení, úprava pásma a hlasitosti, případně rychlosti, jemný konec, smíchání nahrávek"
+ },
+ {
+  "id": "pohyb-kridla",
+  "soubor": "pohyb-kridla.mp3",
+  "jmeno": "Křídla hmyzu",
+  "casti": [
+   {
+    "druh": "Meromacrus acutus (Fabricius, 1805)",
+    "autor": "Kristi Zoebelein",
+    "databaze": "iNaturalist (přes GBIF)",
+    "cislo": "243840165",
+    "stranka": "https://www.inaturalist.org/sounds/1210531",
+    "zvuk": "https://static.inaturalist.org/sounds/1210531.m4a",
+    "licence": "CC0 1.0",
+    "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  ],
+  "zmeny": "výřez, úprava pásma a hlasitosti, náběh a dozvuk letu",
+  "tvorove": [
+   "svetluska",
+   "beruska"
+  ],
+  "poznamka": "Bzukot letící pestřenky."
+ },
+ {
+  "id": "pohyb-vazka",
+  "soubor": "pohyb-vazka.mp3",
+  "jmeno": "Křídla šídla",
+  "casti": [
+   {
+    "druh": "Bryodemella tuberculata (Fabricius, 1775)",
+    "autor": "Demian Hiß",
+    "databaze": "iNaturalist (přes GBIF)",
+    "cislo": "312660578",
+    "stranka": "https://www.inaturalist.org/sounds/1630482",
+    "zvuk": "https://static.inaturalist.org/sounds/1630482.m4a",
+    "licence": "CC BY 4.0",
+    "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "druh": "Bryodemella tuberculata (Fabricius, 1775)",
+    "autor": "Valentin Moser",
+    "databaze": "iNaturalist (přes GBIF)",
+    "cislo": "307221791",
+    "stranka": "https://www.inaturalist.org/sounds/1608211",
+    "zvuk": "https://static.inaturalist.org/sounds/1608211.m4a",
+    "licence": "CC BY 4.0",
+    "licenceAdresa": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   {
+    "druh": "Meromacrus acutus (Fabricius, 1805)",
+    "autor": "Kristi Zoebelein",
+    "databaze": "iNaturalist (přes GBIF)",
+    "cislo": "243840165",
+    "stranka": "https://www.inaturalist.org/sounds/1210531",
+    "zvuk": "https://static.inaturalist.org/sounds/1210531.m4a",
+    "licence": "CC0 1.0",
+    "licenceAdresa": "https://creativecommons.org/publicdomain/zero/1.0/"
+   }
+  ],
+  "zmeny": "výřez, smíchání nahrávek, úprava pásma a hlasitosti, přidaný rytmus asi 35 mávnutí za sekundu",
+  "tvorove": [
+   "vazka"
+  ],
+  "poznamka": "Není to nahrávka vážky. Zvuk je složený z upravených nahrávek křídel sarančete a letící pestřenky."
+ },
+ {
+  "id": "zazitek-vitr",
+  "soubor": "zazitek-vitr.mp3",
+  "jmeno": "Vítr ve větvích",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "U3wj3utuprrqDZNUolO5",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "odfiltrované hluboké dunění, ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "zazitek-dest",
+  "soubor": "zazitek-dest.mp3",
+  "jmeno": "Teplý déšť v pralese",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "kpsQr9cGzfDslMoe9q42",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "odfiltrované hluboké dunění, ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "zazitek-louka",
+  "soubor": "zazitek-louka.mp3",
+  "jmeno": "Čmelák na louce",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "L7M21a8bv7WWXwNtZC3O",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "odfiltrované hluboké dunění, ořez, srovnaná hlasitost, jemný konec"
+ },
+ {
+  "id": "zazitek-slunce",
+  "soubor": "zazitek-slunce.mp3",
+  "jmeno": "Cvrčci u zídky",
+  "databaze": "ElevenLabs (vytvořený zvuk)",
+  "cislo": "qZ23CBbVqrhC6APkWlds",
+  "licence": "placený plán ElevenLabs",
+  "zmeny": "ponechané jen vysoké tóny cvrčků, potlačený šum, ořez, srovnaná hlasitost, jemný konec"
+ }
+]
