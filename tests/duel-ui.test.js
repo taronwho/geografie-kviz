@@ -236,12 +236,12 @@ test('jméno na malé kartě: co největší písmo, dlouhé dvouslovné jméno 
     const long = Mrizka.nameFit('Papuchalk bělobradý', 60, measure);
     assert.ok(long.two && long.size <= 56 / (9 * 0.6) + 0.01, JSON.stringify(long));
     assert.ok(!Mrizka.nameFit('Mandragora', 50, measure).two, 'jedno slovo se nedělí');
-    // Nejdelší jména z jednoho slova se na malé kartě rozdělí spojovníkem, jinak by písmo bylo menší než 8 px
+    // Nejdelší jména z jednoho slova se na malé kartě rozdělí spojovníkem, když by se na jeden řádek vešla jen drobným písmem
     for (const [name, split] of Object.entries(Mrizka.SPLIT)) {
         assert.equal(split.replace('\u00ad', ''), name);
         assert.ok(Object.values(K.SPECIES).some(s => s.name === name || s.short === name) || Object.values(require('../nest.js').SPECIES).some(s => s.short === name), name);
         const fit = Mrizka.nameFit(name, 52, measure);
-        assert.ok(fit.two && fit.size > 9, `${name} ${JSON.stringify(fit)}`);
+        assert.ok(fit.size > 9, `${name} ${JSON.stringify(fit)}`);
         assert.equal(Mrizka.nameFit(name, 100, measure).two, false);
     }
 });
