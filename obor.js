@@ -128,14 +128,10 @@
 
     // --- HTML (Tailwind třídy; ikony Lucide přes data-lucide, vykreslí je app.js) ---
 
-    // Zlatá pečeť: zlatý kotouč s čárkovaným vnitřním kruhem a medailí (ikona award); animate = razítko při prvním udělení (CSS .seal-stamp, jen bez omezení pohybu)
+    // Zlatá pečeť: malovaný obrázek icons/topics/zlata-pecet.webp; animate = razítko při prvním udělení (CSS .seal-stamp, jen bez omezení pohybu)
     const sealHtml = ({ size = 'lg', animate = false, label = 'Okruh uzavřen zlatou pečetí' } = {}) => {
         const box = size === 'sm' ? 'h-6 w-6' : size === 'md' ? 'h-11 w-11' : 'h-16 w-16 short:h-14 short:w-14';
-        const icon = size === 'sm' ? 'h-3.5 w-3.5' : size === 'md' ? 'h-6 w-6' : 'h-8 w-8 short:h-7 short:w-7';
-        return `<span data-seal class="${animate ? 'seal-stamp ' : ''}relative inline-flex ${box} shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-gold-200 via-gold-400 to-gold-600 text-gold-950 shadow-md ring-2 ring-gold-600 dark:ring-gold-300" role="img" aria-label="${escapeHtml(label)}">
-            ${size === 'sm' ? '' : '<span class="absolute inset-1 rounded-full border-2 border-dashed border-gold-50/80" aria-hidden="true"></span>'}
-            <i data-lucide="award" class="relative ${icon}" aria-hidden="true"></i>
-        </span>`;
+        return `<span data-seal class="${animate ? 'seal-stamp ' : ''}relative inline-flex ${box} shrink-0 items-center justify-center rounded-full" role="img" aria-label="${escapeHtml(label)}"><img src="icons/topics/zlata-pecet.webp" alt="" class="h-full w-full max-w-none object-contain drop-shadow" draggable="false"></span>`;
     };
 
     // Velký ukazatel X / Y s procenty a pruhem; sealed = pečeť vedle čísel (animate = právě udělená); link = HTML vpravo na řádku stavu

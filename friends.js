@@ -229,7 +229,7 @@
         const item = findEffect(id);
         if (!item) return '';
         const piece = `<span class="vfx-piece">${EFFECT_GLYPHS[item.id] || ''}</span>`;
-        return `<div data-victory-fx="${item.id}" class="vfx vfx-${item.id}" aria-hidden="true">${item.id === 'koruna' ? '<span class="vfx-crown">👑</span>' : ''}${piece.repeat(EFFECT_PIECES)}${caption ? `<span class="vfx-caption">${esc(caption)}</span>` : ''}</div>`;
+        return `<div data-victory-fx="${item.id}" class="vfx vfx-${item.id}" aria-hidden="true">${item.id === 'koruna' ? '<img src="icons/duel/korunka.webp" alt="" class="vfx-crown">' : ''}${piece.repeat(EFFECT_PIECES)}${caption ? `<span class="vfx-caption">${esc(caption)}</span>` : ''}</div>`;
     };
     // Okno Reakce a vítězné efekty: všechny reakce (zamčené šedé s tím, jak je získat) a výběr vítězného efektu s náhledem.
     // ctx jako u perkUnlocked; chosen = id zvoleného efektu ('' = žádný); canSave = přihlášený s databází, která efekt uloží
