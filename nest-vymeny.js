@@ -665,7 +665,7 @@
     const marketsToday = (state, today) => marketEntries(state).filter(e => e.d === today).length;
     const marketBuysToday = (state, today) => Object.values(state.bz || {}).filter(p => p.d === today).length;
     const marketLimits = (state, today) => {
-        if (marketOpen(state) >= MARKET_OPEN_MAX) return `Na burze už je ${MARKET_OPEN_MAX} tvých nabídek. Počkej na prodej, nebo některou stáhni.`;
+        if (marketOpen(state) >= MARKET_OPEN_MAX) return `Na Burze už je ${MARKET_OPEN_MAX} tvých nabídek. Počkej na prodej, nebo některou stáhni.`;
         if (marketsToday(state, today) >= MARKET_DAY_MAX) return `Dnes už jsou na Burze všechny ${MARKET_DAY_MAX} nové nabídky. Další zítra.`;
         return '';
     };
@@ -729,12 +729,12 @@
         const src = cleanCardSrc(rawSrc);
         if (!src) return 'Tahle karta tu není.';
         if (src.sb) {
-            if (state.sb && state.sb[src.sb] && sbInTrade(state, src.sb)) return 'Tahle karta je ve výměně s kamarádem. Na burzu ji teď dát nejde.';
+            if (state.sb && state.sb[src.sb] && sbInTrade(state, src.sb)) return 'Tahle karta je ve výměně s kamarádem. Na Burzu ji teď dát nejde.';
             if (!state.sb || !state.sb[src.sb] || sbHidden(state, src.sb)) return 'Tahle karta už ve sbírce není.';
         } else {
             const c = state.c[src.c];
             if (!c || c.w === 'memory') return 'Tenhle tvor tu už není.';
-            if (styleInTrade(c, src.s)) return 'Tahle karta je ve výměně s kamarádem. Na burzu ji teď dát nejde.';
+            if (styleInTrade(c, src.s)) return 'Tahle karta je ve výměně s kamarádem. Na Burzu ji teď dát nejde.';
             if (!c.kr || !c.kr.s || !c.kr.s[src.s]) return 'Tahle karta už u tvora není.';
             if (Object.keys(c.kr.s).length < 2) return 'Tvor si musí nechat aspoň jednu kartu. Poslední kartu prodat nejde.';
         }

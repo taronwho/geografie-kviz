@@ -1405,7 +1405,7 @@ DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-kolibrik-3', 'hnizdo-kolibrik-4', '
 # Světlejší obrys, než bere podmínka (největší složka barvy do 120): růžový obrys ploutve axolotla a hlava dospělé želvičky
 # prosvícená prskavkou, u achátového vejce obrys vedle odlesku. Hodnota = nová mez pro druh a fázi
 LIGHT_OUTLINE = {**{f'hnizdo-{n}-{i}': 170 for n in ('kane', 'orel', 'leguan') for i in range(1, 6)},
-                 'hnizdo-axolotl-2': 215, 'hnizdo-axolotl-3': 215, 'hnizdo-axolotl-4': 195, 'hnizdo-axolotl-5': 195, 'hnizdo-zelvicka-5': 160, 'vejce-achatove': 160,
+                 'hnizdo-axolotl-1': 195, 'hnizdo-axolotl-2': 195, 'hnizdo-axolotl-3': 195, 'hnizdo-axolotl-4': 195, 'hnizdo-axolotl-5': 195, 'hnizdo-zelvicka-5': 160, 'vejce-achatove': 160,
                  # kapr koi: ploutve mají obrys světlejší, hnědorůžový, a tenký, maska je bez toho okousala
                  'hnizdo-koi-1': 205, 'hnizdo-koi-2': 205, 'hnizdo-koi-3': 205, 'hnizdo-koi-4': 225, 'hnizdo-koi-5': 205,
                  # zvonek, čížek a dlask (30. 12. 2026): teplý hnědavý obrys světlejší než 120

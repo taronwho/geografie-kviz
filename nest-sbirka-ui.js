@@ -1057,7 +1057,7 @@
         // Vzpomínky (Soví les): vypuštění, odlet, předání a vychladlá vejce. Dlaždice vlastního vypuštěného či odletěného tvora (a vejce
         // s kartou) otevře jeho kartu jen ke čtení (Album.memoryCard, přání hráče 11. 12. 2026: v Albu sbírky karty vzpomínek nejsou);
         // předaný tvor odnesl karty s sebou, jeho dlaždice se neotvírá
-        const MEMORY_END = { flown: 'Odletěla do lesa', cooled: 'Vejce zchladlo', given: 'V dobrých rukou', wild: 'V divočině', gift: 'Darováno', trade: 'Vyměněno', sold: 'Prodáno', burza: 'Na burze' };
+        const MEMORY_END = { flown: 'Odletěla do lesa', cooled: 'Vejce zchladlo', given: 'V dobrých rukou', wild: 'V divočině', gift: 'Darováno', trade: 'Vyměněno', sold: 'Prodáno', burza: 'Na Burze' };
         const memoryWhen = (c) => `${c.end === 'flown' ? fem(c, 'Odletěla do lesa', 'Odletěl do lesa') : c.end === 'gift' && c.kd ? `Darováno: ${c.kd}` : c.end === 'trade' && c.kd ? `Výměna: ${c.kd}` : c.end === 'sold' && c.kd ? `Prodáno: ${c.kd}` : MEMORY_END[c.end] || ''}${c.endDay ? ` · ${shortDate(c.endDay)}` : ''}`;
         const memoryHint = (state, ids) => {
             const can = ids.some(id => Album.memoryCard(state.c[id]));

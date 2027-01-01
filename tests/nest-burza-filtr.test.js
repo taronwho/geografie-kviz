@@ -316,7 +316,7 @@ test('druh a vzácnost: dotaz pro server (t, ks, p_cls), shoda nabídky, výběr
 
 test('druh a vzácnost: prázdná řada říká, co je vybrané; HTML řady a výběru (celá slova, CSP, bez tří teček)', () => {
     const text = (pick) => F.emptyText(Nest, pick);
-    assert.equal(text({ kind: '' }), 'Na burze teď nikdo nic neprodává. Zkus to později.');
+    assert.equal(text({ kind: '' }), 'Na Burze teď nikdo nic neprodává. Zkus to později.');
     assert.equal(text({ kind: 'vejce' }), 'Teď nikdo neprodává žádná vejce.');
     assert.equal(text({ kind: 'vejce', rarity: 'super' }), 'Teď nikdo neprodává žádná super vzácná vejce.');
     assert.equal(text({ kind: 'tvorove' }), 'Teď nikdo neprodává žádné tvory.');

@@ -1547,7 +1547,7 @@
                 const narrowed = Boolean(BurzaFiltr && BurzaFiltr.any(box));
                 const reset = narrowed ? `<button type="button" data-market-reset class="${BTN_SOFT} !min-h-[2.5rem] shrink-0"><i data-lucide="x" class="h-4 w-4"></i>Ukázat všechny nabídky</button>` : '';
                 const body = box.error ? giftNote(box.error, 'data-market-error') : box.list === null ? loading('Načítám nabídky')
-                    : !items.length ? BurzaUi.emptyHtml('buy', BurzaFiltr ? BurzaFiltr.emptyText(Nest, box) : 'Na burze teď nikdo nic neprodává. Zkus to později.', `data-market-empty${filtered ? ' data-market-nofind' : ''}`) + reset + (pages > 1 ? pager(box.page, pages, 'data-market-page') : '')
+                    : !items.length ? BurzaUi.emptyHtml('buy', BurzaFiltr ? BurzaFiltr.emptyText(Nest, box) : 'Na Burze teď nikdo nic neprodává. Zkus to později.', `data-market-empty${filtered ? ' data-market-nofind' : ''}`) + reset + (pages > 1 ? pager(box.page, pages, 'data-market-page') : '')
                         : `<div data-market-list class="flex flex-col gap-1.5">${items.map(card).join('')}</div>${pager(box.page, pages, 'data-market-page')}`;
                 const held = Nest.heldFeathers(state);
                 const note = [held ? `V příhozech máš ${feathersText(held)}.` : '', narrowed && box.list && box.list.local ? 'Filtr platí jen pro tuto stránku.' : ''].filter(Boolean).join(' ');
@@ -1567,7 +1567,7 @@
                         </div>`;
                     }
                     const locked = row.mode === 'auction' && row.bids > 0;
-                    const sub = row.mode === 'auction' ? `Dražba. ${auctionText(row)}` : `Na burze do ${shortDate(Nest.addDays(String(row.created_at).slice(0, 10), Nest.MARKET_EXPIRE_DAYS))}`;
+                    const sub = row.mode === 'auction' ? `Dražba. ${auctionText(row)}` : `Na Burze do ${shortDate(Nest.addDays(String(row.created_at).slice(0, 10), Nest.MARKET_EXPIRE_DAYS))}`;
                     return `<div data-market-item="${esc(row.id)}" data-market-mine class="hn-panel flex flex-col gap-1.5 rounded-2xl p-2">
                     ${head(view, sub, row.mode, null, row)}
                     ${locked ? `<p data-market-locked class="hn-ink-2 px-1 text-[11.5px] font-semibold leading-snug">Dražba s příhozem doběhne do konce.</p>`
@@ -1575,7 +1575,7 @@
                 </div>`;
                 };
                 const body = box.error ? giftNote(box.error, 'data-market-error') : box.mine === null ? loading('Načítám tvoje nabídky')
-                    : !items.length ? BurzaUi.emptyHtml('mine', 'Na burze teď nic nemáš. Vystavit jde vejce, tvora i kartu.', 'data-market-empty')
+                    : !items.length ? BurzaUi.emptyHtml('mine', 'Na Burze teď nic nemáš. Vystavit jde vejce, tvora i kartu.', 'data-market-empty')
                         : `<div data-market-list class="flex flex-col gap-1.5">${items.slice(box.page * LIST_PAGE, (box.page + 1) * LIST_PAGE).map(card).join('')}</div>${pager(box.page, pages, 'data-market-page')}`;
                 const m = box.mine;
                 return {
@@ -1592,7 +1592,7 @@
                 const who = r.who ? (r.role === 'sold' ? `, kupující: ${r.who}` : ['bought', 'won'].includes(r.role) ? `, prodávající: ${r.who}` : '') : '';
                 return `<div data-market-hist="${r.role}" class="hn-panel flex items-center gap-2.5 rounded-2xl p-2">${view ? BurzaUi.stampHtml(marketPic(view, r, 'h-10 w-10 shrink-0', 'h-10 w-7', ''), ['sold', 'bought', 'won'].includes(r.role)) : ''}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[13px] font-black leading-tight">${esc(ROLE_LABEL[r.role])}${view ? `: ${esc(viewName(view))}` : ''}</span><span class="hn-ink-2 block wrap-anywhere text-[11px] font-semibold leading-snug">${esc(r.at ? (String(r.at).length > 10 ? whenText(r.at) : shortDate(r.at)) : '')}${esc(who)}</span>${view && isBox(view) && view.box ? `<span class="mt-1 block">${boxStrip(view, r, '')}</span>` : ''}</span>${price.f || price.i ? `<span class="shrink-0">${priceChips(price, 'data-market-hist-price')}</span>` : ''}</div>`;
             };
-            const body = !h ? loading('Načítám historii') : !h.rows.length ? BurzaUi.emptyHtml('hist', 'Na burze zatím nic neproběhlo.', 'data-market-empty')
+            const body = !h ? loading('Načítám historii') : !h.rows.length ? BurzaUi.emptyHtml('hist', 'Na Burze zatím nic neproběhlo.', 'data-market-empty')
                 : `<div data-market-list class="flex flex-col gap-1">${h.rows.map(line).join('')}</div>${pager(box.page, pages, 'data-market-page')}`;
             return { body: `<div data-market="hist" class="flex flex-col gap-1.5">${body}</div>`, foot: h && h.local ? foot('Bez spojení se serverem: jen to, co je v Hnízdě.') : '' };
         };
