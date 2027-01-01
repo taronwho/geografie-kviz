@@ -174,6 +174,7 @@ Body obnovy:
 - `94aa5a6e` (30. 12. 2026): nasazení zvonka, čížka a dlaska, stav před schématem 142 (vstup do účtu: věk, podmínky a přezdívka; schéma 141, PR #598, živě `mudrlant-dd92e3c`).
 - `72e61ad5` (31. 12. 2026): nasazený stav před krajinou z dálky (místa pro dospělé tvory, lety kamery, nové ovládání Sovího lesa; schéma 143, PR #605, živě `mudrlant-2a0a1d9`).
 - `a7268f90` (31. 12. 2026): nasazená krajina, sklad vajec a Užít si opakovaně, stav před schématem 145 (žluva, špaček, střízlík; schéma 144, PR #611, živě `mudrlant-fec36be`).
+- `bdbf8730` (1. 1. 2027): nasazené opravy křídel šesti ptáků, stav před schématem 146 (rosnička zelená; schéma 145, PR #613, živě `mudrlant-876ca39`). Pozor: následující PR #614 (`d84eb8c6`) má na `main` chybu syntaxe a živě se nedostal.
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.
