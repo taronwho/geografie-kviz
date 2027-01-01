@@ -3470,6 +3470,15 @@
 
     const HEADER_BASE = 'relative shrink-0 w-full px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3 flex items-center gap-2 z-30 bg-slate-50 dark:bg-slate-900 border-b-4';
     const BADGE_BASE = 'min-h-[2.75rem] min-w-0 px-2.5 py-2 rounded-2xl shadow-sm text-sm font-bold flex items-center gap-2 transition-colors border';
+    // Titul v hlavičce má vlastní řádek; dlouhý (Chodící encyklopedie) se zmenší, ať nezajede pod čip série
+    const fitHeadTitle = () => {
+        const text = document.getElementById('status-text');
+        const title = text && text.querySelector('[data-head-title]');
+        if (!title) return;
+        title.style.removeProperty('font-size');
+        for (let size = 10.5; title.scrollWidth > title.clientWidth && size > 8; ) { size -= 0.5; title.style.setProperty('font-size', `${size}px`); }
+    };
+    if (typeof ResizeObserver === 'function') new ResizeObserver(fitHeadTitle).observe(document.getElementById('status-text'));
     const BADGE_LOGO = 'min-h-[2.75rem] min-w-[2.75rem] flex items-center gap-2 rounded-2xl py-0.5 pr-1 text-left';
 
     const updateControlsUI = () => {
@@ -3523,10 +3532,12 @@
             // Při hře (vedle čtyř tlačítek) se na úzkém displeji (360 px) vejde sova a jen úroveň s pruhem; na hlavních obrazovkách je místa dost
             const tight = main ? '' : ' max-[370px]:hidden';
             text.innerHTML = `<span class="block text-lg font-black normal-case leading-none tracking-tight text-brand-700 dark:text-cream${tight}">${escapeHtml(APP_NAME)}</span>`
-                + `<span class="mt-1 block whitespace-nowrap text-[10.5px] font-bold normal-case tracking-wide text-slate-500 dark:text-slate-400${main ? '' : ' max-[370px]:mt-0 max-[370px]:text-[11px]'}">${level.prestige && Prestige ? Prestige.medalHtml(level.prestige, '-my-1 mr-0.5 h-4 w-4 align-[-4px]') : ''}Úr. ${level.level}<span class="${tight.trim()}"> · ${escapeHtml(titleForLevel(level.realLevel))}</span></span>`
-                + `<span class="mt-1 block h-[5px] w-full min-w-[6.5rem] overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" aria-hidden="true"><span class="block h-full w-0 rounded-full bg-gold-500" data-progress="${Math.round(level.ratio * 100)}"></span></span>`;
+                + `<span data-head-title class="mt-1 block whitespace-nowrap text-[10.5px] font-bold normal-case leading-none text-slate-500 dark:text-slate-400${tight}">${escapeHtml(titleForLevel(level.realLevel))}</span>`
+                + `<span class="mt-1 flex w-full min-w-[5rem] items-center gap-1.5"><span data-head-level class="shrink-0 whitespace-nowrap text-[10.5px] font-bold normal-case leading-none text-slate-500 dark:text-slate-400">${level.prestige && Prestige ? Prestige.medalHtml(level.prestige, '-my-1 mr-0.5 h-4 w-4 align-[-4px]') : ''}Úr. ${level.level}</span>`
+                + `<span class="block h-[5px] min-w-0 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" aria-hidden="true"><span class="block h-full w-0 rounded-full bg-gold-500" data-progress="${Math.round(level.ratio * 100)}"></span></span></span>`;
             applyProgress(text);
             text.className = 'min-w-[2.25rem] text-left';
+            fitHeadTitle();
             // Získané XP od minulého vykreslení: pruh doteče a logo mrkne, nová úroveň doběhne do konce, zazáří a sova se překvapí
             if (Hlavicka) Hlavicka.paint({ owl: iconSlot.querySelector('[data-owl]'), bar: text.querySelector('[data-progress]'), xp: xpNow, level: level.level, prestige: level.prestige || 0, pct: Math.round(level.ratio * 100) });
         } else {

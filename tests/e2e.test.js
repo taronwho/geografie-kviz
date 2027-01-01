@@ -174,7 +174,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.match(await tab.textContent('#daily-sheet [data-action="daily"][data-topic="zemepis"]'), /čeká/);
         assert.match(await tab.textContent('#daily-sheet [data-action="play-daily"]'), /Hrát vše\s*· zbývá 16/);
         // Hlavička: sova z loga, název a úroveň
-        assert.equal(await tab.textContent('#status-text'), 'MudrlantÚr. 1 · Zvědavý nos');
+        assert.equal(await tab.textContent('#status-text'), 'MudrlantZvědavý nosÚr. 1');
         assert.equal(await tab.getAttribute('#status-badge', 'aria-label'), 'Mudrlant · 16. 10. – můj postup');
         assert.equal(await tab.locator('#status-icon-slot img[src="icons/logo.webp"]').count(), 1);
         assert.ok(await tab.evaluate(() => document.querySelector('#status-icon-slot img').naturalWidth > 0), 'logo se načte');
@@ -2123,7 +2123,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         assert.equal(progress.xp, 330000);
         assert.ok(Object.keys(progress.badges).length >= 120, 'všechny odznaky');
         await tab.keyboard.press('Escape');
-        assert.match(await tab.textContent('#status-text'), /Úr\. 100 · Mudrlant/);
+        assert.match(await tab.textContent('#status-text'), /Mudrlant.*Úr\. 100/);
         await nav.settings(tab);
         await tab.click('[data-dev="restore"]');
         await tab.waitForFunction(() => !document.querySelector('[data-dev="restore"]'));
