@@ -261,7 +261,7 @@
     // 132 = pět legendárních tvorů v katalogu Hnízda, domovy Sad, Vodopád a Ostrovní les.
     // 136 = domov Čtyřlístková louka pro želvičku z Novoročního vejce, dospělá za 22 dní.
     // 137 = husa, labuť, drozd, ještěrka, šnek a ruměnice jsou běžní, Fénix a Dráček legendární (katalog Hnízda).
-    const REQUIRED_SCHEMA = 145;
+    const REQUIRED_SCHEMA = 146;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;

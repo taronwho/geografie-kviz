@@ -1,6 +1,6 @@
-## 160. Koruna, zlatá pečeť a turnajový pohár (1. 1. 2027)
+## 161. Koruna, zlatá pečeť a turnajový pohár (1. 1. 2027)
 
-Tři místa, kde byla jen ikona nebo emoji, mají malovaný obrázek. Uživatel je odsouhlasil 1. 1. 2027, korunka slouží i na kartě zvoleného hrdiny v Karetním duelu (docs/sovicka/212).
+Tři místa, kde byla jen ikona nebo emoji, mají malovaný obrázek. Uživatel je odsouhlasil 1. 1. 2027, korunka slouží i na kartě zvoleného hrdiny v Karetním duelu (docs/sovicka/213).
 
 - `icons/duel/korunka.webp`: karta tvora, který je zároveň hrdina, a vítězný efekt Zlatá koruna (`friends.js`).
 - `icons/topics/zlata-pecet.webp`: Zlatá pečeť Mého oboru (`obor.js sealHtml`) ve třech velikostech.

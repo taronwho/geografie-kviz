@@ -63,6 +63,7 @@
         kane: { z: 'S', g: 'C', d: 'asi 5,6 × 4,5 cm', n: '2 až 4 vejce', i: '33 až 35 dní', t: 'Křídově bílé až slabě nazelenalé s rezavě hnědými a šedofialovými skvrnkami hlavně na tupém konci.' },
         orel: { z: 'S', g: 'C', d: 'asi 7,5 × 5,8 cm', n: '1 až 3 vejce', i: '38 až 42 dní', t: 'Křídově bílé, velké a bez skvrn, během sezení často zašpiněné od hnízda.' },
         leguan: { z: 'S', g: 'E', d: 'asi 4,0 × 2,7 cm', n: '20 až 45 vajec', i: '90 až 120 dní', t: 'Krémově bílé, kožovité a pružné, samice je zahrabává do písku nebo hlíny.' },
+        rosnicka: { z: 'S', g: 'E', d: 'asi 0,15 cm', n: '800 až 1 000 vajíček', i: '10 až 14 dní', t: 'Drobounká průsvitná žlutavě nazelenalá vajíčka v malých shlucích přichycených k vodním rostlinám.' },
         zluva: { z: 'S', g: 'C', d: 'asi 3,0 × 2,1 cm', n: '3 až 5 vajec', i: '14 až 17 dní', t: 'Bílé, lesklé, s řídkými purpurově černými tečkami, nejvíc jich je u tupého konce.' },
         spacek: { z: 'S', g: 'C', d: 'asi 2,9 × 2,1 cm', n: '4 až 6 vajec', i: '12 až 13 dní', t: 'Celé světle modré, bez jediné skvrny.' },
         strizlik: { z: 'S', g: 'C', d: 'asi 1,6 × 1,3 cm', n: '5 až 8 vajec', i: '14 až 16 dní', t: 'Drobné bílé vajíčko s jemnými rezavými tečkami hlavně u tupého konce.' },
