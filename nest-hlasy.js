@@ -41,7 +41,7 @@
     // Druh bez vlastní nahrávky půjčuje hlas jiného druhu (není to jeho skutečný hlas a nikde se tak neuvádí): dudek volá hluboké měkké
     // „hup hup hup“, nejblíž mu je krátké houkání puštíka bělavého
     // Hydra má hluboký vodní hlas Lochnesky, bazilišek hlas Nágy: podobní bájní tvorové
-    const PUJCENE = { dudek: 'belavy', vlha: 'lednacek', hydra: 'lochneska', bazilisek: 'naga',
+    const PUJCENE = { dudek: 'belavy', vlha: 'lednacek', hydra: 'lochneska', bazilisek: 'naga', rosnicka: 'dvoubarva',
         // Ohnivák volá jako páv, čínský drak hluboce jako wyverna, Bennu jako plameňák, dodo jako holub (jeho příbuzný), papírový ptáček tence jako stehlík
         ohnivak: 'pav', cinskydrak: 'wyverna', bennu: 'plamenak', dodo: 'holub', origami: 'stehlik', modrinka: 'sykora',
         // Pchan-ku bručí hluboce jako triceratops, Velký Kejhal kejhá jako husa

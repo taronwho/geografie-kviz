@@ -71,7 +71,7 @@
         konik: ['Koníček', 'Malý koník', 'Větší koník', 'Dospívající'],
         koi: ['Plůdek', 'Rybka', 'Mladý kapr', 'Dospívající'],
         mlok: ['Malá larva', 'Velká larva', 'Mladý mlok', 'Dospívající'],
-        strasna: ZABA, dvoubarva: ZABA, barvirska: ZABA, trojbarva: ZABA, rohatka: ZABA,
+        strasna: ZABA, dvoubarva: ZABA, barvirska: ZABA, trojbarva: ZABA, rohatka: ZABA, rosnicka: ZABA,
         slepice: ['Kuřátko', 'Větší kuřátko', 'Kuřička', 'Mladá slepice'],
         kokatrice: KURATKO, pav: KURATKO, kivi: KURATKO, emu: KURATKO, pstros: KURATKO, kulik: KURATKO, tinama: KURATKO,
         kachna: KACATKO, mandarinka: KACATKO, husa: HOUSATKO, kejhal: HOUSATKO,

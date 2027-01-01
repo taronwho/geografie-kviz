@@ -227,6 +227,7 @@ const CLAIMS = {
     kachna: () => vedeni('kachna', (g, c, on) => assert.deepEqual([c.a, c.h], [2 + on, 4 + on])),
     cervenka: () => claims.hlidka('cervenka'),
     stehlik: () => vedeni('stehlik', (g, c, on) => eq(g.side(0).hp - g.side(0).max0, on * 2)),
+    rosnicka: () => vedeni('rosnicka', (g, c, on) => eq(g.side(0).hp - g.side(0).max0, on * 2)),
     sojka: () => { const g = pos(); const u = g.put(1, 'vyrecek'); g.lest('ostruzini'); g.play('sojka'); eq(g.unit(u).kw.includes('skryty'), false); eq(g.side(1).secrets[0].open, true); },
     straka: () => vedeni('straka', (g, c, on, drawn) => eq(drawn, on)),
     strakapoud: () => { const g = pos(); const w = g.put(1, 'jezura'); g.set(st => { st.p[1].board[0].h = 30; }); g.attack(g.put(0, 'strakapoud'), w); eq(g.h(w), 27, 'plný útok 3 i proti svinuté ježuře'); },

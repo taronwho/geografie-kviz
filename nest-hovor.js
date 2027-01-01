@@ -51,7 +51,7 @@
         pravek: ['Svět se hodně změnil. Kapradí naštěstí zůstalo.', 'Za mých časů nebyly hodiny. Nikdo nechodil pozdě.'],
         baje: ['Říkají, že neexistuju. Stejně mi dneska chutnalo.', 'V pohádkách bývám větší. Vypravěči rádi přidávají.']
     };
-    const VLHKO = ['mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka'];
+    const VLHKO = ['mlok', 'rosnicka', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka'];
     const VODA = ['axolotl', 'chobotnice', 'krevetka', 'konik', 'koi', 'kareta'];
     const PTACI = ['tucnak', 'albatros', 'slepice', 'pstros', 'hyl', 'dodo'];
     // Skupina druhu ('' = jen společné: ptakopysk, ježura)

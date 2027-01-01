@@ -156,7 +156,9 @@ const APP_SHELL = [
         // Pomůcky Tah navíc a 50/50 (conquest.js ITEMS, č. 309 a 310)
         'tah-navic', 'pul-na-pul',
         // Motivace (č. 311, 315, 316): sova s hvězdou prestiže, sova s pozvánkou, tematický víkend
-        'sova-prestiz-hvezda', 'sova-pozvanka', 'vikend'].map(id => `icons/topics/${id}.webp`),
+        'sova-prestiz-hvezda', 'sova-pozvanka', 'vikend',
+        // Zlatá pečeť Mého oboru a pohár vítěze turnaje (docs/obrazky/161)
+        'zlata-pecet', 'turnaj-pohar'].map(id => `icons/topics/${id}.webp`),
     // Medailony prestiže ★1–★10, sova prestiže (prestige.js ART, app.js PRESTIGE_OWL_ART, č. 368–378) a barvy krystalu ★10
     // pro rozsvěcování od ★11 (scripts/prestige-gem.py)
     ...PRESTIGE_ART.map(id => `icons/topics/${id}.webp`),

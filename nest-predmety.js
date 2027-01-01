@@ -16,7 +16,7 @@
     // plodů a robot bez všeho (jí jen olej). Ptáci ochutnají skoro cokoli, stejně jako dnes semínka a datle.
     const ROBOT = ['robot'];
     const BYLOZRAVCI = ['zelvicka', 'husa', 'snek', 'rohac', 'tesarik', 'golias', 'jednorozec', 'triceratops', 'stegosaurus', 'brachiosaurus'];
-    const MASOZRAVCI = ['tarantule', 'vazka', 'uzovka', 'gekon', 'hydra', 'bazilisek', 'axolotl', 'konik', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'chobotnice', 'jezura', 'ptakopysk', 'archaeopteryx', 'raptor', 'pterodaktyl'];
+    const MASOZRAVCI = ['tarantule', 'vazka', 'uzovka', 'gekon', 'hydra', 'bazilisek', 'axolotl', 'konik', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'rosnicka', 'chobotnice', 'jezura', 'ptakopysk', 'archaeopteryx', 'raptor', 'pterodaktyl'];
     const maso = (item) => ({ need: 'hlad', tier: 'basic', not: [...BYLOZRAVCI, ...ROBOT], ...item });
     const rostliny = (item) => ({ need: 'hlad', tier: 'basic', not: [...MASOZRAVCI, ...ROBOT], ...item });
     const hracka = (item) => ({ need: 'nalada', tier: 'basic', price: 6, ...item });
@@ -105,6 +105,7 @@
         kane: { id: 'kobylky', fact: 'Káně lesní v létě chodí po posečených loukách pěšky a sbírá kobylky a jiný velký hmyz.' },
         orel: { id: 'losos', fact: 'Orel mořský si na řekách a u moře troufne i na velkou rybu, třeba na lososa.' },
         leguan: { id: 'jahody', fact: 'Leguán zelený jí hlavně listy a květy, ale sladké měkké ovoce si nenechá ujít.' },
+        rosnicka: { id: 'larvy', fact: 'Rosnička zelená loví na listech a větvičkách i housenky. Kořist chytí lepkavým jazykem a do tlamy si ji přidrží předníma nohama.' },
         zluva: { id: 'larvy', fact: 'Žluva hajní sbírá v korunách stromů housenky a krmí jimi i mláďata.' },
         spacek: { id: 'larvy', fact: 'Špaček obecný zapíchne zobák do trávníku, rozevře ho a z dírky vytáhne larvu.' },
         strizlik: { id: 'larvy', fact: 'Střízlík obecný tenkým zobáčkem vybírá drobné larvy ze spadaného listí a ze škvír v kůře.' },
