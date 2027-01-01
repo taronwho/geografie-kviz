@@ -32,7 +32,7 @@ test('Hlídač: každý klíč je v jednom seznamu a každý střídaný má jas
     const all = [...Klice.SWAP, ...Klice.OWN, ...Klice.PHONE, ...Klice.WAIT, ...Klice.TEST, ...Klice.SIGN, ...Object.keys(Klice.INSIDE), ...Object.keys(Klice.MANY)];
     assert.equal(new Set(all).size, all.length);
     // Přijdou z účtu nebo z oddělených počítadel, kopie by do něj zapsala cizí
-    const account = ['learned', 'passport', 'obor', 'rewards', 'prestige', 'prestige-seen', 'perks', 'statistiky', 'skladacka', 'sorting', 'snack', 'bonussync', 'owlAvatar', 'avatarColor'];
+    const account = ['learned', 'passport', 'obor', 'rewards', 'prestige', 'prestige-seen', 'perks', 'statistiky', 'skladacka', 'sorting', 'snack', 'bonussync', 'owlAvatar', 'avatarColor', 'lookUcet'];
     assert.deepEqual([...Object.keys(Klice.COPY), ...account].map(name => `mudrlant.${name}`).sort(), [...Klice.SWAP].sort());
 });
 
