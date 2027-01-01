@@ -6,6 +6,7 @@ const http = require('node:http');
 const path = require('node:path');
 const fixtures = require('./fixtures.js');
 const nav = require('./nav.js');
+const Quiz = require('../quiz-core.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -54,6 +55,35 @@ test('doplňky sovy v Nastavení', { skip: !chromium && 'Playwright není nainst
     // Doplněk se vybírá v otevřeném místě: nejdřív čip místa vedle sovy, pak dlaždice doplňku
     const pickAcc = async (tab, value, options = {}) => { await tab.click(`[data-owl-slot="${value.split(':')[0]}"]`); await tab.click(`[data-owl-pick="${value}"]`, options); };
     const layers = (tab, scope = '#status-icon-slot') => tab.$$eval(`${scope} [data-owl-layer]:not([src$="-lem.webp"])`, nodes => nodes.map(node => node.getAttribute('src')));
+
+    await t.test('hlavička: žádný titul nezajede pod čip série ani s dlouhou sérií', async () => {
+        for (const viewport of [{ width: 360, height: 640 }, { width: 390, height: 780 }]) {
+            const { context, tab, problems } = await open(JSON.stringify({ xp: 45000, counters: {}, badges: {} }), { viewport });
+            const shot = async (title) => tab.evaluate((next) => {
+                const line = document.querySelector('#status-text [data-head-title]');
+                if (next) line.textContent = next;
+                const walk = document.createTreeWalker(document.querySelector('#streak-chip'), NodeFilter.SHOW_TEXT);
+                let number = walk.nextNode();
+                while (number && !/^\s*\d+\s*$/.test(number.data)) number = walk.nextNode();
+                number.data = '365';
+                document.getElementById('status-text').style.setProperty('padding-right', next ? '0.01px' : '0px');
+                window.dispatchEvent(new Event('resize'));
+                return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
+                    const range = document.createRange();
+                    range.selectNodeContents(line);
+                    resolve({ right: range.getBoundingClientRect().right, chip: document.querySelector('#streak-chip [data-chip]').getBoundingClientRect().left, size: parseFloat(getComputedStyle(line).fontSize), header: document.getElementById('app-header').offsetHeight, text: line.textContent });
+                })));
+            }, title);
+            for (const { title } of Quiz.LEVEL_TITLES) {
+                await shot(title);
+                const seen = await shot(title);
+                assert.ok(seen.right <= seen.chip && seen.size >= 8.5, `${viewport.width}: ${JSON.stringify(seen)}`);
+            }
+            if (process.env.SHOTS_DIR) { await shot('Odborná autorita'); await tab.screenshot({ path: path.join(process.env.SHOTS_DIR, `hlavicka-${viewport.width}.png`), clip: { x: 0, y: 0, width: viewport.width, height: 110 } }); }
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
+    });
 
     await t.test('výběr doplňku a barvy se projeví na logu v hlavičce a zůstane po načtení', async () => {
         const { context, tab, problems } = await open();

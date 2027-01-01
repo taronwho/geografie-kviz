@@ -184,7 +184,7 @@ test('motivace: tematický víkend, prestiž, pozvi kamarády, reakce a efekty, 
         await tab.click('[data-prestige-confirm-go]');
         // V hlavičce místo „★1“ medailon prestiže (bronz) a úroveň znovu od 1; hlavička se vejde do 360 px
         await tab.waitForSelector('#status-text [data-prestige-medal="1"][data-prestige-tier="1"][aria-label="Prestiž 1"]');
-        assert.match(await tab.textContent('#status-text'), /^\s*Mudrlant\s*Úr\. 1 · Mudrlant/, 'úroveň znovu od 1, titul Mudrlant zůstává');
+        assert.match(await tab.textContent('#status-text'), /^\s*Mudrlant\s*Mudrlant\s*Úr\. 1/, 'úroveň znovu od 1, titul Mudrlant zůstává');
         assert.deepEqual(await tab.evaluate(() => { const header = document.getElementById('app-header'); return [header.scrollWidth - header.clientWidth, document.documentElement.scrollWidth - window.innerWidth]; }), [0, 0], 'hlavička se vejde');
         assert.deepEqual(JSON.parse(await tab.evaluate(() => localStorage.getItem('mudrlant.prestige'))), { n: 1, at: 335000 });
         // Úrovně a tituly: velký medailon v kartě prestiže
