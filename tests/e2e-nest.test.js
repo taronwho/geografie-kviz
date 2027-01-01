@@ -324,9 +324,9 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
     });
 
     await t.test('Soví les a Tržnice: dospělé sovy, dárek, nákup, vejce a sklad', async () => {
-        // Semínko, se kterým dnešní první vejce patří na strom: vejce do zvláštního domova by místo do skladu šlo rovnou tam
+        // Semínko (jen písmena a číslice, jiné si hra nahradí náhodným), se kterým dnešní první vejce patří na strom: vejce do zvláštního domova by místo do skladu šlo rovnou tam
         const start = seeded({ growth: 20, forest: 7, feathers: 200 });
-        start.seed = Array.from({ length: 60 }, (_, i) => `test-trh-${i}`).find(seed => Nest.buyEgg({ ...start, seed }, day, Nest.marketEggs({ ...start, seed }, day)[0].id).place === 'sklad');
+        start.seed = Array.from({ length: 60 }, (_, i) => `testtrh${i}`).find(seed => Nest.buyEgg({ ...start, seed }, day, Nest.marketEggs({ ...start, seed }, day)[0].id).place === 'sklad');
         assert.ok(start.seed);
         const { context, tab, problems } = await open({ entries: withNest(start) });
         await tab.click('#nest-row');
@@ -396,7 +396,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         // Koupené vejce: hned okno Nové vejce (oddíl 82), i když jde do skladu
         await takeEgg(tab);
         s = await nestState(tab);
-        assert.equal(Nest.stored(s).length, 2);
+        assert.equal(Nest.stored(s).length, 2, `ve skladu dvě vejce: ${JSON.stringify(Object.entries(s.c).map(([id, c]) => [id, c.w, c.at, c.re && c.re.s]))}`);
         assert.equal(Nest.balance(s).feathers, 194 + Nest.RELEASE_FEATHERS[tier] - Nest.EGG_PRICE.bezne);
         // Sklad: předat vejce do dobrých rukou s potvrzením (prodej hře je zrušený, oddíl 34)
         await tab.click('[data-action="nest-market-tab"][data-tab="sklad"]');
@@ -1564,7 +1564,7 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
     // šířku, tlačítka Dárek a Do hnízda jsou pod nimi v jednom řádku a nepřekrývají se; jméno je na jednom řádku, nic se neposouvá
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
         await t.test(`panel tvora v lese: dárek a do hnízda pod jménem, ${viewport.width}×${viewport.height} ${colorScheme}`, async () => {
-            // Semínko, se kterým má tvor v lese dnes dárek; hnízdo prázdné (jde vzít domů)
+            // Semínko (jen písmena a číslice, jiné si hra nahradí náhodným), se kterým má tvor v lese dnes dárek; hnízdo prázdné (jde vzít domů)
             let state = null;
             for (let i = 0; i < 200 && !state; i++) {
                 const cand = creatureSeed({ sp: 'zelvicka', phase: 5, forest: ['dracek'] });
