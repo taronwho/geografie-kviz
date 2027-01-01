@@ -18,10 +18,11 @@
 (function (root, factory) {
     // Hnízdo (nest.js) je volitelné: bez něj se část „hnizdo“ jen přenese z účtu beze změny
     const nest = typeof module === 'object' && module.exports ? require('./nest.js') : root.MudrlantNest || null;
-    const api = factory(nest);
+    const ucet = typeof module === 'object' && module.exports ? require('./look-ucet.js') : root.MudrlantLookUcet || null;
+    const api = factory(nest, ucet);
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.MudrlantBonusSync = api;
-})(typeof self !== 'undefined' ? self : this, (Nest) => {
+})(typeof self !== 'undefined' ? self : this, (Nest, Ucet) => {
     'use strict';
     const VERSION = 1;
     const META_KEY = 'mudrlant.bonussync';
@@ -288,6 +289,8 @@
         snack: { clean: cleanSnack, merge: mergeSnack },
         stats: { clean: cleanStats, merge: mergeStats },
         duel: { clean: cleanDuel, merge: (a, b) => cleanDuel(mergeDayXp(a, b)) },
+        // Oblečení Mudrlanta: platí poslední volba (look-ucet.js, docs/sovicka/214-obleceni-v-uctu.md)
+        ...(Ucet ? { obleceni: { clean: Ucet.clean, merge: (a, b) => Ucet.merge(a, b) } } : {}),
         // Hnízdo: sovičky, vejce, odměny, utracené po zařízeních a hlídání; slučuje nest.js merge (sovička se nikdy neztratí).
         // Sloučený stav dostane přepočítaná data problémů pro upozornění ze serveru (state.up, Nest.withAlerts, docs/sovicka/38-upozorneni.md)
         // k dnešku (ctx.today, pražský den); stav z účtu je má, jak je server zná, takže se do účtu zapíše i jejich samotná změna
@@ -327,7 +330,8 @@
         snack: local.snack ? cleanSnack(local.snack) : null,
         stats: local.stats ? cleanStats(local.stats) : null,
         hnizdo: Nest && local.hnizdo ? Nest.forAccount(local.hnizdo) : null,
-        duel: local.duel ? cleanDuel(local.duel) : null
+        duel: local.duel ? cleanDuel(local.duel) : null,
+        obleceni: Ucet && local.obleceni ? Ucet.clean(local.obleceni) : null
     });
     // Sloučenou část a počítadla zapíše do stavu modulu (ostatní pole stavu zůstanou, jak jsou v zařízení)
     const applyParts = (local, merged, counters) => {
@@ -384,6 +388,7 @@
             const played = c.played || 0;
             out.snack = { ...snack, ...mergeDayXp(snack, merged.snack), played, correct: Math.min(c.correct || 0, played), best, past: Math.min(past, best) };
         }
+        if (has(local, 'obleceni')) out.obleceni = merged.obleceni || null;
         if (local.duel) out.duel = { ...local.duel, ...mergeDayXp(local.duel, merged.duel), wins: (counters.duel || {}).wins || {} };
         // Každé počítadlo Statistik se přepíše (chybějící = prázdné, parse v statistiky.js doplní nuly)
         // Hnízdo: sloučený stav, místní pole (id zařízení, dnešní trénink) zůstanou

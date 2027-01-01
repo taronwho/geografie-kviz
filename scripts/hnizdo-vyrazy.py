@@ -10,7 +10,7 @@
 # ukousnutý maskou scény (kontrola_masky) a mrknutí se zavřenýma oběma očima (kontrola_mrknuti). S --oci jen oči, s --lem
 # jen lem, masky a mrknutí, s --barvy navíc mrknutí ve všech barvách.
 # Tečky při skládání uklidí clean_rim (tělo) a clean_layer (výraz), schválené drobnosti jsou v SPECKS_KEEP.
-import glob, os, re, sys
+import glob, math, os, re, sys
 import numpy as np
 try: import cv2
 except ImportError: cv2 = None  # kontrola se bez opencv obejde, kreslení ne
@@ -488,17 +488,17 @@ for _n, _make, _base, _eyes in (
     ('yatagarasu-3', VSE, _YATA, [{'ell': (639.5, 372.5, 20.3, 20.3)}]),
     ('yatagarasu-4', VSE, {**_YATA, 'brow': None}, [{'ell': (650.4, 297.8, 18.8, 19.1)}]),
     ('yatagarasu-5', SKLADEM, {**_YATA, 'brow': None}, [{'ell': (664.8, 234.8, 20.2, 20.2)}]),
-    ('strasna-1', VSE, _ZABA_H, [{'ell': (619.0, 647.9, 35.9, 34.7)}]),
+    ('strasna-1', VSE, {**_ZABA_H, 'w': 4.5, 'grow': 4}, [{'ell': (742.8, 788.2, 19.0, 19.4)}]),
     ('strasna-2', VSE, _ZABA, [{'ell': (616.3, 492.3, 31.1, 30.9)}]),
     ('strasna-3', VSE, _ZABA, [{'ell': (654.3, 461.1, 38.6, 37.0)}]),
     ('strasna-4', VSE, _ZABA, [{'ell': (658.1, 351.9, 41.0, 37.9)}]),
     ('strasna-5', SKLADEM, {**_ZABA, 'grow': 9.5}, [{'ell': (677.3, 289.2, 46.0, 42.7)}]),
-    ('dvoubarva-1', VSE, {**_ZABA_H, 'grow': 5, 'skin_tol': 255}, [{'ell': (657.9, 626.1, 29.5, 27.9)}]),
+    ('dvoubarva-1', VSE, {**_ZABA_H, 'w': 4.5, 'grow': 4, 'skin_tol': 255}, [{'ell': (730.8, 797.8, 18.4, 18.8)}]),
     ('dvoubarva-2', VSE, _ZABA, [{'ell': (638.1, 527.0, 31.5, 31.3)}]),
     ('dvoubarva-3', VSE, _ZABA, [{'ell': (656.8, 447.6, 35.0, 33.2)}]),
     ('dvoubarva-4', VSE, _ZABA, [{'ell': (650.5, 367.3, 41.0, 39.0)}]),
     ('dvoubarva-5', SKLADEM, _ZABA, [{'ell': (681.4, 328.7, 46.2, 43.8)}]),
-    ('barvirska-1', VSE, {**_ZABA_H, 'sparks': _S2, 'brow': DEFAULT['brow']}, [{'ell': (649.4, 651.5, 31.4, 31.5)}]),
+    ('barvirska-1', VSE, {**_ZABA_H, 'w': 4.5, 'grow': 4, 'sparks': _S2}, [{'ell': (779.5, 801.6, 21.7, 22.1)}]),
     ('barvirska-2', VSE, {**_ZABA_H, 'sparks': _S2}, [{'ell': (640.7, 533.8, 33.1, 32.8)}]),
     ('barvirska-3', VSE, _ZABA_T, [{'ell': (662.0, 444.4, 39.4, 37.7)}]),
     ('barvirska-4', VSE, _ZABA_T, [{'ell': (673.3, 371.8, 41.0, 39.8)}]),
@@ -508,7 +508,7 @@ for _n, _make, _base, _eyes in (
     ('trojbarva-3', VSE, {**_ZABA_H, 'grow': 6}, [{'ell': (672.4, 478.3, 40.0, 38.7)}]),
     ('trojbarva-4', VSE, _ZABA, [{'ell': (670.6, 382.7, 42.6, 41.4)}]),
     ('trojbarva-5', SKLADEM, {**_ZABA_H, 'grow': 6}, [{'ell': (691.1, 326.9, 48.0, 46.8)}]),
-    ('rohatka-1', VSE, {**_ZABA_H, 'grow': 9, 'sparks': [(0.3, 0.12, 0.24, 'star'), (-0.46, 0.4, 0.12, 'dot')]}, [{'ell': (620.3, 599.3, 33.9, 33.4)}]),
+    ('rohatka-1', VSE, {**_ZABA_H, 'w': 5, 'grow': 5, 'sparks': _S3}, [{'ell': (739.7, 757.5, 23.8, 23.8)}]),
     ('rohatka-2', VSE, {**_ZABA_H, 'grow': 8, 'sparks': _S3}, [{'ell': (679.1, 547.3, 31.6, 30.8)}]),
     ('rohatka-3', VSE, {**_ZABA_H, 'grow': 9, 'sparks': _S3}, [{'ell': (642.0, 451.2, 35.6, 34.3)}]),
     ('rohatka-4', VSE, {**_ZABA_H, 'grow': 11, 'sparks': _S3}, [{'ell': (642.8, 391.9, 40.6, 39.1)}]),
@@ -522,6 +522,20 @@ for _n, _make, _base, _eyes in (
 ):
     EYES[f'hnizdo-{_n}'] = {'make': _make, 'base': _base, 'eyes': _eyes}
 EYES['hnizdo-yatagarasu-5']['vzory'] = {'kintsugi': {'make': VSE, 'base': {**_YATA, 'brow': None, 'line': (18, 10, 18), 'vicko': ((148, 142, 152), 0.32)}}}
+# Axolotl 1–4 (1. 1. 2027, docs/obrazky/162-axolotl-faze.md): obě oči jsou šikmé elipsy (střed, poloosy, náklon), proto mnohoúhelník.
+# Dospělý má výrazy z generátoru
+def _sikme(cx, cy, rx, ry, ang):
+    c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    return [(round(cx + rx * math.cos(u) * c - ry * math.sin(u) * s, 1), round(cy + rx * math.cos(u) * s + ry * math.sin(u) * c, 1)) for u in (2 * math.pi * i / 28 for i in range(28))]
+_AXOLOTL = {**_BAJNY, 'line': (72, 10, 32), 'w': 5.5, 'grow': 5, 'bulge': 0.05, 'lid_rim': 0, 'brow': None}
+for _n, _w, _a, _b in (
+    (1, 5, (307.5, 776.3, 22.1, 30.1, 15.4), (488.5, 779.4, 27.5, 31.1, -10.4)),
+    (2, 5.5, (273.2, 715.4, 24.5, 34.0, 14.6), (478.5, 718.1, 30.9, 34.8, -15.4)),
+    (3, 5.5, (305.2, 567.8, 24.3, 33.4, 15.7), (506.9, 569.4, 30.7, 34.2, -14.6)),
+    (4, 5.5, (278.8, 405.4, 24.8, 34.2, 13.3), (483.9, 407.2, 31.0, 34.7, -14.0)),
+):
+    EYES[f'hnizdo-axolotl-{_n}'] = {'make': VSE, 'base': {**_AXOLOTL, 'w': _w}, 'eyes': [
+        {'poly': _sikme(*_a), 'in': 1, 'sparks': _S2, 'tear': (-0.5, 0.9, 0.32)}, {'poly': _sikme(*_b), 'in': -1, 'sparks': _S2, 'tear': (-0.5, 0.9, 0.32)}]}
 # archaeopteryx, koi a krevetka 28. 12. 2026
 # (docs/obrazky/126-ryba-kreveta-dinosauri.md): všechny výrazy z vlastního těla, obočí se nekreslí (archaeopteryx má vlastní, koi má nad
 # okem červenou skvrnu). Archaeopteryx: grow sahá za tmavý stín a záhyb nad okem a nízké skin_tol drží šedou kůži čenichu mimo víčko,

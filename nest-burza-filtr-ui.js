@@ -169,7 +169,7 @@
         const kind = kindOf(filter && filter.kind);
         const q = Boolean(filter && words(filter.q).length);
         const afford = Boolean(filter && filter.afford);
-        if (!kind.id) return q || afford ? EMPTY : 'Na burze teď nikdo nic neprodává. Zkus to později.';
+        if (!kind.id) return q || afford ? EMPTY : 'Na Burze teď nikdo nic neprodává. Zkus to později.';
         if (q && afford) return EMPTY;
         const r = rarityOf(Nest, filter);
         const what = `${kind.id === 'vejce' ? 'žádná' : 'žádné'} ${r ? `${r.adj} ` : ''}${kind.what}.`;

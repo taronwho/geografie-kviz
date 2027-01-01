@@ -28,7 +28,7 @@
     const NO_TOOLS = 'pomůcky na Burzu nejdou';
     const LOCKED = 'Dražba už má příhoz, změnit jde jen poznámka.';
     const GRANT_STATUS = { sent: 'Čeká ve schránce', claimed: 'Přijato', declined: 'Odmítnuto', cancelled: 'Vzato zpět' };
-    const OFFER_STATUS = { open: 'Na burze', sold: 'Prodáno', expired: 'Vypršelo', cancelled: 'Zrušeno' };
+    const OFFER_STATUS = { open: 'Na Burze', sold: 'Prodáno', expired: 'Vypršelo', cancelled: 'Zrušeno' };
     // Řádků na stránce Přehledu: velký balíček má v dárku navíc den doručení a poznámku, proto jich je na stránce míň
     const LIST_PAGE = { grants: 3, offers: 4 };
     const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -269,7 +269,7 @@
             const body = l.error ? note(l.error, 'data-mudr-list-error role="alert"') : !d ? loading('Načítám přehled')
                 : !rows.length ? note(grants ? 'Mudrlant zatím nic neposlal.' : 'Mudrlant zatím nic nevystavil.', 'data-mudr-list-empty')
                     : `<div data-mudr-rows class="flex flex-col gap-1">${rows.slice(l.page * size, (l.page + 1) * size).map(line).join('')}</div>${pager}`;
-            const lim = d ? `<p data-mudr-limits class="hn-ink-2 px-1 text-[11px] font-semibold leading-snug">Dnes dárků ${d.today_grants} z ${d.limits.grants_day}, nabídek ${d.today_offers} z ${d.limits.offers_day}. Na burze ${d.open_offers} z ${d.limits.offers_open}.</p>` : '';
+            const lim = d ? `<p data-mudr-limits class="hn-ink-2 px-1 text-[11px] font-semibold leading-snug">Dnes dárků ${d.today_grants} z ${d.limits.grants_day}, nabídek ${d.today_offers} z ${d.limits.offers_day}. Na Burze ${d.open_offers} z ${d.limits.offers_open}.</p>` : '';
             return `${subs}${body}${lim}`;
         };
         // Úprava dražby s příhozem: nabídka, věta proč jen poznámka a poznámka
@@ -443,7 +443,7 @@
             try {
                 const row = await m.offer({ kind: b.kind, payload: b.payload, price, mode: w.mode, hours, note: Nest.mudrlantNote(w.mnote) });
                 const until = row && row.ends_at ? whenText(row.ends_at) : '';
-                w.status = `Na burze: ${v.card ? `karta ${v.title}` : v.title}, ${w.mode === 'auction' ? 'dražba' : 'pevná cena'}${until ? ` do ${until}` : w.mode === 'auction' ? '' : ' bez časového omezení'}.`;
+                w.status = `Na Burze: ${v.card ? `karta ${v.title}` : v.title}, ${w.mode === 'auction' ? 'dražba' : 'pevná cena'}${until ? ` do ${until}` : w.mode === 'auction' ? '' : ' bez časového omezení'}.`;
                 w.list.data = null;
                 deps.showToast('Nabídka je na Burze');
             } catch (e) {

@@ -167,3 +167,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [159. Hnízdo – roztažená křídla bez složeného křídla na boku (1. 1. 2027)](obrazky/159-dvojita-kridla.md)
 - [160. Hnízdo – rosnička zelená: fáze 1–5 a přírodní vejce (6 obrázků přes Gemini Batch API, ~2,2 Kč)](obrazky/160-rosnicka.md)
 - [161. Koruna, zlatá pečeť a turnajový pohár](obrazky/161-koruna-pecet-pohar.md)
+- [162. Hnízdo – axolotl: nové fáze 1 až 4, Muse Image 2 (122 kreditů), prompt](obrazky/162-axolotl-faze.md)

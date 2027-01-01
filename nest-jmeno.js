@@ -106,7 +106,7 @@
         barvirska: ['Kobaltka', 'Safírka', 'Modřenka', 'Malířka', 'Paletka', 'Indigovka', 'Azůrka', 'Barvička'],
         trojbarva: ['Rubínka', 'Korálka', 'Malinka', 'Višňovka', 'Karmínka', 'Jahůdka', 'Kvítka', 'Praleska'],
         rohatka: ['Růžkatka', 'Lístka', 'Podzimka', 'Mechulka', 'Kapradka', 'Žabinka', 'Kůrka', 'Hnědka'],
-        yatagarasu: ['Kuro', 'Slunečník', 'Třínožek', 'Úsvit', 'Zlatokřídl', 'Paprsek', 'Kintsugi', 'Javorek'],
+        yatagarasu: ['Kuro', 'Slunečník', 'Třínožek', 'Úsvit', 'Zlatokřídl', 'Paprsek', 'Kincugi', 'Javorek'],
         triceratops: ['Rohánek', 'Límeček', 'Dupánek', 'Tříroháč', 'Kapraďák', 'Buclík', 'Trojhránek', 'Houževňák'],
         stegosaurus: ['Ostnáč', 'Hřebínek', 'Destík', 'Švihálek', 'Švestík', 'Loudálek', 'Valoušek', 'Trnáček'],
         brachiosaurus: ['Dlouhokrk', 'Kolohnát', 'Žebříček', 'Věžák', 'Obřík', 'Listoun', 'Stromáček', 'Mrakoun'],

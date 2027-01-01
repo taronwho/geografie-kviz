@@ -782,7 +782,7 @@
         // Ježura s bodlinami jako pastelky, každá jiná (rozhodnutí hráče 22. 12. 2026, docs/obrazky/100-blahovicnikovy-haj.md)
         pastelkova: { name: 'Pastelková', loc: 'pastelkové', tier: 'vzor', only: ['jezura'], hex: '#e8743b' },
         // Yatagarasu se zlatými švy japonského kintsugi a zářícím sluncem na hrudi (27. 12. 2026, docs/obrazky/125-konik-mlok-yatagarasu-zaby.md)
-        kintsugi: { name: 'Zlatý kintsugi', loc: 'zlatého kintsugi', tier: 'vzor', only: ['yatagarasu'], hex: '#c89b2d', noun: true },
+        kintsugi: { name: 'Zlatý kincugi', loc: 'zlatého kincugi', tier: 'vzor', only: ['yatagarasu'], hex: '#c89b2d', noun: true },
         // Hydra jako červenofigurová váza s meandrem, bazilišek jako iniciála ve středověkém rukopisu (29. 12. 2026, oddíl 177)
         anticka: { name: 'Antická váza', loc: 'antické vázy', tier: 'vzor', only: ['hydra'], hex: '#c4622d', noun: true },
         iluminovana: { name: 'Iluminovaná', loc: 'iluminované', tier: 'vzor', only: ['bazilisek'], hex: '#1f4aa0' },

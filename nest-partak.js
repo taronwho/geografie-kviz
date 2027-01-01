@@ -55,7 +55,7 @@
     };
     // Věty rady: {A} a {B} = názvy možností (v aplikaci nejsou písmena, možnosti mají jen text), f = tvor je ona
     const PHRASES = {
-        S: [() => 'Tohle vím jistě: {A}.', () => 'Určitě {A}. To znám.', (f) => `{A}! Tím jsem si ${f ? 'jistá' : 'jistý'}.`, () => 'Jasně, že {A}.'],
+        S: [() => 'Tohle vím jistě: {A}.', () => 'Určitě {A}. To znám.', (f) => `{A}! Tím jsem si ${f ? 'jistá' : 'jistý'}.`, () => 'Jasně že {A}.'],
         L: [() => 'Myslím, že je to {A}.', (f) => `Asi {A}, ale ${f ? 'jistá' : 'jistý'} si nejsem.`, () => 'Nejspíš {A}.', (f) => `${f ? 'Řekla' : 'Řekl'} bych {A}.`],
         D: [() => 'Je to {A}, nebo {B}. Víc nevím.', () => 'Buď {A}, nebo {B}.', () => 'Jedno z těch dvou: {A}, nebo {B}.'],
         E: [() => 'Nevím, ale {A} to určitě není.', () => '{A} to nebude.', () => 'Vím jen, že {A} je špatně.'],
