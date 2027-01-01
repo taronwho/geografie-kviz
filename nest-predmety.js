@@ -105,7 +105,7 @@
         kane: { id: 'kobylky', fact: 'Káně lesní v létě chodí po posečených loukách pěšky a sbírá kobylky a jiný velký hmyz.' },
         orel: { id: 'losos', fact: 'Orel mořský si na řekách a u moře troufne i na velkou rybu, třeba na lososa.' },
         leguan: { id: 'jahody', fact: 'Leguán zelený jí hlavně listy a květy, ale sladké měkké ovoce si nenechá ujít.' },
-        rosnicka: { id: 'brouci', fact: 'Rosnička zelená si na listu počká na drobný hmyz a bleskurychle po něm skočí.' },
+        rosnicka: { id: 'larvy', fact: 'Rosnička zelená loví na listech a větvičkách i housenky. Kořist chytí lepkavým jazykem a do tlamy si ji přidrží předníma nohama.' },
         zluva: { id: 'larvy', fact: 'Žluva hajní sbírá v korunách stromů housenky a krmí jimi i mláďata.' },
         spacek: { id: 'larvy', fact: 'Špaček obecný zapíchne zobák do trávníku, rozevře ho a z dírky vytáhne larvu.' },
         strizlik: { id: 'larvy', fact: 'Střízlík obecný tenkým zobáčkem vybírá drobné larvy ze spadaného listí a ze škvír v kůře.' },
