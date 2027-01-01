@@ -28,7 +28,7 @@
         // svlečená kůže a šupiny
         plaz: ['chameleon', 'jesterka', 'zelvicka', 'naga', 'amfisbaena', 'uzovka', 'varan', 'gekon', 'agama', 'leguan', 'kareta', 'lochneska', 'hydra', 'bazilisek', 'cinskydrak'],
         // průsvitné kousky svlečené kůže
-        mlok: ['axolotl', 'salamandra', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'krevetka'],
+        mlok: ['axolotl', 'salamandra', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka', 'rosnicka', 'krevetka'],
         // šupiny a prachová pírka
         pravek: ['raptor', 'pterodaktyl', 'triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx'],
         // ohryzané lístky a drobečky

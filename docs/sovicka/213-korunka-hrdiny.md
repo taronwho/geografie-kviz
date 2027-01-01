@@ -1,4 +1,4 @@
-## 212. Korunka na kartě zvoleného hrdiny (1. 1. 2027, bez změny schématu)
+## 213. Korunka na kartě zvoleného hrdiny (1. 1. 2027, bez změny schématu)
 
 Hrdina duelu může být v balíčku i jako obyčejná karta (rozhodnutí uživatele 1. 1. 2027: „Zůstat s korunkou“). Aby bylo jasné, že jde o téhož tvora, má jeho karta na jmenovce malou zlatou korunku.
 
@@ -7,4 +7,4 @@ Hrdina duelu může být v balíčku i jako obyčejná karta (rozhodnutí uživa
 - Čtečka říká „tvůj hrdina“, okno karty „zároveň tvůj hrdina“.
 - Stojí na jmenovce mezi útokem a výdrží, protože nahoře zakrývala symboly schopností. V HTML je až za jménem: `duel-mrizka-ui.js` měří písmo podle prvního prvku jmenovky.
 
-Na síle karty ani hrdiny se nic nemění. Hlídá `tests/e2e-duel-hrdina.test.js`. Obrázky jsou v docs/obrazky/160.
+Na síle karty ani hrdiny se nic nemění. Hlídá `tests/e2e-duel-hrdina.test.js`. Obrázky jsou v docs/obrazky/161.

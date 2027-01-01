@@ -43,7 +43,7 @@
         pstros: ['terc utok2'], jesterka: ['klicek utok1'], zelvicka: ['lucerna 1'], raptor: ['pohar blesk'], pterodaktyl: ['zasah 1'], axolotl: ['naplast'], hydra: ['naplast'], bazilisek: ['zasah 2'], svetluska: ['lucerna 1'], garuda: ['zasah 2'], aruna: ['lucerna 1'], cikavac: ['koruna vydrz2'], jednorozec: ['naplast 2'], tarantule: ['zzz'],
         snek: ['klicek vydrz1'], rumenice: ['ostny 1'], dracek: ['plamen 1'], fenix: ['zivot'], bennu: ['zivot'], robot: ['naplast 2'], cinskydrak: ['naplast 2'], noh: ['karta znovu'], krtnik: ['koruna zasah4'], salamandra: ['plamen 1'],
         kokatrice: ['ostny zzz'], motyl: ['ostny 2'], jezura: ['ostny 1'], tinama: [HEAL], sokol: [''],
-        mlok: ['ostny 1'], barvirska: ['ostny 1'], trojbarva: [''], rohatka: [''], yatagarasu: ['vlajka utok1'],
+        mlok: ['ostny 1'], barvirska: ['ostny 1'], trojbarva: [''], rohatka: [''], rosnicka: [''], yatagarasu: ['vlajka utok1'],
         koi: ['vlajka vydrz1 plaz'], krevetka: ['vlajka vydrz1 bezob'], stegosaurus: ['ostny 2'], brachiosaurus: ['oko', ''], archaeopteryx: ['']
     };
     // Pomůcky, Prostředí a Lsti: [hlavní, další …], za '+' bonus za správnou odpověď

@@ -146,6 +146,7 @@
         'prirodni-pustovka': [127, 122, 385, 452],
         'prirodni-rohac': [125, 122, 388, 452],
         'prirodni-rohatka': [125, 171, 387, 452],
+        'prirodni-rosnicka': [125, 172, 387, 452],
         'prirodni-rousny': [121, 123, 391, 451],
         'prirodni-rumenice': [141, 156, 370, 452],
         'prirodni-snek': [124, 184, 388, 452],

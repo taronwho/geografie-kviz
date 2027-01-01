@@ -157,7 +157,7 @@ const APP_SHELL = [
         'tah-navic', 'pul-na-pul',
         // Motivace (č. 311, 315, 316): sova s hvězdou prestiže, sova s pozvánkou, tematický víkend
         'sova-prestiz-hvezda', 'sova-pozvanka', 'vikend',
-        // Zlatá pečeť Mého oboru a pohár vítěze turnaje (docs/obrazky/160)
+        // Zlatá pečeť Mého oboru a pohár vítěze turnaje (docs/obrazky/161)
         'zlata-pecet', 'turnaj-pohar'].map(id => `icons/topics/${id}.webp`),
     // Medailony prestiže ★1–★10, sova prestiže (prestige.js ART, app.js PRESTIGE_OWL_ART, č. 368–378) a barvy krystalu ★10
     // pro rozsvěcování od ★11 (scripts/prestige-gem.py)

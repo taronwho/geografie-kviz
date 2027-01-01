@@ -61,7 +61,7 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 - [x] **Agama vousatá** — přátelská, drobné ostny kolem hlavy (hotovo 30. 12. 2026, oddíl 193)
 - [x] **Leguán zelený** — hřeben na zádech, živé odstíny *(přidáno 31. 12. 2026, schéma 144, oddíl 207)*
 - [ ] **Krokodýlek / kajman** — krátký čumáček, dobře vypadají velké oči
-- [ ] **Rosnička zelená** — výrazné oči a barvy *(4 pralesničky a rohatka Boieova přidány navíc 27. 12. 2026, oddíl 136)*
+- [x] **Rosnička zelená** — výrazné oči a barvy *(přidáno 1. 1. 2027, schéma 146, oddíl 212; 4 pralesničky a rohatka Boieova přidány navíc 27. 12. 2026, oddíl 136)*
 - [x] **Mlok skvrnitý** — černé tělo se žlutými skvrnami *(přidáno 27. 12. 2026, schéma 120, oddíl 136)*
 - [x] **Užovka stromová** — nová beznohá stočená silueta *(přidáno 22. 12. 2026, oddíl 89)*
 - [x] **Varan krajkový** — australský lezec na stromy, první velký ještěr *(mimo původních 60, přidáno 22. 12. 2026, oddíl 89)*
