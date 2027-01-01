@@ -541,6 +541,7 @@ MEZERY = {
     # Mořský koník, mlok skvrnitý, Yatagarasu a 5 jedovatých žab (docs/obrazky/123-konik-mlok-yatagarasu-zaby.md)
     'dvoubarva-5': [(144, 402)],
     'mlok-3': [(261, 426)], 'mlok-5': [(258, 418)],
+    'rosnicka-3': [(301, 384)], 'rosnicka-4': [(318, 370), (361, 397)], 'rosnicka-5': [(329, 362)],
     'rohatka-3': [(309, 421)], 'rohatka-4': [(302, 414)], 'rohatka-5': [(308, 410)],
     'strasna-4': [(154, 410)],
     'trojbarva-4': [(304, 392), (318, 411)], 'trojbarva-5': [(310, 384), (324, 405)],

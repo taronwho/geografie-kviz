@@ -220,3 +220,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [210. Káně lesní, orel mořský a leguán zelený (31. 12. 2026, schéma 144)](sovicka/210-kane-a-orel.md)
 - [211. Žluva hajní, špaček obecný a střízlík obecný (31. 12. 2026, schéma 145)](sovicka/211-zluva-spacek-strizlik.md)
 - [212. Rosnička zelená (1. 1. 2027, schéma 146)](sovicka/212-rosnicka.md)
+- [213. Korunka na kartě zvoleného hrdiny (1. 1. 2027)](sovicka/213-korunka-hrdiny.md)

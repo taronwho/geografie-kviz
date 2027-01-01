@@ -166,3 +166,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [158. Hnízdo – žluva hajní, špaček obecný a střízlík obecný, Muse Image 2 (1 281 kreditů), prompty](obrazky/158-zluva-spacek-strizlik.md)
 - [159. Hnízdo – roztažená křídla bez složeného křídla na boku (1. 1. 2027)](obrazky/159-dvojita-kridla.md)
 - [160. Hnízdo – rosnička zelená: fáze 1–5 a přírodní vejce (6 obrázků přes Gemini Batch API, ~2,2 Kč)](obrazky/160-rosnicka.md)
+- [161. Koruna, zlatá pečeť a turnajový pohár](obrazky/161-koruna-pecet-pohar.md)

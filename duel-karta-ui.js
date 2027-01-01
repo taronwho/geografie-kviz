@@ -98,7 +98,7 @@
     const textWidth = (text) => [...text].reduce((sum, ch) => sum + charWidth(ch), 0);
     const sizeFor = (width, room, max) => { let at = 0; SIZES.forEach((size, i) => { if (size <= max && size * width <= room) at = i; }); return at; };
     const nameClass = (name) => { const words = name.split(' '); return `dk-s${sizeFor(textWidth(name), 18.4, 2.8)} dk-c${sizeFor(Math.max(...words.map(textWidth)), 11.3, words.length > 1 ? 1.75 : 2.8)}`; };
-    const nameHtml = (name) => `<span class="dk-name"><b class="${nameClass(name)}">${esc(name)}</b></span>`;
+    const nameHtml = (name, mark = '') => `<span class="dk-name"><b class="${nameClass(name)}">${esc(name)}</b>${mark}</span>`;
 
     // Čísla karty: tvor na poli má skutečný útok (atk = Duel.rules.atkOf) a výdrž, karta v balíčku čísla z enginu. Vejce má jen výdrž
     const numbersOf = (card) => {
@@ -111,12 +111,18 @@
         return { a, h, aTone: onBoard && a > base.a ? 'up' : onBoard && a < base.a ? 'down' : '', hTone: onBoard && h < card.m ? 'down' : onBoard && h > base.h ? 'up' : '' };
     };
 
+    // Hrdina může být v balíčku i jako karta (přání uživatele 1. 1. 2027). Jeho karta má korunku, ať je vidět, že jde o téhož tvora.
+    // heroRef = id tvora v Hnízdě, nastavuje ho výběr balíčku (duel-vyber-ui.js) a deska (duel-deska-ui.js) před kreslením
+    let heroRef = '';
+    const setHero = (ref) => { heroRef = ref || ''; };
+    const isHero = (card) => Boolean(heroRef && card.ref === heroRef && card.src === 'tvor' && !card.foe && !isEgg(card));
+
     // Popis karty pro čtečku a testy
     const labelOf = (card, options) => {
         const d = defOf(card.id);
         if (!d) return '';
         const n = numbersOf(card);
-        return `${card.name && card.name !== nameOf(card.id) ? `${card.name}, ` : ''}${nameOf(card.id)}, ${isEgg(card) ? 'neútočí' : KIND_NAME[kindOf(card.id)]}, cena ${d.c}${n && n.a !== undefined ? `, útok ${n.a}` : ''}${n ? `, výdrž ${n.h}` : ''}. ${card.op ? `${Texty.openLine(card, Boolean(options && options.foe))} ` : ''}${lineOf(card, options)}`;
+        return `${card.name && card.name !== nameOf(card.id) ? `${card.name}, ` : ''}${nameOf(card.id)}, ${isHero(card) ? 'tvůj hrdina, ' : ''}${isEgg(card) ? 'neútočí' : KIND_NAME[kindOf(card.id)]}, cena ${d.c}${n && n.a !== undefined ? `, útok ${n.a}` : ''}${n ? `, výdrž ${n.h}` : ''}. ${card.op ? `${Texty.openLine(card, Boolean(options && options.foe))} ` : ''}${lineOf(card, options)}`;
     };
 
     // --- Karta ---
@@ -148,7 +154,7 @@
         const cls = ['dk', 'dk-mini', Alba.isAlbum(card) ? '' : `dk-o dk-o-${TYPE_CLASS[kind]}`, hidden ? 'dk-hidden' : '', isEgg(card) ? `dk-egg dk-egg-${tierOf(card.id)}` : '', states && isEgg(card) ? 'dk-egg-pole' : '', time && time.ripe ? 'dk-egg-ripe' : ''].filter(Boolean).join(' ');
         return `<span class="${cls}" data-dk="${esc(card.id)}">
             ${cardHtml(card, over, cracks || Boolean(time && time.ripe))}
-            ${nameHtml(stripName(card.id))}
+            ${nameHtml(stripName(card.id), !foe && isHero(card) ? img(`${ART}/korunka.webp`, 'dk-crown') : '')}
             ${cost && !plain ? num('lucerna-sviti', d.c, 'dk-cost') : ''}
             ${n && n.a !== undefined ? num('stat-utok', n.a, 'dk-atk', n.aTone) : ''}${n ? num('stat-vydrz', n.h, 'dk-hp', n.hTone) : ''}
             ${time ? waitHtml(time) : kind === 'tvor' || kind === 'vejce' ? rankMark(card) : `<span class="dk-foot">${typeMark(card.id)}</span>`}
@@ -189,7 +195,7 @@
         const named = Boolean(card.name && card.name !== nameOf(card.id));
         const tier = tierOf(card.id);
         const { title, latin } = titleOf(card.id);
-        const sub = [latin, card.tok || d.token ? 'přivolaný tvor' : foe ? (kind === 'tvor' ? 'tvor soupeře' : kind === 'vejce' ? 'vejce soupeře' : 'karta soupeře') : kind === 'vejce' && album ? 'tvoje karta z alba' : card.src === 'pujcena' ? 'půjčená karta' : named ? `tvůj tvor ${card.name}` : ''].filter(Boolean).join(', ');
+        const sub = [latin, card.tok || d.token ? 'přivolaný tvor' : foe ? (kind === 'tvor' ? 'tvor soupeře' : kind === 'vejce' ? 'vejce soupeře' : 'karta soupeře') : kind === 'vejce' && album ? 'tvoje karta z alba' : card.src === 'pujcena' ? 'půjčená karta' : named ? `tvůj tvor ${card.name}` : '', !foe && isHero(card) ? 'zároveň tvůj hrdina' : ''].filter(Boolean).join(', ');
         const url = album ? Alba.urlOf(card) : '';
         const picture = album
             ? `<div class="dk-zoom" data-dk-zoom data-tier="${esc(Alba.tierOf(card))}">${url ? img(url, 'dk-alb') : `<span class="dk-win">${windowHtml(card)}</span>`}</div>${card.src === 'pujcena' && !foe ? '<span class="dk-stamp">půjčená</span>' : ''}`
@@ -208,5 +214,5 @@
     // Po vložení detailu do stránky: karta z alba se dokreslí v plné velikosti a jde s ní otáčet
     const mountDetail = (root, raw, options) => { const box = root && root.querySelector('[data-dk-zoom]'); return box ? Alba.zoom(box, merge(raw), options) : null; };
 
-    return { ART, KIND_NAME, GROUP_ART, illustrationOf, crackedOf, isEgg, esc, cap, img, nameOf, fullNameOf, defOf, kindOf, groupOf, tierOf, creatureArt, artOf, keywordsOf, lineOf, glue: Texty.glue, glueHtml: Texty.glueHtml, medal, typeMark, numbersOf, labelOf, nameHtml, face, back, tile, statsHtml, detail, mountDetail };
+    return { ART, KIND_NAME, GROUP_ART, illustrationOf, crackedOf, isEgg, esc, cap, img, nameOf, fullNameOf, defOf, kindOf, groupOf, tierOf, creatureArt, artOf, keywordsOf, lineOf, glue: Texty.glue, glueHtml: Texty.glueHtml, medal, typeMark, numbersOf, labelOf, nameHtml, setHero, face, back, tile, statsHtml, detail, mountDetail };
 });

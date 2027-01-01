@@ -2254,7 +2254,7 @@ button.ret-krok-tlacitko:active { background: rgb(185 119 27 / 0.12); }
 .vfx { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; }
 .vfx-piece { position: absolute; top: -10%; left: 50%; display: block; line-height: 1; opacity: 0; }
 .vfx-caption { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); white-space: nowrap; border-radius: 9999px; padding: 0.35rem 0.9rem; font-size: 0.85rem; font-weight: 900; color: #fff; background: rgb(15 23 42 / 0.72); box-shadow: 0 0 0 2px rgb(250 204 21 / 0.7); opacity: 0; }
-.vfx-crown { position: absolute; left: 50%; top: 30%; font-size: 4.5rem; line-height: 1; opacity: 0; transform: translate(-50%, -60%); filter: drop-shadow(0 0 1rem rgb(250 204 21 / 0.9)); }
+.vfx-crown { position: absolute; left: 50%; top: 38%; width: 6.5rem; height: 6.5rem; max-width: none; object-fit: contain; opacity: 0; transform: translate(-50%, -60%); filter: drop-shadow(0 0 1rem rgb(250 204 21 / 0.9)); }
 .vfx-piece:nth-child(1) { left: 6%; --d: 0s; --x: 8vw; --r: 340deg; }
 .vfx-piece:nth-child(2) { left: 14%; --d: 0.35s; --x: -6vw; --r: -260deg; }
 .vfx-piece:nth-child(3) { left: 22%; --d: 0.1s; --x: 5vw; --r: 300deg; }
@@ -7274,6 +7274,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dk-num b { position: relative; font-size: 4.5em; line-height: 1; font-weight: 900; color: #fff; -webkit-text-stroke: 0.22em #3c121c; paint-order: stroke fill; font-variant-numeric: tabular-nums; }
 .dk-cost { left: -1.5em; top: -1.7em; width: 7.4em; height: 9.6em; }
 .dk-cost b { font-size: 4.4em; margin-top: 0.38em; }
+/* Korunka: karta tvora, který je zároveň hrdina. Stojí na jmenovce mezi útokem a výdrží, takže nezakrývá symboly schopností */
+.dk-name .dk-crown { position: absolute; left: calc(50% - var(--cut, 0px) / 2); bottom: calc(100% - 1.3em); width: 6.4em; height: 6.4em; max-width: none; object-fit: contain; transform: translateX(-50%); filter: drop-shadow(0 0.15em 0.2em rgb(20 8 4 / 0.6)); }
 .dk-atk { left: -1.2em; bottom: -1.2em; }
 .dk-hp { right: -1.2em; bottom: -1.2em; }
 .dk-up b { color: #b8f58a; }

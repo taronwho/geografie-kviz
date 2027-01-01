@@ -23,7 +23,7 @@
         hipogryf: [0.52, 2], krtnik: [0.71, 1.5], naga: [0.64, 2.2], salamandra: [0.75, 1.8], kokatrice: [0.35, 2.2], wyverna: [0.75, 1],
         amfisbaena: [0.34, 2], garuda: [0.36, 1.5], aruna: [0.4, 1.9], cikavac: [0.37, 1.9], lochneska: [0.75, 1.8],
         jednorozec: [0.48, 1.7], yatagarasu: [0.41, 2.2], triceratops: [0.71, 2.6], stegosaurus: [0.54, 2.1], brachiosaurus: [0.57, 2.1],
-        archaeopteryx: [0.32, 2.1], tesarik: [0.57, 1.7], jezura: [0.64, 2.1], strasna: [0.3, 2.9], dvoubarva: [0.3, rosnicka: 'dvoubarva', 1.7],
+        archaeopteryx: [0.32, 2.1], tesarik: [0.57, 1.7], jezura: [0.64, 2.1], strasna: [0.3, 2.9], dvoubarva: [0.3, 1.7],
         barvirska: [0.38, 2.2], trojbarva: [0.48, 1.9], rohatka: [0.43, 1.8]
     };
     // Tvorové bez hlasu mají společný zvuk pohybu zvuky/pohyb-<skupina>.mp3: [hlasitost, délka, druhy]
@@ -41,7 +41,7 @@
     // Druh bez vlastní nahrávky půjčuje hlas jiného druhu (není to jeho skutečný hlas a nikde se tak neuvádí): dudek volá hluboké měkké
     // „hup hup hup“, nejblíž mu je krátké houkání puštíka bělavého
     // Hydra má hluboký vodní hlas Lochnesky, bazilišek hlas Nágy: podobní bájní tvorové
-    const PUJCENE = { dudek: 'belavy', vlha: 'lednacek', hydra: 'lochneska', bazilisek: 'naga',
+    const PUJCENE = { dudek: 'belavy', vlha: 'lednacek', hydra: 'lochneska', bazilisek: 'naga', rosnicka: 'dvoubarva',
         // Ohnivák volá jako páv, čínský drak hluboce jako wyverna, Bennu jako plameňák, dodo jako holub (jeho příbuzný), papírový ptáček tence jako stehlík
         ohnivak: 'pav', cinskydrak: 'wyverna', bennu: 'plamenak', dodo: 'holub', origami: 'stehlik', modrinka: 'sykora',
         // Pchan-ku bručí hluboce jako triceratops, Velký Kejhal kejhá jako husa

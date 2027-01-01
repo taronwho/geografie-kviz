@@ -513,6 +513,12 @@ for _n, _make, _base, _eyes in (
     ('rohatka-3', VSE, {**_ZABA_H, 'grow': 9, 'sparks': _S3}, [{'ell': (642.0, 451.2, 35.6, 34.3)}]),
     ('rohatka-4', VSE, {**_ZABA_H, 'grow': 11, 'sparks': _S3}, [{'ell': (642.8, 391.9, 40.6, 39.1)}]),
     ('rohatka-5', SKLADEM, {**_ZABA_H, 'grow': 10, 'sparks': _S3}, [{'ell': (661.0, 339.8, 45.6, 43.5)}]),
+    # Rosnička zelená (1. 1. 2027): elipsy po vnějším kraji obrysu oka, víčko v barvě hlavy (kůže bodem nad okem, ne z hnědého pruhu)
+    ('rosnicka-1', VSE, {**_ZABA_H, 'w': 4.5, 'grow': 4, 'sparks': _S4}, [{'ell': (774.4, 769.1, 22.4, 22.9)}]),
+    ('rosnicka-2', VSE, {**_ZABA_H, 'w': 5.5, 'grow': 5, 'sparks': _S4}, [{'ell': (827.0, 645.0, 33.5, 34.1), 'kuze': (827, 603)}]),
+    ('rosnicka-3', VSE, {**_ZABA_H, 'grow': 6, 'sparks': _S4}, [{'ell': (637.8, 499.2, 51.8, 55.3), 'kuze': (638, 435)}]),
+    ('rosnicka-4', VSE, {**_ZABA_H, 'grow': 6, 'sparks': _S4}, [{'ell': (687.3, 402.5, 50.1, 51.6), 'kuze': (755, 435)}]),
+    ('rosnicka-5', VSE, {**_ZABA_H, 'grow': 6, 'sparks': _S3}, [{'ell': (721.1, 365.3, 55.6, 57.9), 'kuze': (721, 298)}]),
 ):
     EYES[f'hnizdo-{_n}'] = {'make': _make, 'base': _base, 'eyes': _eyes}
 EYES['hnizdo-yatagarasu-5']['vzory'] = {'kintsugi': {'make': VSE, 'base': {**_YATA, 'brow': None, 'line': (18, 10, 18), 'vicko': ((148, 142, 152), 0.32)}}}
@@ -620,12 +626,6 @@ for _n, _base, _eyes in (
     ('kralicek-3', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (574.0, 528.5, 22.0, 20.0)}]),
     ('kralicek-4', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (586.0, 496.5, 23.0, 21.0)}]),
     ('kralicek-5', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (572.5, 472.5, 24.0, 22.0)}]),
-    # Rosnička zelená (1. 1. 2027)
-    ('rosnicka-1', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (544.0, 628.0, 36.0, 36.0)}]),
-    ('rosnicka-2', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (528.0, 558.0, 32.0, 34.0)}]),
-    ('rosnicka-3', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (540.0, 520.0, 34.0, 36.0)}]),
-    ('rosnicka-4', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (556.0, 480.0, 36.0, 38.0)}]),
-    ('rosnicka-5', {**_KOI, 'w': 5.5, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (550.0, 444.0, 38.0, 40.0)}]),
     # Káně lesní (31. 12. 2026)
     ('kane-1', {**_KOI, 'w': 5.0, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (546.6, 641.4, 22.5, 22.5)}]),
     ('kane-2', {**_KOI, 'w': 5.2, 'grow': 6, 'line': (62, 24, 34)}, [{'ell': (585.4, 550.5, 21, 20.5)}]),

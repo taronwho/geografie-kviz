@@ -1,6 +1,6 @@
--- Aktualizace databáze ze schématu 145 na 146 (žluva hajní, špaček obecný a střízlík obecný, ptáci z ČR; docs/sovicka/211-zluva-spacek-strizlik.md).
+-- Aktualizace databáze ze schématu 145 na 146 (vzácná rosnička zelená z Lesního jezírka; docs/sovicka/212-rosnicka.md).
 -- Celý supabase/schema.sql je přes 1 MB a SQL Editor v Supabase ho odmítne („Query is too large“). Tenhle soubor obsahuje jen změny
--- oproti schématu 145: katalog Hnízda (nest_admin_catalog), domov leguána (nest_domov_of) a verze schématu (146).
+-- oproti schématu 145: katalog Hnízda (nest_admin_catalog), domov rosničky (nest_domov_of) a verze schématu (146).
 -- Stávající data se nemění. Po spuštění: select schema_version(); musí vrátit 146.
 
 create or replace function public.nest_admin_catalog() returns jsonb
@@ -54,6 +54,7 @@ language sql immutable set search_path = public as $$
                 ('kane', 'vzacne', 70, 'malba', '[]', false, false),
                 ('orel', 'vzacne', 70, 'malba', '[]', false, false),
                 ('leguan', 'vzacne', 70, 'malba', '[]', false, false),
+                ('rosnicka', 'vzacne', 70, 'malba', '[]', false, false),
                 ('zluva', 'bezne', 70, 'malba', '[]', false, false),
                 ('spacek', 'bezne', 70, 'malba', '[]', false, false),
                 ('strizlik', 'bezne', 70, 'malba', '[]', false, false),
@@ -191,7 +192,7 @@ language sql immutable set search_path = public as $$
             "rohac", "snek", "rumenice", "tesarik", "golias", "chobotnice"]'::jsonb)
 $$;
 
--- Leguán zelený bydlí v pralese stejně jako v aplikaci, aby šel nabídnout na Burze (ve schématu 145 chyběl).
+-- Rosnička zelená bydlí v Lesním jezírku stejně jako v aplikaci, aby šla nabídnout na Burze.
 create or replace function public.nest_domov_of(p_sp text) returns text
 language sql immutable set search_path = public as $$
     select d.domov from (values
@@ -199,7 +200,7 @@ language sql immutable set search_path = public as $$
         ('slepice', 'dvorek'), ('beruska', 'louka'), ('robot', 'dilna'), ('kokatrice', 'hrad'), ('fenix', 'ohen'), ('salamandra', 'sopka'),
         ('dracek', 'sluj'), ('wyverna', 'stit'), ('hipogryf', 'horska'), ('amfisbaena', 'oaza'), ('pstros', 'savana'), ('ptakopysk', 'potok'),
         ('zelvicka', 'ctyrlistky'), ('kareta', 'laguna'), ('chobotnice', 'laguna'), ('konik', 'laguna'), ('tucnak', 'kra'), ('albatros', 'utes'), ('noh', 'nebesa'), ('naga', 'lotos'), ('krtnik', 'nora'),
-        ('vazka', 'jezirko'), ('mlok', 'jezirko'), ('svetluska', 'louka'), ('tarantule', 'prales'), ('rohac', 'kmen'),
+        ('vazka', 'jezirko'), ('mlok', 'jezirko'), ('rosnicka', 'jezirko'), ('svetluska', 'louka'), ('tarantule', 'prales'), ('rohac', 'kmen'),
         ('snek', 'louka'), ('rumenice', 'louka'), ('tesarik', 'kmen'), ('golias', 'prales'),
         ('strasna', 'prales'), ('dvoubarva', 'prales'), ('barvirska', 'prales'), ('trojbarva', 'prales'), ('rohatka', 'prales'),
         ('uzovka', 'zidka'), ('varan', 'haj'), ('gekon', 'skaly'), ('agama', 'skaly'), ('leguan', 'prales'), ('jezura', 'haj'),

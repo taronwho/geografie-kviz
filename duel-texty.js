@@ -272,7 +272,7 @@
         }
     };
 
-    const AMPHIBIANS = ['axolotl', 'mlok', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka'];
+    const AMPHIBIANS = ['axolotl', 'mlok', 'rosnicka', 'strasna', 'dvoubarva', 'barvirska', 'trojbarva', 'rohatka'];
     const FISH = ['konik', 'koi'];
     const groupLabel = (id) => (AMPHIBIANS.includes(id) ? 'Obojživelník' : FISH.includes(id) ? 'Ryba' : GROUP[(K.SPECIES[id] || K.TOKENS[id]).g].one);
     // Položka smí být sama výčet („plaz, obojživelník nebo ryba“): rozdělí se, ať nevznikne „sova nebo plaz, obojživelník nebo ryba“
